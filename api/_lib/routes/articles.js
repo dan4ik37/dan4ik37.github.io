@@ -21,6 +21,8 @@ export const pathOf = (code, slug) => `${prefix(code)}/articles${slug ? '/' + sl
 const listFor = code => ARTICLES.filter(m => textFor(code, m.slug)).sort((x, y) => (x.date < y.date ? 1 : x.date > y.date ? -1 : 0));
 const abs = src => (/^https?:\/\//.test(src) ? src : SITE + src);
 const safeHref = h => (/^\/[\w\-/#]*$/.test(h) || /^https:\/\/[\w.-]+\/[\w\-./?=&%#@]*$/.test(h) ? h : '/');
+// ссылка на другую статью ведёт на её версию на языке страницы, если она есть (иначе — на русскую)
+const localHref = (code, h) => { const m = /^\/articles\/([a-z0-9-]+)$/.exec(h); return m && textFor(code, m[1]) ? pathOf(code, m[1]) : h; };
 const isoDay = d => `${d}T12:00:00+05:00`;
 // дата словами: Intl знает все языки списка; если нет — ГГГГ-ММ-ДД
 function dateText(code, d){
@@ -114,7 +116,7 @@ function articlePage(res, code, meta){
     ${shots[0] && !used.has(0) ? shotHtml(shots[0], a.shots?.[0], true) : ''}
     <div class="ar-body">${html}</div>
     ${shots.map((s, i) => (i === 0 || used.has(i)) ? '' : shotHtml(s, a.shots?.[i], false)).join('')}
-    ${(meta.links || []).length ? `<p class="ar-links">${meta.links.map((h, i) => `<a href="${esc(safeHref(h))}"${/^https:/.test(h) ? ' target="_blank" rel="noopener"' : ''}>${esc(a.links?.[i] || h)} →</a>`).join('')}</p>` : ''}
+    ${(meta.links || []).length ? `<p class="ar-links">${meta.links.map((h, i) => `<a href="${esc(localHref(code, safeHref(h)))}"${/^https:/.test(h) ? ' target="_blank" rel="noopener"' : ''}>${esc(a.links?.[i] || h)} →</a>`).join('')}</p>` : ''}
     <p class="ar-basis">${esc(t(code, 'basis'))}</p>
   </article>
   ${ads ? AD : ''}
