@@ -9,6 +9,10 @@
 - [Игры канала](https://www.dan4ik37.com/topics): ролики по играм (Roblox, CS2, Minecraft, Dead Rails, Silksong, FNAF…)
 - [Все видео](https://www.dan4ik37.com/videos): архив всех роликов от новых к старым
 
+## Статьи (по коду и замерам; ru, en, kk, частично uk)
+- [Статьи](https://www.dan4ik37.com/articles): движок D37 на Rust (планета, вода, деревья и скорость), гайды по «5 букв», «Клеточкам» и «Дураку», свой режим в Студии, сообщество и стримы
+- [Articles in English](https://www.dan4ik37.com/en/articles) · [Мақалалар қазақша](https://www.dan4ik37.com/kk/articles) · [Статті українською](https://www.dan4ik37.com/uk/articles)
+
 ## Сайт
 - [Онлайн-игры с друзьями](https://www.dan4ik37.com/games): «5 букв» со словом дня, морской бой, города, шашки, крестики-нолики, «Крокодил» (рисуй и угадывай компанией), балда, домино, филворд дня — бесплатно, по ссылке
 - [Генератор ников для игр](https://www.dan4ik37.com/tools/nick)

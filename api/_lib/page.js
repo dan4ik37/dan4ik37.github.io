@@ -58,7 +58,7 @@ export const AGE_MARK = `<span class="age-mark" title="Сайт для ${SITE_AG
 // другой адрес — поменять здесь; пусто — ссылка не показывается.
 export const DEVLOG_URL = '/news';
 export const TRUST_LINKS = [
-  ['/about', 'О сайте и авторе'], ['/sitemap', 'Карта сайта'], ...(DEVLOG_URL ? [[DEVLOG_URL, 'Дневник разработки']] : []),
+  ['/about', 'О сайте и авторе'], ['/sitemap', 'Карта сайта'], ...(DEVLOG_URL ? [[DEVLOG_URL, 'Дневник разработки']] : []), ['/articles', 'Статьи'],
   ['/contacts', 'Контакты'], ['/privacy', 'Конфиденциальность'], ['/privacy#ads', 'Реклама и cookie'],
 ];
 // Кто выпускает сайт — для поисковиков (schema.org Organization + WebSite). Те же @id — в <head> index.html и на /about.
@@ -173,6 +173,7 @@ ${foreign ? foreignHeader(L.code) : `<header class="top">
     <a href="/chat">💬 Чат</a>
     <a href="/forum">📋 Форум</a>
     <a href="/news">📰 Что нового</a>
+    <a href="/articles">📚 Статьи</a>
     <a href="/ideas">💡 Идеи для видео</a>
     <a href="/vip">✨ VIP</a>
     <a href="/shop">💎 Магазин</a>

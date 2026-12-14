@@ -6,6 +6,8 @@ import { page, SITE_LD, DEVLOG_URL } from '../page.js';
 import { GAME_PAGES } from '../games-seo.js';
 import { QUIZZES } from '../quizzes.js';
 import { POSTS } from '../news-posts.js';
+import { ARTICLES } from '../articles.js';
+import { LANGS, DEFAULT_LANG } from '../i18n/langs.js';
 import { payConfig } from '../pay.js';
 import { sellerReady } from '../seller.js';
 
@@ -46,6 +48,9 @@ export default async function handler(req, res) {
     li('/shorts', 'Shorts', 'короткие моменты со стримов'),
   ];
   const news = [...POSTS].sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0)).map(p => li(`/news/${p.slug}`, p.title, p.date.split('-').reverse().join('.')));
+  const ru = LANGS.find(l => l.code === DEFAULT_LANG).pack.articles;
+  const arts = ARTICLES.filter(a => ru[a.slug]).map(a => li(`/articles/${a.slug}`, ru[a.slug].title));
+  const langs = LANGS.filter(l => l.code !== DEFAULT_LANG && Object.keys(l.pack.articles).length).map(l => `<a href="/${esc(l.code)}/articles" lang="${esc(l.code)}">${esc(l.name)}</a>`).join(' · ');
   const people = [
     li('/forum', 'Форум', 'статьи, гайды и новости игр от игроков'),
     li('/ideas', 'Идеи для видео', 'предложи тему ролика и голосуй за чужие'),
@@ -61,6 +66,7 @@ export default async function handler(req, res) {
   ${sec(`Игры онлайн (${GAME_PAGES.length})`, games, '<p class="muted sm-more"><a href="/games">Все игры с описаниями и рекордами →</a></p>')}
   ${sec('Инструменты для игроков', tools)}
   ${sec(`Тесты (${QUIZZES.length})`, quiz, '<p class="muted sm-more"><a href="/quiz">Все тесты →</a></p>')}
+  ${sec(`Статьи (${arts.length})`, arts, `<p class="muted sm-more"><a href="/articles">Все статьи →</a>${langs ? ' · На других языках: ' + langs : ''}</p>`)}
   ${sec('Дневник разработки', news, `<p class="muted sm-more"><a href="${esc(DEVLOG_URL || '/news')}">Все записи →</a></p>`)}
   ${sec('Видео канала', video)}
   ${sec('Сообщество', people)}

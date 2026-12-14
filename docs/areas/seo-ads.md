@@ -80,3 +80,14 @@
   community automod, ugc/forum review, score caps, ADS_RULES.age). Organization + WebSite JSON-LD with shared @id (#org, #website,
   #person): page.js SITE_LD, the same block in index.html <head>. /contacts without seller data: title «Контакты сайта», general contact first.
 
+
+## Articles in several languages (14.12.2026, branch adscontent, R-LATE-1214-07; AdSense rejected again)
+- Audit before: 111 indexable URLs, 39 802 own words (76 of them /games/<id>: ~673 words each, only ~348 unique), 0 hreflang,
+  /quiz hub 88 own words with ads (M:\d37\claude-tmpdscontent\AUDIT.md).
+- /articles (routes/articles.js): 10 long articles from real code and measurements (engine devlog x4, guides «5 букв» /
+  «Клеточки» / «Дурак», own mode, community, streams) in ru + en + kk, 3 in uk (4th language as the proof of «add a language =
+  folder + line»). Texts: api/_lib/i18n/<lang>/a-<slug>.js, facts: api/_lib/articles.js, how-to: docs/I18N.md, test:
+  node scripts/i18n-test.mjs. hreflang both ways + x-default (ru), language switch, sitemap xhtml:link, html lang, og:locale.
+- Ads: one forum_article slot under the text only when the language is AdSense-supported (LANGS[].ads; kk = false) and the
+  text has >= 300 words (ADS_MIN_WORDS); hubs and 404 — none. Rollback: ARTICLES_ADS = false.
+- /quiz hub: own «Как устроены тесты» section, no ads (list page). Menu «📚 Статьи», TRUST_LINKS «Статьи», /sitemap section.
