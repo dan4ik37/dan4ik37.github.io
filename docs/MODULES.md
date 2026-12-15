@@ -5,7 +5,7 @@ shared board: M:\d37\d37-core\spec\BOARD.md; site board: docs/TASKS.md.
 
 ## 1. Routes
 
-SPA sections: js/ui/router.js `PAGES` (21); service-worker shell: sw.js `SPA_PATH`; rewrites: vercel.json (88); server pages: api/pages.js `ROUTES`.
+SPA sections: js/ui/router.js `PAGES` (21); service-worker shell: sw.js `SPA_PATH`; rewrites: vercel.json (92); server pages: api/pages.js `ROUTES`.
 
 | Section id | URL | Page blocks | sw.js shell | vercel.json rewrite |
 |---|---|---|---|---|
@@ -31,12 +31,13 @@ SPA sections: js/ui/router.js `PAGES` (21); service-worker shell: sw.js `SPA_PAT
 | ai3d | /tools/3d | ai3d-page | yes | /tools/3d → /index.html; /tools/3d/:path+ → /index.html |
 | hub | /hub | hub-page | yes | /hub → /index.html; /hub/:path+ → /index.html |
 
-Server pages (api/pages.js ROUTES, 41; one Vercel function serves them all):
+Server pages (api/pages.js ROUTES, 42; one Vercel function serves them all):
 
 | Key | Module |
 |---|---|
 | about | api/_lib/routes/about.js |
 | adsterms | api/_lib/routes/adterms.js |
+| articles | api/_lib/routes/articles.js |
 | contacts | api/_lib/routes/legal.js |
 | cps | api/_lib/routes/cps.js |
 | diag | api/_lib/routes/diag.js |
@@ -88,87 +89,91 @@ Vercel rewrites (vercel.json, in file order — order matters):
 | 5 | /refund | /api/pages?page=refund |
 | 6 | /contacts | /api/pages?page=contacts |
 | 7 | /about | /api/pages?page=about |
-| 8 | /news | /api/pages?page=news |
-| 9 | /news/rss.xml | /api/pages?page=news&rss=1 |
-| 10 | /news/:slug | /api/pages?page=news&slug=:slug |
-| 11 | /sitemap | /api/pages?page=map |
-| 12 | /reklama | /api/pages?page=reklama |
-| 13 | /api/ids | /api/pages?page=ids |
-| 14 | /api/raid | /api/pages?page=raid |
-| 15 | /api/diag | /api/pages?page=diag |
-| 16 | /api/feed | /api/pages?page=feed |
-| 17 | /api/live | /api/pages?page=live |
-| 18 | /api/vstats | /api/pages?page=vstats |
-| 19 | /api/ytcomments | /api/pages?page=ytcomments |
-| 20 | /history | /api/pages?page=history |
-| 21 | /tools/nick | /api/pages?page=nick |
-| 22 | /tools/fonts | /api/pages?page=fonts |
-| 23 | /tools/cps | /api/pages?page=cps |
-| 24 | /tools/wheel | /api/pages?page=wheel |
-| 25 | /tools/random | /api/pages?page=random |
-| 26 | /tools/typing | /api/pages?page=typing |
-| 27 | /tools/photo | /api/pages?page=photo |
-| 28 | /quiz | /api/pages?page=quiz |
-| 29 | /quiz/:slug | /api/pages?page=quiz&slug=:slug |
-| 30 | /topics | /api/pages?page=topic |
-| 31 | /topic/:slug | /api/pages?page=topic&slug=:slug |
-| 32 | /videos | /api/pages?page=videos |
-| 33 | /top | /api/pages?page=top |
-| 34 | /studio | /api/pages?page=ugc |
-| 35 | /g/:id | /api/pages?page=ugc&id=:id |
-| 36 | /c/:code | /api/pages?page=invite&code=:code |
-| 37 | /r/:code | /api/pages?page=r&code=:code |
-| 38 | /go/:id | /api/pages?page=go&id=:id |
-| 39 | /api/turn | /api/pages?page=rtturn |
-| 40 | /api/turn-cred | /api/pages?page=turncred |
-| 41 | /api/ext-check | /api/pages?page=extcheck |
-| 42 | /api/geo | /api/pages?page=geo |
-| 43 | /ads-terms | /api/pages?page=adsterms |
-| 44 | /auth/:p/start | /api/pages?page=oauth&a=start&p=:p |
-| 45 | /auth/:p/callback | /api/pages?page=oauth&a=callback&p=:p |
-| 46 | /api/oauth | /api/pages?page=oauth |
-| 47 | /games | /api/game |
-| 48 | /games/:id | /api/game?id=:id |
-| 49 | /forum | /api/pages?page=forum |
-| 50 | /forum/edit/:id | /api/pages?page=forum&spa=edit&id=:id |
-| 51 | /forum/u/:id | /api/pages?page=forum&spa=u&id=:id |
-| 52 | /forum/t/:tag | /api/pages?page=forum&tag=:tag |
-| 53 | /api/forum-ping | /api/pages?page=forumping |
-| 54 | /forum/:id | /api/pages?page=forum&id=:id |
-| 55 | /ideas | /api/pages?page=ideas |
-| 56 | /ideas/:id | /api/pages?page=ideas&id=:id |
-| 57 | /sitemap.xml | /api/sitemap |
-| 58 | /sitemap-videos.xml | /api/sitemap?part=videos |
-| 59 | /sitemap-pages.xml | /api/sitemap?part=pages |
-| 60 | /privacy | /privacy.html |
-| 61 | /play | /index.html |
-| 62 | /play/:path+ | /index.html |
-| 63 | /chat | /index.html |
-| 64 | /chat/:path+ | /index.html |
-| 65 | /profile | /index.html |
-| 66 | /profile/:path+ | /index.html |
-| 67 | /phone | /index.html |
-| 68 | /phone/:path+ | /index.html |
-| 69 | /shorts | /index.html |
-| 70 | /shorts/:path+ | /index.html |
-| 71 | /invite | /index.html |
-| 72 | /invite/:path+ | /index.html |
-| 73 | /adv | /index.html |
-| 74 | /adv/:path+ | /index.html |
-| 75 | /donate | /index.html |
-| 76 | /poll | /index.html |
-| 77 | /soundboard | /index.html |
-| 78 | /clicker | /index.html |
-| 79 | /lfg | /index.html |
-| 80 | /ads | /index.html |
-| 81 | /app | /index.html |
-| 82 | /photo | /index.html |
-| 83 | /photo/:path+ | /index.html |
-| 84 | /hub | /index.html |
-| 85 | /hub/:path+ | /index.html |
-| 86 | /tools/3d | /index.html |
-| 87 | /tools/3d/:path+ | /index.html |
-| 88 | /shop/:path+ | /index.html |
+| 8 | /articles | /api/pages?page=articles |
+| 9 | /articles/:slug | /api/pages?page=articles&slug=:slug |
+| 10 | /:lang([a-z]{2})/articles | /api/pages?page=articles&lang=:lang |
+| 11 | /:lang([a-z]{2})/articles/:slug | /api/pages?page=articles&lang=:lang&slug=:slug |
+| 12 | /news | /api/pages?page=news |
+| 13 | /news/rss.xml | /api/pages?page=news&rss=1 |
+| 14 | /news/:slug | /api/pages?page=news&slug=:slug |
+| 15 | /sitemap | /api/pages?page=map |
+| 16 | /reklama | /api/pages?page=reklama |
+| 17 | /api/ids | /api/pages?page=ids |
+| 18 | /api/raid | /api/pages?page=raid |
+| 19 | /api/diag | /api/pages?page=diag |
+| 20 | /api/feed | /api/pages?page=feed |
+| 21 | /api/live | /api/pages?page=live |
+| 22 | /api/vstats | /api/pages?page=vstats |
+| 23 | /api/ytcomments | /api/pages?page=ytcomments |
+| 24 | /history | /api/pages?page=history |
+| 25 | /tools/nick | /api/pages?page=nick |
+| 26 | /tools/fonts | /api/pages?page=fonts |
+| 27 | /tools/cps | /api/pages?page=cps |
+| 28 | /tools/wheel | /api/pages?page=wheel |
+| 29 | /tools/random | /api/pages?page=random |
+| 30 | /tools/typing | /api/pages?page=typing |
+| 31 | /tools/photo | /api/pages?page=photo |
+| 32 | /quiz | /api/pages?page=quiz |
+| 33 | /quiz/:slug | /api/pages?page=quiz&slug=:slug |
+| 34 | /topics | /api/pages?page=topic |
+| 35 | /topic/:slug | /api/pages?page=topic&slug=:slug |
+| 36 | /videos | /api/pages?page=videos |
+| 37 | /top | /api/pages?page=top |
+| 38 | /studio | /api/pages?page=ugc |
+| 39 | /g/:id | /api/pages?page=ugc&id=:id |
+| 40 | /c/:code | /api/pages?page=invite&code=:code |
+| 41 | /r/:code | /api/pages?page=r&code=:code |
+| 42 | /go/:id | /api/pages?page=go&id=:id |
+| 43 | /api/turn | /api/pages?page=rtturn |
+| 44 | /api/turn-cred | /api/pages?page=turncred |
+| 45 | /api/ext-check | /api/pages?page=extcheck |
+| 46 | /api/geo | /api/pages?page=geo |
+| 47 | /ads-terms | /api/pages?page=adsterms |
+| 48 | /auth/:p/start | /api/pages?page=oauth&a=start&p=:p |
+| 49 | /auth/:p/callback | /api/pages?page=oauth&a=callback&p=:p |
+| 50 | /api/oauth | /api/pages?page=oauth |
+| 51 | /games | /api/game |
+| 52 | /games/:id | /api/game?id=:id |
+| 53 | /forum | /api/pages?page=forum |
+| 54 | /forum/edit/:id | /api/pages?page=forum&spa=edit&id=:id |
+| 55 | /forum/u/:id | /api/pages?page=forum&spa=u&id=:id |
+| 56 | /forum/t/:tag | /api/pages?page=forum&tag=:tag |
+| 57 | /api/forum-ping | /api/pages?page=forumping |
+| 58 | /forum/:id | /api/pages?page=forum&id=:id |
+| 59 | /ideas | /api/pages?page=ideas |
+| 60 | /ideas/:id | /api/pages?page=ideas&id=:id |
+| 61 | /sitemap.xml | /api/sitemap |
+| 62 | /sitemap-videos.xml | /api/sitemap?part=videos |
+| 63 | /sitemap-pages.xml | /api/sitemap?part=pages |
+| 64 | /privacy | /privacy.html |
+| 65 | /play | /index.html |
+| 66 | /play/:path+ | /index.html |
+| 67 | /chat | /index.html |
+| 68 | /chat/:path+ | /index.html |
+| 69 | /profile | /index.html |
+| 70 | /profile/:path+ | /index.html |
+| 71 | /phone | /index.html |
+| 72 | /phone/:path+ | /index.html |
+| 73 | /shorts | /index.html |
+| 74 | /shorts/:path+ | /index.html |
+| 75 | /invite | /index.html |
+| 76 | /invite/:path+ | /index.html |
+| 77 | /adv | /index.html |
+| 78 | /adv/:path+ | /index.html |
+| 79 | /donate | /index.html |
+| 80 | /poll | /index.html |
+| 81 | /soundboard | /index.html |
+| 82 | /clicker | /index.html |
+| 83 | /lfg | /index.html |
+| 84 | /ads | /index.html |
+| 85 | /app | /index.html |
+| 86 | /photo | /index.html |
+| 87 | /photo/:path+ | /index.html |
+| 88 | /hub | /index.html |
+| 89 | /hub/:path+ | /index.html |
+| 90 | /tools/3d | /index.html |
+| 91 | /tools/3d/:path+ | /index.html |
+| 92 | /shop/:path+ | /index.html |
 
 Serverless functions (api/*.js outside _lib; Vercel Hobby limit 12): 10 — api/auth.js, api/donations.js, api/game.js, api/pages.js, api/pay.js, api/push-check.js, api/sitemap.js, api/socket-token.js, api/video.js, api/vip-sync.js.
 
@@ -1480,4 +1485,4 @@ scripts/ci-run.cjs runs 170 entries (= GitHub Actions on push; `--e2e` adds the 
 | t145-e2e.cjs | args pc terra, e2e, t 900 s |
 | t145-e2e.cjs | args pc kubomir, e2e, t 900 s |
 
-Test / e2e / perf scripts NOT in the CI list (36; run by hand when their area changes): ailod-bench.cjs, ailod-e2e.cjs, anim-e2e.cjs, arcade-e2e.cjs, board-e2e.cjs, climate-e2e.cjs, economy-sim.cjs, hub2-e2e.cjs, hub2-live-e2e.cjs, hud2-e2e.cjs, iogames-e2e.cjs, iogames-online-e2e.cjs, kubomir-coop-e2e.cjs, kubomir-e2e.cjs, kubomir-look-e2e.cjs, kubomir-qol-e2e.cjs, make-raid-sim.mjs, n-e2e.cjs, n4-e2e.cjs, planet-perf.cjs, podzem-fire-e2e.cjs, podzem-sim.cjs, podzem-support-e2e.cjs, raid-e2e.cjs, room-net-e2e.cjs, studio-d37-e2e.cjs, studio-d37-host-test.cjs, studio-fire-e2e.cjs, t141-e2e.cjs, t160-e2e.cjs, t165-e2e.cjs, t167-e2e.cjs, t174-e2e.cjs, t175-e2e.cjs, world-perf.cjs, ytcomments-test.cjs.
+Test / e2e / perf scripts NOT in the CI list (37; run by hand when their area changes): ailod-bench.cjs, ailod-e2e.cjs, anim-e2e.cjs, arcade-e2e.cjs, board-e2e.cjs, climate-e2e.cjs, economy-sim.cjs, hub2-e2e.cjs, hub2-live-e2e.cjs, hud2-e2e.cjs, i18n-test.mjs, iogames-e2e.cjs, iogames-online-e2e.cjs, kubomir-coop-e2e.cjs, kubomir-e2e.cjs, kubomir-look-e2e.cjs, kubomir-qol-e2e.cjs, make-raid-sim.mjs, n-e2e.cjs, n4-e2e.cjs, planet-perf.cjs, podzem-fire-e2e.cjs, podzem-sim.cjs, podzem-support-e2e.cjs, raid-e2e.cjs, room-net-e2e.cjs, studio-d37-e2e.cjs, studio-d37-host-test.cjs, studio-fire-e2e.cjs, t141-e2e.cjs, t160-e2e.cjs, t165-e2e.cjs, t167-e2e.cjs, t174-e2e.cjs, t175-e2e.cjs, world-perf.cjs, ytcomments-test.cjs.
