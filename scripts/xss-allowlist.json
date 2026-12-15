@@ -8618,6 +8618,37 @@
    "xs": [
     "i"
    ]
+  },
+  {
+   "f": "js/core/i18n.js",
+   "fn": "set",
+   "k": "sink:href [location]",
+   "c": "self-made",
+   "n": "свой адрес: путь текущей страницы с префиксом языка из списка LANGS (withLang снимает/ставит /<code>), тот же origin",
+   "xs": [
+    "withLang(location.pathname, c) + location.search + location.hash"
+   ]
+  },
+  {
+   "f": "js/core/i18n.js",
+   "fn": "<top>",
+   "k": "markup:url",
+   "c": "const",
+   "n": "code — только из списка LANGS (проверка indexOf), версия — константа index.html",
+   "xs": [
+    "code",
+    "W.D37_I18N_VER || '1'"
+   ]
+  },
+  {
+   "f": "js/features/google-translate.js",
+   "fn": "selectLang",
+   "k": "sink:href [location]",
+   "c": "self-made",
+   "n": "свой адрес: текущий путь без префикса языка (D37I18n.withLang), тот же origin",
+   "xs": [
+    "D37I18n.withLang(location.pathname,'ru')+location.search+location.hash"
+   ]
   }
  ]
 }
