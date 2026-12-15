@@ -2606,6 +2606,7 @@ export const texts = {
   "XP за игры сегодня — всё": "XP for games today — all of it",
   "XP за эту игру сегодня — всё": "XP for this game today — all of it",
   "YouTube, TikTok, Twitch, ВКонтакте, VK Видео, Telegram — dan4ik37 присутствует на всех популярных платформах.": "YouTube, TikTok, Twitch, VK, VK Video, Telegram — dan4ik37 is on all the popular platforms.",
+  "Правила сайта, политика конфиденциальности, правовые страницы и правила для детей — только на русском языке.": "Site rules, the privacy policy, legal pages and the rules for children are in Russian only.",
   // game names (from i18n/en/games-*.js)
   "2048": "2048",
 };

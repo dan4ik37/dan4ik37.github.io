@@ -98,6 +98,8 @@
     for (var i = 0; i < q.length; i++) { var n = q[i]; if (n.isConnected) walk(n); }
   }
   function start() {
+    // notes shown only on other languages (e.g. «legal pages are in Russian» under the footer links): data-i18n-note
+    var notes = D.querySelectorAll('[data-i18n-note]'); for (var k = 0; k < notes.length; k++) notes[k].hidden = false;
     walk(D.body);
     var t = D.querySelector('title'); if (t) D.title = I.tr(D.title);
     new MutationObserver(function (list) {
