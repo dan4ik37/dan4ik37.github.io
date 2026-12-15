@@ -8537,6 +8537,67 @@
    "xs": [
     "esc(localHref(code, safeHref(h)))"
    ]
+  },
+  {
+   "f": "api/game.js",
+   "fn": "card",
+   "k": "markup:text",
+   "c": "const",
+   "n": "g.icon — значок игры из games-seo.js (константа); textOf() берёт icon всегда из русского списка",
+   "xs": [
+    "g.icon"
+   ]
+  },
+  {
+   "f": "api/game.js",
+   "fn": "hubPage",
+   "k": "markup:url",
+   "c": "const",
+   "n": "href из списка MORE (games.js / i18n/<lang>/games.js) — адреса разработчика",
+   "xs": [
+    "href"
+   ]
+  },
+  {
+   "f": "api/game.js",
+   "fn": "hubPage",
+   "k": "markup:text",
+   "c": "const",
+   "n": "ic — значок из списка MORE (константа)",
+   "xs": [
+    "ic"
+   ]
+  },
+  {
+   "f": "api/game.js",
+   "fn": "gamePage",
+   "k": "markup:text",
+   "c": "const",
+   "n": "g.icon — значок игры из games-seo.js (константа)",
+   "xs": [
+    "g.icon"
+   ]
+  },
+  {
+   "f": "api/_lib/i18n/langs.js",
+   "fn": "altLinks",
+   "k": "markup:url",
+   "c": "self-made",
+   "n": "адреса версий страницы строит код (prefix + путь из своих списков), экранированы e()",
+   "xs": [
+    "e(site + alt[c])",
+    "e(site + alt[DEFAULT_LANG])"
+   ]
+  },
+  {
+   "f": "api/_lib/page.js",
+   "fn": "langSwitch",
+   "k": "markup:url",
+   "c": "self-made",
+   "n": "alt — адреса версий страницы, построенные кодом маршрута (gUrl / altsOf), экранированы esc()",
+   "xs": [
+    "esc(alt[c])"
+   ]
   }
  ]
 }

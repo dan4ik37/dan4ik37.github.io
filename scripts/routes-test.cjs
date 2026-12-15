@@ -428,7 +428,10 @@ function browser(startUrl, routing){
   const nav = p => X.route({ method: 'GET', url: 'https://www.dan4ik37.com' + p, mode: 'navigate', headers: { get: () => null } });
   for (const p of ['/', '/chat', '/chat/c/5', '/play', '/play/sudoku', '/profile/vip', '/shop/o/D37-1', '/app', '/donate']) ok(nav(p) === 'shell', `sw.js: ${p} — оболочка (без сети — приложение)`);
   for (const p of ['/forum', '/forum/5', '/ideas', '/about', '/shop', '/games/chess', '/videos', '/v/abc']) ok(nav(p) === 'page', `sw.js: ${p} — серверная страница`);
-  ok(vj.rewrites.filter(r => r.destination === '/index.html').every(r => X.SPA_PATH.test(r.source.replace(/\/:path\+$/, '/x'))), 'sw.js SPA_PATH = разделы из vercel.json');
+  ok(vj.rewrites.filter(r => r.destination === '/index.html' && !r.source.startsWith('/:lang(')).every(r => X.SPA_PATH.test(r.source.replace(/\/:path\+$/, '/x'))), 'sw.js SPA_PATH = разделы из vercel.json');
+  // R-LATE-1215-04: /en/… — те же разделы на английском (оболочка), серверные /en/games, /en/about — страницы
+  for (const p of ['/en', '/en/', '/en/chat', '/en/play/sudoku', '/en/profile']) ok(nav(p) === 'shell', `sw.js: ${p} — оболочка`);
+  for (const p of ['/en/games', '/en/games/chess', '/en/about', '/en/studio', '/en/articles']) ok(nav(p) === 'page', `sw.js: ${p} — серверная страница`);
   ok(+(/const VERSION = 'v(\d+)'/.exec(src('sw.js')) || [])[1] >= 5, 'sw.js: VERSION поднят (не ниже v5 — настоящие адреса)');
   const man = JSON.parse(src('manifest.json'));
   ok(man.start_url === '/' && man.scope === '/' && man.share_target?.action === '/', 'manifest: start_url, scope, «Поделиться» — «/»');
