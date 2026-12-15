@@ -1,0 +1,36 @@
+export default {
+  title: 'Denchik37’s streams and the site: never miss a stream, watch together and take part',
+  lead: 'The dan4ik37 channel has been running since 2016: thousands of videos, streams on Twitch, clips on YouTube and TikTok. The site is built so that viewers do not just watch but take part. Here is how to find out when a stream starts, where to watch, how to suggest a video idea, and what the site does while a stream is on.',
+  shots: [
+    { alt: 'The dan4ik37 home page: a large new-video block at the top and sections below', cap: 'The site home page. The top block changes by itself: live stream — shows the stream; stream soon — a countdown; otherwise — the newest video.' },
+  ],
+  links: ['Site home page', 'About the site and the author', 'Twitch', 'YouTube'],
+  body: [
+    { h: 'Who Denchik37 is' },
+    { p: 'dan4ik37 (read “Denchik37”) is a Russian-speaking YouTuber and streamer. The YouTube channel was started on 18 March 2016 and has about six thousand videos. He plays Roblox, Counter-Strike 2, Minecraft, Hollow Knight: Silksong, horror and indie games. Streams are on Twitch, videos and Shorts on YouTube, clips on TikTok, announcements in Telegram and VK. The “About” page shows the channel’s live numbers — subscribers, views and number of videos.' },
+    { h: 'How not to miss a stream' },
+    { p: 'The top block of the home page checks for live streams every three minutes and picks what to show, in order of priority:' },
+    { ol: [
+      'A live YouTube stream — “Live now” and a “Watch the stream” button.',
+      'A live Twitch stream — a player right on the home page (it is created only when the stream is actually live, so the page does not slow down for nothing).',
+      'A scheduled YouTube stream — “Stream soon”, a countdown and a “Remind me on YouTube” button.',
+      'No stream — “New video”.',
+    ] },
+    { p: 'If you turn on notifications on the site, you get an alert about a new video or the start of a stream even when the site is closed. It is opt-in: without your permission the site sends nothing. The “When do we stream?” section on the home page has a schedule with a countdown to the next stream; the schedule changes sometimes, so exact announcements are in Telegram and VK.' },
+    { img: 0 },
+    { h: 'Watching together' },
+    { p: 'During a stream, a bar “🔴 Denchik is live — ▶ Watch here” appears in the site chat. The stream opens right inside the chat: the player and the conversation side by side, no switching between tabs. For YouTube videos there is “Watch together”: one person starts the video, and it plays for the whole channel from the same moment — handy for watching old streams with friends.' },
+    { h: 'How to take part, not just watch' },
+    { ul: [
+      'Video ideas. In the “Video ideas” section you can suggest what to play or do on a stream and vote for other people’s ideas. The channel author sets the “Planned” or “Done” status.',
+      'Games with other viewers. The “Games” section has dozens of browser games, many of which can be played in pairs or groups via a room code. The “Invite” button in the chat invites a friend with one tap.',
+      'Your own modes. In the Studio you can build your own arena mode on our engine and invite others into it.',
+      'The forum. Guides and breakdowns of games played on stream, written by viewers themselves.',
+    ] },
+    { p: 'To be honest: there is no separate “join the streamer’s game” button on the site. If a shared game is organised on a stream, the link or code is given in the stream chat or in Telegram.' },
+    { h: 'What the site does during a stream' },
+    { p: 'The site tries not to get in the way of the stream or load the viewer’s device. The Twitch player does not load until the stream starts. In the chat’s voice calls, noise suppression runs right on your device, without sending the sound to a server for processing.' },
+    { h: 'Where else to find us' },
+    { p: 'Twitch — streams. YouTube — videos, stream recordings and Shorts. TikTok — short clips. Telegram and VK — announcements. Discord — the community server. All links are in the footer of every page on the site.' },
+  ],
+};

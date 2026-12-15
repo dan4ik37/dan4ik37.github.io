@@ -226,6 +226,22 @@
       "destination": "/api/pages?page=about"
     },
     {
+      "source": "/articles",
+      "destination": "/api/pages?page=articles"
+    },
+    {
+      "source": "/articles/:slug",
+      "destination": "/api/pages?page=articles&slug=:slug"
+    },
+    {
+      "source": "/:lang([a-z]{2})/articles",
+      "destination": "/api/pages?page=articles&lang=:lang"
+    },
+    {
+      "source": "/:lang([a-z]{2})/articles/:slug",
+      "destination": "/api/pages?page=articles&lang=:lang&slug=:slug"
+    },
+    {
       "source": "/news",
       "destination": "/api/pages?page=news"
     },

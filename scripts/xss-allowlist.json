@@ -3042,7 +3042,7 @@
    "fn": "run",
    "k": "sink:import() [import(base + 'engine-host.js?v=' + buil]",
    "c": "const",
-   "n": "startup2 шаг 6 (SITE_WARMUP, выкл.): тот же адрес, что импортирует хаб (hub.js open) — base из D37Hub.resolveGame проверен регуляркой /^\/[a-z0-9/_-]*\/$/i (своя папка сайта), build — регуляркой hex 6–16; чужого текста нет",
+   "n": "startup2 шаг 6 (SITE_WARMUP, выкл.): тот же адрес, что импортирует хаб (hub.js open) — base из D37Hub.resolveGame проверен регуляркой /^/[a-z0-9/_-]*/$/i (своя папка сайта), build — регуляркой hex 6–16; чужого текста нет",
    "xs": [
     "base + 'engine-host.js?v=' + build + '&k=3'"
    ]
@@ -8506,6 +8506,36 @@
    "n": "адреса библиотек jsDelivr и Worker-ы, которые выдаёт сама библиотека потоков",
    "xs": [
     "t.workerUrl"
+   ]
+  },
+  {
+   "f": "api/_lib/page.js",
+   "fn": "foreignHeader",
+   "k": "markup:url",
+   "c": "enum",
+   "n": "A = prefix(L.code) + \"/articles\": код языка из таблицы LANGS (i18n/langs.js), не из запроса",
+   "xs": [
+    "A"
+   ]
+  },
+  {
+   "f": "api/_lib/page.js",
+   "fn": "foreignFooter",
+   "k": "markup:url",
+   "c": "enum",
+   "n": "A = prefix(L.code) + \"/articles\": код языка из таблицы LANGS (i18n/langs.js), не из запроса",
+   "xs": [
+    "A"
+   ]
+  },
+  {
+   "f": "api/_lib/routes/articles.js",
+   "fn": "articlePage",
+   "k": "markup:url",
+   "c": "url-checked",
+   "n": "meta.links из своего списка статей: safeHref (свой путь или https по регулярке), localHref меняет только /articles/<slug>, плюс esc",
+   "xs": [
+    "esc(localHref(code, safeHref(h)))"
    ]
   }
  ]

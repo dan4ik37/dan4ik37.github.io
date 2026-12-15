@@ -623,7 +623,7 @@ const YEAR = 2026, NOW = Date.UTC(2026, 9, 15, 9, 0, 0);
   has('js/features/shop.js', /pa === 'age_child' \|\| pa === 'age_unknown'/, 'магазин: до 14 и без года — без оплаты (premium_pay_age)');
   has('js/features/phone.js', /id === 'comm' && area && !AG\.canOpen/, 'телефон: сообщества — как чат (12+)');
   has('privacy.html', /Возраст \(по желанию\)/, 'политика конфиденциальности (/privacy): про год рождения');
-  has('index.html', /Возраст \(по желанию\):<\/strong>/, 'политика конфиденциальности (окно): про год рождения');
+  has('js/ui/modal.js', /function openPrivacy\(\)\{ location\.href = '\/privacy'; \}/, 'политика конфиденциальности: окно убрано (3e2ad2c), openPrivacy() ведёт на /privacy с текстом про год рождения');
   // Функции магазина — только в premium.sql (22.10): оплата по возрасту — premium_pay_age (до 14 — нельзя), лимиты — age_shop_caps
   const fn = (s, name) => { const i = s.indexOf('create or replace function public.' + name + '('); return i < 0 ? '' : s.slice(i, s.indexOf('$$;', i) + 3); };
   const AS = read('age.sql'), PS = read('premium.sql');

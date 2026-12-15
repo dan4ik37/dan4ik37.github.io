@@ -21,7 +21,8 @@ import { makeForumBlocks } from './_lib/forum-blocks.js';
 const FB = makeForumBlocks();   // адрес статьи форума — FB.slug, как в forum.sql
 import { payConfig } from './_lib/pay.js';
 import { sellerReady } from './_lib/seller.js';
-import { newsUrls } from './_lib/routes/news.js';   // «Что нового» /news/<slug> (api/_lib/news-posts.js)
+import { newsUrls } from './_lib/routes/news.js';
+import { articleSitemap } from './_lib/routes/articles.js';   // статьи на всех языках: у каждой строки — xhtml:link на все языковые версии   // «Что нового» /news/<slug> (api/_lib/news-posts.js)
 
 const url = (loc, freq, prio, lastmod) =>
   `<url><loc>${loc}</loc>${lastmod ? `<lastmod>${lastmod}</lastmod>` : ''}${freq ? `<changefreq>${freq}</changefreq>` : ''}<priority>${prio}</priority></url>`;
@@ -76,6 +77,7 @@ ${withVideos ? `<sitemap><loc>${SITE}/sitemap-videos.xml</loc><lastmod>${today}<
       url(`${SITE}/about`, 'weekly', '0.9'),
       url(`${SITE}/news`, 'weekly', '0.7', esc(newsUrls()[0]?.date || '')),
       ...newsUrls().map(n => url(`${SITE}${esc(n.path)}`, 'monthly', '0.6', esc(n.date))),
+      ...articleSitemap().map(x => url(`${SITE}${esc(x.path)}`, 'monthly', '0.8', esc(x.date)).replace('</url>', x.alts.map(([h, p]) => `<xhtml:link rel="alternate" hreflang="${esc(h)}" href="${SITE}${esc(p)}"/>`).join('') + '</url>')),
       url(`${SITE}/sitemap`, 'weekly', '0.5'),   // карта сайта для людей (routes/sitemap-page.js)
       // разделы сайта с настоящими адресами (js/ui/router.js); личное и служебное (/profile, /phone, /adv, /invite, /play…) — не здесь
       ...(D ? [] : [url(`${SITE}/shorts`, 'daily', '0.7'), url(`${SITE}/chat`, 'weekly', '0.6')]),   // оболочки приложения (X-Robots-Tag noindex)
@@ -117,5 +119,5 @@ ${withVideos ? `<sitemap><loc>${SITE}/sitemap-videos.xml</loc><lastmod>${today}<
     ];
 
   res.setHeader('Cache-Control', vids.length ? 'public, s-maxage=86400, stale-while-revalidate=604800' : 'public, s-maxage=600');
-  res.status(200).send(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.join('\n')}\n</urlset>\n`);
+  res.status(200).send(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${urls.join('\n')}\n</urlset>\n`);
 }

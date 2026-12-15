@@ -740,7 +740,7 @@ const UA = {
       const vj = JSON.parse(src('vercel.json'));
       const rw = vj.rewrites.find(r => r.source === '/api/diag');
       ok(rw && rw.destination === '/api/pages?page=diag', 'vercel.json: /api/diag → api/pages?page=diag');
-      ok(/import diag from '\.\/_lib\/routes\/diag\.js'/.test(src('api/pages.js')) && /\bdiag\b[ }]*\};/.test(src('api/pages.js')), 'api/pages.js: маршрут diag подключён');
+      ok(/import diag from '\.\/_lib\/routes\/diag\.js'/.test(src('api/pages.js')) && /[{,]\s*diag\s*[,}]/.test(src('api/pages.js')), 'api/pages.js: маршрут diag подключён');
       const fns = fs.readdirSync(path.join(SITE, 'api'), { withFileTypes: true }).filter(d => d.isFile() && d.name.endsWith('.js'));
       ok(fns.length <= 12, `Vercel Hobby: серверных функций ${fns.length} из 12 (каждый api/*.js — функция)`, fns.map(d => d.name));
       ok(fns.length === 10, 'функций ровно 10: мониторинг не добавил 11-ю (маршрут — в api/_lib/routes)', fns.length);
