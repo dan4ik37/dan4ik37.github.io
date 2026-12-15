@@ -5,7 +5,7 @@
 // «играть в города онлайн», «шашки с другом». Кнопка «Играть» ведёт в SPA (/play/<id>; js/ui/router.js).
 // Тексты — api/_lib/games-seo.js.
 import { SITE, esc } from './_lib/yt.js';
-import { tmNote, TM_CSS } from './_lib/trademarks.js';   // «X» — товарный знак владельца (игры «как X»)
+import { tmNote, TM_CSS, trademarksIn } from './_lib/trademarks.js';   // «X» — товарный знак владельца (игры «как X»)
 // весь видимый текст страницы игры (названия чужих игр бывают и в правилах, советах, вопросах — «Это Block Blast?»)
 const gameTexts = g => [g.name, g.title, g.h1, g.description, g.lead, ...[g.features, g.rules, g.tips, g.faq, g.controls, g.score, g.tipsMore, g.faqMore].filter(Boolean).flat(2)];
 // гайд (api/_lib/games-guide.js): вопросы и советы страницы = из games-seo.js + дополнительные
@@ -14,8 +14,16 @@ const tipsOf = g => [...g.tips, ...(g.tipsMore || [])];
 import { page } from './_lib/page.js';
 import { GAME_PAGES, HUB, scoreLabel } from './_lib/games-seo.js';
 import { GAME_AGE, ageBadge } from './_lib/age.js';
-// Возрастная метка игры (как GAMES[].age в js/features/games.js)
-const ageOf = id => GAME_AGE[id] || [0, ''];
+import { langOf, pageLang, prefix, tr as S, DEFAULT_LANG } from './_lib/i18n/langs.js';   // /en/games…: тексты — i18n/<lang>/games*.js, подписи — ui.js 'g.*'
+// Возрастная метка игры (как GAMES[].age в js/features/games.js); причина — на языке страницы, если переведена
+const ageOf = (id, code) => { const a = GAME_AGE[id] || [0, '']; const w = code && code !== DEFAULT_LANG ? langOf(code)?.pack?.games?.PAGES?.[id]?.ageWhy : ''; return w ? [a[0], w] : a; };
+// Игра на языке страницы: русские поля + переведённые (у языка без перевода игры страницы нет — 404)
+const textOf = (g, code) => code === DEFAULT_LANG ? g : { ...g, ...langOf(code).pack.games.PAGES[g.id], id: g.id, icon: g.icon };
+const pagesIn = code => code === DEFAULT_LANG ? GAME_PAGES : GAME_PAGES.filter(g => langOf(code)?.pack?.games?.PAGES?.[g.id]).map(g => textOf(g, code));
+const gUrl = (code, id) => `${prefix(code)}/games${id ? '/' + id : ''}`;
+// версии страницы на всех языках, где она есть (hreflang, переключатель)
+const altOf = id => Object.fromEntries([DEFAULT_LANG, 'en', 'kk', 'uk'].filter(c => c === DEFAULT_LANG || (id ? langOf(c)?.pack?.games?.PAGES?.[id] : langOf(c)?.pack?.games)).map(c => [c, gUrl(c, id)]));
+const playUrl = (code, id) => `${prefix(code)}/play${id ? '/' + id : ''}`;   // раздел игр SPA; /en/play… — тот же раздел с английским интерфейсом
 
 // Картинки-превью — img/games/<id>.png (рисует img/games/_make-cards.py)
 const cardImage = id => `${SITE}/img/games/${id}.png`;
@@ -23,26 +31,30 @@ const cardImage = id => `${SITE}/img/games/${id}.png`;
 export default function handler(req, res) {
   const id = String(req.query.id || '');
   res.setHeader('Content-Type', 'text/html; charset=utf-8');
-
-  if (!id) return sendPage(res, hubPage());
-  const g = GAME_PAGES.find(x => x.id === id);
-  if (!g) {
+  const code = pageLang(req.query.lang, 'games');
+  const nf = c => {
     res.setHeader('Cache-Control', 'public, s-maxage=3600');
     return res.status(404).send(page({
-      title: 'Игра не найдена — dan4ik37',
-      body: `<main class="wrap narrow"><h1>Такой игры нет</h1>
-        <p class="muted">Возможно, ссылка неполная.</p>
-        <p><a class="btn btn-acc" href="/games">Все игры →</a></p></main>`,
-      noindex: true, css: GAME_CSS
+      title: S(c, 'g.nfTitle', 'Игра не найдена — dan4ik37'),
+      body: `<main class="wrap narrow"><h1>${esc(S(c, 'g.nfH1', 'Такой игры нет'))}</h1>
+        <p class="muted">${esc(S(c, 'g.nfText', 'Возможно, ссылка неполная.'))}</p>
+        <p><a class="btn btn-acc" href="${esc(gUrl(c))}">${esc(S(c, 'g.all', 'Все игры →'))}</a></p></main>`,
+      noindex: true, css: GAME_CSS, lang: c
     }));
-  }
+  };
+  if (!code) return nf(DEFAULT_LANG);
+
+  if (!id) return sendPage(res, hubPage(code));
+  const g0 = GAME_PAGES.find(x => x.id === id);
+  if (!g0 || (code !== DEFAULT_LANG && !langOf(code).pack.games.PAGES[id])) return nf(code);
+  const g = textOf(g0, code);
   // Ссылка-вызов: /games/<id>?s=<очки>&n=<ник> — в превью мессенджера «Ник набрал N — побьёшь?»
   // 05.11.2026 (как /tools/cps): вызов — не в поиск (canonical — чистый /games/<id>), ник из ссылки — чужой текст без проверки,
   // поэтому с ним без рекламы; без ника («Друг») — своё содержимое целиком, реклама можно (page.js SHARE_ADS)
   const s = Number(req.query.s);
   const nick = String(req.query.n || '').replace(/[<>"'\u0000-\u001f]/g, '').trim().slice(0, 24);
-  const ch = Number.isInteger(s) && s > 0 && s <= 1000000 ? { score: s, nick: nick || 'Друг', fromUrl: !!nick } : null;
-  return sendPage(res, gamePage(g, ch));
+  const ch = Number.isInteger(s) && s > 0 && s <= 1000000 ? { score: s, nick: nick || S(code, 'g.friend', 'Друг'), fromUrl: !!nick } : null;
+  return sendPage(res, gamePage(g, ch, code));
 }
 
 function sendPage(res, html) {
@@ -50,10 +62,10 @@ function sendPage(res, html) {
   return res.status(200).send(html);
 }
 
-function card(g) {
-  const [a, why] = ageOf(g.id);
-  return `<a class="gcard" href="/games/${g.id}">
-    ${ageBadge(a, { title: why || 'Без ограничений' })}
+function card(g, code = DEFAULT_LANG) {
+  const [a, why] = ageOf(g.id, code);
+  return `<a class="gcard" href="${esc(gUrl(code, g.id))}">
+    ${ageBadge(a, { title: why || S(code, 'g.ageAll', 'Без ограничений') })}
     <span class="gic">${g.icon}</span>
     <b>${esc(g.name)}</b>
     <span>${esc(g.description)}</span>
@@ -72,42 +84,55 @@ const MORE = [
   ['/tools/nick', '🏷', 'Генератор ников', 'Крутые, милые, аниме и русские ники'],
 ];
 
-function hubPage() {
-  const url = `${SITE}/games`;
+function hubPage(code = DEFAULT_LANG) {
+  const ru = code === DEFAULT_LANG, P = ru ? null : langOf(code).pack.games;
+  const HUB_ = ru ? HUB : { ...HUB, ...P.HUB }, MORE_ = ru ? MORE : P.MORE || MORE, LIST = pagesIn(code);
+  const url = SITE + gUrl(code), alt = altOf('');
   const ld = {
     '@context': 'https://schema.org',
     '@graph': [
       {
-        '@type': 'CollectionPage', name: HUB.h1, description: HUB.description, url, inLanguage: 'ru',
+        '@type': 'CollectionPage', name: HUB_.h1, description: HUB_.description, url, inLanguage: langOf(code).hreflang,
         isPartOf: { '@type': 'WebSite', name: 'dan4ik37', url: SITE + '/' }
       },
       {
         '@type': 'ItemList',
-        itemListElement: GAME_PAGES.map((g, i) => ({ '@type': 'ListItem', position: i + 1, url: `${SITE}/games/${g.id}`, name: g.name }))
+        itemListElement: LIST.map((g, i) => ({ '@type': 'ListItem', position: i + 1, url: SITE + gUrl(code, g.id), name: g.name }))
       }
     ]
   };
+  const home = ru ? '/' : prefix(code) + '/';
   const body = `
 <main class="wrap">
-  <nav class="crumbs"><a href="/">Главная</a> › <span>Игры</span></nav>
-  <h1>${esc(HUB.h1)}</h1>
-  <p class="lead">${esc(HUB.lead)}</p>
-  <div class="cta"><a class="btn btn-acc big" href="/play">▶ Открыть игры</a></div>
-  <section class="more"><h2>Во что поиграть</h2><div class="ggrid">${GAME_PAGES.map(card).join('')}</div></section>
+  <nav class="crumbs"><a href="${esc(home)}">${esc(S(code, 'nav.home', 'Главная'))}</a> › <span>${esc(S(code, 'nav.games', 'Игры'))}</span></nav>
+  <h1>${esc(HUB_.h1)}</h1>
+  <p class="lead">${esc(HUB_.lead)}</p>
+  <div class="cta"><a class="btn btn-acc big" href="${esc(playUrl(code))}">${esc(S(code, 'g.open', '▶ Открыть игры'))}</a></div>
+  <section class="more"><h2>${esc(S(code, 'g.what', 'Во что поиграть'))}</h2><div class="ggrid">${LIST.map(g => card(g, code)).join('')}</div></section>
   <div data-ad="seo_game" hidden></div>
-  <section class="more"><h2>Ещё на сайте</h2><div class="ggrid">${MORE.map(([href, ic, name, about]) =>
-    `<a class="gcard" href="${href}"><span class="gic">${ic}</span><b>${esc(name)}</b><span>${esc(about)}</span></a>`).join('')}</div></section>
+  <section class="more"><h2>${esc(S(code, 'g.more', 'Ещё на сайте'))}</h2><div class="ggrid">${MORE_.map(([href, ic, name, about]) =>
+    `<a class="gcard" href="${href}"${ru ? '' : ' hreflang="ru"'}><span class="gic">${ic}</span><b>${esc(name)}</b><span>${esc(about)}</span></a>`).join('')}</div></section>
   <section class="box">
-    <h2>Как играть с другом</h2>
+    <h2>${esc(S(code, 'g.howFriend', 'Как играть с другом'))}</h2>
     <ol>
-      <li>Открой игру и нажми «Играть с другом онлайн» (или «⚔️ Соревнование» — в одиночных играх).</li>
-      <li>Скопируй ссылку и отправь другу в Telegram, ВКонтакте или любой мессенджер.</li>
-      <li>Друг открывает ссылку — и партия начинается. Регистрация не нужна ни тебе, ни ему.</li>
+      <li>${esc(S(code, 'g.how1', 'Открой игру и нажми «Играть с другом онлайн» (или «⚔️ Соревнование» — в одиночных играх).'))}</li>
+      <li>${esc(S(code, 'g.how2', 'Скопируй ссылку и отправь другу в Telegram, ВКонтакте или любой мессенджер.'))}</li>
+      <li>${esc(S(code, 'g.how3', 'Друг открывает ссылку — и партия начинается. Регистрация не нужна ни тебе, ни ему.'))}</li>
     </ol>
   </section>
-  ${joinBlock()}
+  ${joinBlock(code)}
 </main>`;
-  return page({ title: HUB.title, description: HUB.description, url, image: cardImage('games'), ld, body: body.replace(/<\/main>\s*$/, () => `  ${tmNote('игры', HUB.title, HUB.h1, HUB.lead, HUB.description, ...GAME_PAGES.map(x => x.description), ...MORE.map(m => m[3]))}\n</main>`), css: GAME_CSS });
+  const tm = ru ? tmNote('игры', HUB.title, HUB.h1, HUB.lead, HUB.description, ...GAME_PAGES.map(x => x.description), ...MORE.map(m => m[3]))
+    : tmNoteEn(code, 'games', HUB_.title, HUB_.h1, HUB_.lead, HUB_.description, ...LIST.map(x => x.description), ...MORE_.map(m => m[3]));
+  return page({ title: HUB_.title, description: HUB_.description, url, image: cardImage('games'), ld, body: body.replace(/<\/main>\s*$/, () => `  ${tm}\n</main>`), css: GAME_CSS, lang: code, alt });
+}
+// Строка о чужих товарных знаках на языке страницы (тот же список знаков, что trademarks.js)
+function tmNoteEn(code, what, ...texts) {
+  const list = trademarksIn(...texts);
+  if (!list.length) return '';
+  const one = list.length === 1, names = list.map(n => `“${esc(n)}”`).join(', ');
+  const k = `g.tm.${what}.${one ? 'one' : 'many'}`;
+  return `<p class="tm-note">${esc(S(code, k, '')).replace('{names}', () => names)}</p>`;
 }
 
 function relatedGames(id, n) {
@@ -121,19 +146,21 @@ function relatedGames(id, n) {
   return out;
 }
 
-function gamePage(g, ch) {
-  const url = `${SITE}/games/${g.id}`;
-  const play = `/play/${g.id}`;   // раздел игр сайта (js/ui/router.js); /games/<id> — эта страница для поиска
+function gamePage(g, ch, code = DEFAULT_LANG) {
+  const ru = code === DEFAULT_LANG, home = ru ? '/' : prefix(code) + '/';
+  const url = SITE + gUrl(code, g.id), alt = altOf(g.id);
+  const play = playUrl(code, g.id);   // раздел игр сайта (js/ui/router.js); /games/<id> — эта страница для поиска
   // «Другие игры» — 8 соседей по списку (4 до и 4 после, по кругу), а не все 76: иначе общий список ≈ 2000 слов
   // повторяется на каждой странице и забивает уникальный гайд (AdSense «Бесполезный контент», 14.11). Кольцо даёт
   // каждой странице 8 входящих ссылок; полный список — на /games.
-  const others = relatedGames(g.id, 8);
-  const [age, ageWhy] = ageOf(g.id);
+  const others = relatedGames(g.id, 8).filter(x => ru || langOf(code).pack.games.PAGES[x.id]).map(x => textOf(x, code));
+  const [age, ageWhy] = ageOf(g.id, code);
+  const inL = langOf(code).hreflang;
   const ld = {
     '@context': 'https://schema.org',
     '@graph': [
       {
-        '@type': 'VideoGame', name: g.name, description: g.description, url, image: cardImage(g.id), inLanguage: 'ru',
+        '@type': 'VideoGame', name: g.name, description: g.description, url, image: cardImage(g.id), inLanguage: inL,
         contentRating: `${age}+`,
         genre: 'Browser game', gamePlatform: 'Web browser', applicationCategory: 'Game', operatingSystem: 'Any',
         playMode: ['SinglePlayer', 'MultiPlayer'],
@@ -146,76 +173,82 @@ function gamePage(g, ch) {
       },
       // HowTo — шаги из правил (те же, что видны на странице)
       {
-        '@type': 'HowTo', name: `Как играть в «${g.name}»`, inLanguage: 'ru',
+        '@type': 'HowTo', name: S(code, 'g.howTo', 'Как играть в «{name}»').replace('{name}', () => g.name), inLanguage: inL,
         step: g.rules.map((r, i) => ({ '@type': 'HowToStep', position: i + 1, text: r }))
       },
       {
         '@type': 'BreadcrumbList',
         itemListElement: [
-          { '@type': 'ListItem', position: 1, name: 'Главная', item: SITE + '/' },
-          { '@type': 'ListItem', position: 2, name: 'Игры', item: SITE + '/games' },
+          { '@type': 'ListItem', position: 1, name: S(code, 'nav.home', 'Главная'), item: SITE + home },
+          { '@type': 'ListItem', position: 2, name: S(code, 'nav.games', 'Игры'), item: SITE + gUrl(code) },
           { '@type': 'ListItem', position: 3, name: g.name, item: url }
         ]
       }
     ]
   };
+  const score = ch ? (ru ? scoreLabel(g.id, ch.score) : ch.score.toLocaleString('en')) : '';
+  const nm = S(code, 'g.q', '«{name}»').replace('{name}', () => g.name);
   const body = `
 <main class="wrap">
-  <nav class="crumbs"><a href="/">Главная</a> › <a href="/games">Игры</a> › <span>${esc(g.name)}</span></nav>
-  ${ch ? `<div class="challenge">⚔️ <b>${esc(ch.nick)}</b> ${g.id === 'words' ? 'угадал слово' : 'набрал'} ${esc(scoreLabel(g.id, ch.score))} в «${esc(g.name)}». <span>Сможешь лучше?</span></div>` : ''}
+  <nav class="crumbs"><a href="${esc(home)}">${esc(S(code, 'nav.home', 'Главная'))}</a> › <a href="${esc(gUrl(code))}">${esc(S(code, 'nav.games', 'Игры'))}</a> › <span>${esc(g.name)}</span></nav>
+  ${ch ? (ru ? `<div class="challenge">⚔️ <b>${esc(ch.nick)}</b> ${g.id === 'words' ? 'угадал слово' : 'набрал'} ${esc(score)} в «${esc(g.name)}». <span>Сможешь лучше?</span></div>`
+    : `<div class="challenge">⚔️ <b>${esc(ch.nick)}</b> ${esc(S(code, 'g.chScored', 'набрал {score} в {name}.').replace('{score}', () => score).replace('{name}', () => nm))} <span>${esc(S(code, 'g.chBeat', 'Сможешь лучше?'))}</span></div>`) : ''}
   <div class="ghero">
     <span class="gbig">${g.icon}</span>
     <div>
       <h1>${esc(g.h1)}</h1>
       <p class="lead">${esc(g.lead)}</p>
       <div class="cta">
-        <a class="btn btn-acc big" href="${play}">▶ Играть бесплатно</a>
-        <button type="button" class="btn btn-ghost" id="share">🔗 Поделиться</button>
+        <a class="btn btn-acc big" href="${esc(play)}">${esc(S(code, 'g.playFree', '▶ Играть бесплатно'))}</a>
+        <button type="button" class="btn btn-ghost" id="share">${esc(S(code, 'g.share', '🔗 Поделиться'))}</button>
       </div>
-      <p class="muted small">${ageBadge(age, { title: ageWhy || 'Без ограничений' })} ${ageWhy ? esc(ageWhy) + ' · ' : ''}Без регистрации и скачивания · телефон и компьютер</p>
+      <p class="muted small">${ageBadge(age, { title: ageWhy || S(code, 'g.ageAll', 'Без ограничений') })} ${ageWhy ? esc(ageWhy) + ' · ' : ''}${esc(S(code, 'g.noReg', 'Без регистрации и скачивания · телефон и компьютер'))}</p>
     </div>
   </div>
 
-  <section class="box"><h2>Что есть в игре</h2><ul class="feat">${g.features.map(f => `<li>${esc(f)}</li>`).join('')}</ul></section>
-  <section class="box"><h2>${esc(g.rulesTitle || 'Правила')}</h2><ol>${g.rules.map(r => `<li>${esc(r)}</li>`).join('')}</ol></section>
-  ${g.controls ? `<section class="box"><h2>Управление</h2><ul class="ctl"><li><b>🖥 Компьютер.</b> ${esc(g.controls[0])}</li><li><b>📱 Телефон.</b> ${esc(g.controls[1])}</li></ul></section>` : ''}
-  <section class="box"><h2>${esc(g.tipsTitle || 'Советы')}</h2><ul>${tipsOf(g).map(t => `<li>${esc(t)}</li>`).join('')}</ul></section>
-  ${g.score?.length ? `<section class="box"><h2>Очки, победа и рекорды</h2><ul>${g.score.map(t => `<li>${esc(t)}</li>`).join('')}</ul></section>` : ''}
+  <section class="box"><h2>${esc(S(code, 'g.features', 'Что есть в игре'))}</h2><ul class="feat">${g.features.map(f => `<li>${esc(f)}</li>`).join('')}</ul></section>
+  <section class="box"><h2>${esc(g.rulesTitle || S(code, 'g.rules', 'Правила'))}</h2><ol>${g.rules.map(r => `<li>${esc(r)}</li>`).join('')}</ol></section>
+  ${g.controls ? `<section class="box"><h2>${esc(S(code, 'g.controls', 'Управление'))}</h2><ul class="ctl"><li><b>${esc(S(code, 'g.pc', '🖥 Компьютер.'))}</b> ${esc(g.controls[0])}</li><li><b>${esc(S(code, 'g.phone', '📱 Телефон.'))}</b> ${esc(g.controls[1])}</li></ul></section>` : ''}
+  <section class="box"><h2>${esc(g.tipsTitle || S(code, 'g.tips', 'Советы'))}</h2><ul>${tipsOf(g).map(t => `<li>${esc(t)}</li>`).join('')}</ul></section>
+  ${g.score?.length ? `<section class="box"><h2>${esc(S(code, 'g.scoreH', 'Очки, победа и рекорды'))}</h2><ul>${g.score.map(t => `<li>${esc(t)}</li>`).join('')}</ul></section>` : ''}
   <div data-ad="seo_game" hidden></div>
-  <section class="box faq"><h2>Частые вопросы</h2>
+  <section class="box faq"><h2>${esc(S(code, 'g.faq', 'Частые вопросы'))}</h2>
     ${faqOf(g).map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('')}
   </section>
-  <div class="cta center"><a class="btn btn-acc big" href="${play}">▶ Играть в «${esc(g.name)}»</a></div>
+  <div class="cta center"><a class="btn btn-acc big" href="${esc(play)}">${esc(S(code, 'g.playIn', '▶ Играть в «{name}»').replace('{name}', () => g.name))}</a></div>
 
-  <section class="more"><h2>Другие игры</h2><div class="ggrid">${others.map(card).join('')}</div>
-    <p class="all"><a href="/games">Все ${GAME_PAGES.length} игр →</a></p></section>
-  ${joinBlock()}
-  ${tmNote('игра', ...gameTexts(g))}
+  <section class="more"><h2>${esc(S(code, 'g.others', 'Другие игры'))}</h2><div class="ggrid">${others.map(x => card(x, code)).join('')}</div>
+    <p class="all"><a href="${esc(gUrl(code))}">${esc(S(code, 'g.allN', 'Все {n} игр →').replace('{n}', () => String(pagesIn(code).length)))}</a></p></section>
+  ${joinBlock(code)}
+  ${ru ? tmNote('игра', ...gameTexts(g)) : tmNoteEn(code, 'game', ...gameTexts(g))}
 </main>`;
   // canonical — всегда чистый /games/<id>, чтобы вызовы не плодили дубли в поиске
   const verb = g.id === 'words' ? 'угадал слово' : 'набрал';
-  const title = ch ? `${ch.nick} ${verb} ${scoreLabel(g.id, ch.score)} в «${g.name}» — побьёшь?` : `${g.title} | dan4ik37`;
-  const description = ch ? `Сыграй в «${g.name}» бесплатно и без регистрации и побей результат. ${g.description}` : g.description;
-  return page({ title, description, url, image: cardImage(g.id), ld, body, css: GAME_CSS, script: SHARE_JS, noindex: !!ch, share: !!ch && !ch.fromUrl });
+  const title = ch ? (ru ? `${ch.nick} ${verb} ${score} в «${g.name}» — побьёшь?` : S(code, 'g.chTitle', '').replace('{nick}', () => ch.nick).replace('{score}', () => score).replace('{name}', () => g.name))
+    : `${g.title} | dan4ik37`;
+  const description = ch ? (ru ? `Сыграй в «${g.name}» бесплатно и без регистрации и побей результат. ${g.description}` : S(code, 'g.chDesc', '').replace('{name}', () => g.name) + ' ' + g.description) : g.description;
+  return page({ title, description, url, image: cardImage(g.id), ld, body, css: GAME_CSS, script: shareJs(code), noindex: !!ch, share: !!ch && !ch.fromUrl, lang: code, alt: ch ? null : alt });
 }
 
-function joinBlock() {
+function joinBlock(code = DEFAULT_LANG) {
+  const home = code === DEFAULT_LANG ? '/' : prefix(code) + '/';
   return `<aside class="join">
     <div>
-      <b>Играешь с аккаунтом — получаешь больше</b>
-      <span>Опыт за победы, задание дня на +50 XP, таблица рекордов и ачивки. А ещё — видео, стримы и живой чат dan4ik37.</span>
+      <b>${esc(S(code, 'g.joinH', 'Играешь с аккаунтом — получаешь больше'))}</b>
+      <span>${esc(S(code, 'g.joinT', 'Опыт за победы, задание дня на +50 XP, таблица рекордов и ачивки. А ещё — видео, стримы и живой чат dan4ik37.'))}</span>
     </div>
-    <a class="btn btn-acc" href="/">На сайт →</a>
+    <a class="btn btn-acc" href="${esc(home)}">${esc(S(code, 'g.toSite', 'На сайт →'))}</a>
   </aside>`;
 }
 
-const SHARE_JS = `
+// подписи кнопки «Поделиться» — на языке страницы (JSON.stringify: строки из ui.js, без чужого текста)
+const shareJs = code => `
 (function(){
-  var s=document.getElementById('share');if(!s)return;
+  var s=document.getElementById('share');if(!s)return;var L=${JSON.stringify([S(code, 'g.copied', '✓ Ссылка скопирована'), S(code, 'g.share', '🔗 Поделиться'), S(code, 'g.copy', 'Скопируй ссылку:')]).replace(/</g, '\\u003c')};
   s.addEventListener('click',function(){
     var u=location.origin+location.pathname,t=document.title;
     if(navigator.share){navigator.share({title:t,url:u}).catch(function(){});return;}
-    (navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(function(){s.textContent='✓ Ссылка скопирована';setTimeout(function(){s.textContent='🔗 Поделиться'},1800)},function(){prompt('Скопируй ссылку:',u)});
+    (navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(function(){s.textContent=L[0];setTimeout(function(){s.textContent=L[1]},1800)},function(){prompt(L[2],u)});
   });
 })();`;
 

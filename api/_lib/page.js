@@ -2,7 +2,7 @@
 // шапка, подвал, мета-теги, JSON-LD, AdSense и стили. Своё у страницы — body, script и css.
 import { esc } from './yt.js';
 import { ERR_HEAD } from './errlog.js';
-import { langOf, t, DEFAULT_LANG, prefix } from './i18n/langs.js';   // языки серверных страниц (статьи /<lang>/articles): шапка, подвал, lang, og:locale   // мониторинг ошибок сайта, этап 1 (docs/OPS.md): ~1 КБ в <head>, ничего не делает, пока нет ошибок
+import { langOf, t, DEFAULT_LANG, prefix, altLinks } from './i18n/langs.js';   // языки серверных страниц (статьи /<lang>/articles): шапка, подвал, lang, og:locale   // мониторинг ошибок сайта, этап 1 (docs/OPS.md): ~1 КБ в <head>, ничего не делает, пока нет ошибок
 
 export const YT_CHANNEL = 'https://www.youtube.com/@Dan4ik37Yt';
 // Возраст (js/core/age.js): несовершеннолетнему ролики 18+ спрятаны с первого кадра (d37-h18), возраст не указан — 18+ под
@@ -82,6 +82,17 @@ export const SITE_LD = [
 // (canonical — чистый адрес), но на странице то же своё содержимое (тест, правила, вопросы) — реклама там можно. Только для своих
 // страниц: чужой текст из ссылки (варианты колеса, отклонённые идеи) — без рекламы, как раньше. Вернуть как было — SHARE_ADS = false.
 export const SHARE_ADS = true;
+// Язык страницы (R-LATE-1215-04, docs/I18N.md): переключатель (localStorage d37_lang) → префикс адреса (/en/…) → язык браузера.
+// Страница с другими языками (alt) получает hreflang и этот скрипт: выбран другой язык и у страницы он есть — сразу туда; ничего
+// не выбрано, страница русская без префикса, а браузер не на языке СНГ — английская версия. Роботов (Googlebot и др.) не уводим.
+// Тот же код — в <head> index.html (scripts/i18n-test.mjs сверяет). Выбор языка в шапке — ссылки data-setlang.
+export const LANG_HEAD = `<script>(function(){try{var A={},l=document.querySelectorAll('link[rel=alternate][hreflang]'),i,s=null;for(i=0;i<l.length;i++)A[l[i].hreflang]=l[i].href;var c=document.documentElement.lang||'ru',w;try{s=localStorage.getItem('d37_lang')}catch(e){}w=s;if(!w){if(c!=='ru'||/bot|crawl|spider|slurp|lighthouse|preview|headless/i.test(navigator.userAgent))return;var b=String(navigator.languages&&navigator.languages[0]||navigator.language||'').slice(0,2).toLowerCase();if(!b||/^(ru|uk|be|kk|ky|uz|tg|hy|az|ka)$/.test(b))return;w='en'}if(w!==c&&A[w])location.replace(A[w]+location.search+location.hash)}catch(e){}})()</script>`;
+const SETLANG_JS = `<script>document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[data-setlang]');if(a)try{localStorage.setItem('d37_lang',a.getAttribute('data-setlang'))}catch(er){}});</script>`;
+// Ссылка-переключатель на другую версию страницы (в шапке): RU / EN
+function langSwitch(cur, alt){
+  const o = Object.keys(alt || {}).filter(c => c !== cur && langOf(c));
+  return o.map(c => `<a class="lang-sw" href="${esc(alt[c])}" hreflang="${esc(langOf(c).hreflang)}" lang="${esc(c)}" data-setlang="${esc(c)}" title="${esc(langOf(c).name)}">${esc(c.toUpperCase())}</a>`).join('');
+}
 // Реклама на списках роликов (/videos, /top, /topics, /topic/<slug>, /history): там только данные YouTube (названия и превью) —
 // для AdSense это «скопированное без своего текста», для YouTube API — III.G.1.d. false — без рекламы; вернуть как было — true.
 export const VIDEO_LIST_ADS = false;
@@ -106,7 +117,7 @@ const RSV_HEAD = `<script>window.__d37Rsv=function(){try{var s=document.currentS
 const SLOT_JS = '<script>window.__d37Rsv&&__d37Rsv()</script>';
 // обычное место (не карточка ленты): <div data-ad="ключ" hidden></div> → и скрипт сразу за ним ($& — само найденное место)
 const withRsv = body => String(body).replace(/<div data-ad="[\w-]+" hidden><\/div>/g, '$&' + SLOT_JS);
-export function page({ title, description = '', url = '', image = '', ld = null, body, noindex = false, script = '', ogType = 'website', css = '', noAds = false, spa = '', share = false, head = '', lang = DEFAULT_LANG }) {
+export function page({ title, description = '', url = '', image = '', ld = null, body, noindex = false, script = '', ogType = 'website', css = '', noAds = false, spa = '', share = false, head = '', lang = DEFAULT_LANG, alt = null }) {
   if (noindex && !(share && SHARE_ADS)) noAds = true;
   const L = langOf(lang) || langOf(DEFAULT_LANG), foreign = L.code !== DEFAULT_LANG;
   if (!L.ads) noAds = true;   // язык без поддержки AdSense (казахский) — без рекламы Google
@@ -135,6 +146,7 @@ ${url ? `<meta property="og:type" content="${esc(ogType)}">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="${esc(image)}">` : ''}
 ${head}
+${alt ? altLinks(SITE_URL, alt) + '\n' + LANG_HEAD : ''}
 ${ld ? `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>` : ''}
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -143,7 +155,7 @@ ${AGE_HEAD}
 ${THEME_HEAD}
 ${REF_HEAD}
 ${ERR_HEAD}
-${rsv ? RSV_HEAD : ''}
+${rsv ? (foreign ? RSV_HEAD.replace('>Реклама<', () => '>' + esc(t(L.code, 'ad.label')) + '<') : RSV_HEAD) : ''}
 ${noAds ? '' : `<script>try{window.__d37Paused=true;(window.adsbygoogle=window.adsbygoogle||[]).pauseAdRequests=1}catch(e){}</script>
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7940480593743401" crossorigin="anonymous"></script>`}
 <script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)};</script>
@@ -152,7 +164,7 @@ ${noAds ? '' : `<script>try{window.__d37Paused=true;(window.adsbygoogle=window.a
 <style>${CSS}${css}</style>
 </head>
 <body>
-${foreign ? foreignHeader(L.code) : `<header class="top">
+${foreign ? foreignHeader(L.code, alt) : `<header class="top">
   <a class="logo" href="/">DAN4IK<span>37</span></a>
   <nav>
     <a href="/">Видео</a>
@@ -160,6 +172,7 @@ ${foreign ? foreignHeader(L.code) : `<header class="top">
     <a href="/chat">Чат</a>
     <a href="/forum">Форум</a>
     <a class="vip" href="/vip">✨ VIP</a>
+    ${langSwitch(L.code, alt)}
     <a class="sub" href="${YT_CHANNEL}?sub_confirmation=1" target="_blank" rel="noopener" title="Подписаться на канал — на YouTube">▶ Подписаться<span class="sub-yt"> на YouTube</span></a>
   </nav>
   <details class="mmenu"><summary aria-label="Меню">☰</summary><div class="mm">
@@ -193,6 +206,7 @@ ${foreign ? foreignFooter(L.code) : `<footer class="foot">
   <div class="foot-age">${AGE_MARK} <a href="/privacy">Конфиденциальность</a></div>
 </footer>`}
 ${script ? `<script>${script}</script>` : ''}
+${alt ? SETLANG_JS : ''}
 <script>document.addEventListener('click',function(e){var d=document.querySelector('details.mmenu[open]');if(d&&!d.contains(e.target))d.open=false});</script>
 <script src="/js/core/age.js"></script>
 <script src="/js/core/ads-core.js"></script>
@@ -208,31 +222,36 @@ ${script ? `<script>${script}</script>` : ''}
 
 // Шапка и подвал страниц на других языках (i18n/<lang>/ui.js; нет строки — английский, потом русский). Разделы сайта пока
 // по-русски — ссылки ведут туда с пометкой языка в ui ('nav.ruNote'); статьи и их список — на языке страницы.
-function foreignHeader(c){
+const has = (c, part) => !!langOf(c)?.pack?.[part];
+// ссылка на раздел: своя версия на языке страницы, если она есть (часть пакета part), иначе русская с hreflang="ru"
+const lk = (c, path, part) => has(c, part) ? `href="${esc(prefix(c) + path)}"` : `href="${esc(path || '/')}" hreflang="ru"`;
+function foreignHeader(c, alt){
   const A = prefix(c) + '/articles';
   return `<header class="top">
-  <a class="logo" href="${A}">DAN4IK<span>37</span></a>
+  <a class="logo" ${lk(c, '/', 'spa')}>DAN4IK<span>37</span></a>
   <nav>
+    <a ${lk(c, '/games', 'games')}>${esc(t(c, 'nav.games'))}</a>
     <a href="${A}">${esc(t(c, 'articles.title'))}</a>
-    <a href="/games" hreflang="ru">${esc(t(c, 'nav.games'))}</a>
-    <a href="/about" hreflang="ru">${esc(t(c, 'nav.about'))}</a>
+    <a ${lk(c, '/studio', 'studio')}>${esc(t(c, 'nav.studio'))}</a>
+    <a ${lk(c, '/about', 'about')}>${esc(t(c, 'nav.about'))}</a>
+    ${langSwitch(c, alt)}
     <a class="sub" href="${YT_CHANNEL}?sub_confirmation=1" target="_blank" rel="noopener">▶ YouTube</a>
   </nav>
   <details class="mmenu"><summary aria-label="${esc(t(c, 'nav.menu'))}">☰</summary><div class="mm">
     <a href="${A}">📰 ${esc(t(c, 'articles.title'))}</a>
-    <a href="/" hreflang="ru">🏠 ${esc(t(c, 'nav.home'))}</a>
-    <a href="/games" hreflang="ru">🎮 ${esc(t(c, 'nav.games'))}</a>
-    <a href="/studio" hreflang="ru">🛠️ ${esc(t(c, 'nav.studio'))}</a>
-    <a href="/chat" hreflang="ru">💬 ${esc(t(c, 'nav.chat'))}</a>
-    <a href="/about" hreflang="ru">ℹ️ ${esc(t(c, 'nav.about'))}</a>
-    <small class="mm-note">${esc(t(c, 'nav.ruNote'))}</small>
+    <a ${lk(c, '/', 'spa')}>🏠 ${esc(t(c, 'nav.home'))}</a>
+    <a ${lk(c, '/games', 'games')}>🎮 ${esc(t(c, 'nav.games'))}</a>
+    <a ${lk(c, '/studio', 'studio')}>🛠️ ${esc(t(c, 'nav.studio'))}</a>
+    <a ${lk(c, '/chat', 'spa')}>💬 ${esc(t(c, 'nav.chat'))}</a>
+    <a ${lk(c, '/about', 'about')}>ℹ️ ${esc(t(c, 'nav.about'))}</a>
+    ${has(c, 'spa') ? '' : `<small class="mm-note">${esc(t(c, 'nav.ruNote'))}</small>`}
   </div></details>
 </header>`;
 }
 function foreignFooter(c){
   const A = prefix(c) + '/articles';
   return `<footer class="foot">
-  <nav class="foot-trust" aria-label="${esc(t(c, 'foot.about'))}"><a href="${A}">${esc(t(c, 'articles.title'))}</a><a href="/about" hreflang="ru">${esc(t(c, 'nav.about'))}</a><a href="/sitemap" hreflang="ru">${esc(t(c, 'foot.sitemap'))}</a><a href="/contacts" hreflang="ru">${esc(t(c, 'foot.contacts'))}</a><a href="/privacy" hreflang="ru">${esc(t(c, 'foot.privacy'))}</a><a href="/privacy#ads" hreflang="ru">${esc(t(c, 'foot.ads'))}</a></nav>
+  <nav class="foot-trust" aria-label="${esc(t(c, 'foot.about'))}"><a href="${A}">${esc(t(c, 'articles.title'))}</a><a ${lk(c, '/games', 'games')}>${esc(t(c, 'nav.games'))}</a><a ${lk(c, '/about', 'about')}>${esc(t(c, 'nav.about'))}</a><a href="/sitemap" hreflang="ru">${esc(t(c, 'foot.sitemap'))}</a><a href="/contacts" hreflang="ru">${esc(t(c, 'foot.contacts'))}</a><a href="/privacy" hreflang="ru">${esc(t(c, 'foot.privacy'))}</a><a href="/privacy#ads" hreflang="ru">${esc(t(c, 'foot.ads'))}</a></nav>
   <a href="${YT_CHANNEL}" target="_blank" rel="noopener">YouTube</a> ·
   <a href="https://www.twitch.tv/dan4ik37" target="_blank" rel="noopener">Twitch</a> ·
   <a href="https://t.me/+LE25p4pQojkyYjli" target="_blank" rel="noopener">Telegram</a> ·
@@ -270,6 +289,8 @@ a{color:inherit}
 .mm{position:absolute;right:0;top:calc(100% + 8px);min-width:230px;display:flex;flex-direction:column;padding:.4rem;border-radius:16px;background:var(--panel);border:1px solid var(--line);box-shadow:0 18px 50px rgba(0,0,0,.65)}
 .mm a{display:flex;align-items:center;min-height:44px;padding:.5rem .9rem;border-radius:10px;font-size:.9rem;font-weight:700;text-decoration:none;color:var(--text)}
 .mm a:hover{background:rgba(var(--fg-rgb),.06)}
+.lang-sw{padding:.3rem .55rem;border-radius:8px;border:1px solid var(--line);font-size:.72rem;font-weight:800;letter-spacing:.04em}
+@media(max-width:600px){.top nav a.lang-sw{display:inline-flex}}
 .mm-note{display:block;padding:.4rem .9rem .5rem;font-size:.72rem;color:var(--muted)}
 .wrap{max-width:1000px;margin:0 auto;padding:1.6rem 1.2rem 3rem}
 .narrow{max-width:640px;text-align:center;padding-top:5rem}
