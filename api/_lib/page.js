@@ -213,6 +213,8 @@ ${alt ? SETLANG_JS : ''}
 <script src="/js/core/ad-places.js"></script>
 <script src="/js/core/ad-direct.js"></script>
 <script src="/js/core/surprise.js" defer></script>
+${foreign && L.pack?.spa ? `<script src="/js/i18n/${esc(L.code)}.js" defer></script>
+<script src="/js/core/i18n.js" defer></script>` : ''}
 <script src="/js/core/live-badge.js" defer></script>
 <script src="/js/features/secrets.js" defer></script>
 <script>${noAds ? 'window.D37AdPlaces&&D37AdPlaces.ctx("gambling",true);' : ''}(function(f){window.D37AdDirect?D37AdDirect.ready(f):f()})(function(){window.D37Ads&&D37Ads.fillAll()});setTimeout(function(){window.D37Ads&&D37Ads.floor()},15000);</script>
