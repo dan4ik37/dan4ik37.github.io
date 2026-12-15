@@ -4,6 +4,8 @@
 // игры «в каталоге» (прошли модерацию); у остальных noindex и без рекламы. Пока ugc.sql не выполнен — студия без списка игр.
 import { SITE, esc } from '../yt.js';
 import { page, INDEX_DIET } from '../page.js';
+import { langOf, pageLang, prefix, DEFAULT_LANG } from '../i18n/langs.js';   // /en/studio — тексты i18n/<lang>/studio.js (нет — русские)
+import { altsOf } from '../i18n/pages.js';
 import { sbSelect, sbRpc, storeConfigured } from '../store.js';
 import { ageBadge, UGC_AGE, publicKids as kidsOf, publicNick, KID_NICK } from '../age.js';
 // ники детей до 13 — «Игрок» (страницы индексирует поиск; age.sql: age_public_kids — только «прятать или нет»)
@@ -31,13 +33,15 @@ async function safeSelect(table, q){
   try { return await sbSelect(table, q); } catch (e) { return null; }
 }
 const card = g => `<a class="ug-card" href="/g/${esc(g.id)}"><span class="ug-ic">${esc(g.icon || '🎮')}</span><b>${esc(g.title)}</b>
-  <small>👤 ${esc(g.profiles?.nick || 'игрок')} · 👁 ${num(g.plays)}</small></a>`;
+  <small>👤 ${esc(g.profiles?.nick || '—')} · 👁 ${num(g.plays)}</small></a>`;
 
 export default async function handler(req, res) {
   const id = String(req.query.id || '');
   res.setHeader('Cache-Control', 'public, s-maxage=300, stale-while-revalidate=3600');
   if (id) return gamePage(req, res, id);
-  return studioPage(req, res);
+  const code = pageLang(req.query.lang, 'studio');
+  if (!code) return notFound(res);
+  return studioPage(req, res, code);
 }
 
 async function gamePage(req, res, id){
@@ -89,12 +93,14 @@ async function gamePage(req, res, id){
   res.send(page({ title, description, url, image: `${SITE}/img/share/studio.png`, ld, body, css: CSS, noindex: !pub || INDEX_DIET, noAds: !pub, ogType: 'website' }));   // индекс-диета 14.11: игра из шаблона + пара строк описания — не в поиск (page.js INDEX_DIET)
 }
 
-async function studioPage(req, res){
+async function studioPage(req, res, code = DEFAULT_LANG){
+  const X = code === DEFAULT_LANG ? null : langOf(code).pack.studio, x = (k, ru) => X?.[k] ?? ru;   // строка на языке страницы или русская
+  const P = prefix(code);
   const top = (await safeSelect('ugc_games', 'status=eq.public&select=id,title,icon,plays,author,profiles(nick,role)&order=plays.desc&limit=12')) || [];
   const fresh = (await safeSelect('ugc_games', 'status=eq.public&select=id,title,icon,plays,author,profiles(nick,role)&order=created_at.desc&limit=6')) || [];
   await maskAuthors([...top, ...fresh]);
-  const url = `${SITE}/studio`;
-  const faq = [
+  const url = `${SITE}${P}/studio`;
+  const faq = X?.faq || [
     ['Нужно ли уметь программировать?', 'Нет. Выбери шаблон — раннер, ловилку, летуна, тапалку, викторину или космобой — и поменяй героя, предметы, цвета, скорость и надписи. Игра собирается сама, а изменения видны сразу.'],
     ['Это бесплатно?', 'Да, полностью. Нужен только аккаунт на сайте, чтобы сохранить игру и дать ссылку друзьям. Без входа игра хранится в браузере.'],
     ['Как сделать игру с помощью ИИ?', 'В режиме «Свой код + ИИ» опиши идею игры и нажми «Скопировать задание для ИИ». Вставь его в DeepSeek, GigaChat, Алису или ChatGPT, скопируй ответ с кодом и вставь в студию — игра запустится. Если будет ошибка, студия подскажет, что переслать ИИ.'],
@@ -103,29 +109,27 @@ async function studioPage(req, res){
     ['Что получает автор?', 'Монеты сайта 🪙: каждые 10 запусков твоей игры другими игроками приносят монету (до 100 в день). Монеты тратятся на героев, одежду и аксессуары персонажа.'],
   ];
   const ld = { '@context': 'https://schema.org', '@graph': [
-    { '@type': 'WebApplication', name: 'Студия игр — конструктор игр онлайн', url, applicationCategory: 'GameApplication', operatingSystem: 'Any', inLanguage: 'ru', offers: { '@type': 'Offer', price: '0', priceCurrency: 'RUB' } },
+    { '@type': 'WebApplication', name: x('ldName', 'Студия игр — конструктор игр онлайн'), url, applicationCategory: 'GameApplication', operatingSystem: 'Any', inLanguage: langOf(code).hreflang, offers: { '@type': 'Offer', price: '0', priceCurrency: 'RUB' } },
     { '@type': 'FAQPage', mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) },
   ] };
   const body = `
 <main class="wrap">
-  <nav class="crumbs"><a href="/">Главная</a> › <a href="/games">Игры</a> › <span>Студия игр</span></nav>
-  <h1>Конструктор игр онлайн: сделай свою игру бесплатно</h1>
-  <p class="lead">Студия игр на сайте Денчика: выбери шаблон, поставь своего героя, предметы и цвета — и игра готова. Без кода и без скачивания, прямо в браузере, на телефоне и компьютере. А можно и своим кодом: опиши идею — ИИ напишет игру, студия её запустит.</p>
-  <a class="btn btn-acc ug-play" href="/play/studio">🛠️ Открыть студию</a>
-  <section class="box"><h2>Как это работает</h2><ol class="ug-steps">
-    <li><b>Выбери шаблон</b> — или режим «Свой код + ИИ».</li>
-    <li><b>Настрой игру</b>: герой, враги, бонусы, цвета, скорость, жизни, свои вопросы в викторине.</li>
-    <li><b>Позови друзей</b> по ссылке и соревнуйтесь в рекордах. Лучшие игры попадают в каталог.</li>
+  <nav class="crumbs"><a href="${esc(P + '/')}">${esc(x('home', 'Главная'))}</a> › <a href="${esc(P + '/games')}">${esc(x('games', 'Игры'))}</a> › <span>${esc(x('crumb', 'Студия игр'))}</span></nav>
+  <h1>${esc(x('h1', 'Конструктор игр онлайн: сделай свою игру бесплатно'))}</h1>
+  <p class="lead">${esc(x('lead', 'Студия игр на сайте Денчика: выбери шаблон, поставь своего героя, предметы и цвета — и игра готова. Без кода и без скачивания, прямо в браузере, на телефоне и компьютере. А можно и своим кодом: опиши идею — ИИ напишет игру, студия её запустит.'))}</p>
+  <a class="btn btn-acc ug-play" href="${esc(P + '/play/studio')}">${esc(x('open', '🛠️ Открыть студию'))}</a>
+  <section class="box"><h2>${esc(x('howH', 'Как это работает'))}</h2><ol class="ug-steps">
+    ${x('steps', [['Выбери шаблон', ' — или режим «Свой код + ИИ».'], ['Настрой игру', ': герой, враги, бонусы, цвета, скорость, жизни, свои вопросы в викторине.'], ['Позови друзей', ' по ссылке и соревнуйтесь в рекордах. Лучшие игры попадают в каталог.']]).map(([b, t]) => `<li><b>${esc(b)}</b>${esc(t)}</li>`).join('\n    ')}
   </ol></section>
-  <section class="box"><h2>Шаблоны игр</h2><div class="ug-tpls">${TEMPLATES.map(([i, n, d]) => `<a class="ug-tpl" href="/play/studio"><span>${i}</span><b>${n}</b><small>${d}</small></a>`).join('')}</div></section>
-  ${top.length ? `<section class="box"><h2>Популярные игры игроков</h2><div class="ug-grid">${top.map(card).join('')}</div></section>` : ''}
-  ${fresh.length ? `<section class="box"><h2>Новые игры</h2><div class="ug-grid">${fresh.map(card).join('')}</div></section>` : ''}
+  <section class="box"><h2>${esc(x('tplH', 'Шаблоны игр'))}</h2><div class="ug-tpls">${x('templates', TEMPLATES).map(([i, n, d]) => `<a class="ug-tpl" href="${esc(P + '/play/studio')}"><span>${i}</span><b>${esc(n)}</b><small>${esc(d)}</small></a>`).join('')}</div></section>
+  ${top.length ? `<section class="box"><h2>${esc(x('topH', 'Популярные игры игроков'))}</h2><div class="ug-grid">${top.map(card).join('')}</div></section>` : ''}
+  ${fresh.length ? `<section class="box"><h2>${esc(x('newH', 'Новые игры'))}</h2><div class="ug-grid">${fresh.map(card).join('')}</div></section>` : ''}
   <div data-ad="seo_game" hidden></div>
-  <section class="box faq"><h2>Частые вопросы</h2>${faq.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('')}</section>
-  <aside class="join"><div><b>Играть в готовые игры</b><span>Орда, Арена, шахматы, Дурак, «5 букв» и ещё 30 игр сайта — с ботами и с друзьями онлайн.</span></div><a class="btn btn-acc" href="/games">🎮 Все игры</a></aside>
+  <section class="box faq"><h2>${esc(x('faqH', 'Частые вопросы'))}</h2>${faq.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('')}</section>
+  <aside class="join"><div><b>${esc(x('joinH', 'Играть в готовые игры'))}</b><span>${esc(x('joinT', 'Орда, Арена, шахматы, Дурак, «5 букв» и ещё 30 игр сайта — с ботами и с друзьями онлайн.'))}</span></div><a class="btn btn-acc" href="${esc(P + '/games')}">${esc(x('allGames', '🎮 Все игры'))}</a></aside>
 </main>`;
   res.status(200).setHeader('Content-Type', 'text/html; charset=utf-8');
-  res.send(page({ title: 'Конструктор игр онлайн — сделай свою игру бесплатно | Студия игр', description: 'Сделай свою игру онлайн без кода: раннер, ловилка, летун, викторина, космобой. Свой герой, цвета и правила — и ссылка для друзей. Или своим кодом с помощью ИИ. Бесплатно.', url, image: `${SITE}/img/share/studio.png`, ld, body, css: CSS }));
+  res.send(page({ title: x('title', 'Конструктор игр онлайн — сделай свою игру бесплатно | Студия игр'), description: x('desc', 'Сделай свою игру онлайн без кода: раннер, ловилка, летун, викторина, космобой. Свой герой, цвета и правила — и ссылка для друзей. Или своим кодом с помощью ИИ. Бесплатно.'), url, image: `${SITE}/img/share/studio.png`, ld, body, css: CSS, lang: code, alt: altsOf('/studio', 'studio') }));
 }
 
 function notFound(res){

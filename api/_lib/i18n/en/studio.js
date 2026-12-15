@@ -1,0 +1,42 @@
+// English texts of /en/studio (api/_lib/routes/ugc.js studioPage). A key left out falls back to the Russian text in ugc.js.
+// Game titles and nicknames of players are their own content and stay as written.
+export default {
+  home: 'Home',
+  games: 'Games',
+  crumb: 'Game Studio',
+  ldName: 'Game Studio — online game maker',
+  title: 'Online game maker — make your own game for free | Game Studio',
+  desc: 'Make your own game online without code: runner, catcher, flyer, quiz, space shooter. Your hero, colors and rules — and a link for friends. Or write it with AI. Free.',
+  h1: 'Online game maker: make your own game for free',
+  lead: 'The Game Studio on Denchik’s site: pick a template, set your own hero, items and colors — and the game is ready. No code and nothing to download, right in the browser on a phone or a computer. You can also go the code route: describe your idea, AI writes the game and the Studio runs it.',
+  open: '🛠️ Open the Studio',
+  howH: 'How it works',
+  steps: [
+    ['Pick a template', ' — or the “Own code + AI” mode.'],
+    ['Tune the game', ': hero, enemies, power-ups, colors, speed, lives, your own quiz questions.'],
+    ['Invite friends', ' with a link and compete for the high score. The best games make it into the catalog.'],
+  ],
+  tplH: 'Game templates',
+  templates: [
+    ['🏃', 'Runner', 'run, jump over obstacles and collect coins — like the browser dinosaur'],
+    ['🧺', 'Catcher', 'catch falling items and dodge the bombs'],
+    ['🐤', 'Flyer', 'fly between the pillars, like in Flappy Bird'],
+    ['🐹', 'Whack', 'tap whoever pops out of the holes — a game against the clock'],
+    ['❓', 'Quiz', 'your own questions and answers: about games, friends, the stream'],
+    ['🚀', 'Space shooter', 'the ship fires on its own — steer it away from enemies'],
+  ],
+  topH: 'Popular player games',
+  newH: 'New games',
+  faqH: 'FAQ',
+  faq: [
+    ['Do I need to know how to code?', 'No. Pick a template — runner, catcher, flyer, whack, quiz or space shooter — and change the hero, items, colors, speed and captions. The game builds itself, and you see every change right away.'],
+    ['Is it free?', 'Yes, completely. You only need an account on the site to save the game and share a link with friends. Without signing in, the game is kept in your browser.'],
+    ['How do I make a game with AI?', 'In the “Own code + AI” mode, describe your game idea and press “Copy the task for AI”. Paste it into DeepSeek, GigaChat, Alice or ChatGPT, copy the code from the answer and paste it into the Studio — the game starts. If there is an error, the Studio tells you what to send back to the AI.'],
+    ['How do I invite friends to play?', 'Press “🔗 Link for friends” and the link is copied. It opens the game right away, and the high scores and “Challenge a friend” let you compete.'],
+    ['How does a game get into the catalog?', 'Press “🌍 To the catalog”. A moderator checks the game (no insults, adult content or gambling), and then every player on the site can see it.'],
+    ['What does the author get?', 'Site coins 🪙: every 10 plays of your game by other players earn you a coin (up to 100 a day). Coins are spent on heroes, clothes and accessories for your character.'],
+  ],
+  joinH: 'Play ready-made games',
+  joinT: 'Horde, Arena, Chess, Durak, “5 Letters” and 30+ more games on the site — against bots or with friends online.',
+  allGames: '🎮 All games',
+};

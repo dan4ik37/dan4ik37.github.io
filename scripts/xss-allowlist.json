@@ -8598,6 +8598,26 @@
    "xs": [
     "esc(alt[c])"
    ]
+  },
+  {
+   "f": "api/_lib/routes/about.js",
+   "fn": "li",
+   "k": "markup:url",
+   "c": "const",
+   "n": "href из списка siteList в i18n/<lang>/about.js (адреса разработчика, {P} — префикс языка), экранирован esc()",
+   "xs": [
+    "esc(href)"
+   ]
+  },
+  {
+   "f": "api/_lib/routes/ugc.js",
+   "fn": "studioPage",
+   "k": "markup:text",
+   "c": "const",
+   "n": "i — значок шаблона из TEMPLATES / i18n/<lang>/studio.js templates (константа)",
+   "xs": [
+    "i"
+   ]
   }
  ]
 }
