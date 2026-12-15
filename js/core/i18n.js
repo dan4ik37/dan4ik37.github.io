@@ -40,11 +40,13 @@
     // string through the dictionary (exact → pattern → the Russian text itself)
     tr: function (s) {
       if (!exact || s == null) return s;
-      var t = String(s), k = t.trim();
+      var t = String(s), k = t.replace(/\s+/g, ' ').trim();   // the key: spaces collapsed (markup line breaks), ends trimmed
       if (!k || !/[Ѐ-ӿ]/.test(k)) return t;
       var v = exact[k];
       if (v == null) for (var i = 0; i < pats.length && v == null; i++) { var m = pats[i][0].exec(k); if (m) v = fillPat(pats[i][1], m); }
-      return v == null ? t : t.replace(k, function () { return v; });
+      if (v == null) return t;
+      var lead = /^\s*/.exec(t)[0], tail = /\s*$/.exec(t)[0];   // keep the spaces around the text (they separate it from links, icons)
+      return (lead ? ' ' : '') + v + (tail && tail.length < t.length ? ' ' : '');
     },
     set: function (c) {   // the switch: remember and reload on the matching address
       try { localStorage.setItem('d37_lang', c); } catch (e) {}
