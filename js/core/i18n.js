@@ -69,7 +69,7 @@
       return [new RegExp(re), p[1]];
     });
     skipSel = ['script', 'style', 'textarea', 'code', 'pre', '[contenteditable]', '[translate="no"]', '[data-no-i18n]'].concat(dict.skip || []).join(',');
-    if (D.body) start(); else D.addEventListener('DOMContentLoaded', start);
+    start();
   }
   var ATTRS = ['placeholder', 'title', 'aria-label', 'alt', 'data-tip'];
   function skip(el) { try { return !!(el && el.closest && el.closest(skipSel)); } catch (e) { return false; } }
@@ -97,11 +97,15 @@
     pend = false; var q = queue; queue = [];
     for (var i = 0; i < q.length; i++) { var n = q[i]; if (n.isConnected) walk(n); }
   }
+  function notes() {   // shown only on other languages (e.g. «legal pages are in Russian» under the footer links): data-i18n-note
+    var n = D.querySelectorAll('[data-i18n-note]'); for (var k = 0; k < n.length; k++) n[k].hidden = false;
+  }
+  // The dictionary may arrive while the page is still being parsed: translate what exists, then every node the parser or the
+  // scripts add (the observer watches <html>, so it sees the parser too), and only then show the text layer again.
   function start() {
-    // notes shown only on other languages (e.g. «legal pages are in Russian» under the footer links): data-i18n-note
-    var notes = D.querySelectorAll('[data-i18n-note]'); for (var k = 0; k < notes.length; k++) notes[k].hidden = false;
     walk(D.body);
-    var t = D.querySelector('title'); if (t) D.title = I.tr(D.title);
+    if (D.title) D.title = I.tr(D.title);
+    notes(); if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', notes);
     new MutationObserver(function (list) {
       for (var i = 0; i < list.length; i++) {
         var r = list[i];
@@ -110,9 +114,24 @@
         else if (r.type === 'attributes') queue.push(r.target);
       }
       if (queue.length && !pend) { pend = true; (W.queueMicrotask || setTimeout)(flush); }
-    }).observe(D.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ATTRS });
+    }).observe(D.documentElement, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ATTRS });
+    show();
   }
-  W.__d37I18nInit = init;
+  // Device budget (DEVICES.md): the dictionary (~200 KB, ~45 KB brotli) never blocks parsing or the first paint. It loads async;
+  // until it is applied only the TEXT layer is transparent (layout, colours, pictures paint at once), so no Russian flashes.
+  // Never longer than WAIT_MS: then the text shows as it is (Russian) and is translated the moment the dictionary arrives.
+  var WAIT_MS = 2500, timer = 0;
+  function show() { clearTimeout(timer); D.documentElement.classList.remove('d37-i18n-wait'); }
+  W.__d37I18nInit = function (d) { if (!exact) init(d); };
   if (W.D37_I18N && W.D37_I18N[code]) init(W.D37_I18N[code]);
-  else D.write('<script src="/js/i18n/' + code + '.js?v=' + (W.D37_I18N_VER || '1') + '"><\/script>');
+  else {
+    D.documentElement.classList.add('d37-i18n-wait');
+    var st = D.createElement('style');
+    st.textContent = 'html.d37-i18n-wait body *{color:transparent!important;text-shadow:none!important;-webkit-text-fill-color:transparent!important}html.d37-i18n-wait ::placeholder{color:transparent!important}';
+    (D.head || D.documentElement).appendChild(st);
+    timer = setTimeout(show, WAIT_MS);
+    var sc = D.createElement('script');
+    sc.src = '/js/i18n/' + code + '.js?v=' + (W.D37_I18N_VER || '1'); sc.async = true; sc.onerror = show;
+    (D.head || D.documentElement).appendChild(sc);
+  }
 })();
