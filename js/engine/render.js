@@ -121,7 +121,8 @@
     const K = window.World3D.kit(T, { q });   // человечки — по качеству
     // постобработка (post.js): сцена — в буфер HDR, сглаживает она (MSAA буфера или FXAA) — холсту своё не нужно
     const wantPost = q !== 'low' && o.post !== false && typeof E.post === 'function';
-    const r = new T.WebGLRenderer({ antialias: q !== 'low' && !wantPost, powerPreference: 'high-performance' });
+    // studio-eng S1: o.alpha — прозрачный холст (Студия рисует мир нашим движком под ним, а здесь — только стрелки и рамку)
+    const r = new T.WebGLRenderer({ antialias: q !== 'low' && !wantPost, powerPreference: 'high-performance', alpha: !!o.alpha });
     let PR0 = Math.min(window.devicePixelRatio || 1, q === 'low' ? 1 : q === 'mid' ? 1.5 : 2);   // плотность пикселей качества (R.applyGfx: prCap)
     r.setPixelRatio(PR0);
     r.outputEncoding = T.sRGBEncoding;

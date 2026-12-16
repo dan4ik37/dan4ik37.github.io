@@ -131,7 +131,7 @@ diffuseColor.rgb *= tc;`);
         }
         H[i] = Math.max(-30, Math.min(80, H[i]));
       }
-      TR.dirty = true;
+      TR.dirty = true; TR.rev = (TR.rev || 0) + 1;   // номер правки (Студия на нашем движке шлёт ландшафт по нему)
       refresh(x0, x1, z0, z1);
     };
     TR.setWater = (on, level) => { TR.water = { on: !!on, level: Number.isFinite(+level) ? +level : TR.water.level }; wmesh.visible = TR.enabled && TR.water.on; wmesh.position.y = TR.water.level; TR.dirty = true; };
@@ -147,7 +147,7 @@ diffuseColor.rgb *= tc;`);
       if (!ring) {
         const rg = new T.BufferGeometry(); rg.setAttribute('position', new T.BufferAttribute(new Float32Array(65 * 3), 3));
         ring = new T.Line(rg, new T.LineBasicMaterial({ color: '#ffffff', depthTest: false, transparent: true, opacity: .9, toneMapped: false }));
-        ring.renderOrder = 998; R.scene.add(ring);
+        ring.renderOrder = 998; ring.layers.enable(31); R.scene.add(ring);   // слой 31 — «поверх» (Студия на нашем движке)
       }
       const p = ring.geometry.attributes.position;
       for (let i = 0; i <= 64; i++) { const a = i / 64 * Math.PI * 2, px = x + Math.cos(a) * r, pz = z + Math.sin(a) * r; p.setXYZ(i, px, TR.sample(px, pz) + .12, pz); }
@@ -172,6 +172,7 @@ diffuseColor.rgb *= tc;`);
         if (wb && wb.length === n * n * 4) W.set(wb);
         TR.dirty = true;
       }
+      TR.rev = (TR.rev || 0) + 1;
       refresh();
       TR.setEnabled(d.enabled !== false);
       TR.setWater(d.water?.on, d.water?.level);

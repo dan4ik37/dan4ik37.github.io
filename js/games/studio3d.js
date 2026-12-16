@@ -294,7 +294,8 @@ Players.PlayerAdded.Connect(player => {
   function start(){
     const E = window.D37E, ed = ED, q = ed.q, view = q('.s3-view');
     E.lang('js', { examples: EXAMPLES, ai: AI_TASK, placeholder: '// Код скрипта. script.Parent — объект, в котором лежит скрипт.\n// Нажми «📚 Примеры», чтобы вставить готовый.' });
-    const R = ed.R = E.renderer(view);
+    // studio-eng S1: мир рисует наш движок под прозрачным холстом (studio3d-d37.js engineView), здесь — стрелки и рамка
+    const R = ed.R = E.renderer(view, { alpha: !!E.studioD37?.wantView?.() });
     R.r.domElement.classList.add('s3-gl');
     const ph = ed.ph = new E.Phys({ ground: 0 });
     const TR = ed.TR = E.terrain(R, ph, { size: 192, n: 129 });
@@ -315,7 +316,7 @@ Players.PlayerAdded.Connect(player => {
     ed.ground.rotation.x = -PI / 2; ed.ground.receiveShadow = true; ed.ground.position.y = -.01;
     R.worldUV(ed.ground, 3 * E.UNIT); R.scene.add(ed.ground);
     const G = ed.G = E.gizmo(R);
-    ed.boxHelper = new R.T.Box3Helper(new R.T.Box3(), new R.T.Color('#38bdf8')); ed.boxHelper.visible = false; ed.boxHelper.renderOrder = 997; ed.boxHelper.material.depthTest = false; ed.boxHelper.material.toneMapped = false; R.scene.add(ed.boxHelper);
+    ed.boxHelper = new R.T.Box3Helper(new R.T.Box3(), new R.T.Color('#38bdf8')); ed.boxHelper.visible = false; ed.boxHelper.renderOrder = 997; ed.boxHelper.material.depthTest = false; ed.boxHelper.material.toneMapped = false; ed.boxHelper.layers.enable(31); R.scene.add(ed.boxHelper);
     ed.ray = new R.T.Raycaster();
     E.models.remote = fetchRemoteModel;
     // мир: выложенный (режим игрока), комната «Тест вдвоём» (мир придёт от хозяина), последний свой или новый «площадка»
@@ -742,6 +743,8 @@ Players.PlayerAdded.Connect(player => {
     cam.position.set(c.x, c.y, c.z);
     cam.rotation.set(-c.pitch, c.yaw, 0, 'YXZ');
     ed.G.update();
+    // studio-eng S1: картинка — наш движок (studio3d-d37.js): здесь только камера, стрелки и рамка выделения поверх
+    if (ed.overlay) { cam.updateMatrixWorld(); ext('editFrame', dt); ed.overlay(dt); return; }
     ed.FX.update(dt);
     ed.NPC.frame(dt, performance.now() / 1000, cam.position);
     window.D37E.models.animate?.(dt, cam);   // модели со скелетом (ближние — каждый кадр, дальние — реже)

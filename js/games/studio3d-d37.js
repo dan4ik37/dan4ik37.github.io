@@ -21,9 +21,16 @@
   // страница (тот же js/engine/modes.js через studio3d-play.js — как у хозяина комнаты), движок двигает игрока, монетки и
   // зоны (game studio host …). Откат одной строкой: false — такие миры снова играются на старом движке.
   const HOST_SIDE = true;
+  // studio-eng S1 (R-LATE-1215-01, DESIGN.md studio2engine): картинка редактора — наш движок. Его окно лежит ПОД окном
+  // редактора на всю его площадь; холст three.js прозрачный и рисует только стрелки, рамку выделения и кольцо кисти
+  // (слой 31, ed.overlay). Камера уходит движку каждый кадр вместе с углом обзора; правки — только изменённые объекты
+  // (game studio objs), весь мир — когда сменились свет, настройки или ландшафт. Откат одной строкой: false (или ?ev=0).
+  const ENGINE_VIEW = true;
+  const OVERLAY_LAYER = 31;
+  const wantView = () => { if (!on() || !ENGINE_VIEW) return false; try { return new URLSearchParams(location.search).get('ev') !== '0'; } catch (e) { return true; } };
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   let api = null, H = null, hostP = null, wasmP = null, buildP = null;
-  const S = { gate: null, gateSig: '', side: false, play: null, stage: null, ui: null, ready: null, readyRes: null, loadedSig: '', camSig: '', timer: 0, changed: 0, warned: new Set() };
+  const S = { ev: null, dirty: new Map(), envSig: '', objsOk: true, cam7: true, gate: null, gateSig: '', side: false, play: null, stage: null, ui: null, ready: null, readyRes: null, loadedSig: '', camSig: '', timer: 0, changed: 0, warned: new Set() };
 
   // ── что из мира движку пока не по силам — по-русски (ключи — из отчёта движка, needs) ──
   const NEED_RU = { 'mat.glass': 'стекло (прозрачное)', 'mat.ice': 'лёд (прозрачный)', 'part.alpha': 'полупрозрачные детали', 'light.night': 'ночь (на нашем движке пока слишком темно)', 'game.survival': 'режим «Выживание» (зомби пока без своей внешности)', mesh: 'свои 3D-модели',
@@ -98,6 +105,7 @@
     const g = S.gate;
     b.innerHTML = !g ? '⏳<span> Движок…</span>' : r1() ? '⚡<span> Наш движок</span>' : '🧱<span> Старый</span>';
     b.classList.toggle('s3d-r1', r1());
+    missLine();
     b.title = !g ? 'Проверяем, может ли мир играть на нашем движке' : r1() ? 'Этот мир играется на нашем движке D37. Нажми — подробнее' : fitsR1(g) ? 'Можно на нашем движке — выключено флажком. Нажми — подробнее' : 'Этот мир пока играется на старом движке. Нажми — чего не хватает';
   }
   function sheet(){
@@ -131,11 +139,23 @@
     S.stage = s;
     return s;
   }
+  // studio-eng S1: окно движка под окном редактора (тот же прямоугольник), пока идёт правка; в игре — как раньше, на всё
+  const under = () => !!S.ev && !S.play && !api?.playing?.();
   function layout(){
     const s = stage(); if (!s) return;
-    s.hidden = !(S.side || S.play);
+    const u = under();
+    s.hidden = !(S.side || S.play || u);
     s.classList.toggle('s3d-full', !!S.play);
-    api?.ed?.box.classList.toggle('s3d-sbs', S.side && !S.play);
+    s.classList.toggle('s3d-under', u);
+    api?.ed?.box.classList.toggle('s3d-sbs', S.side && !S.play && !S.ev);
+    api?.ed?.box.classList.toggle('s3d-ev', u && S.ev === 'on');
+    S.ui?.querySelector('.s3d-side')?.toggleAttribute('hidden', !!S.ev);
+    place();
+  }
+  function place(){
+    const s = S.stage, v = api?.ed?.q('.s3-view'); if (!s || !v) return;
+    if (!s.classList.contains('s3d-under')) { s.style.left = s.style.top = s.style.width = s.style.height = ''; return; }
+    s.style.left = v.offsetLeft + 'px'; s.style.top = v.offsetTop + 'px'; s.style.width = v.offsetWidth + 'px'; s.style.height = v.offsetHeight + 'px';
   }
   async function engine(){
     if (H) return H;
@@ -160,7 +180,10 @@
   function onMsg(m){
     if (!m) return;
     if (m.t === 'loaded') { S.stage?.querySelector('.s3d-wait') && (S.stage.querySelector('.s3d-wait').hidden = true); S.readyRes?.(); S.readyRes = null; return; }
-    if (m.t === 'mode' && m.data && m.data.kind === 'studio') studioEv(m.data);
+    if (m.t === 'mode' && m.data && m.data.kind === 'studio') {
+      if (m.data.ev === 'loaded' || m.data.ev === 'patched') { S.engHash = String(m.data.hash || ''); S.engN = +m.data.objects || 0; }   // для проверок: мир у движка
+      studioEv(m.data);
+    }
   }
   // мир и камера редактора → движок (раз в 100 мс; мир — только когда изменился)
   async function pushWorld(force){
@@ -168,17 +191,81 @@
     const sig = sigNow();
     if (!force && sig === S.loadedSig) return;
     S.loadedSig = sig;
+    S.dirty.clear(); S.envSig = envSig();
     H.studio.load(worldText());
+  }
+  // ── studio-eng S1: правки — движку каждый кадр, только изменённые объекты ──
+  // свет, настройки мира и ландшафт (меняются редко) — весь файл; объекты — пачкой {set, del}
+  const envSig = () => { const ed = api?.ed; try { return JSON.stringify(ed?.R?.lighting || {}) + JSON.stringify(ed?.SC?.settings || {}) + (ed?.TR?.dirty ? 'T' : '') + (ed?.TR?.enabled ? 'E' : '') + (ed?.TR?.rev ?? '') + JSON.stringify(ed?.TR?.water || {}); } catch (e) { return ''; } };
+  const b64 = s => { const u = new TextEncoder().encode(s); let o = ''; for (let i = 0; i < u.length; i += 0x8000) o += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000)); return btoa(o); };
+  const admin = c => { try { return String(H?.state?.app && !H.state.dead ? H.state.app.admin(c) : 'отказ: нет движка'); } catch (e) { return 'отказ: ' + e; } };
+  function markSet(o){ if (!o?.id) return; S.dirty.set(o.id, 'set'); for (const d of api?.ed?.SC?.descendants?.(o) || []) S.dirty.set(d.id, 'set'); }
+  function pushDelta(){
+    const ed = api?.ed; if (!H || !ed?.SC) return;
+    const env = envSig();
+    if (env !== S.envSig || !S.objsOk || S.dirty.size > 400) {
+      // весь мир (с ландшафтом) — не чаще 10 раз в секунду: кисть ландшафта меняет его каждый кадр
+      const t = performance.now();
+      if ((env !== S.envSig || S.dirty.size) && t - (S.fullT || 0) >= 100) { S.fullT = t; S.loadedSig = ''; pushWorld(true); }
+      return;
+    }
+    if (!S.dirty.size) return;
+    const set = [], del = [];
+    for (const [id, k] of S.dirty) { const o = k === 'set' && ed.SC.get(id); if (o) set.push(o); else del.push(id); }
+    S.dirty.clear();
+    const r = admin('game studio objs ' + b64(JSON.stringify({ set: ed.SC.serialize(set), del })));
+    if (/^отказ/.test(r)) { S.objsOk = false; S.loadedSig = ''; pushWorld(true); }   // старая сборка движка: весь мир, как раньше
+    else S.loadedSig = sigNow();
   }
   function pushCam(){
     const ed = api?.ed; if (!H || !ed?.R?.camera || S.play) return;
     const c = ed.R.camera, T = ed.R.T, p = c.position, dir = new T.Vector3(); c.getWorldDirection(dir);
-    const at = [p.x + dir.x * 20, p.y + dir.y * 20, p.z + dir.z * 20], sig = [p.x, p.y, p.z, ...at].map(v => v.toFixed(2)).join(',');
+    const at = [p.x + dir.x * 20, p.y + dir.y * 20, p.z + dir.z * 20];
+    // studio-eng S1: с углом обзора камеры редактора (7-е число) — стрелки и рамка ложатся ровно на картинку движка
+    const n = v => (Number.isFinite(+v) ? Math.max(-4999, Math.min(4999, +v)) : 0).toFixed(3);
+    const nums = [p.x, p.y, p.z, ...at].map(n).join(' '), sig = nums + ' ' + (S.ev ? c.fov.toFixed(3) : '');
     if (sig === S.camSig) return;
     S.camSig = sig;
+    if (S.ev && S.cam7 && !/^отказ/.test(admin('game studio cam ' + nums + ' ' + c.fov.toFixed(3)))) return;
+    S.cam7 = false;
     H.studio.cam([p.x, p.y, p.z], at);
   }
-  function tickSide(){ if (!H || S.play) return; pushWorld(false); pushCam(); }
+  function tickSide(){ if (!H || S.play || S.ev === 'on') return; pushWorld(false); pushCam(); }
+  // studio-eng S1: только стрелки, рамка и кольцо кисти (слой 31) на прозрачном холсте — остальное нарисовал движок
+  function overlay(){
+    const ed = api?.ed, R = ed?.R; if (!R) return;
+    const r = R.r, cam = R.camera, sc = R.scene;
+    const mask = cam.layers.mask, bg = sc.background, au = r.shadowMap.autoUpdate, ac = r.autoClear;
+    const cc = S.cc ||= new R.T.Color(); r.getClearColor(cc); const ca = r.getClearAlpha();
+    cam.layers.set(OVERLAY_LAYER); sc.background = null; r.shadowMap.autoUpdate = false;
+    try { r.info.reset(); r.setRenderTarget(null); r.setClearColor(0x000000, 0); r.clear(true, true, true); r.autoClear = false; r.render(sc, cam); }
+    finally { cam.layers.mask = mask; sc.background = bg; r.shadowMap.autoUpdate = au; r.autoClear = ac; r.setClearColor(cc, ca); }
+  }
+  // включить картинку движка: движок, мир, камера — потом холст three.js становится прозрачным (до того рисует сам)
+  async function startView(){
+    if (S.ev || !api?.ed?.R?.r?.getContextAttributes?.()?.alpha) return;
+    S.ev = 'wait'; layout();
+    try {
+      await engine(); await S.ready;
+      if (!S.ev || !api) return;
+      S.loadedSig = ''; S.camSig = ''; S.objsOk = true; S.cam7 = true;
+      await pushWorld(true); pushCam();
+      // два кадра движка — мир уже нарисован, тогда прячем картинку three.js
+      await new Promise(res => requestAnimationFrame(() => requestAnimationFrame(res)));
+      if (!S.ev || !api?.ed) return;
+      S.ev = 'on'; api.ed.overlay = overlay; layout(); missLine();
+    } catch (e) { S.ev = null; if (api?.ed) api.ed.overlay = null; layout(); }
+  }
+  // чего движок пока не рисует в этом мире — одна строка внизу окна (серые коробки на месте таких объектов)
+  function missLine(){
+    const v = api?.ed?.q('.s3-view'); if (!v) return;
+    let el = v.querySelector('.s3d-miss1');
+    const g = S.gate, hosted = HOST_SIDE && Array.isArray(g?.hosted) ? g.hosted : [];
+    const miss = S.ev === 'on' && g && Array.isArray(g.missing) ? g.missing.filter(n => !hosted.includes(n)) : [];
+    if (!miss.length) { el?.remove(); return; }
+    if (!el) { el = document.createElement('div'); el.className = 's3d-miss1'; v.appendChild(el); }
+    el.textContent = '⚡ Наш движок пока не умеет: ' + miss.slice(0, 4).map(needRu).join(', ') + (miss.length > 4 ? ' и ещё ' + (miss.length - 4) : '');
+  }
   async function side(want){
     S.side = !!want;
     api?.ed?.q('.s3d-side')?.classList.toggle('on', S.side);
@@ -446,6 +533,7 @@
     S.loadedSig = ''; S.camSig = '';
     layout();
     if (S.side) tickSide();
+    if (S.ev === 'on' && H) { pushWorld(true); pushCam(); }
   }
   // Esc в игре на нашем движке — назад в редактор (как на старом), раньше, чем клавишу возьмёт игра
   const onKey = e => {
@@ -462,7 +550,8 @@
     st.textContent = `.s3d-stage{position:relative;min-width:0;min-height:0;z-index:3;background:#0b1220;border-left:2px solid #f59e0b;overflow:hidden}
 .s3d-stage[hidden]{display:none}.s3d-sbs .s3-main{grid-template-columns:220px minmax(0,1fr) minmax(0,1fr) 290px}
 .s3d-playing .s3-view{display:none}.s3d-playing .s3-main{grid-template-rows:minmax(0,1fr)}
-.s3d-stage.s3d-full{border-left:0}.s3d-host{position:absolute;inset:0}.s3d-full .s3d-tag{top:28px;left:10px}.s3-compact.s3-playing .s3d-hud .s3-stats{bottom:150px}@media (max-width:2400px){.s3-top .s3d-ui button span{display:none}}
+.s3d-stage.s3d-full{border-left:0}.s3d-stage.s3d-under{position:absolute;z-index:0;border:0;pointer-events:none}.s3d-under .s3d-tag{display:none}
+.s3d-ev .s3-view{background:transparent;z-index:1}.s3d-miss1{position:absolute;left:8px;bottom:8px;z-index:5;max-width:calc(100% - 16px);background:rgba(17,24,39,.78);color:#fde68a;font:12px/1.3 system-ui,sans-serif;padding:4px 8px;border-radius:8px;pointer-events:none}.s3d-host{position:absolute;inset:0}.s3d-full .s3d-tag{top:28px;left:10px}.s3-compact.s3-playing .s3d-hud .s3-stats{bottom:150px}@media (max-width:2400px){.s3-top .s3d-ui button span{display:none}}
 .s3d-tag{position:absolute;left:8px;top:8px;z-index:6;background:rgba(245,158,11,.92);color:#111;font:600 12px/1.2 system-ui,sans-serif;padding:4px 8px;border-radius:8px;pointer-events:none}
 .s3d-wait{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;font:600 15px system-ui,sans-serif;background:rgba(11,18,32,.75);z-index:7;text-align:center;padding:16px}
 .s3d-toast{position:absolute;left:50%;top:12%;transform:translateX(-50%);z-index:8;background:rgba(12,10,24,.82);color:#fff;font:800 16px system-ui,sans-serif;padding:8px 16px;border-radius:12px;max-width:min(86%,560px);text-align:center;pointer-events:none}
@@ -489,14 +578,24 @@
       box.querySelector('.s3d-side').addEventListener('click', () => side(!S.side));
       const SC = a.ed?.SC;
       if (SC?.on) for (const ev of ['add', 'remove', 'change']) SC.on(ev, () => { S.changed++; });
+      // studio-eng S1: что изменилось — движку следующим кадром
+      if (SC?.on) { SC.on('add', o => markSet(o)); SC.on('change', d => markSet(d?.obj)); SC.on('remove', o => { if (o?.id) S.dirty.set(o.id, 'del'); }); }
+      if (wantView()) { S.ro = typeof ResizeObserver === 'function' ? new ResizeObserver(() => place()) : null; const v = a.ed?.q('.s3-view'); if (S.ro && v) S.ro.observe(v); window.addEventListener('resize', place); startView(); }
       clearInterval(S.timer);
       S.timer = setInterval(() => { if (!api?.ed?.SC) return; tickSide(); if (!S.play && document.visibilityState === 'visible') gate(false); }, 120);
       window.addEventListener('keydown', onKey, true);
       window.addEventListener('keyup', onKeyUp, true);
       gate(true);
     },
+    // studio-eng S1: каждый кадр правки (до отрисовки стрелок) — камера и изменённые объекты движку
+    editFrame(){ if (S.ev === 'on' && H && !S.play && !api?.playing?.()) { pushDelta(); pushCam(); } },
+    // старая игра (мир не по силам движку) рисует three.js на весь холст — окно движка прячем на это время
+    play(){ if (S.ev) { if (api?.ed) api.ed.overlay = null; layout(); } },
+    stop(){ if (S.ev) { if (api?.ed && S.ev === 'on') api.ed.overlay = overlay; layout(); S.loadedSig = ''; S.camSig = ''; } },
     unmount(){
       clearInterval(S.timer); S.timer = 0;
+      try { S.ro?.disconnect(); } catch (e) {} S.ro = null; window.removeEventListener('resize', place);
+      if (api?.ed) api.ed.overlay = null; S.ev = null; S.dirty.clear();
       window.removeEventListener('keydown', onKey, true);
       window.removeEventListener('keyup', onKeyUp, true);
       S.leaving = true; stopPlay(); S.leaving = false;
@@ -518,5 +617,5 @@
   // для проверок (scripts/studio-d37-e2e.cjs): состояние без внутренностей
   // для проверки в node (scripts/studio-d37-host-test.cjs): игра без движка — api, окно и движок подставные
   const _test = { boot(a, stageEl, h){ api = a; S.stage = stageEl; H = h; const pl = S.play = mkPl('Игрок'); return pl; }, startMode, cmd, studioEv, frame, end(){ try { S.play?.mod?.stop(); } catch (e) {} S.play = null; H = null; api = null; S.stage = null; } };
-  E.studioD37 = { _test, state: () => ({ on: on(), r1: r1(), near: S.play?.near || null, mode: S.play?.mod ? (v => v ? { m: v.m, ph: v.ph, r: v.r, me: (v.ps || []).find(p => p.id === 'me') || null } : null)(E.s3play?._test?.state?.().st?.view) : null, gate: S.gate, side: S.side, playing: !!S.play, engine: !!H, me: S.play?.me || null, hp: S.play ? S.play.health : null, stats: S.play ? { ...S.play.stats } : null, labels: S.play ? { ...S.play.labels } : null }), handle: () => H };
+  E.studioD37 = { _test, wantView, state: () => ({ ev: S.ev, dirty: S.dirty.size, engHash: S.engHash || '', engN: S.engN || 0, objsOk: S.objsOk, cam7: S.cam7, on: on(), r1: r1(), near: S.play?.near || null, mode: S.play?.mod ? (v => v ? { m: v.m, ph: v.ph, r: v.r, me: (v.ps || []).find(p => p.id === 'me') || null } : null)(E.s3play?._test?.state?.().st?.view) : null, gate: S.gate, side: S.side, playing: !!S.play, engine: !!H, me: S.play?.me || null, hp: S.play ? S.play.health : null, stats: S.play ? { ...S.play.stats } : null, labels: S.play ? { ...S.play.labels } : null }), handle: () => H };
 })();

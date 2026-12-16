@@ -580,7 +580,9 @@ async function run(port){
   } finally { await B.close(); }
 }
 
-(async () => {
+// studio-eng: the helpers for the other studio e2e (scripts/studio-ev-e2e.cjs) — required, this file runs nothing
+if (require.main !== module) module.exports = { chrome, open, fresh, startServe, waitPort, realErrors, ok, sleep, ST, HOOK, OUT, VIEW, GL, VIEWN, A, counts: () => ({ pass, fail }) };
+else (async () => {
   const port = 8700 + Math.floor(Math.random() * 200);
   const srv = startServe(port);
   try {
