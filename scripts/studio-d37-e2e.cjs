@@ -471,7 +471,8 @@ async function run(port){
       const b = await B.ev(`JSON.stringify(JSON.parse(localStorage.getItem('d37_s3_oldw1')).objects)`);
       ok(a === b, 'старый мир: после игры на движке и сохранения — те же объекты', { a: a.slice(0, 200), b: b.slice(0, 200) });
     } catch (e) { await abort('old', e); }
-    if (want('pairs')) try {
+    // studio-eng S1: «🪟 Рядом» есть только без картинки движка в редакторе (D37_E2E_QS=ev=0)
+    if (want('pairs') && /(^|&)ev=0/.test(process.env.D37_E2E_QS || '')) try {
       // R2: «старый | наш» — один кадр «🪟 Рядом» (слева старый движок, справа наш, та же камера) для урока, двух шаблонов
       // и двух заготовок режимов (заготовки играют на старом движке — «Рядом» всё равно рисует их мир нашим)
       const blanks = await B.ev(`Object.keys(window.D37E?.studioTemplates || {}).slice(0, 2)`);
@@ -505,7 +506,10 @@ async function run(port){
         await open(B, hash, 'старт ' + name);
         await B.ev(`document.querySelector('.s3x-tut [data-l="close"]')?.click(); 1`);
         await B.ev(`(async () => { for (let k = 0; k < 20; k++) { document.querySelector('.s3x-sheet [data-x="close"]')?.click(); await new Promise(r => setTimeout(r, 100)); } return 1; })()`);
-        for (const eng of ['r1', 'r0']) {
+        // studio-eng S8: флажка «играть на старом» больше нет (OLD_OPT) — только наш движок; окно ярлыка без флажка
+        const sheetOpt = await B.ev(`(async () => { document.querySelector('.s3d-eng').click(); await new Promise(r => setTimeout(r, 600)); const has = !!document.querySelector('.s3d-sheet .s3d-opt'); document.querySelector('.s3d-sheet .s3d-x')?.click(); return has; })()`);
+        ok(sheetOpt === false, `старт ${name}: в окне ярлыка нет флажка «играть на старом»`);
+        for (const eng of ['r1']) {
           if (eng === 'r0') { await B.ev(engOpt(false)); await sleep(800); }
           await B.ev(`document.querySelector('.s3-play').click(); 1`);
           const on = eng === 'r1' ? await B.until(`${ST}?.playing === true && ${ST}?.engine === true && !document.querySelector('.s3d-wait:not([hidden])')`, 180000)
@@ -517,7 +521,7 @@ async function run(port){
           await B.until(`!window.__s3.ed.playing && !${ST}?.playing && document.querySelector('.s3-play').textContent.includes('Играть')`, 15000);
           await sleep(600);
         }
-        ok(await B.ev(engOpt(true)) !== false, `старт ${name}: галочка «наш движок» снова включена`);
+        void engOpt;
         await sleep(600);
       }
     } catch (e) { await abort('starts', e); }

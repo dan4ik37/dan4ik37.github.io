@@ -101,7 +101,10 @@
   }
   // lane S: мир, которому не хватает только того, что ведёт страница (режимы игры, клики, [E] — HOSTED движка), тоже наш
   const fitsR1 = g => !!g && (!!g.fits || (HOST_SIDE && !!g.fits_hosted));
-  const r1 = () => on() && fitsR1(S.gate) && !optedOut();
+  // studio-eng S8 (владелец 16.12: «старую кнопку убери»): флажка «играть на старом» больше нет — мир, которому хватает
+  // движка, всегда играется на нём. Откат: OLD_OPT = true (флажок и прежний выбор в этом браузере снова в силе).
+  const OLD_OPT = false;
+  const r1 = () => on() && fitsR1(S.gate) && !(OLD_OPT && optedOut());
 
   // ── верхняя панель: ярлык движка и «🪟 Рядом» ──
   function label(){
@@ -120,16 +123,16 @@
     const miss = (Array.isArray(g.missing) ? g.missing : []).filter(n => !hosted.includes(n));
     d.innerHTML = `<b>${r1() ? '⚡ Мир играется на нашем движке D37' : '🧱 Мир играется на старом движке'}</b>
       <p class="s3d-why"></p><ul class="s3d-miss"></ul>
-      <label class="s3d-chk"><input type="checkbox" class="s3d-opt"${optedOut() ? '' : ' checked'}${fitsR1(g) ? '' : ' disabled'}> Играть на нашем движке, когда можно</label>
-      <p class="s3d-note">Редактор тот же. Старые миры не меняются: этот выбор хранится только в этом браузере.</p>
+      ${OLD_OPT ? `<label class="s3d-chk"><input type="checkbox" class="s3d-opt"${optedOut() ? '' : ' checked'}${fitsR1(g) ? '' : ' disabled'}> Играть на нашем движке, когда можно</label>` : ''}
+      <p class="s3d-note">${OLD_OPT ? 'Редактор тот же. Старые миры не меняются: этот выбор хранится только в этом браузере.' : 'Мир, которому хватает нашего движка, всегда играется на нём.'}</p>
       ${fitsR1(g) ? '<p class="s3d-note">Пока отличается от старого: трава не меняет цвет по сезону (осень, снег) и нарисована иначе, фонарь и персонаж — свои.</p>' : ''}
-      <div class="s3d-row"><button type="button" class="s3d-side2">🪟 Рядом: старый | наш</button><button type="button" class="s3d-x">Закрыть</button></div>`;
+      <div class="s3d-row">${S.ev ? '' : '<button type="button" class="s3d-side2">🪟 Рядом: старый | наш</button>'}<button type="button" class="s3d-x">Закрыть</button></div>`;
     const why = d.querySelector('.s3d-why'), ul = d.querySelector('.s3d-miss');
     why.textContent = g.error ? 'Движок не ответил: ' + g.error : fitsR1(g) ? `Движку хватает всего, что есть в мире (объектов: ${g.objects ?? 0}).` : 'Движок пока не умеет:';
     for (const n of miss.slice(0, 12)) { const li = document.createElement('li'); li.textContent = needRu(n); ul.appendChild(li); }
-    d.querySelector('.s3d-opt').addEventListener('change', e => { setOpt(!e.target.checked); label(); });
+    d.querySelector('.s3d-opt')?.addEventListener('change', e => { setOpt(!e.target.checked); label(); });
     d.querySelector('.s3d-x').addEventListener('click', () => d.remove());
-    d.querySelector('.s3d-side2').addEventListener('click', () => { d.remove(); side(!S.side); });
+    d.querySelector('.s3d-side2')?.addEventListener('click', () => { d.remove(); side(!S.side); });
     ed.box.appendChild(d);
   }
 
