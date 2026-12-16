@@ -8,13 +8,17 @@ import { page, YT_CHANNEL, SITE_LD, SAME_AS, DEVLOG_URL } from '../page.js';
 import { TOPICS } from '../topics.js';
 import { GAME_PAGES } from '../games-seo.js';
 import { QUIZZES } from '../quizzes.js';
-import { TOOLS } from './sitemap-page.js';   // инструменты для игроков — список карты сайта
+import { TOOLS } from './sitemap-page.js';
+import { langOf, pageLang, prefix, DEFAULT_LANG } from '../i18n/langs.js';   // /en/about — тексты i18n/<lang>/about.js
+import { altsOf } from '../i18n/pages.js';   // инструменты для игроков — список карты сайта
 
 const SOCIAL = ['YouTube', 'Twitch', 'TikTok', 'ВКонтакте', 'Telegram'].map((n, i) => [n, SAME_AS[i]]);   // адреса — page.js SAME_AS
 const ruDate = d => new Date(d).toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/Moscow' });
 const num = n => Number(n || 0).toLocaleString('ru-RU');
 
 export default async function handler(req, res) {
+  const code = pageLang(req.query.lang, 'about');
+  if (!code) { res.setHeader('Content-Type', 'text/html; charset=utf-8'); res.status(404).send(page({ title: 'Страница не найдена — dan4ik37', body: '<main class="wrap narrow"><h1>Страница не найдена</h1><p><a class="btn btn-acc" href="/about">О сайте →</a></p></main>', noindex: true })); return; }
   const url = `${SITE}/about`;
   let ch = null, vids = [];
   try { ch = await getChannelStats(); } catch (e) { /* без цифр — страница всё равно нужна */ }
@@ -29,6 +33,7 @@ export default async function handler(req, res) {
     .filter(x => x.views && !isGambling(x.v.title)).sort((a, b) => b.views - a.views).slice(0, 5);
   const subs = ch ? num(ch.subscriberCount) : '', views = ch ? fmtCount(ch.viewCount) : '', count = ch ? num(ch.videoCount) : num(vids.length);
 
+  if (code !== DEFAULT_LANG) return foreignAbout(res, code, { ch, vids, games, since: ch?.publishedAt || '', count, subs, views });
   const lead = `dan4ik37 (читается «Денчик37») — русскоязычный ютубер и стример, автор игрового YouTube-канала ${ch?.title || 'Dan4ik37'} (${ch?.handle || '@dan4ik37yt'}).`
     + (since ? ` Канал ведётся с ${since}: ${count} видео, ${subs} подписчиков и ${views} просмотров (данные YouTube на ${today}).` : '');
   const faq = [
@@ -99,17 +104,7 @@ export default async function handler(req, res) {
     <li>Для больших 3D-игр сайта делается новый движок на языке Rust: один и тот же код работает и как программа для компьютера, и в
       браузере через WebAssembly. Первая сборка — планета, по которой можно ходить и копать${DEVLOG_URL ? `; что сделано за неделю — в <a href="${DEVLOG_URL}">«Дневнике разработки»</a>` : ''}.</li>
   </ul></section>
-  <section class="box" id="safety"><h2>Модерация и защита детей</h2><ul>
-    <li>Сайт помечен как 12+. У каждой игры, раздела и темы роликов своя возрастная метка — от 0+ до 18+; ролики 18+ несовершеннолетним не показываются.</li>
-    <li>Возраст спрашиваем только годом рождения, и указывать его необязательно. Год видит только сам человек — ни модераторы, ни администрация, ни другие игроки.</li>
-    <li>Детям до 13 лет взрослые не могут писать в личные сообщения, звонить и отправлять заявки в друзья; до 9 лет чаты доступны
-      только для чтения и реакций. В общем чате и сообществах ребёнку не видны чужие ссылки и контакты.</li>
-    <li>В чате и сообществах работает автомодерация (мат, флуд, сообщения капсом), на любое сообщение можно пожаловаться. Модераторы
-      удаляют нарушения, выдают мут и бан, каждое их действие записывается в журнал.</li>
-    <li>Статьи форума и игры, которые сделали игроки, попадают в общий каталог только после проверки; возрастную метку игры ставит автор, а модератор её проверяет.</li>
-    <li>Реклама стоит только рядом с собственным содержимым сайта — играми, тестами и инструментами: не на страницах ошибок и не во время игры,
-      а после раунда. Детям и тем, кто не указал возраст, Google показывает только неперсонализированную рекламу. Подробно — <a href="/privacy">«Политика конфиденциальности»</a>.</li>
-  </ul></section>
+${SAFETY_RU}
   <section class="box" id="contact"><h2>Как связаться</h2><ul>
     <li>Реклама, сотрудничество, вопросы о данных и покупках — почта <a href="mailto:dan4ik37k@gmail.com">dan4ik37k@gmail.com</a>; реквизиты — <a href="/contacts">«Контакты»</a>.</li>
     <li>Предложить тему ролика — <a href="/ideas">«Идеи для видео»</a>, обсудить игры — <a href="/forum">форум</a>, пообщаться — <a href="/chat">чат</a> и стримы на Twitch.</li>
@@ -122,8 +117,68 @@ export default async function handler(req, res) {
   res.status(200).send(page({
     title: 'Кто такой dan4ik37 (Денчик37) — ютубер и стример | dan4ik37',
     description: lead.slice(0, 300),
-    url, image: SITE + '/img/share/about.png', ld, body, css: CSS, ogType: 'profile'
+    url, image: SITE + '/img/share/about.png', ld, body, css: CSS, ogType: 'profile', alt: altsOf('/about', 'about')
   }));
+}
+
+// «Модерация и защита детей» — правила владельца: на других языках показываются по-русски с короткой пометкой, не переводятся
+const SAFETY_RU = `  <section class="box" id="safety"><h2>Модерация и защита детей</h2><ul>
+    <li>Сайт помечен как 12+. У каждой игры, раздела и темы роликов своя возрастная метка — от 0+ до 18+; ролики 18+ несовершеннолетним не показываются.</li>
+    <li>Возраст спрашиваем только годом рождения, и указывать его необязательно. Год видит только сам человек — ни модераторы, ни администрация, ни другие игроки.</li>
+    <li>Детям до 13 лет взрослые не могут писать в личные сообщения, звонить и отправлять заявки в друзья; до 9 лет чаты доступны
+      только для чтения и реакций. В общем чате и сообществах ребёнку не видны чужие ссылки и контакты.</li>
+    <li>В чате и сообществах работает автомодерация (мат, флуд, сообщения капсом), на любое сообщение можно пожаловаться. Модераторы
+      удаляют нарушения, выдают мут и бан, каждое их действие записывается в журнал.</li>
+    <li>Статьи форума и игры, которые сделали игроки, попадают в общий каталог только после проверки; возрастную метку игры ставит автор, а модератор её проверяет.</li>
+    <li>Реклама стоит только рядом с собственным содержимым сайта — играми, тестами и инструментами: не на страницах ошибок и не во время игры,
+      а после раунда. Детям и тем, кто не указал возраст, Google показывает только неперсонализированную рекламу. Подробно — <a href="/privacy">«Политика конфиденциальности»</a>.</li>
+  </ul></section>`;
+
+// /<lang>/about: те же настоящие данные (YouTube, темы роликов, число игр, тестов, инструментов), слова — i18n/<lang>/about.js.
+// Названия роликов и тем по-русски (содержимое канала) здесь не выводятся; правила для детей — SAFETY_RU по-русски с пометкой.
+function foreignAbout(res, code, { ch, vids, games, since, count, subs, views }){
+  const A = langOf(code).pack.about, L = langOf(code), P = prefix(code);
+  const loc = L.hreflang, url = SITE + P + '/about';
+  const dt = d => new Date(d).toLocaleDateString(loc, { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/Moscow' });
+  const n = v => Number(v || 0).toLocaleString(loc);
+  const fill = (str, o) => String(str).replace(/\{(\w+)\}/g, (m, k) => o[k] != null ? String(o[k]) : m);
+  const V = { title: ch?.title || 'Dan4ik37', handle: ch?.handle || '@dan4ik37yt', since: since ? dt(since) : '', count, subs, views, today: dt(Date.now()),
+    games: GAME_PAGES.length, quizzes: QUIZZES.length, tools: TOOLS.length };
+  const lead = fill(A.lead, V) + (since ? ' ' + fill(A.leadStats, V) : '');
+  const latin = games.map(x => x.t.name.replace(/\s*\([^)]*[\u0400-\u04FF][^)]*\)/g, '')).filter(x => !/[\u0400-\u04FF]/.test(x)).slice(0, 8);
+  const faq = A.faq.filter(([, , need]) => !need || (need === 'ch' ? ch : need === 'top' ? latin.length : true)).map(([q, a]) => [q, fill(a, { ...V, lead, top: latin.join(', ') })]);
+  const ld = { '@context': 'https://schema.org', '@graph': [
+    { '@type': 'ProfilePage', url, name: A.h1, inLanguage: loc, dateModified: new Date().toISOString().slice(0, 10), mainEntity: { '@id': SITE + '/#person' } },
+    ...SITE_LD,
+    { '@type': 'FAQPage', mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) },
+  ] };
+  const fact = (k, v) => v ? `<div><dt>${esc(k)}</dt><dd>${v}</dd></div>` : '';
+  const li = arr => arr.map(([href, label, rest]) => `<li>${href ? `<a href="${esc(href)}"${/^\/(en|kk|uk)\//.test(href) ? '' : ' hreflang="ru"'}>${esc(label)}</a>` : esc(label)}${esc(rest || '')}</li>`).join('');
+  const body = `
+<main class="wrap">
+  <nav class="crumbs"><a href="${esc(P + '/')}">${esc(A.home)}</a> › <span>${esc(A.crumb)}</span></nav>
+  <h1>${esc(A.h1)}</h1>
+  <p class="lead">${esc(lead)}</p>
+  <dl class="ab-facts">
+    ${fact(A.fYt, `<a href="${YT_CHANNEL}" target="_blank" rel="noopener">${esc(V.title)} · ${esc(V.handle)}</a>`)}
+    ${fact(A.fSince, esc(V.since))}
+    ${fact(A.fVideos, esc(count))}
+    ${fact(A.fSubs, esc(subs))}
+    ${fact(A.fViews, ch ? esc(n(ch.viewCount)) : '')}
+    ${fact(A.fStreams, '<a href="https://www.twitch.tv/dan4ik37" target="_blank" rel="noopener">Twitch — dan4ik37</a>')}
+    ${fact(A.fSite, `<a href="${esc(P + '/')}">www.dan4ik37.com</a> — ${esc(A.fSiteT)}`)}
+  </dl>
+  ${latin.length ? `<section class="box"><h2>${esc(A.playsH)}</h2><p>${esc(fill(A.playsT, { n: n(vids.length) }))}</p><ul class="ab-games">${latin.map(x => `<li>${esc(x)}</li>`).join('')}</ul></section>` : ''}
+  <section class="box"><h2>${esc(A.findH)}</h2><div class="ab-soc">${SOCIAL.map(([nm, u]) => `<a href="${u}" target="_blank" rel="noopener">${esc(nm === 'ВКонтакте' ? 'VK' : nm)}</a>`).join('')}<a href="https://discord.gg/Z2Thp46WvR" target="_blank" rel="noopener">Discord</a></div></section>
+  <section class="box" id="site"><h2>${esc(A.siteH)}</h2><p>${esc(fill(A.siteT, V))}</p><ul>${li(A.siteList.map(([h, l, r]) => [h && h.replace(/^\{P\}/, P), l, r]))}</ul></section>
+  <section class="box" id="how"><h2>${esc(A.howH)}</h2><ul>${A.how.map(x => `<li>${esc(x)}</li>`).join('')}</ul></section>
+  <div class="ab-ru"><p class="muted">${esc(A.safetyNote)}</p><div lang="ru">${SAFETY_RU}</div></div>
+  <section class="box" id="contact"><h2>${esc(A.contactH)}</h2><ul>${A.contact.map(x => `<li>${esc(x)}</li>`).join('')}</ul></section>
+  <section class="box faq"><h2>${esc(A.faqH)}</h2>${faq.map(([q, a], i) => `<details${i === 0 ? ' open' : ''}><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('')}</section>
+</main>`;
+  res.setHeader('Content-Type', 'text/html; charset=utf-8');
+  res.setHeader('Cache-Control', ch ? 'public, s-maxage=21600, stale-while-revalidate=604800' : 'public, s-maxage=600');
+  res.status(200).send(page({ title: A.title, description: lead.slice(0, 300), url, image: SITE + '/img/share/about.png', ld, body, css: CSS + '.ab-ru{margin-top:1.4rem}.ab-ru>p{font-size:.8rem}.ab-ru .box{margin-top:.5rem}', ogType: 'profile', lang: code, alt: altsOf('/about', 'about') }));
 }
 
 const CSS = `

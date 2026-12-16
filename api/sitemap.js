@@ -22,6 +22,7 @@ const FB = makeForumBlocks();   // адрес статьи форума — FB.s
 import { payConfig } from './_lib/pay.js';
 import { sellerReady } from './_lib/seller.js';
 import { newsUrls } from './_lib/routes/news.js';
+import { sitePages } from './_lib/i18n/pages.js';   // главная, /about, /games, /games/<id>, /studio на всех языках (xhtml:link)
 import { articleSitemap } from './_lib/routes/articles.js';   // статьи на всех языках: у каждой строки — xhtml:link на все языковые версии   // «Что нового» /news/<slug> (api/_lib/news-posts.js)
 
 const url = (loc, freq, prio, lastmod) =>
@@ -69,12 +70,14 @@ ${withVideos ? `<sitemap><loc>${SITE}/sitemap-videos.xml</loc><lastmod>${today}<
 
   // 05.11.2026: шортсы — не в карте (их страницы noindex: короткий клип, часто кусок того же стрима; api/video.js)
   const longVid = v => !isShortVideo(v.title, v.publishedAt, videoFromSnapshot(v.id)?.contentDetails?.duration || '');
+  // страница на нескольких языках: строка на каждую версию, у каждой — xhtml:link на все версии (+ x-default — русская)
+  const langUrls = list => list.flatMap(p => { const cs = Object.keys(p.alts), links = cs.length < 2 ? '' : cs.map(c => `<xhtml:link rel="alternate" hreflang="${esc(c)}" href="${SITE}${esc(p.alts[c])}"/>`).join('') + `<xhtml:link rel="alternate" hreflang="x-default" href="${SITE}${esc(p.alts.ru)}"/>`;
+    return cs.map(c => url(`${SITE}${esc(p.alts[c])}`, p.freq, p.prio).replace('</url>', () => links + '</url>')); });
   const D = INDEX_DIET;   // D — индекс-диета: страница без своего текста в карту не идёт
   const urls = part === 'videos'
     ? vids.filter(D ? snapIndexable : longVid).map(v => url(`${SITE}/v/${esc(v.id)}`, '', '0.4', esc(String(v.publishedAt).slice(0, 10))))
     : [
-      url(`${SITE}/`, 'daily', '1.0'),
-      url(`${SITE}/about`, 'weekly', '0.9'),
+      ...langUrls(sitePages().slice(0, 2)),
       url(`${SITE}/news`, 'weekly', '0.7', esc(newsUrls()[0]?.date || '')),
       ...newsUrls().map(n => url(`${SITE}${esc(n.path)}`, 'monthly', '0.6', esc(n.date))),
       ...articleSitemap().map(x => url(`${SITE}${esc(x.path)}`, 'monthly', '0.8', esc(x.date)).replace('</url>', x.alts.map(([h, p]) => `<xhtml:link rel="alternate" hreflang="${esc(h)}" href="${SITE}${esc(p)}"/>`).join('') + '</url>')),
@@ -89,13 +92,12 @@ ${withVideos ? `<sitemap><loc>${SITE}/sitemap-videos.xml</loc><lastmod>${today}<
       ...ideas.map(i => url(`${SITE}/ideas/${esc(i.id)}`, 'monthly', '0.4', day(i.status_changed_at || i.created_at))),
       // 05.11.2026: /donate, /lfg, /soundboard, /poll, /clicker — разделы-приложения: сервер отдаёт по этим адресам ту же главную
       // (index.html), своё у них появляется только после JS — роботу без JS это 5 копий главной. В карте их нет (сами разделы есть).
-      url(`${SITE}/games`, 'weekly', '0.9'),
-      ...GAME_PAGES.map(g => url(`${SITE}/games/${g.id}`, 'monthly', '0.9')),
+      ...langUrls(sitePages().slice(2, -1)),
       url(`${SITE}/tools/nick`, 'monthly', '0.8'),
       url(`${SITE}/tools/fonts`, 'monthly', '0.8'),
       url(`${SITE}/tools/cps`, 'monthly', '0.8'),
       url(`${SITE}/tools/wheel`, 'monthly', '0.8'),
-      url(`${SITE}/studio`, 'weekly', '0.8'),
+      ...langUrls(sitePages().slice(-1)),
       ...(D ? [] : ugc).map(g => url(`${SITE}/g/${esc(g.id)}`, 'weekly', '0.5', esc(String(g.updated_at).slice(0, 10)))),
       url(`${SITE}/tools/random`, 'monthly', '0.8'),
       url(`${SITE}/tools/typing`, 'monthly', '0.8'),

@@ -50,7 +50,8 @@ function route(req){
     // /api/* (и /api/geo), /go/* — переходы по рекламе кабинета, /_vercel — статистика: только сеть
     if (/^\/(api|go)(\/|$)/.test(p) || /^\/(_vercel|studio|sdk|d37|\.well-known)\//.test(p) || p === '/sw.js') return 'pass';
     if (/^\/(ads\.txt|robots\.txt|llms\.txt|sitemap[\w-]*\.xml|[0-9a-f]{32}\.txt|yandex_[0-9a-f]+\.html)$/.test(p)) return 'pass';
-    if (req.mode === 'navigate') return p === '/' || p === '/index.html' || SPA_PATH.test(p) ? 'shell' : 'page';
+    if (req.mode === 'navigate') { const q = p.replace(/^\/en(?=\/|$)/, '') || '/';   // /en/… — те же разделы с английским интерфейсом (js/core/i18n.js)
+      return q === '/' || q === '/index.html' || SPA_PATH.test(q) ? 'shell' : 'page'; }
     if (u.searchParams.has('v')) return 'swr';
     if (/\.(png|jpe?g|webp|gif|svg|ico|avif|woff2?|ttf|otf|glb|gltf|mp3|ogg|wav)$/i.test(p)) return 'swr';
     return 'net';

@@ -16,8 +16,14 @@ function loadGoogleTranslate(){
   document.body.appendChild(s);
 }
 
+// Наши языки (js/core/i18n.js, переведены людьми) — сверху списка; остальные — машинный перевод Google, как раньше.
+// Выбор нашего языка — D37I18n.set (адрес /en/…, без Google); выбор языка Google — сначала русская версия (Google переводит с неё).
+const SITE_LANGS=[['ru','Русский'],['en','English']];
 function buildLangList(){
   const list=document.getElementById('langList');list.innerHTML='';
+  const cur=window.D37I18n?D37I18n.code:'ru',gt=/googtrans=\/ru\/[^;]+/.test(document.cookie);
+  SITE_LANGS.forEach(([code,name])=>{const b=document.createElement('button');b.className='lang-opt lang-site'+(code===cur&&!gt?' active':'');b.dataset.code=code;b.dataset.name=name;b.textContent=name;b.onclick=()=>{document.getElementById('langDropdown').classList.remove('open');if(gt){document.cookie='googtrans=;expires=Thu,01 Jan 1970 00:00:00 UTC;path=/';document.cookie='googtrans=;expires=Thu,01 Jan 1970 00:00:00 UTC;path=/;domain=.'+HOST}if(window.D37I18n)D37I18n.set(code);else location.reload()};list.appendChild(b)});
+  const sep=document.createElement('div');sep.className='lang-sep';sep.textContent='Google Translate';list.appendChild(sep);
   LANGS.forEach(([code,name])=>{const b=document.createElement('button');b.className='lang-opt'+(code===curLang?' active':'');b.dataset.code=code;b.dataset.name=name;b.textContent=name;b.onclick=()=>selectLang(code);list.appendChild(b)});
 }
 function filterLangs(q){document.querySelectorAll('#langList .lang-opt').forEach(b=>{b.style.display=b.dataset.name.toLowerCase().includes(q.toLowerCase())||b.dataset.code.includes(q)?'block':'none'})}
@@ -25,6 +31,7 @@ function toggleLang(e){e.stopPropagation();loadGoogleTranslate();const dd=docume
 document.addEventListener('click',e=>{if(!document.getElementById('langWrap').contains(e.target))document.getElementById('langDropdown').classList.remove('open')});
 
 function selectLang(code){
+  if(window.D37I18n&&D37I18n.code!=='ru'){try{localStorage.setItem('d37_lang','ru')}catch(e){}const v='/ru/'+code;document.cookie='googtrans='+v+';path=/';location.href=D37I18n.withLang(location.pathname,'ru')+location.search+location.hash;return}
   curLang=code;document.getElementById('langDropdown').classList.remove('open');
   document.getElementById('langLabel').textContent=code.split('-')[0].toUpperCase();
   document.querySelectorAll('#langList .lang-opt').forEach(b=>b.classList.toggle('active',b.dataset.code===code));
@@ -34,4 +41,4 @@ function selectLang(code){
   function tryTranslate(){const sel=document.querySelector('.goog-te-combo');if(sel){sel.value=code;sel.dispatchEvent(new Event('change',{bubbles:true}));return true}if(window.doGTranslate){window.doGTranslate('ru|'+code);return true}return false}
   if(!tryTranslate()){let n=0;const t=setInterval(()=>{n++;if(tryTranslate()||n>20)clearInterval(t)},300)}
 }
-window.addEventListener('load',()=>{const m=document.cookie.match(/googtrans=\/ru\/([^;]+)/);if(m){loadGoogleTranslate();curLang=m[1];document.getElementById('langLabel').textContent=m[1].split('-')[0].toUpperCase()}});
+window.addEventListener('load',()=>{const lb=document.getElementById('langLabel');if(window.D37I18n&&D37I18n.code!=='ru'&&lb)lb.textContent=D37I18n.code.toUpperCase();const m=document.cookie.match(/googtrans=\/ru\/([^;]+)/);if(m&&!(window.D37I18n&&D37I18n.code!=='ru')){loadGoogleTranslate();curLang=m[1];document.getElementById('langLabel').textContent=m[1].split('-')[0].toUpperCase()}});

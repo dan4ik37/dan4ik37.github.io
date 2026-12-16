@@ -57,7 +57,10 @@ const D37Route = (() => {
   const segs = s => String(s || '').split(/[?#]/)[0].split('/').filter(Boolean);
 
   // '#/games/chess/abcd' → '/play/chess/abcd'; '', '#/home' → '/'; '#/c/<код>' → '/chat/join/<код>'; неизвестный раздел — '/'
-  function toPath(h){
+  // Язык (js/core/i18n.js): на английском все адреса разделов с префиксом /en (/en/chat, /en/play/…); toHash его снимает
+  const LP = () => { const I = root.D37I18n; return I && I.code && I.code !== 'ru' ? '/' + I.code : ''; };
+  function toPath(h){ const p = toPath0(h), l = LP(); return l ? l + (p === '/' ? '/' : p) : p; }
+  function toPath0(h){
     const p = segs(String(h || '').replace(/^#\/?/, '')), r = p[0], rest = p.slice(1);
     if (!r || r === 'home') return '/';
     if (r === 'games' || r === 'play') return '/play' + (rest.length ? '/' + rest.join('/') : '');
@@ -67,7 +70,7 @@ const D37Route = (() => {
   }
   // '/play/chess/abcd' → '#/games/chess/abcd'; '/', '/index.html', '/home' → '#/home'; не раздел (серверная страница) — null
   function toHash(path){
-    const p = segs(path), r = p[0];
+    const p = segs(root.D37I18n ? root.D37I18n.strip(String(path || '')) : path), r = p[0];
     if (!r || (p.length === 1 && (r === 'index.html' || r === 'home'))) return '#/home';
     if (r === 'play') return '#/games' + (p.length > 1 ? '/' + p.slice(1).join('/') : '');
     if (r === 'tools' && p[1] === '3d') return '#/ai3d' + (p.length > 2 ? '/' + p.slice(2).join('/') : '');   // остальные /tools/* — серверные страницы
@@ -248,6 +251,7 @@ const D37Route = (() => {
       if (!el) { el = d.createElement('meta'); el.setAttribute(attr, k); hd.appendChild(el); }
       return el;
     };
+    const I = root.D37I18n; if (I && I.code !== 'ru') { if (o.title) o = Object.assign({}, o, { title: I.tr(o.title) }); if (o.description) o = Object.assign({}, o, { description: I.tr(o.description) }); }
     if (o.title) { d.title = o.title; tag('property', 'og:title').setAttribute('content', o.title); tag('name', 'twitter:title').setAttribute('content', o.title); }
     if (o.description) {
       const t = String(o.description).replace(/\s+/g, ' ').trim().slice(0, 300);

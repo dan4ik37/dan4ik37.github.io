@@ -117,6 +117,15 @@
       ]
     },
     {
+      "source": "/:lang(en)/:shell(chat|profile|phone|shorts|invite|adv|donate|poll|soundboard|clicker|lfg|app|hub|play|photo|shop|forum|ideas|tools)/:path*",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex"
+        }
+      ]
+    },
+    {
       "source": "/:shell(chat|profile|phone|shorts|invite|adv|photo|shop)/:path+",
       "headers": [
         {
@@ -240,6 +249,22 @@
     {
       "source": "/:lang([a-z]{2})/articles/:slug",
       "destination": "/api/pages?page=articles&lang=:lang&slug=:slug"
+    },
+    {
+      "source": "/:lang([a-z]{2})/games",
+      "destination": "/api/game?lang=:lang"
+    },
+    {
+      "source": "/:lang([a-z]{2})/games/:id",
+      "destination": "/api/game?id=:id&lang=:lang"
+    },
+    {
+      "source": "/:lang([a-z]{2})/about",
+      "destination": "/api/pages?page=about&lang=:lang"
+    },
+    {
+      "source": "/:lang([a-z]{2})/studio",
+      "destination": "/api/pages?page=ugc&lang=:lang"
     },
     {
       "source": "/news",
@@ -563,6 +588,18 @@
     },
     {
       "source": "/shop/:path+",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/:lang(en)",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/:lang(en)/:sec(play|chat|profile|phone|shorts|invite|adv|donate|poll|soundboard|clicker|lfg|ads|app|photo|hub|forum|ideas|shop)",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/:lang(en)/:sec(play|chat|profile|phone|shorts|invite|adv|donate|poll|soundboard|clicker|lfg|ads|app|photo|hub|forum|ideas|shop)/:path+",
       "destination": "/index.html"
     }
   ]

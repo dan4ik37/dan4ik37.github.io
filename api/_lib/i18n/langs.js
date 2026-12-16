@@ -33,3 +33,26 @@ export function t(code, key){
   for (const c of [code, 'en', DEFAULT_LANG]) { const v = BY[c]?.pack?.ui?.[key]; if (v != null && v !== '') return v; }
   return key;
 }
+// Site pages beyond the articles (games, about, Studio, the page shell): the Russian text stays in the code where it is used,
+// other languages take ui.js[key]; a missing key → the Russian text (never English-by-accident on another language, never empty).
+export function tr(code, key, ruText){
+  if (!code || code === DEFAULT_LANG) return ruText;
+  const v = BY[code]?.pack?.ui?.[key];
+  return v != null && v !== '' ? v : ruText;
+}
+// Language of a server page from the URL prefix (vercel.json passes ?lang=<code> for /<code>/…): the default language, a known
+// language that has `part` (e.g. 'games') in its pack, or null (unknown language / no such part → the page answers 404).
+export function pageLang(q, part){
+  const c = String(q || '').toLowerCase();
+  if (!c || c === DEFAULT_LANG) return DEFAULT_LANG;
+  const L = BY[c];
+  return L && (!part || L.pack?.[part] || L.pack?.ui?.[part + '.on']) ? c : null;
+}
+// hreflang alternates of one page: { ru: '/games/x', en: '/en/games/x' } → <link rel=alternate …> both ways + x-default
+export function altLinks(site, alt){
+  const codes = Object.keys(alt || {}).filter(c => BY[c]);
+  if (codes.length < 2) return '';
+  const e = s => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+  return codes.map(c => `<link rel="alternate" hreflang="${e(BY[c].hreflang)}" href="${e(site + alt[c])}">`).join('\n')
+    + (alt[DEFAULT_LANG] ? `\n<link rel="alternate" hreflang="x-default" href="${e(site + alt[DEFAULT_LANG])}">` : '');
+}

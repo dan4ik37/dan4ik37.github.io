@@ -140,5 +140,63 @@ ok(rw('/:lang([a-z]{2})/articles/:slug').includes('lang=:lang&slug=:slug'), 'rew
 const pages = fs.readFileSync(path.join(ROOT, 'api/pages.js'), 'utf8');
 ok(/\barticles\b.*routes\/articles\.js/.test(pages) && /news, articles,/.test(pages), 'route registered in api/pages.js');
 
+
+// ══ R-LATE-1215-04: the whole site (games, about, Studio, page shell, the app) through the same system ══
+const CYR = /[\u0400-\u04FF]/;
+const strings = o => typeof o === 'string' ? [o] : Array.isArray(o) ? o.flatMap(strings) : o && typeof o === 'object' ? Object.values(o).flatMap(strings) : [];
+const { GAME_PAGES } = await imp('api/_lib/games-seo.js');
+const { tr, pageLang, altLinks } = await imp('api/_lib/i18n/langs.js');
+ok(tr('ru', 'g.rules', 'Правила') === 'Правила' && tr('en', 'nope.key', 'Русский текст') === 'Русский текст', 'tr(): Russian page keeps its text; a missing key falls back to Russian');
+ok(pageLang('', 'games') === 'ru' && pageLang('zz', 'games') === null, 'pageLang: default / unknown');
+ok(altLinks(SITE, { ru: '/a', en: '/en/a' }).includes('hreflang="x-default" href="https://www.dan4ik37.com/a"'), 'altLinks: x-default = Russian');
+const shapeEq = (a, b) => typeof a === 'string' ? typeof b === 'string' && b.trim() !== '' : Array.isArray(a) ? Array.isArray(b) && a.length === b.length && a.every((x, i) => shapeEq(x, b[i])) : true;
+const F = ['name', 'title', 'h1', 'description', 'lead', 'features', 'rulesTitle', 'rules', 'tipsTitle', 'tips', 'faq', 'controls', 'score', 'tipsMore', 'faqMore'];
+for (const L of LANGS.filter(l => l.pack.games)) {
+  const P = L.pack.games.PAGES || {};
+  ok(L.pack.games.HUB && ['title', 'h1', 'description', 'lead'].every(k => L.pack.games.HUB[k]), 'games hub texts', L.code);
+  for (const id of Object.keys(P)) ok(GAME_PAGES.some(g => g.id === id), 'translated game exists', `${L.code}/${id}`);
+  for (const g of GAME_PAGES) {
+    const x = P[g.id]; if (!x) continue;
+    ok(F.every(k => g[k] == null || shapeEq(g[k], x[k])), 'game text has the Russian shape (same keys, list lengths, faq pairs)', `${L.code}/${g.id}`);
+    if (L.code !== 'kk' && L.code !== 'uk') ok(!strings(x).some(s => CYR.test(s)), 'no Cyrillic in the game translation', `${L.code}/${g.id}`);
+    ok(!strings(x).some(s => /[<>]/.test(s)), 'no markup in game texts', `${L.code}/${g.id}`);
+  }
+  for (const part of ['about', 'studio']) if (L.pack[part] && L.code === 'en') ok(!strings(L.pack[part]).some(s => CYR.test(s)), `no Cyrillic in ${part} texts`, L.code);
+}
+// pages render (node, no network): every English game page, the hub, about, Studio — 200, <html lang>, hreflang both ways, no Russian left
+const gameH = (await imp('api/game.js')).default, pagesH = (await imp('api/pages.js')).default;
+const run = (h, query) => new Promise(r => { const out = { code: 200, body: '' }; const res = { setHeader() { return res; }, status(c) { out.code = c; return res; }, send(b) { out.body = String(b); r(out); return res; }, end(b) { out.body = String(b || ''); r(out); } }; Promise.resolve(h({ query, headers: {} }, res)).catch(e => { out.code = 500; out.body = String(e && e.stack); r(out); }); });
+const visibleCyr = html => (html.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/g, '').replace(/<div lang="ru">[\s\S]*?<\/section><\/div>/g, '').replace(/Русский|Қазақша|Українська/g, '').match(/[^<>"]{0,20}[\u0400-\u04FF][^<>"]{0,30}/g) || []);
+for (const L of LANGS.filter(l => l.code === 'en')) {
+  const list = [[gameH, { lang: L.code }, '/games'], ...GAME_PAGES.filter(g => L.pack.games.PAGES[g.id]).map(g => [gameH, { lang: L.code, id: g.id }, '/games/' + g.id]),
+    [pagesH, { page: 'about', lang: L.code }, '/about'], [pagesH, { page: 'ugc', lang: L.code }, '/studio']];
+  for (const [h, q, p] of list) {
+    const r = await run(h, q);
+    ok(r.code === 200, 'English page 200', p + ' ' + r.code);
+    ok(r.body.includes(`<html lang="${L.hreflang}">`), '<html lang> of the English page', p);
+    ok(r.body.includes(`hreflang="ru" href="${SITE}${p}"`) && r.body.includes(`hreflang="en" href="${SITE}/en${p}"`), 'hreflang both ways on the English page', p);
+    ok(visibleCyr(r.body).length === 0, 'no Russian left on the English page (owner-only blocks excepted)', p + ' ' + visibleCyr(r.body).slice(0, 3).join(' | '));
+  }
+  const ruGame = await run(gameH, { id: 'chess' });
+  ok(ruGame.body.includes(`hreflang="en" href="${SITE}/en/games/chess"`) && ruGame.body.includes('<html lang="ru">'), 'Russian game page links its English version');
+}
+ok((await run(gameH, { lang: 'zz' })).code === 404 && (await run(gameH, { lang: 'en', id: 'nope' })).code === 404, 'unknown language / game → 404');
+// the app: generated js/i18n/<code>.js matches spa.js; dictionary values have no Cyrillic and no markup; index.html loads i18n.js
+const MK = await imp('scripts/make-i18n.mjs');
+for (const L of LANGS.filter(l => l.pack.spa)) {
+  const gen = fs.existsSync(MK.clientPath(L.code)) ? fs.readFileSync(MK.clientPath(L.code), 'utf8').replace(/\r\n/g, '\n') : '';
+  ok(gen === MK.clientFile(L), 'js/i18n/<code>.js is up to date (run node scripts/make-i18n.mjs)', L.code);
+  const T = L.pack.spa.texts;
+  ok(Object.values(T).every(v => typeof v === 'string' && v.trim() && !CYR.test(v) && !/[<>]/.test(v)), 'app dictionary: no Cyrillic / markup in values', L.code);
+  ok(Object.keys(T).every(k => k === k.replace(/\s+/g, ' ').trim()), 'app dictionary keys are trimmed', L.code);
+  ok((L.pack.spa.patterns || []).every(([a, b]) => (a.match(/\{[nx]\}/g) || []).join() === (b.match(/\{[nx]\}/g) || []).join()), 'patterns keep placeholders in order', L.code);
+}
+const idx = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+ok(idx.indexOf('src="/js/core/i18n.js"') > 0 && idx.indexOf('src="/js/core/i18n.js"') < idx.indexOf('</head>'), 'index.html loads js/core/i18n.js in <head>');
+ok(/hreflang="en" href="https:\/\/www\.dan4ik37\.com\/en\/"/.test(idx), 'index.html: hreflang en → /en/');
+for (const s of ['/:lang([a-z]{2})/games', '/:lang([a-z]{2})/games/:id', '/:lang([a-z]{2})/about', '/:lang([a-z]{2})/studio', '/:lang(en)']) ok(!!rw(s), 'rewrite ' + s);
+const { sitePages } = await imp('api/_lib/i18n/pages.js');
+ok(sitePages().every(p => p.alts.ru) && sitePages().some(p => p.alts.en === '/en/games/chess') && sitePages()[0].alts.en === '/en/', 'sitemap: multi-language pages (home, games, about, Studio)');
+
 console.log(`i18n-test: ${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);
