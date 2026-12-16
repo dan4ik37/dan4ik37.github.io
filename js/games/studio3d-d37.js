@@ -188,6 +188,8 @@
     if (!m) return;
     if (m.t === 'loaded') { S.stage?.querySelector('.s3d-wait') && (S.stage.querySelector('.s3d-wait').hidden = true); S.readyRes?.(); S.readyRes = null; return; }
     if (m.t === 'mode' && m.data && m.data.kind === 'studio') {
+      (S.evlog ||= []).push(m.data.ev); if (S.evlog.length > 24) S.evlog.shift();   // для проверок: последние события движка
+      if (m.data.ev === 'patched') S.patchedSeen = true;
       if (m.data.ev === 'loaded' || m.data.ev === 'patched') { S.engHash = String(m.data.hash || ''); S.engN = +m.data.objects || 0; }   // для проверок: мир у движка
       if (m.data.ev === 'gz' || m.data.ev === 'xf') { gzEv(m.data); return; }
       studioEv(m.data);
@@ -259,14 +261,21 @@
     try {
       await engine(); await S.ready;
       if (!S.ev || !api) return;
-      S.loadedSig = ''; S.camSig = ''; S.objsOk = true; S.cam7 = true;
-      await pushWorld(true); pushCam();
+      S.loadedSig = ''; S.camSig = '';
+      await pushWorld(true);
+      // что умеет эта сборка движка: новая на пустую правку отвечает «patched»; старая молча не понимает новых команд
+      // (admin отвечает «ок» на любую) — тогда камера шестью числами, весь мир целиком и стрелки three.js, как раньше
+      S.patchedSeen = false;
+      admin('game studio objs ' + b64('{"set":[],"del":[]}'));
+      for (let k = 0; k < 40 && !S.patchedSeen; k++) await new Promise(res => setTimeout(res, 50));
+      S.objsOk = S.cam7 = S.patchedSeen;
+      pushCam();
       // два кадра движка — мир уже нарисован, тогда прячем картинку three.js
       await new Promise(res => requestAnimationFrame(() => requestAnimationFrame(res)));
       if (!S.ev || !api?.ed) return;
       S.ev = 'on'; api.ed.overlay = overlay; layout(); missLine();
       // S2: сборка движка умеет стрелки? (старая отвечает «отказ» — стрелки остаются three.js)
-      S.egz = ENGINE_GIZMO && !/^отказ/.test(admin('game studio gz ' + b64('{}'))); S.gzSig = '';
+      S.egz = ENGINE_GIZMO && S.patchedSeen; S.gzSig = '';
     } catch (e) { S.ev = null; if (api?.ed) api.ed.overlay = null; layout(); }
   }
   // ── studio-eng S2: стрелки и выбор — в движке ──
@@ -738,5 +747,5 @@
   // для проверок (scripts/studio-d37-e2e.cjs): состояние без внутренностей
   // для проверки в node (scripts/studio-d37-host-test.cjs): игра без движка — api, окно и движок подставные
   const _test = { boot(a, stageEl, h){ api = a; S.stage = stageEl; H = h; const pl = S.play = mkPl('Игрок'); return pl; }, startMode, cmd, studioEv, frame, end(){ try { S.play?.mod?.stop(); } catch (e) {} S.play = null; H = null; api = null; S.stage = null; } };
-  E.studioD37 = { _test, wantView, state: () => ({ ev: S.ev, egz: !!S.egz, ptr: S.ptr ? S.ptr.state : null, dirty: S.dirty.size, engHash: S.engHash || '', engN: S.engN || 0, objsOk: S.objsOk, cam7: S.cam7, on: on(), r1: r1(), near: S.play?.near || null, mode: S.play?.mod ? (v => v ? { m: v.m, ph: v.ph, r: v.r, me: (v.ps || []).find(p => p.id === 'me') || null } : null)(E.s3play?._test?.state?.().st?.view) : null, gate: S.gate, side: S.side, playing: !!S.play, engine: !!H, me: S.play?.me || null, hp: S.play ? S.play.health : null, stats: S.play ? { ...S.play.stats } : null, labels: S.play ? { ...S.play.labels } : null }), handle: () => H };
+  E.studioD37 = { _test, wantView, state: () => ({ evlog: (S.evlog || []).slice(), ev: S.ev, egz: !!S.egz, ptr: S.ptr ? S.ptr.state : null, dirty: S.dirty.size, engHash: S.engHash || '', engN: S.engN || 0, objsOk: S.objsOk, cam7: S.cam7, on: on(), r1: r1(), near: S.play?.near || null, mode: S.play?.mod ? (v => v ? { m: v.m, ph: v.ph, r: v.r, me: (v.ps || []).find(p => p.id === 'me') || null } : null)(E.s3play?._test?.state?.().st?.view) : null, gate: S.gate, side: S.side, playing: !!S.play, engine: !!H, me: S.play?.me || null, hp: S.play ? S.play.health : null, stats: S.play ? { ...S.play.stats } : null, labels: S.play ? { ...S.play.labels } : null }), handle: () => H };
 })();
