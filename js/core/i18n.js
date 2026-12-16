@@ -68,7 +68,7 @@
       var re = '^' + esc(p[0]).replace(/\\\{n\\\}/g, '([\\d\\s.,+−-]+)').replace(/\\\{x\\\}/g, '(.+?)') + '$';
       return [new RegExp(re), p[1]];
     });
-    skipSel = ['script', 'style', 'textarea', 'code', 'pre', '[contenteditable]', '[translate="no"]', '[data-no-i18n]'].concat(dict.skip || []).join(',');
+    skipSel = ['script', 'style', 'textarea', 'code', 'pre', '[contenteditable]', ':not(html)[translate="no"]', '[data-no-i18n]'].concat(dict.skip || []).join(',');
     start();
   }
   var ATTRS = ['placeholder', 'title', 'aria-label', 'alt', 'data-tip'];
