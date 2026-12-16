@@ -44,6 +44,8 @@
       if (!k || !/[Ѐ-ӿ]/.test(k)) return t;
       var v = exact[k];
       if (v == null) for (var i = 0; i < pats.length && v == null; i++) { var m = pats[i][0].exec(k); if (m) v = fillPat(pats[i][1], m); }
+      // a leading icon / bullet («🪐 Планета…», «· через…») is not part of the key: translate the rest, keep the prefix
+      if (v == null) { var pm = /^([^A-Za-z0-9Ѐ-ӿ«"(]+)([\s\S]*[Ѐ-ӿ][\s\S]*)$/.exec(k); if (pm) { var r2 = I.tr(pm[2]); if (r2 !== pm[2]) v = pm[1] + r2.trim(); } }
       if (v == null) return t;
       var lead = /^\s*/.exec(t)[0], tail = /\s*$/.exec(t)[0];   // keep the spaces around the text (they separate it from links, icons)
       return (lead ? ' ' : '') + v + (tail && tail.length < t.length ? ' ' : '');
@@ -61,7 +63,7 @@
   try { if (/googtrans=/.test(D.cookie)) { D.cookie = 'googtrans=;expires=Thu,01 Jan 1970 00:00:00 UTC;path=/'; D.cookie = 'googtrans=;expires=Thu,01 Jan 1970 00:00:00 UTC;path=/;domain=.' + location.hostname.replace(/^www\./, ''); } } catch (e) {}
 
   function esc(s) { return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
-  function fillPat(out, m) { var i = 1; return out.replace(/\{(n|x)\}/g, function () { return m[i++] || ''; }); }
+  function fillPat(out, m) { var i = 1; return out.replace(/\{(n|x)\}/g, function (_, t) { var g = m[i++] || ''; return t === 'x' ? String(I.tr(g)).trim() : g; }); }   // {x} is translated too
   function init(d) {
     dict = d || {}; exact = dict.texts || {};
     pats = (dict.patterns || []).map(function (p) {

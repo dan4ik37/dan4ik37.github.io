@@ -10,6 +10,10 @@ export const patterns = [
   ['{n} мин назад', '{n} min ago'], ['{n} ч назад', '{n} h ago'], ['{n} дн назад', '{n} d ago'],
   ['{n} видео', '{n} videos'], ['{n} просмотров', '{n} views'], ['{n} подписчиков', '{n} subscribers'],
   ['{n} в сети', '{n} online'], ['Онлайн: {n}', 'Online: {n}'], ['Уровень {n}', 'Level {n}'], ['{n} XP', '{n} XP'],
+  // 16.12: home countdown, New Year quest, chat intro, forum feed, donation goal
+  ["сегодня в {x}", "today at {x}"], ["завтра в {x}", "tomorrow at {x}"], ["воскресенье в {x}", "Sunday at {x}"], ["понедельник в {x}", "Monday at {x}"], ["вторник в {x}", "Tuesday at {x}"], ["среду в {x}", "Wednesday at {x}"], ["четверг в {x}", "Thursday at {x}"], ["пятницу в {x}", "Friday at {x}"], ["субботу в {x}", "Saturday at {x}"], ["через {n} ч {n} мин", "in {n} h {n} min"], ["через {n} мин", "in {n} min"], ["{n} дн {x}", "{n} d {x}"], ["День {n}: {x} · {n} из {n}", "Day {n}: {x} · {n} of {n}"], ["День {n}: {x}", "Day {n}: {x}"], ["Пиши в поле внизу и жми {x}.", "Type in the box below and press {x}."], ["Лента не загрузилась: {x}", "The feed did not load: {x}"], ["До цели доната: {n}%", "To the donation goal: {n}%"], ["Задание дня выполнено! {n} из {n}", "Today’s quest done! {n} of {n}"],
+  // 16.12: today cards
+  ["Слово дня #{n}", "Word of the day #{n}"], ["Филворд дня #{n}", "Word search of the day #{n}"], ["Судоку дня #{n}", "Sudoku of the day #{n}"],
 ];
 export const texts = {
   "-й попытки": "tries",
@@ -2609,4 +2613,32 @@ export const texts = {
   "Правила сайта, политика конфиденциальности, правовые страницы и правила для детей — только на русском языке.": "Site rules, the privacy policy, legal pages and the rules for children are in Russian only.",
   // game names (from i18n/en/games-*.js)
   "2048": "2048",
+  "Ближайший эфир:": "Next stream:",
+  "Это чат сайта — как Дискорд": "This is the site chat — like Discord",
+  "Слева — серверы и каналы. Сервер «Денчик37» — общий для всех.": "Servers and channels are on the left. The Denchik37 server is for everyone.",
+  "Слева (кнопка ☰) — серверы и каналы. Сервер «Денчик37» — общий для всех.": "Servers and channels are on the left (the ☰ button). The Denchik37 server is for everyone.",
+  "Позвонить другу — кнопка 📱 (телефон сайта); поговорить всем вместе — голосовой канал 🔊.": "To call a friend — the 📱 button (the site phone); to talk all together — a voice channel 🔊.",
+  "Что здесь есть": "What is here",
+  "Фишки сервера": "Server perks",
+  "Текстовые каналы": "Text channels",
+  "нет прав на это действие": "you are not allowed to do this",
+  "сессия устарела — войди заново": "session expired — sign in again",
+  "слишком много попыток — подожди пару минут": "too many attempts — wait a couple of minutes",
+  "такое уже есть": "this already exists",
+  "Игры, видео и разделы помечены своей меткой — от 0+ до 18+": "Games, videos and sections carry their own age mark — from 0+ to 18+",
+  "Сайт для 12+: игры, видео и разделы помечены своей меткой (0+…18+)": "Site rated 12+: games, videos and sections carry their own age mark (0+…18+)",
+  "Цель доната достигнута! 🎉": "Donation goal reached! 🎉",
+  "Конфиденциальность": "Privacy (in Russian)",
+  "Реклама и cookie": "Ads and cookies (in Russian)",
+  "Политика конфиденциальности": "Privacy policy (in Russian)",
+  "Правила рекламы": "Advertising rules (in Russian)",
+  "Пользовательское соглашение": "Terms of use (in Russian)",
+  "Возврат": "Refunds (in Russian)",
+  "Реквизиты и контакты": "Company details and contacts (in Russian)",
+  "Найди все слова — одно поле на всех": "Find all the words — one grid for everyone",
+  "Одно на всех — кто решит быстрее?": "One for everyone — who solves it faster?",
+  "Помощь: что здесь есть и как этим пользоваться": "Help: what is here and how to use it",
+  "Помощь": "Help",
+  "Понятно, скрыть": "Got it, hide",
+  "Скрыть приветствие": "Hide the welcome",
 };
