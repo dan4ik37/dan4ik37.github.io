@@ -351,6 +351,8 @@
       const bar = e.q('.s3x-bar'); if (bar && e.box.classList.contains('s3-port')) { const h = bar.offsetHeight; if (h && e.box.style.getPropertyValue('--s3x-bar') !== h + 'px') e.box.style.setProperty('--s3x-bar', h + 'px'); }
     },
     key(ev){ if (ev.code === 'Escape' && ed()?.q('.s3x-ctx')) { closeCtx(); return true; } return false; },
+    // studio-eng (удобный редактор): на ПК правый клик без поворота камеры — то же меню у мыши, что долгое нажатие на телефоне
+    ctxMenu(x, y, onObj){ if (!ed()?.SC || ed().playing) return false; openCtx(x, y, onObj); return true; },
   });
   E.s3touch = { _test: { orbit, fwd } };
 })();

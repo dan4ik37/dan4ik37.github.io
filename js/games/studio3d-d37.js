@@ -281,7 +281,8 @@
       const c = b.getCenter(new ed.R.T.Vector3()), s = b.getSize(new ed.R.T.Vector3());
       boxes.push([c.x, c.y, c.z, s.x, s.y, s.z, 0, 0, 0]);
     }
-    const msg = { mode: G.mode && t ? G.mode : null, t: t ? { pos: t.pos, rot: t.rot || [0, 0, 0], size: t.size || null, center: t.center, model: !!t.model } : null, snap: +G.snap || 0, rsnap: +G.rsnap || 0, k: G.k || 1, sel: top.map(o => o.id), boxes: boxes.map(b => b.map(v => +(+v).toFixed(4))) };
+    const free = !!S.ctrl;   // Ctrl держим — тянем без шага сетки и угла (DESIGN b.3)
+    const msg = { mode: G.mode && t ? G.mode : null, t: t ? { pos: t.pos, rot: t.rot || [0, 0, 0], size: t.size || null, center: t.center, model: !!t.model } : null, snap: free ? 0 : +G.snap || 0, rsnap: free ? 0 : +G.rsnap || 0, k: G.k || 1, sel: top.map(o => o.id), boxes: boxes.map(b => b.map(v => +(+v).toFixed(4))) };
     const sig = JSON.stringify(msg);
     if (sig === S.gzSig) return;
     S.gzSig = sig;
@@ -558,7 +559,17 @@
 
   const mkPl = nick => ({ nick, stats: {}, labels: {}, health: 100, max: 100, me: [0, 0, 0], batch: [], cmds: 0, dirty: true, finished: false, AU: null,
     hbatch: [], yaw: 0, npcs: [], clicks: new Set(), dead: 0, take: '', respawn: false, face: NaN, sp: null, frozen: false, atk: false, near: null, mod: null, SCF: null });
-  async function startPlay(){
+  // studio-eng (DESIGN c.6): «играть отсюда» — точка земли / детали в центре окна редактора (луч камеры редактора)
+  function herePoint(){
+    try {
+      const C = api.core, ray = C.centerRay(), hit = C.pick(ray, true);
+      if (hit?.point) return [hit.point.x, hit.point.y, hit.point.z];
+      const o = ray.ray.origin, d = ray.ray.direction;
+      if (d.y < -1e-3) { const t = -o.y / d.y; if (t > 0 && t < 2000) return [o.x + d.x * t, 0, o.z + d.z * t]; }
+    } catch (e) {}
+    return null;
+  }
+  async function startPlay(opt = {}){
     const ed = api.ed, SC = ed.SC;
     S.side = S.side || false;
     const nick = (typeof currentProfile !== 'undefined' && currentProfile?.nick) || 'Игрок';
@@ -580,7 +591,9 @@
     if (HOST_SIDE) playInput(pl);
     S.loadedSig = '';
     await pushWorld(true);
-    H.studio.play();
+    // играть отсюда: движок ставит игрока в точку (старая сборка не умеет — с точки появления)
+    const here = opt.here ? S.here : null;
+    if (!here || /^отказ/.test(admin('game studio play ' + here.map(v => (+v).toFixed(3)).join(' ')))) H.studio.play();
     H.input(true);
     try { s.querySelector('canvas')?.focus(); } catch (e) {}
     // скрипты — те же, что на старом движке (песочница, все шесть языков); их команды — движку
@@ -621,15 +634,19 @@
     layout();
     if (S.side) tickSide();
     if (S.ev === 'on' && H) { pushWorld(true); pushCam(); }
+    try { api?.core?.updateGizmo?.(); } catch (e) {}   // выделение и стрелки — как до игры (c.6)
   }
   // Esc в игре на нашем движке — назад в редактор (как на старом), раньше, чем клавишу возьмёт игра
+  const onCtrl = e => { const c = !!(e.ctrlKey || e.metaKey); if (c !== !!S.ctrl) { S.ctrl = c; if (S.ptr?.state === 'gizmo') pushGizmo(); } };
   const onKey = e => {
+    onCtrl(e);
     if (S.play && e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); stopPlay(); return; }
     if (!S.play || !HOST_SIDE || e.repeat || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target?.tagName || '')) return;
     if (e.code === 'KeyF') S.play.atk = true;   // удар в режимах с боем (как F на старом движке)
     if (e.code === 'KeyE') useDown(S.play, true);
   };
-  const onKeyUp = e => { if (S.play && e.code === 'KeyE') useUp(S.play); };
+  const onKeyUp = e => {
+    onCtrl(e); if (S.play && e.code === 'KeyE') useUp(S.play); };
 
   function style(){
     if (document.getElementById('s3d-css')) return;
@@ -703,8 +720,19 @@
       if (S.play) { stopPlay(); return true; }
       if (opt.wait || api.ed?.mp || api.ed?.player || opt.r0) return false;
       if (!r1()) return false;
-      startPlay();
+      S.here = opt.here ? herePoint() : null;   // до старта: камера редактора ещё та
+      startPlay(opt);
       return true;
+    },
+    // studio-eng (DESIGN c.6/c.7): F5 или P — играть, Shift+F5 — играть отсюда (из центра окна); Ctrl держим — без шага сетки
+    key(e){
+      if (!api?.ed || api.ed.playing || S.play || e.repeat) return false;
+      if (e.code === 'F5' || (e.code === 'KeyP' && !e.ctrlKey && !e.metaKey && !e.altKey)) {
+        e.preventDefault();
+        if (e.shiftKey && e.code === 'F5' && on() && r1()) { S.here = herePoint(); startPlay({ here: true }); return true; }
+        api.core.play(); return true;
+      }
+      return false;
     },
   });
   // для проверок (scripts/studio-d37-e2e.cjs): состояние без внутренностей

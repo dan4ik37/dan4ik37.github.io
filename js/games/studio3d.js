@@ -291,6 +291,8 @@ Players.PlayerAdded.Connect(player => {
   }
 
   // ═══ Запуск редактора ═══
+  // studio-eng: ПКМ-щелчок — меню у мыши (откат: false)
+  const CTX_RMB = true;
   function start(){
     const E = window.D37E, ed = ED, q = ed.q, view = q('.s3-view');
     E.lang('js', { examples: EXAMPLES, ai: AI_TASK, placeholder: '// Код скрипта. script.Parent — объект, в котором лежит скрипт.\n// Нажми «📚 Примеры», чтобы вставить готовый.' });
@@ -647,6 +649,13 @@ Players.PlayerAdded.Connect(player => {
       ptrs.delete(e.pointerId);
       if (ptrs.size < 2) ed.pinch = 0;
       if (p.mode === 'gizmo') { if (!ed.G.up()) ed.hist.pop(); else tutStep('move'); renderProps(); updateGizmo(); return; }
+      // studio-eng: ПКМ без поворота камеры — меню у мыши (копия, удалить, цвет, свойства, группа, 🔒…; studio3d-touch.js)
+      if (CTX_RMB && p.mode === 'look' && p.btn === 2 && !p.moved && e.type === 'pointerup') {
+        const hit = pickAt(rayAt(e.clientX, e.clientY), e.altKey);
+        if (hit && !ed.selSet.has(hit.obj)) { select(hit.obj); renderTree(); }
+        extAny('ctxMenu', e.clientX, e.clientY, !!hit);
+        return;
+      }
       if (p.mode === 'brush') { ed.brushOn = false; markDirty(); return; }
       if (p.mode === 'dragPart') { if (p.moved) { renderProps(); updateGizmo(); } else select(p.hit.obj); return; }
       if ((p.mode === 'click' || (p.mode === 'look' && p.type === 'touch')) && !p.moved && e.type === 'pointerup') { if (p.hit || !p.add) select(p.hit ? p.hit.obj : null, p.add); renderTree(); }
