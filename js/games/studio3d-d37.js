@@ -27,6 +27,10 @@
   // (game studio objs), весь мир — когда сменились свет, настройки или ландшафт. Откат одной строкой: false (или ?ev=0).
   const ENGINE_VIEW = true;
   const OVERLAY_LAYER = 31;
+  // studio-eng S2: стрелки (двигать / размер / вращать), рамка выделения и выбор мышью — в движке (game studio gz / ptr):
+  // они рисуются в его картинке, на ручку и на объект указывает его луч. Страница решает то же, что раньше (выделить,
+  // тащить деталь по поверхностям, отменить), по ответам движка. Откат одной строкой: false (стрелки снова three.js).
+  const ENGINE_GIZMO = true;
   const wantView = () => { if (!on() || !ENGINE_VIEW) return false; try { return new URLSearchParams(location.search).get('ev') !== '0'; } catch (e) { return true; } };
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   let api = null, H = null, hostP = null, wasmP = null, buildP = null;
@@ -182,6 +186,7 @@
     if (m.t === 'loaded') { S.stage?.querySelector('.s3d-wait') && (S.stage.querySelector('.s3d-wait').hidden = true); S.readyRes?.(); S.readyRes = null; return; }
     if (m.t === 'mode' && m.data && m.data.kind === 'studio') {
       if (m.data.ev === 'loaded' || m.data.ev === 'patched') { S.engHash = String(m.data.hash || ''); S.engN = +m.data.objects || 0; }   // для проверок: мир у движка
+      if (m.data.ev === 'gz' || m.data.ev === 'xf') { gzEv(m.data); return; }
       studioEv(m.data);
     }
   }
@@ -237,9 +242,12 @@
     const r = R.r, cam = R.camera, sc = R.scene;
     const mask = cam.layers.mask, bg = sc.background, au = r.shadowMap.autoUpdate, ac = r.autoClear;
     const cc = S.cc ||= new R.T.Color(); r.getClearColor(cc); const ca = r.getClearAlpha();
+    // S2: стрелки и рамку рисует движок — их копии three.js не рисуются
+    const gr = ed.G?.root, bh = ed.boxHelper, gv = gr?.visible, bv = bh?.visible;
+    if (S.egz) { if (gr) gr.visible = false; if (bh) bh.visible = false; }
     cam.layers.set(OVERLAY_LAYER); sc.background = null; r.shadowMap.autoUpdate = false;
     try { r.info.reset(); r.setRenderTarget(null); r.setClearColor(0x000000, 0); r.clear(true, true, true); r.autoClear = false; r.render(sc, cam); }
-    finally { cam.layers.mask = mask; sc.background = bg; r.shadowMap.autoUpdate = au; r.autoClear = ac; r.setClearColor(cc, ca); }
+    finally { cam.layers.mask = mask; sc.background = bg; r.shadowMap.autoUpdate = au; r.autoClear = ac; r.setClearColor(cc, ca); if (gr) gr.visible = gv; if (bh) bh.visible = bv; }
   }
   // включить картинку движка: движок, мир, камера — потом холст three.js становится прозрачным (до того рисует сам)
   async function startView(){
@@ -254,7 +262,83 @@
       await new Promise(res => requestAnimationFrame(() => requestAnimationFrame(res)));
       if (!S.ev || !api?.ed) return;
       S.ev = 'on'; api.ed.overlay = overlay; layout(); missLine();
+      // S2: сборка движка умеет стрелки? (старая отвечает «отказ» — стрелки остаются three.js)
+      S.egz = ENGINE_GIZMO && !/^отказ/.test(admin('game studio gz ' + b64('{}'))); S.gzSig = '';
     } catch (e) { S.ev = null; if (api?.ed) api.ed.overlay = null; layout(); }
+  }
+  // ── studio-eng S2: стрелки и выбор — в движке ──
+  // что держат стрелки (G.target / G.mode / шаги) и рамки выделенного — движку, когда изменилось
+  function pushGizmo(){
+    const ed = api?.ed; if (!S.egz || !ed?.G) return;
+    const G = ed.G, t = G.target, SC = ed.SC, boxes = [];
+    const top = (api.core.selTop?.() || []).filter(o => o.cls !== 'Script');
+    for (const o of top.slice(0, 64)) {
+      if (top.length === 1 && (o.cls === 'Part' || o.cls === 'Spawn') && o.size && o.pos) { boxes.push([...o.pos, ...o.size, ...(o.rot || [0, 0, 0])]); continue; }
+      const b = SC.box(o); if (b.isEmpty()) continue;
+      const c = b.getCenter(new ed.R.T.Vector3()), s = b.getSize(new ed.R.T.Vector3());
+      boxes.push([c.x, c.y, c.z, s.x, s.y, s.z, 0, 0, 0]);
+    }
+    const msg = { mode: G.mode && t ? G.mode : null, t: t ? { pos: t.pos, rot: t.rot || [0, 0, 0], size: t.size || null, center: t.center, model: !!t.model } : null, snap: +G.snap || 0, rsnap: +G.rsnap || 0, k: G.k || 1, sel: top.map(o => o.id), boxes: boxes.map(b => b.map(v => +(+v).toFixed(4))) };
+    const sig = JSON.stringify(msg);
+    if (sig === S.gzSig) return;
+    S.gzSig = sig;
+    if (/^отказ/.test(admin('game studio gz ' + b64(sig)))) S.egz = false;
+  }
+  // точка экрана → движку: −1..1 по окну редактора (y вверх) и его ширина / высота
+  function ndc(e){ const v = api.ed.R.r.domElement.getBoundingClientRect(); return [((e.clientX - v.left) / v.width * 2 - 1).toFixed(5), (-((e.clientY - v.top) / v.height) * 2 + 1).toFixed(5), (v.width / Math.max(1, v.height)).toFixed(5)]; }
+  function ptrDown(e){
+    const ed = api?.ed;
+    if (!S.egz || S.ev !== 'on' || S.play || !ed || ed.playing || e.button !== 0 || S.ptr) return false;
+    if (ed.panel === 'terrain' && ed.TR?.enabled) return false;   // кисть ландшафта — как была
+    pushGizmo();
+    const [x, y, a] = ndc(e);
+    S.ptr = { id: e.pointerId, sx: e.clientX, sy: e.clientY, x: e.clientX, y: e.clientY, alt: e.altKey, add: e.ctrlKey || e.shiftKey || e.metaKey, state: 'wait', moved: false, up: false, st: {} };
+    try { e.target.setPointerCapture?.(e.pointerId); } catch (er) {}
+    admin(`game studio ptr down ${x} ${y} ${a}${e.altKey ? ' alt' : ''}`);
+    return true;
+  }
+  function ptrMove(e){
+    const P = S.ptr;
+    if (!P) { if (S.egz && S.ev === 'on' && !S.play && api?.ed && !api.ed.playing) S.hov = ndc(e); return false; }
+    if (e.pointerId !== P.id) return false;
+    P.x = e.clientX; P.y = e.clientY;
+    if (Math.hypot(P.x - P.sx, P.y - P.sy) > 5) P.moved = true;
+    if (P.state === 'gizmo') { const [x, y, a] = ndc(e); admin(`game studio ptr drag ${x} ${y} ${a}`); }
+    else if (P.state === 'dragPart' && P.moved) api.core.dragPart(api.core.rayAt(P.x, P.y), P.st);
+    return true;
+  }
+  function ptrUp(e){
+    const P = S.ptr; if (!P || e.pointerId !== P.id) return false;
+    P.up = true;
+    if (P.state === 'wait') return true;   // ответ движка ещё в пути: закончим, когда придёт
+    if (P.state === 'gizmo') { const [x, y, a] = ndc(e); admin(`game studio ptr up ${x} ${y} ${a}`); return true; }
+    finish(P);
+    return true;
+  }
+  // клик или перетаскивание детали закончены (как pointerup в studio3d.js)
+  function finish(P){
+    S.ptr = null;
+    if (P.state === 'dragPart') { if (P.moved) api.core.dragEnd(P.st); else api.select(P.hit?.obj || null); return; }
+    if (P.state === 'click' && !P.moved) { if (P.hit || !P.add) api.select(P.hit ? P.hit.obj : null, P.add); api.core.renderTree(); }
+  }
+  // ответы движка: ручка взята / под мышью ничего из ручек (тогда — что под ней), шаг перетаскивания, отпустили
+  function gzEv(d){
+    const P = S.ptr, ed = api?.ed; if (!ed) return;
+    if (d.ev === 'xf') { if (P?.state === 'gizmo') api.core.applyXf({ pos: d.pos, rot: d.rot, size: d.size }); return; }
+    if (d.ev !== 'gz' || !P) return;
+    if (d.down === true) {
+      P.state = 'gizmo'; api.pushHist();
+      if (P.up) { const [x, y, a] = ndc({ clientX: P.x, clientY: P.y }); admin(`game studio ptr up ${x} ${y} ${a}`); }
+      return;
+    }
+    if (d.down === false && P.state === 'wait') {
+      const o = d.pick ? ed.SC.get(d.pick) : null;
+      P.hit = o ? { obj: o, point: new ed.R.T.Vector3(...(d.point || o.pos || [0, 0, 0])) } : null;
+      P.state = P.hit && P.hit.obj === ed.sel && ed.selSet.size <= 1 && !P.add && ed.tool === 'move' && ed.sel.cls !== 'Model' ? 'dragPart' : 'click';
+      if (P.up) finish(P);
+      return;
+    }
+    if (d.up === true && P.state === 'gizmo') { S.ptr = null; api.core.gizmoDone(!!d.changed); }
   }
   // чего движок пока не рисует в этом мире — одна строка внизу окна (серые коробки на месте таких объектов)
   function missLine(){
@@ -588,7 +672,13 @@
       gate(true);
     },
     // studio-eng S1: каждый кадр правки (до отрисовки стрелок) — камера и изменённые объекты движку
-    editFrame(){ if (S.ev === 'on' && H && !S.play && !api?.playing?.()) { pushDelta(); pushCam(); } },
+    editFrame(){
+      if (S.ev !== 'on' || !H || S.play || api?.playing?.()) return;
+      pushDelta(); pushCam(); pushGizmo();
+      if (S.hov && !S.ptr) { const [x, y, a] = S.hov; S.hov = null; admin(`game studio ptr hover ${x} ${y} ${a}`); }
+    },
+    // S2: левая кнопка по окну — стрелки и выбор в движке (пальцы, виды, кисть — как были: их расширения раньше)
+    pointer(kind, e){ return kind === 'down' ? ptrDown(e) : kind === 'move' ? ptrMove(e) : kind === 'up' ? ptrUp(e) : false; },
     // старая игра (мир не по силам движку) рисует three.js на весь холст — окно движка прячем на это время
     play(){ if (S.ev) { if (api?.ed) api.ed.overlay = null; layout(); } },
     stop(){ if (S.ev) { if (api?.ed && S.ev === 'on') api.ed.overlay = overlay; layout(); S.loadedSig = ''; S.camSig = ''; } },
@@ -617,5 +707,5 @@
   // для проверок (scripts/studio-d37-e2e.cjs): состояние без внутренностей
   // для проверки в node (scripts/studio-d37-host-test.cjs): игра без движка — api, окно и движок подставные
   const _test = { boot(a, stageEl, h){ api = a; S.stage = stageEl; H = h; const pl = S.play = mkPl('Игрок'); return pl; }, startMode, cmd, studioEv, frame, end(){ try { S.play?.mod?.stop(); } catch (e) {} S.play = null; H = null; api = null; S.stage = null; } };
-  E.studioD37 = { _test, wantView, state: () => ({ ev: S.ev, dirty: S.dirty.size, engHash: S.engHash || '', engN: S.engN || 0, objsOk: S.objsOk, cam7: S.cam7, on: on(), r1: r1(), near: S.play?.near || null, mode: S.play?.mod ? (v => v ? { m: v.m, ph: v.ph, r: v.r, me: (v.ps || []).find(p => p.id === 'me') || null } : null)(E.s3play?._test?.state?.().st?.view) : null, gate: S.gate, side: S.side, playing: !!S.play, engine: !!H, me: S.play?.me || null, hp: S.play ? S.play.health : null, stats: S.play ? { ...S.play.stats } : null, labels: S.play ? { ...S.play.labels } : null }), handle: () => H };
+  E.studioD37 = { _test, wantView, state: () => ({ ev: S.ev, egz: !!S.egz, ptr: S.ptr ? S.ptr.state : null, dirty: S.dirty.size, engHash: S.engHash || '', engN: S.engN || 0, objsOk: S.objsOk, cam7: S.cam7, on: on(), r1: r1(), near: S.play?.near || null, mode: S.play?.mod ? (v => v ? { m: v.m, ph: v.ph, r: v.r, me: (v.ps || []).find(p => p.id === 'me') || null } : null)(E.s3play?._test?.state?.().st?.view) : null, gate: S.gate, side: S.side, playing: !!S.play, engine: !!H, me: S.play?.me || null, hp: S.play ? S.play.health : null, stats: S.play ? { ...S.play.stats } : null, labels: S.play ? { ...S.play.labels } : null }), handle: () => H };
 })();

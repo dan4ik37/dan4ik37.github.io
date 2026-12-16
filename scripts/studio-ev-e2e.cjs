@@ -92,8 +92,36 @@ async function run(port, ev){
     await B.ev(`__s3.select(__red); __s3.core.tool?.('move'); 1`);
     await sleep(600);
     const calls = await B.ev(`__s3.ed.R.r.info.render.calls`);
-    ok(calls > 0 && calls < 60, `${tag}: three.js рисует только стрелки и рамку (${calls} вызовов)`, calls);
+    const egz = (await B.ev(ST)).egz;
+    if (!egz) ok(calls > 0 && calls < 60, `${tag}: three.js рисует только стрелки и рамку (${calls} вызовов)`, calls);
+    else ok(calls === 0, `${tag}: S2 — стрелки и рамку рисует движок, three.js ничего (${calls} вызовов)`, calls);
     await png(B, 'select');
+    if (egz) {
+      // S2: настоящей мышью — тянем красную стрелку X на 3.3 при шаге сетки 1 → деталь ровно на +3; отмена — назад
+      const pt = await B.ev(`(() => { const ed = __s3.ed, T = ed.R.T, cam = ed.R.camera, c = new T.Vector3(...__red.pos), v = ed.R.r.domElement.getBoundingClientRect();
+        const fk = Math.tan(cam.fov * Math.PI / 360) / Math.tan(25 * Math.PI / 180), s = Math.max(.25, c.distanceTo(cam.position) * .085 * fk) * (ed.G.k || 1);
+        const sc = p => { const q = p.clone().project(cam); return [v.left + (q.x + 1) / 2 * v.width, v.top + (1 - q.y) / 2 * v.height]; };
+        ed.G.snap = 1; return { a: sc(c.clone().add(new T.Vector3(1.5 * s, 0, 0))), b: sc(c.clone().add(new T.Vector3(1.5 * s + 3.3, 0, 0))) }; })()`);
+      const mouse = (type, [x, y]) => B.send('Input.dispatchMouseEvent', { type, x, y, button: 'left', buttons: type === 'mouseReleased' ? 0 : 1, clickCount: 1, pointerType: 'mouse' });
+      await mouse('mouseMoved', pt.a); await sleep(120);
+      await mouse('mousePressed', pt.a); await sleep(150);
+      for (let i = 1; i <= 10; i++) { await mouse('mouseMoved', [pt.a[0] + (pt.b[0] - pt.a[0]) * i / 10, pt.a[1] + (pt.b[1] - pt.a[1]) * i / 10]); await sleep(40); }
+      await sleep(150); await mouse('mouseReleased', pt.b); await sleep(400);
+      const p1 = await B.ev(`__red.pos.slice()`);
+      ok(Math.abs(p1[0] - 3) < 1e-6 && Math.abs(p1[1] - 2) < 1e-6 && Math.abs(p1[2]) < 1e-6, `${tag}: S2 — стрелка X движка: деталь сдвинута ровно на +3 (шаг 1)`, { p1, pt, st: await B.ev(ST) });
+      ok(await same(), `${tag}: S2 — у движка тот же мир после перетаскивания`, await B.ev(ST));
+      await B.ev(`__s3.core.undo(); 1`); await sleep(300);
+      const p2 = await B.ev(`(__s3.ed.SC.all().find(o => o.name === 'Красный') || {}).pos`);
+      ok(p2 && Math.abs(p2[0]) < 1e-6, `${tag}: S2 — отмена вернула деталь`, p2);
+      await B.ev(`window.__red = __s3.ed.SC.all().find(o => o.name === 'Красный'); 1`);
+      // клик в небо — снять выделение; клик по детали — выбрать её (луч движка)
+      const sky = await B.ev(`(() => { const v = __s3.ed.R.r.domElement.getBoundingClientRect(); return [v.left + v.width * .5, v.top + 6]; })()`);
+      await mouse('mousePressed', sky); await sleep(60); await mouse('mouseReleased', sky); await sleep(400);
+      ok(await B.ev(`!__s3.ed.sel`), `${tag}: S2 — клик в небо снял выделение`);
+      const mid = await B.ev(`(() => { const ed = __s3.ed, T = ed.R.T, v = ed.R.r.domElement.getBoundingClientRect(), q = new T.Vector3(...__red.pos).project(ed.R.camera); return [v.left + (q.x + 1) / 2 * v.width, v.top + (1 - q.y) / 2 * v.height]; })()`);
+      await mouse('mousePressed', mid); await sleep(60); await mouse('mouseReleased', mid); await sleep(400);
+      ok(await B.ev(`__s3.ed.sel === __red`), `${tag}: S2 — клик по детали выбрал её (луч движка)`, await B.ev(ST));
+    }
     // 3) правки по одной — движок получает каждую: сдвиг, цвет, новый блок, удаление
     for (const [what, js] of [['сдвиг', `__s3.ed.SC.set(__red, 'pos', [3, 2, 0])`], ['цвет', `__s3.ed.SC.set(__red, 'color', '#10ff10')`],
       ['новый', `window.__b2 = __s3.ed.SC.add('Part', { pos: [-6, 1, 0], size: [2, 2, 2], color: '#2040ff' })`], ['удаление', `__s3.ed.SC.remove(__b2)`]]) {

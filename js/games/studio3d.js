@@ -2347,6 +2347,9 @@ Players.PlayerAdded.Connect(player => {
       gizmoDown(ray){ if (!ED.G.down(ray)) return false; pushHist(); return true; },
       gizmoDrag(ray){ const r = ED.G.drag(ray); if (r && ED.sel) applyTransform(r); return !!r; },
       gizmoUp(){ const ch = ED.G.up(); if (!ch) ED.hist.pop(); else tutStep('move'); renderProps(); updateGizmo(); return ch; },
+      // studio-eng S2: стрелки в движке — шаг перетаскивания ({pos, rot, size}, как G.drag) и конец (были ли изменения)
+      applyXf(r){ if (r && ED.sel) applyTransform(r); },
+      gizmoDone(ch){ if (!ch) ED.hist.pop(); else tutStep('move'); renderProps(); updateGizmo(); },
       dragPart: (ray, st) => ED.dragPart(ray, st),
       dragEnd(st){ if (st?.started) { renderProps(); updateGizmo(); } },
       fly: (dx, dy, dz) => flyMove(dx, dy, dz),
