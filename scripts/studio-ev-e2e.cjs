@@ -67,6 +67,9 @@ async function run(port, ev){
     const on = await B.until(`${ST}?.ev === 'on'`, 180000);
     ok(on, `${tag}: картинка редактора — наш движок (ev on)`, await B.ev(ST));
     if (!on) return null;
+    // урок и листы редактора закрыты: на снимке только окно мира
+    await B.ev(`document.querySelector('.s3x-tut [data-l="close"]')?.click(); 1`);
+    await B.ev(`(async () => { for (let k = 0; k < 20; k++) { document.querySelector('.s3x-sheet [data-x="close"]')?.click(); document.querySelector('.s3-hintx, .s3x-keys [data-x]')?.click?.(); await new Promise(r => setTimeout(r, 100)); } return 1; })()`);
     await sleep(1500);
     // 1) окно движка под окном редактора, тот же прямоугольник; холст three.js прозрачный
     const geo = await B.ev(`(() => { const v = __s3.ed.q('.s3-view').getBoundingClientRect(), s = document.querySelector('.s3d-stage').getBoundingClientRect(), c = __s3.ed.R.r;
@@ -85,7 +88,9 @@ async function run(port, ev){
       for (const sx of [-1, 1]) for (const sy of [-1, 1]) for (const sz of [-1, 1]) { const p = new T.Vector3(o.pos[0] + sx * o.size[0] / 2, o.pos[1] + sy * o.size[1] / 2, o.pos[2] + sz * o.size[2] / 2).project(cam);
         const X = (v.left + (p.x + 1) / 2 * v.width) * dpr, Y = (v.top + (1 - p.y) / 2 * v.height) * dpr; x0 = Math.min(x0, X); y0 = Math.min(y0, Y); x1 = Math.max(x1, X); y1 = Math.max(y1, Y); }
       return { box: [x0, y0, x1, y1], view: [v.left * dpr, v.top * dpr, v.right * dpr, v.bottom * dpr], fov: cam.fov, dpr }; })()`);
-    const red = py(RED_BOX, [editor0, ...proj.view]);
+    // ищем красное в коробке блока с запасом 80 px (кнопки и значки интерфейса — не блок)
+    const pad = 80 * proj.dpr, area = [Math.max(proj.view[0], proj.box[0] - pad), Math.max(proj.view[1], proj.box[1] - pad), Math.min(proj.view[2], proj.box[2] + pad), Math.min(proj.view[3], proj.box[3] + pad)];
+    const red = py(RED_BOX, [editor0, ...area]);
     const err = red ? Math.max(...[0, 1, 2, 3].map(i => Math.abs(red[i] - proj.box[i]))) / proj.dpr : 1e9;
     ok(red && err <= 3, `${tag}: красный блок движка там, где его коробка у камеры редактора (расхождение ${red ? err.toFixed(1) : '—'} px, угол ${proj.fov}°)`, { red, proj });
     // выделение: стрелки поверх картинки движка, three.js рисует только их
@@ -96,7 +101,7 @@ async function run(port, ev){
     if (!egz) ok(calls > 0 && calls < 60, `${tag}: three.js рисует только стрелки и рамку (${calls} вызовов)`, calls);
     else ok(calls === 0, `${tag}: S2 — стрелки и рамку рисует движок, three.js ничего (${calls} вызовов)`, calls);
     await png(B, 'select');
-    if (egz) {
+    if (egz && VIEWN !== 'phone') {   // телефон: пальцы идут своим путём (studio3d-touch.js), мышь CDP там — касания
       // S2: настоящей мышью — тянем красную стрелку X на 3.3 при шаге сетки 1 → деталь ровно на +3; отмена — назад
       const pt = await B.ev(`(() => { const ed = __s3.ed, T = ed.R.T, cam = ed.R.camera, c = new T.Vector3(...__red.pos), v = ed.R.r.domElement.getBoundingClientRect();
         const fk = Math.tan(cam.fov * Math.PI / 360) / Math.tan(25 * Math.PI / 180), s = Math.max(.25, c.distanceTo(cam.position) * .085 * fk) * (ed.G.k || 1);
@@ -130,8 +135,9 @@ async function run(port, ev){
     }
     await B.ev(`__s3.ed.SC.set(__red, 'color', '#ff1010'); __s3.ed.SC.set(__red, 'pos', [0, 2, 0]); 1`);
     // покой: ни одной посылки движку, когда ничего не меняется
-    const quiet = await B.ev(`new Promise(res => { const h = D37E.studioD37.handle(), app = h.state.app, f = app.admin.bind(app); let n = 0; app.admin = c => { if (!/^game studio cam/.test(c)) n++; return f(c); }; setTimeout(() => { app.admin = f; res(n); }, 1500); })`);
-    ok(quiet === 0, `${tag}: без правок движку ничего не шлётся (${quiet})`, quiet);
+    await sleep(600);
+    const quiet = await B.ev(`new Promise(res => { const h = D37E.studioD37.handle(), app = h.state.app, f = app.admin.bind(app); const n = []; app.admin = c => { if (!/^game studio cam/.test(c)) n.push(c.slice(0, 40)); return f(c); }; setTimeout(() => { app.admin = f; res(n); }, 1500); })`);
+    ok(quiet.length === 0, `${tag}: без правок движку ничего не шлётся (${quiet.length})`, quiet);
     // перетаскивание: каждую правку движок получает в том же кадре редактора (очередь пуста после кадра)
     const lag = await B.ev(`new Promise(res => { let k = 0, bad = 0; const step = () => { __s3.ed.SC.set(__red, 'pos', [k * 0.1, 2, 0]); requestAnimationFrame(() => requestAnimationFrame(() => { if (${ST}.dirty !== 0) bad++; if (++k < 30) step(); else res(bad); })); }; step(); })`);
     ok(lag === 0, `${tag}: перетаскивание — каждая правка ушла движку не позже следующего кадра`, lag);
