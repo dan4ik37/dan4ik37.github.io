@@ -140,7 +140,7 @@ function tmNoteEn(code, what, ...texts) {
 // (вступление, «что есть», правила, управление, советы, очки, вопросы) ≥ GUIDE_ADS_MIN слов; короче — страница остаётся в
 // поиске, но без рекламы. И блок «Подробный разбор»: статьи /articles, которые ссылаются на эту игру (/games/<id> или /play/<id>
 // в links статьи) и есть на языке страницы.
-const GUIDE_ADS_MIN = 300;
+const GUIDE_ADS_MIN = 325;   // 325 по своему гайду ≈ 300 «своих» слов по аудиту (общие заголовки и карточки не считаются)
 const wordsIn = s => (String(s).match(/[\p{L}\p{N}]+/gu) || []).length;
 const guideWords = g => wordsIn([g.lead, ...g.features, ...g.rules, ...(g.controls || []), ...tipsOf(g), ...(g.score || []), ...faqOf(g).flat()].join(' '));
 const articlesOf = id => ARTICLES.filter(a => (a.links || []).some(h => h === '/games/' + id || h === '/play/' + id)).map(a => a.slug);
