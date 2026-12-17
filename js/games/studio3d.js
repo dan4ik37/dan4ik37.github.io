@@ -483,6 +483,7 @@ Players.PlayerAdded.Connect(player => {
   function insertPoint(){
     // перед камерой: куда смотрит центр экрана (деталь, ландшафт) или 14 м вперёд
     const ed = ED, T = ed.R.T, cam = ed.R.camera;
+    const ep = extAny('insertPoint', ed.G.snap || 1); if (ep) return ep;   // studio-eng S4: по лучу движка
     ed.ray.setFromCamera(new T.Vector2(0, 0), cam);
     const hit = ed.SC.pick(ed.ray);
     const o = ed.ray.ray.origin, d = ed.ray.ray.direction;

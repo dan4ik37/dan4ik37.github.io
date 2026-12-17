@@ -107,6 +107,9 @@
   // studio-eng S4 (DESIGN b.4): история правок — в движке (200 шагов, ландшафт тоже; перетаскивание — один шаг), кисти
   // ландшафта — в движке (ground.rs, та же кисть, что terrain.js). Откат одной строкой: false (своя история страницы).
   const ENGINE_HIST = true, ENGINE_BRUSH = true;
+  // studio-eng S4: «вставить» ставит деталь, предмет или свет туда, куда смотрит центр окна, по лучу движка (то, что
+  // видно в окне, — картинка движка). Откат: false (луч three.js, как было).
+  const ENGINE_INSERT = true;
   const r1 = () => on() && fitsR1(S.gate) && !(OLD_OPT && optedOut());
 
   // ── верхняя панель: ярлык движка и «🪟 Рядом» ──
@@ -197,6 +200,7 @@
       if (m.data.ev === 'loaded' || m.data.ev === 'patched') { S.engHash = String(m.data.hash || ''); S.engN = +m.data.objects || 0; }   // для проверок: мир у движка
       if (m.data.ev === 'gz' || m.data.ev === 'xf') { gzEv(m.data); return; }
       if (m.data.ev === 'hist') { S.histOk = true; S.hist = m.data; return; }
+      if (m.data.ev === 'pick' && S.centerAsk) { S.centerAsk = false; S.center = { id: m.data.id || '', point: m.data.point || null, t: performance.now() }; return; }
       if (m.data.ev === 'edit') { applyEdit(m.data); return; }
       studioEv(m.data);
     }
@@ -775,6 +779,18 @@
       if (S.ev !== 'on' || !H || S.play || api?.playing?.()) return;
       pushDelta(); pushCam(); pushGizmo();
       if (S.hov && !S.ptr) { const [x, y, a] = S.hov; S.hov = null; admin(`game studio ptr hover ${x} ${y} ${a}`); }
+      // S4: точка в центре окна по лучу движка — раз в 150 мс (для «вставить»)
+      if (ENGINE_INSERT && S.egz && !S.centerAsk && performance.now() - (S.center?.t || 0) > 150) {
+        const v = api.ed.R.r.domElement.getBoundingClientRect();
+        S.centerAsk = !/^отказ/.test(admin(`game studio pick 0 0 ${(v.width / Math.max(1, v.height)).toFixed(5)}`));
+        if (!S.centerAsk) S.center = { t: performance.now(), point: null };
+      }
+    },
+    // S4: «вставить» — по лучу движка, если ответ свежий (иначе луч страницы, как было)
+    insertPoint(snap){
+      if (!ENGINE_INSERT || S.ev !== 'on' || S.play || !S.center?.point || performance.now() - S.center.t > 600) return null;
+      const [x, y, z] = S.center.point, s = snap || 1;
+      return [Math.round(x / s) * s, +(+y).toFixed(3), Math.round(z / s) * s];
     },
     // S2: левая кнопка по окну — стрелки и выбор в движке (пальцы, виды, кисть — как были: их расширения раньше)
     pointer(kind, e){ return kind === 'down' ? ptrDown(e) : kind === 'move' ? ptrMove(e) : kind === 'up' ? ptrUp(e) : false; },

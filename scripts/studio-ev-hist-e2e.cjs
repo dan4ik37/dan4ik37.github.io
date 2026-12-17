@@ -67,6 +67,20 @@ const RED = `(__s3.ed.SC.get(window.__redId) || null)`;
     // 6) глубина: 205 правок — в истории 200
     await B.ev(`(async () => { for (let k = 0; k < 205; k++) { __s3.pushHist(); __s3.ed.SC.set(${RED}, 'pos', [k % 7, 2, 0]); await new Promise(r => requestAnimationFrame(r)); } return 1; })()`, 60000);
     ok(await B.until(`${ST}?.hist?.undo === 200`, 8000), `${tag}: в истории 200 шагов`, (await B.ev(ST)).hist);
+    // 7) «вставить» — по лучу движка: точка в центре окна та же, что у луча страницы (пол), с шагом сетки
+    await B.ev(`(() => { Object.assign(__s3.ed.cam, { x: 3, y: 12, z: 18, yaw: 0, pitch: -0.6 }); return 1; })()`);
+    await sleep(900);
+    const pts = await B.ev(`(() => { const ed = __s3.ed, T = ed.R.T; ed.R.camera.updateMatrixWorld(); ed.ray.setFromCamera(new T.Vector2(0, 0), ed.R.camera);
+      const h = ed.SC.pick(ed.ray); const s = ed.G.snap || 1; const p = h ? h.point : null;
+      return { eng: __s3.core.insertPoint(), three: p ? [Math.round(p.x / s) * s, +p.y.toFixed(3), Math.round(p.z / s) * s] : null, st: ${ST}.ev }; })()`);
+    const close = pts.eng && pts.three && pts.eng.every((v, i) => Math.abs(v - pts.three[i]) <= 1.01);
+    ok(close, `${tag}: «вставить» по лучу движка — там же, где луч страницы (в пределах шага сетки)`, pts);
+    const n0 = await B.ev(`__s3.ed.SC.all().length`);
+    await B.ev(`(() => { __s3.insert('Part', {}); return 1; })()`);
+    const added = await B.ev(`(() => { const L = __s3.ed.SC.all(); const o = L[L.length - 1]; return { n: L.length, pos: o.pos }; })()`);
+    ok(added.n === n0 + 1 && pts.eng && Math.abs(added.pos[0] - pts.eng[0]) <= 1.01 && Math.abs(added.pos[2] - pts.eng[2]) <= 1.01, `${tag}: новая деталь встала в точку луча движка`, { added, pts });
+    await sleep(500);
+    ok(await B.until(SAME, 5000), `${tag}: вставка дошла до движка (хэш)`);
     const errs = H.realErrors(B.errs);
     ok(errs.length === 0, `${tag}: ошибок в консоли нет`, errs.slice(0, 6));
   } catch (e) { ok(false, 'прогон', String(e && e.stack || e).slice(0, 600)); }
