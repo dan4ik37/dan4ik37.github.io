@@ -119,6 +119,35 @@ async function run(port, ev){
       const p2 = await B.ev(`(__s3.ed.SC.all().find(o => o.name === 'Красный') || {}).pos`);
       ok(p2 && Math.abs(p2[0]) < 1e-6, `${tag}: S2 — отмена вернула деталь`, p2);
       await B.ev(`window.__red = __s3.ed.SC.all().find(o => o.name === 'Красный'); 1`);
+      // S2: поворот кольцом Y с шагом 15° и размер ручкой +X с шагом сетки 1 — настоящей мышью; оба шага отменяются
+      const ringDrag = async (tool, from, to) => {
+        await B.ev(`(() => { __s3.select(__red); __s3.core.tool('${tool}'); __s3.ed.G.snap = 1; __s3.ed.G.rsnap = 15; return 1; })()`); await sleep(500);
+        const q = await B.ev(`(() => { const ed = __s3.ed, T = ed.R.T, cam = ed.R.camera, c = new T.Vector3(...__red.pos), v = ed.R.r.domElement.getBoundingClientRect();
+          const fk = Math.tan(cam.fov * Math.PI / 360) / Math.tan(25 * Math.PI / 180), s = Math.max(.25, c.distanceTo(cam.position) * .085 * fk) * (ed.G.k || 1);
+          const sc = p => { const r = p.clone().project(cam); return [v.left + (r.x + 1) / 2 * v.width, v.top + (1 - r.y) / 2 * v.height]; };
+          const at = ${from}, end = ${to}; return { a: sc(at), b: sc(end) }; })()`);
+        await mouse('mouseMoved', q.a); await sleep(120); await mouse('mousePressed', q.a); await sleep(150);
+        for (let i = 1; i <= 12; i++) { await mouse('mouseMoved', [q.a[0] + (q.b[0] - q.a[0]) * i / 12, q.a[1] + (q.b[1] - q.a[1]) * i / 12]); await sleep(40); }
+        await sleep(150); await mouse('mouseReleased', q.b); await sleep(400);
+        return q;
+      };
+      // кольцо Y: точка на +X стороне кольца (1.35 s), тащим по кольцу на ~40°
+      const qr = await ringDrag('rotate', 'c.clone().add(new T.Vector3(1.35 * s, 0, 0))', 'c.clone().add(new T.Vector3(1.35 * s * Math.cos(0.7), 0, -1.35 * s * Math.sin(0.7)))');
+      const r1 = await B.ev(`__red.rot ? __red.rot.slice() : [0, 0, 0]`);
+      ok(Math.abs(r1[1]) >= 15 && Math.abs(r1[1] % 15) < 1e-6 && Math.abs(r1[0]) < 1e-6 && Math.abs(r1[2]) < 1e-6, `${tag}: S2 — кольцо Y движка: поворот кратен 15° (${r1[1]}°)`, { r1, qr, st: await B.ev(ST) });
+      ok(await same(), `${tag}: S2 — у движка тот же мир после поворота`, await B.ev(ST));
+      await B.ev(`__s3.core.undo(); 1`); await sleep(400);
+      await B.ev(`window.__red = __s3.ed.SC.all().find(o => o.name === 'Красный'); 1`);
+      ok(Math.abs((await B.ev(`(__red.rot || [0, 0, 0])[1]`))) < 1e-6, `${tag}: S2 — отмена поворота`);
+      // ручка размера +X: тащим на 2.3 вдоль X → размер по X вырос на целое число (шаг 1)
+      const qs = await ringDrag('scale', 'c.clone().add(new T.Vector3(__red.size[0] / 2 + 0.32 * s, 0, 0))', 'c.clone().add(new T.Vector3(__red.size[0] / 2 + 0.32 * s + 2.3, 0, 0))');
+      const z1 = await B.ev(`__red.size.slice()`);
+      const dz = z1[0] - 6;
+      ok(dz >= 1 && dz <= 3 && Math.abs(dz - Math.round(dz)) < 1e-6 && Math.abs(z1[1] - 4) < 1e-6 && Math.abs(z1[2] - 3) < 1e-6, `${tag}: S2 — ручка размера движка: X вырос на ${dz} (шаг 1)`, { z1, qs, st: await B.ev(ST) });
+      ok(await same(), `${tag}: S2 — у движка тот же мир после размера`, await B.ev(ST));
+      await B.ev(`__s3.core.undo(); 1`); await sleep(400);
+      await B.ev(`window.__red = __s3.ed.SC.all().find(o => o.name === 'Красный'); __s3.core.tool('move'); 1`);
+      ok(Math.abs((await B.ev(`__red.size[0]`)) - 6) < 1e-6, `${tag}: S2 — отмена размера`);
       // клик в небо — снять выделение; клик по детали — выбрать её (луч движка)
       const sky = await B.ev(`(() => { const v = __s3.ed.R.r.domElement.getBoundingClientRect(); return [v.left + v.width * .5, v.top + 6]; })()`);
       await mouse('mousePressed', sky); await sleep(60); await mouse('mouseReleased', sky); await sleep(400);
@@ -126,6 +155,27 @@ async function run(port, ev){
       const mid = await B.ev(`(() => { const ed = __s3.ed, T = ed.R.T, v = ed.R.r.domElement.getBoundingClientRect(), q = new T.Vector3(...__red.pos).project(ed.R.camera); return [v.left + (q.x + 1) / 2 * v.width, v.top + (1 - q.y) / 2 * v.height]; })()`);
       await mouse('mousePressed', mid); await sleep(60); await mouse('mouseReleased', mid); await sleep(400);
       ok(await B.ev(`__s3.ed.sel === __red`), `${tag}: S2 — клик по детали выбрал её (луч движка)`, await B.ev(ST));
+      // S2: модель и замок — щелчок берёт всю модель, Alt — саму деталь, запертая деталь щелчку не мешает (её не берут);
+      // Shift — добавить к выбору: рамки движка у всех выбранных
+      await B.ev(`(() => { const SC = __s3.ed.SC; window.__m = SC.add('Model', { name: 'Дом' }); window.__p1 = SC.add('Part', { name: 'Стена', pos: [-9, 1, 6], size: [3, 2, 3], color: '#10c010' });
+        SC.reparent(__p1, __m); window.__lk = SC.add('Part', { name: 'Замок', pos: [9, 1.5, 6], size: [3, 3, 3], color: '#1040ff' }); __lk.locked = true; SC.set(__lk, 'color', '#1040fe'); __s3.select(null); __s3.markDirty(); return 1; })()`);
+      await sleep(700);
+      const scr = o => B.ev(`(() => { const ed = __s3.ed, T = ed.R.T, v = ed.R.r.domElement.getBoundingClientRect(); ed.R.camera.updateMatrixWorld(); const q = new T.Vector3(...${o}.pos).project(ed.R.camera); return [v.left + (q.x + 1) / 2 * v.width, v.top + (1 - q.y) / 2 * v.height]; })()`);
+      const click = async (pt, modifiers = 0) => { await B.send('Input.dispatchMouseEvent', { type: 'mousePressed', x: pt[0], y: pt[1], button: 'left', buttons: 1, clickCount: 1, modifiers, pointerType: 'mouse' }); await sleep(60);
+        await B.send('Input.dispatchMouseEvent', { type: 'mouseReleased', x: pt[0], y: pt[1], button: 'left', buttons: 0, clickCount: 1, modifiers, pointerType: 'mouse' }); await sleep(450); };
+      const pP1 = await scr('__p1'), pLk = await scr('__lk');
+      await click(pP1);
+      ok(await B.ev(`__s3.ed.sel === __m`), `${tag}: S2 — щелчок по детали модели берёт всю модель`, await B.ev(`__s3.ed.sel?.name || null`));
+      await click(pP1, 1);
+      ok(await B.ev(`__s3.ed.sel === __p1`), `${tag}: S2 — Alt-щелчок берёт саму деталь`, await B.ev(`__s3.ed.sel?.name || null`));
+      await click(pLk);
+      ok(await B.ev(`__s3.ed.sel !== __lk`), `${tag}: S2 — запертую деталь щелчок не берёт`, await B.ev(`__s3.ed.sel?.name || null`));
+      await click(pP1, 1); await click(mid, 8);
+      ok(await B.ev(`__s3.ed.selSet.size === 2 && __s3.ed.selSet.has(__p1) && __s3.ed.selSet.has(__red)`), `${tag}: S2 — Shift добавляет к выбору`, await B.ev(`[...__s3.ed.selSet].map(o => o.name)`));
+      ok(await B.until(`${ST}.gzBoxes === 2`, 2000), `${tag}: S2 — рамки движка у обоих выбранных`, await B.ev(ST));
+      await B.shot(`${tag}-selset`);
+      await B.ev(`(() => { const SC = __s3.ed.SC; __s3.select(null); SC.remove(__m); SC.remove(__lk); window.__red = SC.all().find(o => o.name === 'Красный'); return 1; })()`);
+      await sleep(400);
     }
     // 3) правки по одной — движок получает каждую: сдвиг, цвет, новый блок, удаление
     for (const [what, js] of [['сдвиг', `__s3.ed.SC.set(__red, 'pos', [3, 2, 0])`], ['цвет', `__s3.ed.SC.set(__red, 'color', '#10ff10')`],

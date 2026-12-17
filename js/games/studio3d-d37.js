@@ -200,7 +200,7 @@
       if (m.data.ev === 'loaded' || m.data.ev === 'patched') { S.engHash = String(m.data.hash || ''); S.engN = +m.data.objects || 0; }   // для проверок: мир у движка
       if (m.data.ev === 'gz' || m.data.ev === 'xf') { gzEv(m.data); return; }
       if (m.data.ev === 'hist') { S.histOk = true; S.hist = m.data; return; }
-      if (m.data.ev === 'pick' && S.centerAsk) { S.centerAsk = false; S.center = { id: m.data.id || '', point: m.data.point || null, t: performance.now() }; return; }
+      if (m.data.ev === 'pick' && S.centerAsk) { S.centerAsk = false; S.center = { id: m.data.id || '', point: m.data.point || null, key: S.centerKey }; return; }
       if (m.data.ev === 'edit') { applyEdit(m.data); return; }
       studioEv(m.data);
     }
@@ -779,16 +779,18 @@
       if (S.ev !== 'on' || !H || S.play || api?.playing?.()) return;
       pushDelta(); pushCam(); pushGizmo();
       if (S.hov && !S.ptr) { const [x, y, a] = S.hov; S.hov = null; admin(`game studio ptr hover ${x} ${y} ${a}`); }
-      // S4: точка в центре окна по лучу движка — раз в 150 мс (для «вставить»)
-      if (ENGINE_INSERT && S.egz && !S.centerAsk && performance.now() - (S.center?.t || 0) > 150) {
+      // S4: точка в центре окна по лучу движка (для «вставить») — только когда сдвинулась камера или мир: в покое
+      // движку ничего не шлётся
+      const ck = (S.camSig || '') + '|' + (S.loadedSig || '');
+      if (ENGINE_INSERT && S.egz && !S.centerAsk && S.centerKey !== ck) {
         const v = api.ed.R.r.domElement.getBoundingClientRect();
+        S.centerKey = ck; S.center = null;
         S.centerAsk = !/^отказ/.test(admin(`game studio pick 0 0 ${(v.width / Math.max(1, v.height)).toFixed(5)}`));
-        if (!S.centerAsk) S.center = { t: performance.now(), point: null };
       }
     },
     // S4: «вставить» — по лучу движка, если ответ свежий (иначе луч страницы, как было)
     insertPoint(snap){
-      if (!ENGINE_INSERT || S.ev !== 'on' || S.play || !S.center?.point || performance.now() - S.center.t > 600) return null;
+      if (!ENGINE_INSERT || S.ev !== 'on' || S.play || !S.center?.point || S.center.key !== (S.camSig || '') + '|' + (S.loadedSig || '')) return null;
       const [x, y, z] = S.center.point, s = snap || 1;
       return [Math.round(x / s) * s, +(+y).toFixed(3), Math.round(z / s) * s];
     },
@@ -834,5 +836,5 @@
   // для проверок (scripts/studio-d37-e2e.cjs): состояние без внутренностей
   // для проверки в node (scripts/studio-d37-host-test.cjs): игра без движка — api, окно и движок подставные
   const _test = { boot(a, stageEl, h){ api = a; S.stage = stageEl; H = h; const pl = S.play = mkPl('Игрок'); return pl; }, startMode, cmd, studioEv, frame, end(){ try { S.play?.mod?.stop(); } catch (e) {} S.play = null; H = null; api = null; S.stage = null; } };
-  E.studioD37 = { _test, wantView, state: () => ({ evlog: (S.evlog || []).slice(), ev: S.ev, histOk: !!S.histOk, hist: S.hist || null, brushing: !!S.brushing, egz: !!S.egz, ptr: S.ptr ? S.ptr.state : null, dirty: S.dirty.size, engHash: S.engHash || '', engN: S.engN || 0, objsOk: S.objsOk, cam7: S.cam7, on: on(), r1: r1(), near: S.play?.near || null, mode: S.play?.mod ? (v => v ? { m: v.m, ph: v.ph, r: v.r, me: (v.ps || []).find(p => p.id === 'me') || null } : null)(E.s3play?._test?.state?.().st?.view) : null, gate: S.gate, side: S.side, playing: !!S.play, engine: !!H, me: S.play?.me || null, hp: S.play ? S.play.health : null, stats: S.play ? { ...S.play.stats } : null, labels: S.play ? { ...S.play.labels } : null }), handle: () => H };
+  E.studioD37 = { _test, wantView, state: () => ({ evlog: (S.evlog || []).slice(), ev: S.ev, histOk: !!S.histOk, hist: S.hist || null, brushing: !!S.brushing, gzBoxes: (() => { try { return (JSON.parse(S.gzSig || '{}').boxes || []).length; } catch (e) { return 0; } })(), egz: !!S.egz, ptr: S.ptr ? S.ptr.state : null, dirty: S.dirty.size, engHash: S.engHash || '', engN: S.engN || 0, objsOk: S.objsOk, cam7: S.cam7, on: on(), r1: r1(), near: S.play?.near || null, mode: S.play?.mod ? (v => v ? { m: v.m, ph: v.ph, r: v.r, me: (v.ps || []).find(p => p.id === 'me') || null } : null)(E.s3play?._test?.state?.().st?.view) : null, gate: S.gate, side: S.side, playing: !!S.play, engine: !!H, me: S.play?.me || null, hp: S.play ? S.play.health : null, stats: S.play ? { ...S.play.stats } : null, labels: S.play ? { ...S.play.labels } : null }), handle: () => H };
 })();
