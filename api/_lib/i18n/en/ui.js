@@ -59,6 +59,7 @@ export default {
   'g.copy': 'Copy the link:',
   'g.noReg': 'No sign-up, no download · phone and computer',
   'g.features': 'What the game has',
+  'g.deep': 'In-depth guide',   // adscontent2 18.12
   'g.rules': 'Rules',
   'g.controls': 'Controls',
   'g.pc': '🖥 Computer.',

@@ -14,7 +14,8 @@ const tipsOf = g => [...g.tips, ...(g.tipsMore || [])];
 import { page } from './_lib/page.js';
 import { GAME_PAGES, HUB, scoreLabel } from './_lib/games-seo.js';
 import { GAME_AGE, ageBadge } from './_lib/age.js';
-import { langOf, pageLang, prefix, tr as S, DEFAULT_LANG } from './_lib/i18n/langs.js';   // /en/games…: тексты — i18n/<lang>/games*.js, подписи — ui.js 'g.*'
+import { langOf, pageLang, prefix, tr as S, DEFAULT_LANG } from './_lib/i18n/langs.js';
+import { ARTICLES } from './_lib/articles.js';   // /en/games…: тексты — i18n/<lang>/games*.js, подписи — ui.js 'g.*'
 // Возрастная метка игры (как GAMES[].age в js/features/games.js); причина — на языке страницы, если переведена
 const ageOf = (id, code) => { const a = GAME_AGE[id] || [0, '']; const w = code && code !== DEFAULT_LANG ? langOf(code)?.pack?.games?.PAGES?.[id]?.ageWhy : ''; return w ? [a[0], w] : a; };
 // Игра на языке страницы: русские поля + переведённые (у языка без перевода игры страницы нет — 404)
@@ -124,7 +125,7 @@ function hubPage(code = DEFAULT_LANG) {
 </main>`;
   const tm = ru ? tmNote('игры', HUB.title, HUB.h1, HUB.lead, HUB.description, ...GAME_PAGES.map(x => x.description), ...MORE.map(m => m[3]))
     : tmNoteEn(code, 'games', HUB_.title, HUB_.h1, HUB_.lead, HUB_.description, ...LIST.map(x => x.description), ...MORE_.map(m => m[3]));
-  return page({ title: HUB_.title, description: HUB_.description, url, image: cardImage('games'), ld, body: body.replace(/<\/main>\s*$/, () => `  ${tm}\n</main>`), css: GAME_CSS, lang: code, alt });
+  return page({ noAds: true,   /* 18.12 adscontent2: каталог — своего текста < 300 слов, без рекламы */ title: HUB_.title, description: HUB_.description, url, image: cardImage('games'), ld, body: body.replace(/<\/main>\s*$/, () => `  ${tm}\n</main>`), css: GAME_CSS, lang: code, alt });
 }
 // Строка о чужих товарных знаках на языке страницы (тот же список знаков, что trademarks.js)
 function tmNoteEn(code, what, ...texts) {
@@ -133,6 +134,21 @@ function tmNoteEn(code, what, ...texts) {
   const one = list.length === 1, names = list.map(n => `“${esc(n)}”`).join(', ');
   const k = `g.tm.${what}.${one ? 'one' : 'many'}`;
   return `<p class="tm-note">${esc(S(code, k, '')).replace('{names}', () => names)}</p>`;
+}
+
+// 18.12 (adscontent2, R-LATE-1214-07): AdSense «малоценный контент». Реклама на странице игры — только если своего гайда
+// (вступление, «что есть», правила, управление, советы, очки, вопросы) ≥ GUIDE_ADS_MIN слов; короче — страница остаётся в
+// поиске, но без рекламы. И блок «Подробный разбор»: статьи /articles, которые ссылаются на эту игру (/games/<id> или /play/<id>
+// в links статьи) и есть на языке страницы.
+const GUIDE_ADS_MIN = 300;
+const wordsIn = s => (String(s).match(/[\p{L}\p{N}]+/gu) || []).length;
+const guideWords = g => wordsIn([g.lead, ...g.features, ...g.rules, ...(g.controls || []), ...tipsOf(g), ...(g.score || []), ...faqOf(g).flat()].join(' '));
+const articlesOf = id => ARTICLES.filter(a => (a.links || []).some(h => h === '/games/' + id || h === '/play/' + id)).map(a => a.slug);
+function deepBlock(id, code) {
+  const arts = langOf(code)?.pack?.articles || {};
+  const list = articlesOf(id).filter(s => arts[s]?.title);
+  if (!list.length) return '';
+  return `<section class="box"><h2>${esc(S(code, 'g.deep', 'Подробный разбор'))}</h2><ul>${list.map(s => `<li><a href="${esc(prefix(code) + '/articles/' + s)}">${esc(arts[s].title)}</a></li>`).join('')}</ul></section>`;
 }
 
 function relatedGames(id, n) {
@@ -211,6 +227,7 @@ function gamePage(g, ch, code = DEFAULT_LANG) {
   ${g.controls ? `<section class="box"><h2>${esc(S(code, 'g.controls', 'Управление'))}</h2><ul class="ctl"><li><b>${esc(S(code, 'g.pc', '🖥 Компьютер.'))}</b> ${esc(g.controls[0])}</li><li><b>${esc(S(code, 'g.phone', '📱 Телефон.'))}</b> ${esc(g.controls[1])}</li></ul></section>` : ''}
   <section class="box"><h2>${esc(g.tipsTitle || S(code, 'g.tips', 'Советы'))}</h2><ul>${tipsOf(g).map(t => `<li>${esc(t)}</li>`).join('')}</ul></section>
   ${g.score?.length ? `<section class="box"><h2>${esc(S(code, 'g.scoreH', 'Очки, победа и рекорды'))}</h2><ul>${g.score.map(t => `<li>${esc(t)}</li>`).join('')}</ul></section>` : ''}
+  ${deepBlock(g.id, code)}
   <div data-ad="seo_game" hidden></div>
   <section class="box faq"><h2>${esc(S(code, 'g.faq', 'Частые вопросы'))}</h2>
     ${faqOf(g).map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('')}
@@ -227,7 +244,7 @@ function gamePage(g, ch, code = DEFAULT_LANG) {
   const title = ch ? (ru ? `${ch.nick} ${verb} ${score} в «${g.name}» — побьёшь?` : S(code, 'g.chTitle', '').replace('{nick}', () => ch.nick).replace('{score}', () => score).replace('{name}', () => g.name))
     : `${g.title} | dan4ik37`;
   const description = ch ? (ru ? `Сыграй в «${g.name}» бесплатно и без регистрации и побей результат. ${g.description}` : S(code, 'g.chDesc', '').replace('{name}', () => g.name) + ' ' + g.description) : g.description;
-  return page({ title, description, url, image: cardImage(g.id), ld, body, css: GAME_CSS, script: shareJs(code), noindex: !!ch, share: !!ch && !ch.fromUrl, lang: code, alt: ch ? null : alt });
+  return page({ title, description, url, image: cardImage(g.id), ld, body, css: GAME_CSS, script: shareJs(code), noindex: !!ch, share: !!ch && !ch.fromUrl, noAds: guideWords(g) < GUIDE_ADS_MIN, lang: code, alt: ch ? null : alt });
 }
 
 function joinBlock(code = DEFAULT_LANG) {

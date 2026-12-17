@@ -71,7 +71,7 @@ export default function handler(req, res) {
   res.status(200).send(page({
     title: 'Генератор случайных чисел — рандомайзер онлайн, монетка и кубики | dan4ik37',
     description: 'Бесплатный генератор случайных чисел: любой диапазон, несколько чисел без повторов для розыгрыша, монетка «орёл или решка» и кубики. Честный рандом.',
-    url, image: SITE + '/img/share/random.png', ld, body, script, css: CSS
+    url, image: SITE + '/img/share/random.png', ld, body, script, css: CSS, noAds: true   // 18.12 adscontent2: инструмент, своего текста < 300 слов — без рекламы (AdSense «малоценный контент»)
   }));
 }
 

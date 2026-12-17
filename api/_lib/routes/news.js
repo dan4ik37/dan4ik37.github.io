@@ -7,7 +7,7 @@ import { page } from '../page.js';
 import { POSTS, TAGS } from '../news-posts.js';
 
 export const NEWS_ADS = true;
-export const ADS_MIN_WORDS = 150;
+export const ADS_MIN_WORDS = 300;   // 18.12 (adscontent2): 150 → 300 — запись короче 300 своих слов без рекламы (AdSense «малоценный контент»)
 const AD = '<div data-ad="forum_article" hidden></div>';   // блок «статья» (ads-core.js forum_article): такое же место под своим текстом
 const RSS = `<link rel="alternate" type="application/rss+xml" title="dan4ik37 — что нового" href="${SITE}/news/rss.xml">`;
 
