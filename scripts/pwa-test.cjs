@@ -395,7 +395,7 @@ async function testSW(){
   ok(list.includes('/js/features/app.js') && list.includes('/css/app.css') && list.includes('/js/core/config.js') && list.includes('/js/ui/router.js'), 'оболочка: скрипты и стили из index.html', list.length);
   ok(list.some(u => /supabase-js@\d+\.\d+\.\d+/.test(u)), 'оболочка: supabase-js с точной версией');
   ok(!list.some(u => /googlesyndication|mc\.yandex|_vercel|fonts\.googleapis/.test(u)), 'в оболочке нет рекламы, Метрики, аналитики');
-  const idxScripts = (src('index.html').match(/<script[^>]*\ssrc="(js\/[^"]+)"/g) || []).length;
+  const idxScripts = (src('index.html').match(/<script[^>]*\ssrc="\/?(js\/[^"]+)"/g) || []).length;   // «/js/…» тоже свой (js/core/i18n.js, 15.12)
   ok(list.filter(u => /^\/js\//.test(u)).length === idxScripts, 'все свои скрипты index.html — в оболочке', [list.filter(u => /^\/js\//.test(u)).length, idxScripts]);
   ok(X.shellAssets('<script src="js/../api/x.js"></script><script src="https://evil.example/x.js"></script>').length === 0, 'чужое и «..» в оболочку не попадает');
 
