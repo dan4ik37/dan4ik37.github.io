@@ -186,7 +186,8 @@
   }
   function onMsg(m){
     if (!m) return;
-    if (m.t === 'loaded') { S.stage?.querySelector('.s3d-wait') && (S.stage.querySelector('.s3d-wait').hidden = true); S.readyRes?.(); S.readyRes = null; return; }
+    if (m.t === 'loaded' && window.__s3dTest?.noLoaded) return;   // e2e: движок «не загрузился никогда»
+    if (m.t === 'loaded') { S.loaded = true; S.stuck = false; S.stage?.querySelector('.s3d-wait') && (S.stage.querySelector('.s3d-wait').hidden = true); S.readyRes?.(); S.readyRes = null; return; }
     if (m.t === 'mode' && m.data && m.data.kind === 'studio') {
       (S.evlog ||= []).push(m.data.ev); if (S.evlog.length > 24) S.evlog.shift();   // для проверок: последние события движка
       if (m.data.ev === 'patched') S.patchedSeen = true;
@@ -272,6 +273,7 @@
       pushCam();
       // два кадра движка — мир уже нарисован, тогда прячем картинку three.js
       await new Promise(res => requestAnimationFrame(() => requestAnimationFrame(res)));
+      while (api?.ed?.playing) await new Promise(res => setTimeout(res, 300));   // старая игра (запасной путь ▶) — картинка движка после её «■»
       if (!S.ev || !api?.ed) return;
       S.ev = 'on'; api.ed.overlay = overlay; layout(); missLine();
       // S2: сборка движка умеет стрелки? (старая отвечает «отказ» — стрелки остаются three.js)
@@ -578,6 +580,17 @@
     } catch (e) {}
     return null;
   }
+  // studio-eng S8 (кнопки «играть на старом» больше нет): ▶ не ждёт вечно. Нет «loaded» за 60 с на WebGL2 (или 30 с на
+  // WebGPU) — играем на старом движке с короткой надписью; пока движок так и не загрузился, следующие ▶ — сразу на старом.
+  const LOADED_WAIT = { gl: 60000, gpu: 30000 };
+  const glPath = () => { try { if (new URLSearchParams(location.search).get('gl') === '1') return true; } catch (e) {} return typeof navigator === 'undefined' || !navigator.gpu; };
+  function loadedOrTimeout(){
+    if (S.loaded && H) return Promise.resolve();
+    const ms = +(window.__s3dTest?.loadWait) || (glPath() ? LOADED_WAIT.gl : LOADED_WAIT.gpu);
+    let t = 0;
+    const late = new Promise((_, rej) => { t = setTimeout(() => rej(Object.assign(new Error('нет «loaded» за ' + ms / 1000 + ' с'), { slow: true })), ms); });
+    return Promise.race([(async () => { await engine(); await S.ready; })(), late]).finally(() => clearTimeout(t));
+  }
   async function startPlay(opt = {}){
     const ed = api.ed, SC = ed.SC;
     S.side = S.side || false;
@@ -595,7 +608,13 @@
     const s = stage();
     s.querySelector('.s3d-hud')?.remove(); s.querySelector('.s3d-toast')?.remove(); s.querySelector('.s3d-use')?.remove();
     s.insertAdjacentHTML('beforeend', hudHtml());
-    try { await engine(); await S.ready; } catch (e) { if (S.resetting) return; stopPlay(); api.msg('⚠ Наш движок не запустился — играем на старом', false); S.forceR0 = true; api.core.play(); return; }
+    try { await loadedOrTimeout(); } catch (e) {
+      if (S.resetting || S.play !== pl) return;
+      const slow = e && e.slow;
+      if (slow) S.stuck = true;
+      const t = slow ? '⚠ Наш движок долго не запускается — играем на старом' : '⚠ Наш движок не запустился — играем на старом';
+      stopPlay(); S.forceR0 = true; api.core.play(); api.msg(t, false); api.print(t, 'warn'); return;
+    }
     if (S.play !== pl) return;
     if (HOST_SIDE) playInput(pl);
     S.loadedSig = '';
@@ -719,7 +738,7 @@
       window.removeEventListener('keyup', onKeyUp, true);
       S.leaving = true; stopPlay(); S.leaving = false;
       try { H?.studio.quit(); H?.dispose(); } catch (e) {}
-      H = null; hostP = null; freshP = null; S.stage?.remove(); S.stage = null; S.ui?.remove(); S.ui = null; S.side = false; S.gate = null; api = null;
+      H = null; hostP = null; freshP = null; S.loaded = S.stuck = false; S.stage?.remove(); S.stage = null; S.ui?.remove(); S.ui = null; S.side = false; S.gate = null; api = null;
     },
     // «▶ Играть»: мир, которому хватает движка, — на нашем движке; «■ Стоп» во время такой игры — назад. Возврат true — студия
     // свою игру не начинает (крючок в studio3d.js startPlay). «Тест вдвоём», чужой мир — пока на старом движке.
@@ -729,6 +748,7 @@
       if (S.play) { stopPlay(); return true; }
       if (opt.wait || api.ed?.mp || api.ed?.player || opt.r0) return false;
       if (!r1()) return false;
+      if (S.stuck && !S.loaded) { setTimeout(() => { api?.msg('⚠ Наш движок ещё не запустился — играем на старом', false); api?.print('⚠ Наш движок ещё не запустился — играем на старом', 'warn'); }, 0); return false; }
       S.here = opt.here ? herePoint() : null;   // до старта: камера редактора ещё та
       startPlay(opt);
       return true;
