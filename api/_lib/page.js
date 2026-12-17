@@ -86,12 +86,12 @@ export const SHARE_ADS = true;
 // Страница с другими языками (alt) получает hreflang и этот скрипт: выбран другой язык и у страницы он есть — сразу туда; ничего
 // не выбрано, страница русская без префикса, а браузер не на языке СНГ — английская версия. Роботов (Googlebot и др.) не уводим.
 // Тот же код — в <head> index.html (scripts/i18n-test.mjs сверяет). Выбор языка в шапке — ссылки data-setlang.
-export const LANG_HEAD = `<script>(function(){try{var A={},l=document.querySelectorAll('link[rel=alternate][hreflang]'),i,s=null;for(i=0;i<l.length;i++)A[l[i].hreflang]=l[i].href;var c=document.documentElement.lang||'ru',w;try{s=localStorage.getItem('d37_lang')}catch(e){}w=s;if(!w){if(c!=='ru'||/bot|crawl|spider|slurp|lighthouse|preview|headless/i.test(navigator.userAgent))return;var b=String(navigator.languages&&navigator.languages[0]||navigator.language||'').slice(0,2).toLowerCase();if(!b||/^(ru|uk|be|kk|ky|uz|tg|hy|az|ka)$/.test(b))return;w='en'}if(w!==c&&A[w])location.replace(A[w]+location.search+location.hash)}catch(e){}})()</script>`;
+export const LANG_HEAD = `<script>(function(){try{var A={},l=document.querySelectorAll('link[rel=alternate][hreflang]'),i,s=null;for(i=0;i<l.length;i++)A[l[i].hreflang]=l[i].href;var c=document.documentElement.lang||'ru',w;try{s=localStorage.getItem('d37_lang')}catch(e){}w=s;if(!w){if(c!=='ru'||/bot|crawl|spider|slurp|lighthouse|preview|headless/i.test(navigator.userAgent))return;var b=String(navigator.languages&&navigator.languages[0]||navigator.language||'').slice(0,2).toLowerCase();if(!b||/^(ru|be|ky|uz|tg|hy|az|ka)$/.test(b))return;w=/^(uk|kk)$/.test(b)?b:'en'}if(w!==c&&A[w])location.replace(A[w]+location.search+location.hash)}catch(e){}})()</script>`;
 const SETLANG_JS = `<script>document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[data-setlang]');if(a)try{localStorage.setItem('d37_lang',a.getAttribute('data-setlang'))}catch(er){}});</script>`;
 // Ссылка-переключатель на другую версию страницы (в шапке): RU / EN
 function langSwitch(cur, alt){
   const o = Object.keys(alt || {}).filter(c => c !== cur && langOf(c));
-  return o.map(c => `<a class="lang-sw" href="${esc(alt[c])}" hreflang="${esc(langOf(c).hreflang)}" lang="${esc(c)}" data-setlang="${esc(c)}" title="${esc(langOf(c).name)}">${esc(c.toUpperCase())}</a>`).join('');
+  return o.map(c => `<a class="lang-sw" href="${esc(alt[c])}" hreflang="${esc(langOf(c).hreflang)}" lang="${esc(c)}" data-setlang="${esc(c)}" title="${esc(langOf(c).name)}">${esc(langOf(c).short || c.toUpperCase())}</a>`).join('');
 }
 // Реклама на списках роликов (/videos, /top, /topics, /topic/<slug>, /history): там только данные YouTube (названия и превью) —
 // для AdSense это «скопированное без своего текста», для YouTube API — III.G.1.d. false — без рекламы; вернуть как было — true.

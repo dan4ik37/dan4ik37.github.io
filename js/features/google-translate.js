@@ -18,7 +18,7 @@ function loadGoogleTranslate(){
 
 // Наши языки (js/core/i18n.js, переведены людьми) — сверху списка; остальные — машинный перевод Google, как раньше.
 // Выбор нашего языка — D37I18n.set (адрес /en/…, без Google); выбор языка Google — сначала русская версия (Google переводит с неё).
-const SITE_LANGS=[['ru','Русский'],['en','English']];
+const SITE_LANGS=[['ru','Русский'],['en','English'],['uk','Українська'],['kk','Қазақша']];
 function buildLangList(){
   const list=document.getElementById('langList');list.innerHTML='';
   const cur=window.D37I18n?D37I18n.code:'ru',gt=/googtrans=\/ru\/[^;]+/.test(document.cookie);

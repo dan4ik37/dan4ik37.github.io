@@ -8,7 +8,7 @@
 //   2. add ONE import line and ONE line in LANGS below;
 //   3. run node scripts/i18n-test.mjs (checks every language, every article, hreflang both ways, sitemap, fallbacks).
 //
-// Fields: code — ISO 639-1 (also the URL prefix /<code>/…; the default language has no prefix), name — in its own language,
+// Fields: short — the label of the header switch (UA, not «UK», which reads as Britain), code — ISO 639-1 (also the URL prefix /<code>/…; the default language has no prefix), name — in its own language,
 // hreflang — value for <link rel=alternate hreflang>, locale — og:locale, ads — may Google ads appear on these pages:
 // only for AdSense-supported languages (support.google.com/adsense/answer/9727; Kazakh is NOT supported → false).
 import ru from './ru/index.js';
@@ -18,10 +18,10 @@ import uk from './uk/index.js';
 
 export const DEFAULT_LANG = 'ru';
 export const LANGS = [
-  { code: 'ru', name: 'Русский', hreflang: 'ru', locale: 'ru_RU', ads: true, pack: ru },
-  { code: 'en', name: 'English', hreflang: 'en', locale: 'en_US', ads: true, pack: en },
-  { code: 'kk', name: 'Қазақша', hreflang: 'kk', locale: 'kk_KZ', ads: false, pack: kk },
-  { code: 'uk', name: 'Українська', hreflang: 'uk', locale: 'uk_UA', ads: true, pack: uk },
+  { code: 'ru', short: 'RU', name: 'Русский', hreflang: 'ru', locale: 'ru_RU', ads: true, pack: ru },
+  { code: 'en', short: 'EN', name: 'English', hreflang: 'en', locale: 'en_US', ads: true, pack: en },
+  { code: 'kk', short: 'KZ', name: 'Қазақша', hreflang: 'kk', locale: 'kk_KZ', ads: false, pack: kk },
+  { code: 'uk', short: 'UA', name: 'Українська', hreflang: 'uk', locale: 'uk_UA', ads: true, pack: uk },
 ];
 
 const BY = Object.fromEntries(LANGS.map(l => [l.code, l]));

@@ -1,7 +1,8 @@
 // js/core/i18n.js — the site app (index.html) in other languages, part of the ONE language system (docs/I18N.md, R-LATE-1215-04).
 // Strings live in api/_lib/i18n/<code>/spa.js (Russian text of the interface → translation); node scripts/make-i18n.mjs turns
 // them into js/i18n/<code>.js, which this file loads only for that language (Russian pages load nothing extra).
-// Language: the switch (localStorage d37_lang) → the URL prefix /<code>/ → the browser (not for robots; CIS languages → Russian).
+// Language: the switch (localStorage d37_lang) → the URL prefix /<code>/ → the browser (not for robots; a browser in a site language
+// → that language: uk, kk since 18.12; other CIS languages → Russian; anything else → English).
 // How it works: every text node and the attributes placeholder / title / aria-label / alt of the interface are looked up in the
 // dictionary by their exact Russian text (spaces trimmed) or by a pattern with {n} (a number) / {x} (any text). A string missing
 // in the dictionary stays Russian — the page never breaks. New elements (chat, profile, forum…) are translated as they appear
@@ -10,7 +11,7 @@
 // and setAttribute — never as HTML.
 (function () {
   var W = window, D = document;
-  var LANGS = ['ru', 'en'];          // languages that have js/i18n/<code>.js (ru = the source, nothing to load)
+  var LANGS = ['ru', 'en', 'uk', 'kk'];   // languages that have js/i18n/<code>.js (ru = the source, nothing to load)
   var DEF = 'ru';
   var BOT = /bot|crawl|spider|slurp|lighthouse|preview|headless/i;
   function get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
@@ -18,15 +19,16 @@
   function browserLang() {
     if (BOT.test(navigator.userAgent || '')) return null;
     var b = String((navigator.languages && navigator.languages[0]) || navigator.language || '').slice(0, 2).toLowerCase();
-    if (!b || /^(ru|uk|be|kk|ky|uz|tg|hy|az|ka)$/.test(b)) return null;
-    return LANGS.indexOf(b) >= 0 ? b : 'en';
+    if (!b) return null;
+    if (LANGS.indexOf(b) >= 0) return b === DEF ? null : b;
+    return /^(be|ky|uz|tg|hy|az|ka)$/.test(b) ? null : 'en';
   }
   var saved = get('d37_lang'); if (LANGS.indexOf(saved) < 0) saved = null;
   // the app (index.html sets D37_SPA) picks the language; a server page (/en/games…) already is in its language (<html lang>)
   var SPA = !!W.D37_SPA, hl = String(D.documentElement.lang || DEF).slice(0, 2);
   var code = SPA ? saved || pathLang(location.pathname) || browserLang() || DEF : (LANGS.indexOf(hl) >= 0 ? hl : DEF);
 
-  // address: /en/… for English, no prefix for Russian (the router keeps it on every move: js/ui/router.js)
+  // address: /en/…, /uk/…, /kk/… for other languages, no prefix for Russian (the router keeps it on every move: js/ui/router.js)
   function strip(p) { return p.replace(/^\/[a-z]{2}(?=\/|$)/, function (m) { return pathLang(m) ? '' : m; }) || '/'; }
   function withLang(p, c) { p = strip(p); return c === DEF ? p : '/' + c + (p === '/' ? '/' : p); }
   if (SPA) try {

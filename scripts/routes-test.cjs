@@ -430,8 +430,8 @@ function browser(startUrl, routing){
   for (const p of ['/forum', '/forum/5', '/ideas', '/about', '/shop', '/games/chess', '/videos', '/v/abc']) ok(nav(p) === 'page', `sw.js: ${p} — серверная страница`);
   ok(vj.rewrites.filter(r => r.destination === '/index.html' && !r.source.startsWith('/:lang(')).every(r => X.SPA_PATH.test(r.source.replace(/\/:path\+$/, '/x'))), 'sw.js SPA_PATH = разделы из vercel.json');
   // R-LATE-1215-04: /en/… — те же разделы на английском (оболочка), серверные /en/games, /en/about — страницы
-  for (const p of ['/en', '/en/', '/en/chat', '/en/play/sudoku', '/en/profile']) ok(nav(p) === 'shell', `sw.js: ${p} — оболочка`);
-  for (const p of ['/en/games', '/en/games/chess', '/en/about', '/en/studio', '/en/articles']) ok(nav(p) === 'page', `sw.js: ${p} — серверная страница`);
+  for (const p of ['/en', '/en/', '/en/chat', '/en/play/sudoku', '/en/profile', '/uk/', '/uk/chat', '/kk', '/kk/play/sudoku', '/kk/profile']) ok(nav(p) === 'shell', `sw.js: ${p} — оболочка`);
+  for (const p of ['/en/games', '/en/games/chess', '/en/about', '/en/studio', '/en/articles', '/uk/games/chess', '/uk/about', '/kk/studio', '/kk/articles']) ok(nav(p) === 'page', `sw.js: ${p} — серверная страница`);
   ok(+(/const VERSION = 'v(\d+)'/.exec(src('sw.js')) || [])[1] >= 5, 'sw.js: VERSION поднят (не ниже v5 — настоящие адреса)');
   const man = JSON.parse(src('manifest.json'));
   ok(man.start_url === '/' && man.scope === '/' && man.share_target?.action === '/', 'manifest: start_url, scope, «Поделиться» — «/»');
