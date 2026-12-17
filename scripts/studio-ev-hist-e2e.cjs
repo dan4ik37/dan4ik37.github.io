@@ -64,6 +64,17 @@ const RED = `(__s3.ed.SC.get(window.__redId) || null)`;
     await B.shot(`${tag}-brush`);
     await B.ev(`__s3.core.undo(); 1`);
     ok(await B.until(`Math.abs(__s3.ed.TR.sample(-17, -20)) < 0.01`, 4000), `${tag}: отмена мазка — земля ровная`, await B.ev(`__s3.ed.TR.sample(-17, -20)`));
+    // 5б) копия, копировать / вставить, удалить — шаги движка; три отмены — мир как был
+    const c0 = await B.ev(`__s3.ed.SC.all().length`), u3 = (await B.ev(ST)).hist?.undo || 0;
+    await B.ev(`(() => { __s3.select(${RED}); __s3.core.duplicate(); return 1; })()`); await sleep(300);
+    await B.ev(`(() => { __s3.select(${RED}); __s3.core.copy(false); __s3.core.paste(); return 1; })()`); await sleep(300);
+    await B.ev(`(() => { __s3.select(${RED}); __s3.core.remove(); return 1; })()`); await sleep(300);
+    ok(await B.ev(`__s3.ed.SC.all().length`) === c0 + 1 && !(await B.ev(`!!${RED}`)), `${tag}: копия (+1), вставка (+1), удаление (−1)`, await B.ev(`__s3.ed.SC.all().length`));
+    ok(await B.until(SAME, 5000), `${tag}: после копии, вставки и удаления у движка тот же мир`);
+    ok(((await B.ev(ST)).hist?.undo || 0) === u3 + 3, `${tag}: три действия — три шага`, (await B.ev(ST)).hist);
+    for (let k = 0; k < 3; k++) { await B.ev(`__s3.core.undo(); 1`); await sleep(350); }
+    ok(await B.ev(`__s3.ed.SC.all().length`) === c0 && await B.ev(`!!${RED}`), `${tag}: три отмены — как было`, await B.ev(`__s3.ed.SC.all().length`));
+    ok(await B.until(SAME, 5000), `${tag}: и у движка как было (хэш)`);
     // 6) глубина: 205 правок — в истории 200
     await B.ev(`(async () => { for (let k = 0; k < 205; k++) { __s3.pushHist(); __s3.ed.SC.set(${RED}, 'pos', [k % 7, 2, 0]); await new Promise(r => requestAnimationFrame(r)); } return 1; })()`, 60000);
     ok(await B.until(`${ST}?.hist?.undo === 200`, 8000), `${tag}: в истории 200 шагов`, (await B.ev(ST)).hist);
