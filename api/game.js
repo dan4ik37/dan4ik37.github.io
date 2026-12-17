@@ -146,7 +146,8 @@ const guideWords = g => wordsIn([g.lead, ...g.features, ...g.rules, ...(g.contro
 const articlesOf = id => ARTICLES.filter(a => (a.links || []).some(h => h === '/games/' + id || h === '/play/' + id)).map(a => a.slug);
 function deepBlock(id, code) {
   const arts = langOf(code)?.pack?.articles || {};
-  const list = articlesOf(id).filter(s => arts[s]?.title);
+  // на латинских языках (en) — без заголовков с кириллицей (там название игры по-русски, «5 букв»): страница должна быть вся на своём языке
+  const list = articlesOf(id).filter(s => arts[s]?.title && (['ru', 'uk', 'kk'].includes(code) || !/[Ѐ-ӿ]/.test(arts[s].title)));
   if (!list.length) return '';
   return `<section class="box"><h2>${esc(S(code, 'g.deep', 'Подробный разбор'))}</h2><ul>${list.map(s => `<li><a href="${esc(prefix(code) + '/articles/' + s)}">${esc(arts[s].title)}</a></li>`).join('')}</ul></section>`;
 }

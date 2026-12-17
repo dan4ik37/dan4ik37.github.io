@@ -1059,19 +1059,20 @@ ok(typeof A.render === 'function' && typeof M.why === 'function' && typeof M.loa
       const { QUIZZES } = await imp('api/_lib/quizzes.js');
       const off = h => !/adsbygoogle\.js/.test(h) && /ctx\("gambling",true\)/.test(h);   // noAds: ни скрипта, ни мест (диспетчер закрыт)
       const c1 = await call(cps, { s: '8.4' }), c2 = await call(cps, { s: '8.4', n: 'Кто-то' });
-      ok(/noindex/.test(c1.html) && /adsbygoogle.js/.test(c1.html) && /data-ad="seo_game"/.test(c1.html), '/tools/cps?s= (вызов друга, «Друг») — noindex, реклама есть (своё содержимое)');
+      // 18.12 adscontent2 (AdSense «малоценный контент»): тесты и инструменты — своего текста < 300 слов → без рекламы вообще
+      ok(/noindex/.test(c1.html) && off(c1.html), '/tools/cps?s= (вызов друга, «Друг») — noindex, без рекламы (тонкая страница, 18.12)');
       ok(/noindex/.test(c2.html) && off(c2.html), '/tools/cps?s=&n= — ник из ссылки (чужой текст без проверки) — без рекламы');
       const t1 = await call(typing, { s: '250' });
-      ok(/noindex/.test(t1.html) && /adsbygoogle.js/.test(t1.html), '/tools/typing?s= — noindex, реклама есть');
+      ok(/noindex/.test(t1.html) && off(t1.html), '/tools/typing?s= — noindex, без рекламы (18.12)');
       const Q0 = QUIZZES[0], q1 = await call(quiz, { slug: Q0.slug, r: Q0.results[0].id });
-      ok(q1.code === 200 && /noindex/.test(q1.html) && /adsbygoogle.js/.test(q1.html), '/quiz/<тест>?r= (результат друга) — noindex, реклама есть', q1.code);
+      ok(q1.code === 200 && /noindex/.test(q1.html) && off(q1.html), '/quiz/<тест>?r= (результат друга) — noindex, без рекламы (18.12)', q1.code);
       const w1 = await call(wheel, { o: 'Вася|Петя|Маша' });
       ok(/noindex/.test(w1.html) && off(w1.html), '/tools/wheel?o= (варианты из ссылки — чужой текст) — без рекламы');
       // 05.11.2026: место рекламы под тестом / инструментом обычно на первом экране — page.js держит его сразу (SLOT_RSV)
       const rsvAfter = h => /<div data-ad="seo_game" hidden><\/div><script>window\.__d37Rsv&&__d37Rsv\(\)<\/script>/.test(h) && h.indexOf('window.__d37Rsv=') > 0 && h.indexOf('window.__d37Rsv=') < h.indexOf('</head>');
       const { default: rnd } = await imp('api/_lib/routes/random.js'), { default: nick } = await imp('api/_lib/routes/nick.js');
       const q0 = await call(quiz, { slug: Q0.slug }), rn = await call(rnd, {}), nk = await call(nick, {}), t0 = await call(typing, {});
-      ok([q0, q1, rn, nk, t0, t1, c1].every(x => rsvAfter(x.html)), '/quiz/<тест>, ?r=, /tools/random, /tools/nick, /tools/typing, вызовы без ника — сразу за местом скрипт, держащий его на первом экране');
+      ok([q0, q1, rn, nk, t0, t1, c1].every(x => off(x.html) && !/__d37Rsv/.test(x.html)), '/quiz/<тест>, ?r=, /tools/random, /tools/nick, /tools/typing, вызовы — без рекламы и без удержания места (18.12: тонкие страницы)');
       ok(!/__d37Rsv/.test(c2.html) && !/__d37Rsv/.test(w1.html), 'страницы без рекламы (ник или варианты из ссылки) — место не держим');
       ok(/\.cp\+\.d37-ad\{margin-top:150px\}/.test(c1.html) && /<\/section>\s*<div data-ad="seo_game"/.test(c1.html), '/tools/cps: реклама под полем для кликов — не ближе 150 px (быстрые клики — не в рекламу)');
     }
