@@ -178,6 +178,22 @@ diffuseColor.rgb *= tc;`);
       TR.setWater(d.water?.on, d.water?.level);
       return true;
     };
+    // studio-eng S4: куски 32 × 32 от движка (кисть и отмена там) — высоты int16 × 20 и краски RGBA, base64
+    TR.setTiles = tiles => {
+      let any = false, x0 = n, x1 = 0, z0 = n, z1 = 0;
+      for (const t of tiles || []) {
+        const hb = unb64(t.h), wb = unb64(t.w), nx = t.nx | 0, nz = t.nz | 0;
+        if (!nx || !nz || hb.length !== nx * nz * 2 || wb.length !== nx * nz * 4 || t.x0 + nx > n || t.z0 + nz > n) continue;
+        const h16 = new Int16Array(hb.buffer.slice(hb.byteOffset, hb.byteOffset + hb.length));
+        for (let z = 0; z < nz; z++) for (let x = 0; x < nx; x++) { const i = (t.z0 + z) * n + t.x0 + x, k = z * nx + x; H[i] = h16[k] / 20; W.set(wb.subarray(k * 4, k * 4 + 4), i * 4); }
+        x0 = Math.min(x0, t.x0); x1 = Math.max(x1, t.x0 + nx - 1); z0 = Math.min(z0, t.z0); z1 = Math.max(z1, t.z0 + nz - 1); any = true;
+      }
+      if (!any) return false;
+      TR.dirty = true; TR.rev = (TR.rev || 0) + 1;
+      if (!TR.enabled) TR.setEnabled(true);
+      refresh(x0, x1, z0, z1);
+      return true;
+    };
     TR.dispose = () => { wavesOff(); R.scene.remove(mesh); R.scene.remove(wmesh); g.dispose(); mat.dispose(); wmesh.geometry.dispose(); dTex?.dispose(); if (ring) { R.scene.remove(ring); ring.geometry.dispose(); ring.material.dispose(); } if (ph.terrain === TR) ph.terrain = null; };
     ph.terrain = TR;
     return TR;

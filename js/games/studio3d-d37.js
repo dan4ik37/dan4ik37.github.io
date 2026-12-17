@@ -104,6 +104,9 @@
   // studio-eng S8 (владелец 16.12: «старую кнопку убери»): флажка «играть на старом» больше нет — мир, которому хватает
   // движка, всегда играется на нём. Откат: OLD_OPT = true (флажок и прежний выбор в этом браузере снова в силе).
   const OLD_OPT = false;
+  // studio-eng S4 (DESIGN b.4): история правок — в движке (200 шагов, ландшафт тоже; перетаскивание — один шаг), кисти
+  // ландшафта — в движке (ground.rs, та же кисть, что terrain.js). Откат одной строкой: false (своя история страницы).
+  const ENGINE_HIST = true, ENGINE_BRUSH = true;
   const r1 = () => on() && fitsR1(S.gate) && !(OLD_OPT && optedOut());
 
   // ── верхняя панель: ярлык движка и «🪟 Рядом» ──
@@ -193,6 +196,8 @@
       if (m.data.ev === 'patched') S.patchedSeen = true;
       if (m.data.ev === 'loaded' || m.data.ev === 'patched') { S.engHash = String(m.data.hash || ''); S.engN = +m.data.objects || 0; }   // для проверок: мир у движка
       if (m.data.ev === 'gz' || m.data.ev === 'xf') { gzEv(m.data); return; }
+      if (m.data.ev === 'hist') { S.histOk = true; S.hist = m.data; return; }
+      if (m.data.ev === 'edit') { applyEdit(m.data); return; }
       studioEv(m.data);
     }
   }
@@ -270,6 +275,9 @@
       admin('game studio objs ' + b64('{"set":[],"del":[]}'));
       for (let k = 0; k < 40 && !S.patchedSeen; k++) await new Promise(res => setTimeout(res, 50));
       S.objsOk = S.cam7 = S.patchedSeen;
+      // S4: сборка ведёт историю правок? (новая отвечает строкой «hist»; заодно история начинается с этого мира)
+      S.histOk = false;
+      if (ENGINE_HIST && S.patchedSeen) { admin('game studio hist clear'); for (let k = 0; k < 20 && !S.histOk; k++) await new Promise(res => setTimeout(res, 50)); }
       pushCam();
       // два кадра движка — мир уже нарисован, тогда прячем картинку three.js
       await new Promise(res => requestAnimationFrame(() => requestAnimationFrame(res)));
@@ -280,6 +288,48 @@
       S.egz = ENGINE_GIZMO && S.patchedSeen; S.gzSig = '';
     } catch (e) { S.ev = null; if (api?.ed) api.ed.overlay = null; layout(); }
   }
+  // ── studio-eng S4: история и кисти — в движке ──
+  const engHist = () => ENGINE_HIST && !!S.histOk && S.ev === 'on' && !S.play && !!H;
+  // правки страницы, накопленные до этого шага, уходят отдельным шагом (иначе склеятся с новым)
+  const flushNow = () => { try { pushDelta(); } catch (e) {} };
+  const BRUSH_ARG = (tool, opt) => tool === 'flatten' ? (+opt?.target || 0).toFixed(3) : tool === 'paint' ? String(opt?.ch | 0) : '-';
+  // ответ движка на отмену / повтор / кисть: объекты, ключи файла и куски ландшафта — в редактор страницы, без эха обратно
+  async function applyEdit(d){
+    const ed = api?.ed; if (!ed?.SC) return;
+    const SC = ed.SC, sel = ed.sel?.id || null;
+    try {
+      if ((d.set && d.set.length) || (d.del && d.del.length) || (d.keys && Object.keys(d.keys).some(k => k !== 'terrain'))) {
+        const cur = SC.toJSON(), gone = new Set(d.del || []);
+        let objs = (cur.objects || []).filter(o => !gone.has(o.id));
+        for (const o of d.set || []) { const i = objs.findIndex(x => x.id === o.id); if (i >= 0) objs[i] = o; else objs.push(o); }
+        const keys = { ...(d.keys || {}) }; delete keys.terrain;
+        SC.fromJSON({ ...cur, ...keys, objects: objs });
+        S.dirty.clear(); S.envSig = envSig(); S.loadedSig = sigNow();   // до первого await: кадр не успеет отправить эхо
+      }
+      if (d.keys && d.keys.terrain && ed.TR) await ed.TR.fromJSON(d.keys.terrain);
+      if (d.tiles && d.tiles.length && ed.TR?.setTiles) ed.TR.setTiles(d.tiles);
+      if (d.why !== 'brush') { api.select?.(sel ? SC.get(sel) : null); api.core?.renderTree?.(); api.core?.renderProps?.(); api.core?.updateGizmo?.(); }
+      api.markDirty?.();
+    } catch (e) { console.error('studio-eng: правка движка', e); }
+    finally {
+      // всё, что сделала эта правка, у движка уже есть: не слать обратно (иначе новый шаг и пропал бы «вернуть»)
+      S.dirty.clear(); S.envSig = envSig(); S.loadedSig = sigNow();
+    }
+  }
+  const histExt = {
+    hist(label){ if (!engHist()) return false; flushNow(); if (label === 'drag') { admin('game studio txn begin передвинуть'); S.dragTxn = true; } return true; },
+    dragEnd(){ if (!S.dragTxn) return; S.dragTxn = false; flushNow(); admin('game studio txn end'); },
+    undo(redo){ if (!engHist()) return false; flushNow(); if (S.dragTxn) { S.dragTxn = false; admin('game studio txn end'); } admin('game studio ' + (redo ? 'redo' : 'undo')); return true; },
+    brush(tool, x, z, r, s, dt, opt){
+      if (!ENGINE_BRUSH || !engHist()) return false;
+      const n = v => (+v).toFixed(3), arg = BRUSH_ARG(tool, opt);
+      if (!S.brushing) { flushNow(); S.brushing = !/^отказ/.test(admin(`game studio brush down ${tool} ${arg} ${n(x)} ${n(z)} ${n(r)} ${n(s)} ${n(dt)}`)); return S.brushing; }
+      admin(`game studio brush move ${n(x)} ${n(z)} ${n(r)} ${n(s)} ${n(dt)}`);
+      return true;
+    },
+    brushUp(){ if (!S.brushing) return; S.brushing = false; admin('game studio brush up'); },
+    opened(){ if (engHist()) admin('game studio hist clear'); },
+  };
   // ── studio-eng S2: стрелки и выбор — в движке ──
   // что держат стрелки (G.target / G.mode / шаги) и рамки выделенного — движку, когда изменилось
   function pushGizmo(){
@@ -342,7 +392,7 @@
     if (d.ev === 'xf') { if (P?.state === 'gizmo') api.core.applyXf({ pos: d.pos, rot: d.rot, size: d.size }); return; }
     if (d.ev !== 'gz' || !P) return;
     if (d.down === true) {
-      P.state = 'gizmo'; api.pushHist();
+      P.state = 'gizmo'; api.pushHist('drag');
       if (P.up) { const [x, y, a] = ndc({ clientX: P.x, clientY: P.y }); admin(`game studio ptr up ${x} ${y} ${a}`); }
       return;
     }
@@ -699,6 +749,7 @@
   E.studioExt = E.studioExt || [];
   E.studioExt.push({
     id: 'd37',
+    ...histExt,   // studio-eng S4: история и кисти — в движке
     mount(a){
       if (!on()) return;
       api = a; style();
@@ -767,5 +818,5 @@
   // для проверок (scripts/studio-d37-e2e.cjs): состояние без внутренностей
   // для проверки в node (scripts/studio-d37-host-test.cjs): игра без движка — api, окно и движок подставные
   const _test = { boot(a, stageEl, h){ api = a; S.stage = stageEl; H = h; const pl = S.play = mkPl('Игрок'); return pl; }, startMode, cmd, studioEv, frame, end(){ try { S.play?.mod?.stop(); } catch (e) {} S.play = null; H = null; api = null; S.stage = null; } };
-  E.studioD37 = { _test, wantView, state: () => ({ evlog: (S.evlog || []).slice(), ev: S.ev, egz: !!S.egz, ptr: S.ptr ? S.ptr.state : null, dirty: S.dirty.size, engHash: S.engHash || '', engN: S.engN || 0, objsOk: S.objsOk, cam7: S.cam7, on: on(), r1: r1(), near: S.play?.near || null, mode: S.play?.mod ? (v => v ? { m: v.m, ph: v.ph, r: v.r, me: (v.ps || []).find(p => p.id === 'me') || null } : null)(E.s3play?._test?.state?.().st?.view) : null, gate: S.gate, side: S.side, playing: !!S.play, engine: !!H, me: S.play?.me || null, hp: S.play ? S.play.health : null, stats: S.play ? { ...S.play.stats } : null, labels: S.play ? { ...S.play.labels } : null }), handle: () => H };
+  E.studioD37 = { _test, wantView, state: () => ({ evlog: (S.evlog || []).slice(), ev: S.ev, histOk: !!S.histOk, hist: S.hist || null, brushing: !!S.brushing, egz: !!S.egz, ptr: S.ptr ? S.ptr.state : null, dirty: S.dirty.size, engHash: S.engHash || '', engN: S.engN || 0, objsOk: S.objsOk, cam7: S.cam7, on: on(), r1: r1(), near: S.play?.near || null, mode: S.play?.mod ? (v => v ? { m: v.m, ph: v.ph, r: v.r, me: (v.ps || []).find(p => p.id === 'me') || null } : null)(E.s3play?._test?.state?.().st?.view) : null, gate: S.gate, side: S.side, playing: !!S.play, engine: !!H, me: S.play?.me || null, hp: S.play ? S.play.health : null, stats: S.play ? { ...S.play.stats } : null, labels: S.play ? { ...S.play.labels } : null }), handle: () => H };
 })();

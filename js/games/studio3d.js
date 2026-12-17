@@ -414,12 +414,13 @@ Players.PlayerAdded.Connect(player => {
     if (data.terrain) { const ok = await ed.TR.fromJSON(data.terrain); if (!ok) ed.TR.setEnabled(data.terrain.enabled !== false); } else ed.TR.setEnabled(false);
     if (ed.ground) ed.ground.visible = !ed.TR.enabled;
     if (data.cam) Object.assign(ed.cam, data.cam);
-    ed.hist = []; ed.fut = []; select(null); renderTree(); ed.dirty = false;
+    ed.hist = []; ed.fut = []; select(null); renderTree(); ed.dirty = false; ext('opened');
   }
 
   // ── История (отменить/вернуть): снимок объектов перед каждым действием ──
-  function pushHist(){ const ed = ED; ed.hist.push(JSON.stringify(ed.SC.toJSON().objects)); if (ed.hist.length > 80) ed.hist.shift(); ed.fut = []; }
+  function pushHist(label){ if (extAny('hist', label || '')) return; const ed = ED; ed.hist.push(JSON.stringify(ed.SC.toJSON().objects)); if (ed.hist.length > 80) ed.hist.shift(); ed.fut = []; }
   function undo(redo){
+    if (extAny('undo', !!redo)) return;   // studio-eng S4: история правок — в движке (studio3d-d37.js)
     const ed = ED, from = redo ? ed.fut : ed.hist, to = redo ? ed.hist : ed.fut;
     if (!from.length) return;
     to.push(JSON.stringify(ed.SC.toJSON().objects));
@@ -617,7 +618,7 @@ Players.PlayerAdded.Connect(player => {
       if (e.button === 2 || e.button === 1) { p.mode = 'look'; return; }
       const ray = rayAt(e.clientX, e.clientY);
       if (ed.panel === 'terrain' && ed.TR.enabled) { p.mode = 'brush'; ed.brushOn = true; ed.brushStart = true; return; }
-      if (ed.G.down(ray)) { p.mode = 'gizmo'; pushHist(); return; }
+      if (ed.G.down(ray)) { p.mode = 'gizmo'; pushHist('drag'); return; }
       const hit = pickAt(ray, e.altKey);
       p.hit = hit; p.add = e.ctrlKey || e.shiftKey || e.metaKey;
       p.mode = hit && hit.obj === ed.sel && ed.selSet.size <= 1 && !p.add && ed.tool === 'move' && ed.sel.cls !== 'Model' ? 'dragPart' : e.pointerType === 'touch' ? 'look' : 'click';
@@ -648,7 +649,7 @@ Players.PlayerAdded.Connect(player => {
       const p = ptrs.get(e.pointerId); if (!p) return;
       ptrs.delete(e.pointerId);
       if (ptrs.size < 2) ed.pinch = 0;
-      if (p.mode === 'gizmo') { if (!ed.G.up()) ed.hist.pop(); else tutStep('move'); renderProps(); updateGizmo(); return; }
+      if (p.mode === 'gizmo') { if (!ed.G.up()) ed.hist.pop(); else tutStep('move'); ext('dragEnd'); renderProps(); updateGizmo(); return; }
       // studio-eng: ПКМ без поворота камеры — меню у мыши (копия, удалить, цвет, свойства, группа, 🔒…; studio3d-touch.js)
       if (CTX_RMB && p.mode === 'look' && p.btn === 2 && !p.moved && e.type === 'pointerup') {
         const hit = pickAt(rayAt(e.clientX, e.clientY), e.altKey);
@@ -656,8 +657,8 @@ Players.PlayerAdded.Connect(player => {
         extAny('ctxMenu', e.clientX, e.clientY, !!hit);
         return;
       }
-      if (p.mode === 'brush') { ed.brushOn = false; markDirty(); return; }
-      if (p.mode === 'dragPart') { if (p.moved) { renderProps(); updateGizmo(); } else select(p.hit.obj); return; }
+      if (p.mode === 'brush') { ed.brushOn = false; ext('brushUp'); markDirty(); return; }
+      if (p.mode === 'dragPart') { if (p.moved) { ext('dragEnd'); renderProps(); updateGizmo(); } else select(p.hit.obj); return; }
       if ((p.mode === 'click' || (p.mode === 'look' && p.type === 'touch')) && !p.moved && e.type === 'pointerup') { if (p.hit || !p.add) select(p.hit ? p.hit.obj : null, p.add); renderTree(); }
     };
     canvas.addEventListener('pointerup', up); canvas.addEventListener('pointercancel', up);
@@ -665,7 +666,7 @@ Players.PlayerAdded.Connect(player => {
     // тащим деталь по поверхностям (как в Roblox)
     function dragPart(ray, p){
       const o = ed.sel; if (!o?.pos) return;
-      if (!p.started) { pushHist(); p.started = true; }
+      if (!p.started) { pushHist('drag'); p.started = true; }
       if (extAny('dragPart', o, ray)) { updateGizmo(); return; }   // «🧲 на поверхность» — со стенами и поворотом (studio3d-tools.js)
       const meshes = [];
       for (const x of ed.SC.all()) if (x._mesh && x !== o) meshes.push(x._mesh);
@@ -743,7 +744,7 @@ Players.PlayerAdded.Connect(player => {
       const b = ed.brush, opt = { ch: b.ch };
       if (ed.brushStart) { ed.brushTarget = ed.TR.sample(ed.brushPt.x, ed.brushPt.z); ed.brushStart = false; }
       opt.target = ed.brushTarget;
-      ed.TR.brush(b.tool, ed.brushPt.x, ed.brushPt.z, b.r, b.s, dt, opt);
+      if (!extAny('brush', b.tool, ed.brushPt.x, ed.brushPt.z, b.r, b.s, dt, opt)) ed.TR.brush(b.tool, ed.brushPt.x, ed.brushPt.z, b.r, b.s, dt, opt);   // studio-eng S4: кисть в движке
     }
   }
   function editFrame(dt){
@@ -2344,7 +2345,7 @@ Players.PlayerAdded.Connect(player => {
   const STUDIO_API = {
     get ed(){ return ED; }, q: s => ED?.q(s), get slot(){ return ED?.q('.s3-ext') || null; },
     insert: (cls, props) => insert(cls, props), select: (o, add) => select(o, add), setSel: list => setSel(list), selected: () => ED ? selList() : [],
-    pushHist: () => pushHist(), markDirty: () => markDirty(), refresh: () => { renderTree(); renderProps(); updateGizmo(); },
+    pushHist: label => pushHist(label), markDirty: () => markDirty(), refresh: () => { renderTree(); renderProps(); updateGizmo(); },
     msg: (t, ok) => msg(t, ok), print: (t, kind) => print(t, kind), setBottom: b => setBottom(b), showCode: o => showCode(o),
     playing: () => !!ED?.playing,
     // Ядро редактора для своего ввода (пальцы, геймпад, виды): луч, выбор, стрелки, перетаскивание, камера, команды
@@ -2353,14 +2354,14 @@ Players.PlayerAdded.Connect(player => {
       centerRay(){ const ed = ED; ed.ray.setFromCamera(new ed.R.T.Vector2(0, 0), ed.R.camera); return ed.ray; },
       pick: (ray, alt) => pickAt(ray, alt),
       gizmoHover: ray => ED.G.hover(ray),
-      gizmoDown(ray){ if (!ED.G.down(ray)) return false; pushHist(); return true; },
+      gizmoDown(ray){ if (!ED.G.down(ray)) return false; pushHist('drag'); return true; },
       gizmoDrag(ray){ const r = ED.G.drag(ray); if (r && ED.sel) applyTransform(r); return !!r; },
-      gizmoUp(){ const ch = ED.G.up(); if (!ch) ED.hist.pop(); else tutStep('move'); renderProps(); updateGizmo(); return ch; },
+      gizmoUp(){ const ch = ED.G.up(); if (!ch) ED.hist.pop(); else tutStep('move'); ext('dragEnd'); renderProps(); updateGizmo(); return ch; },
       // studio-eng S2: стрелки в движке — шаг перетаскивания ({pos, rot, size}, как G.drag) и конец (были ли изменения)
       applyXf(r){ if (r && ED.sel) applyTransform(r); },
-      gizmoDone(ch){ if (!ch) ED.hist.pop(); else tutStep('move'); renderProps(); updateGizmo(); },
+      gizmoDone(ch){ if (!ch) ED.hist.pop(); else tutStep('move'); ext('dragEnd'); renderProps(); updateGizmo(); },
       dragPart: (ray, st) => ED.dragPart(ray, st),
-      dragEnd(st){ if (st?.started) { renderProps(); updateGizmo(); } },
+      dragEnd(st){ if (st?.started) { ext('dragEnd'); renderProps(); updateGizmo(); } },
       fly: (dx, dy, dz) => flyMove(dx, dy, dz),
       focus: () => focusSel(),
       tool: t => { if (t) setTool(t); return ED.tool; },
