@@ -15,10 +15,16 @@ const AD = '<div data-ad="forum_article" hidden></div>';
 const textOf = a => [a.title, a.lead, ...(a.body || []).flatMap(b => b.p ? [b.p] : b.h ? [b.h] : b.tip ? [b.tip] : b.ul || b.ol || (b.table ? b.table.flat() : []))].join(' ');
 export const wordCount = a => (textOf(a).match(/[\p{L}\p{N}]+/gu) || []).length;
 // статья на языке: { meta, a } или null
-export const textFor = (code, slug) => langOf(code)?.pack?.articles?.[slug] || null;
-export const langsFor = slug => LANGS.filter(l => l.pack?.articles?.[slug]);
+// Выпуск по языкам (18.12, критик adscontent2): у статьи может быть pub: { en: 'ГГГГ-ММ-ДД', … } — до этого дня (время Алматы)
+// версии на этом языке нет нигде: ни страницы, ни hreflang, ни карты сайта, ни ссылок. С этого дня она появляется сама, с этой
+// датой публикации. Будущих дат на видимых страницах не бывает. ARTICLES_TODAY (ГГГГ-ММ-ДД) — подмена «сегодня» для тестов.
+export const today = () => (/^\d{4}-\d{2}-\d{2}$/.test(process.env.ARTICLES_TODAY || '') ? process.env.ARTICLES_TODAY : new Date(Date.now() + 5 * 3600e3).toISOString().slice(0, 10));
+const META = new Map(ARTICLES.map(m => [m.slug, m]));
+export const pubDate = (m, code) => (code !== DEFAULT_LANG && m?.pub?.[code]) || m?.date || '';
+export const textFor = (code, slug) => { const a = langOf(code)?.pack?.articles?.[slug]; return a && pubDate(META.get(slug), code) <= today() ? a : null; };
+export const langsFor = slug => LANGS.filter(l => textFor(l.code, slug));
 export const pathOf = (code, slug) => `${prefix(code)}/articles${slug ? '/' + slug : ''}`;
-const listFor = code => ARTICLES.filter(m => textFor(code, m.slug)).sort((x, y) => (x.date < y.date ? 1 : x.date > y.date ? -1 : 0));
+const listFor = code => ARTICLES.filter(m => textFor(code, m.slug)).sort((x, y) => { const a = pubDate(x, code), b = pubDate(y, code); return a < b ? 1 : a > b ? -1 : 0; });
 const abs = src => (/^https?:\/\//.test(src) ? src : SITE + src);
 const safeHref = h => (/^\/[\w\-/#]*$/.test(h) || /^https:\/\/[\w.-]+\/[\w\-./?=&%#@]*$/.test(h) ? h : '/');
 // ссылка на другую статью ведёт на её версию на языке страницы, если она есть (иначе — на русскую)
@@ -46,13 +52,16 @@ function switcher(code, slug, codes){
 }
 
 const shotHtml = (m, s, first) => `<figure class="ar-shot"><img src="${esc(m.src)}" width="${+m.w || 1280}" height="${+m.h || 720}" alt="${esc(s?.alt || '')}"${first ? ' fetchpriority="high"' : ' loading="lazy"'} decoding="async">${s?.cap ? `<figcaption>${esc(s.cap)}</figcaption>` : ''}</figure>`;
+// текст уже прошёл esc(); ссылкой становится только приглашение в Discord сайта (один точный адрес), больше ничего
+export const DISCORD = 'https://discord.gg/Z2Thp46WvR';
+const linkify = html => html.split(DISCORD).join(`<a href="${DISCORD}" target="_blank" rel="noopener">${DISCORD.replace('https://', '')}</a>`);
 function bodyHtml(meta, a){
   const used = new Set();
   const html = (a.body || []).map(b => {
     if (b.h) return `<h2>${esc(b.h)}</h2>`;
-    if (b.p) return `<p>${esc(b.p)}</p>`;
-    if (b.tip) return `<p class="ar-tip">${esc(b.tip)}</p>`;
-    if (b.ul) return `<ul>${b.ul.map(x => `<li>${esc(x)}</li>`).join('')}</ul>`;
+    if (b.p) return `<p>${linkify(esc(b.p))}</p>`;
+    if (b.tip) return `<p class="ar-tip">${linkify(esc(b.tip))}</p>`;
+    if (b.ul) return `<ul>${b.ul.map(x => `<li>${linkify(esc(x))}</li>`).join('')}</ul>`;
     if (b.ol) return `<ol>${b.ol.map(x => `<li>${esc(x)}</li>`).join('')}</ol>`;
     if (b.table) { const [head, ...rows] = b.table; return `<div class="ar-tw"><table><thead><tr>${head.map(x => `<th>${esc(x)}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr>${r.map(x => `<td>${esc(x)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`; }
     if (Number.isInteger(b.img) && meta.shots?.[b.img]) { used.add(b.img); return shotHtml(meta.shots[b.img], a.shots?.[b.img], false); }
@@ -74,7 +83,7 @@ function hubPage(res, code){
   const L = langOf(code), list = listFor(code), url = SITE + pathOf(code, '');
   const codes = LANGS.filter(l => listFor(l.code).length).map(l => l.code);
   const ld = { '@context': 'https://schema.org', '@type': 'CollectionPage', name: t(code, 'articles.title'), url, inLanguage: L.hreflang,
-    hasPart: list.map(m => ({ '@type': 'Article', headline: textFor(code, m.slug).title, url: SITE + pathOf(code, m.slug), datePublished: isoDay(m.date) })) };
+    hasPart: list.map(m => ({ '@type': 'Article', headline: textFor(code, m.slug).title, url: SITE + pathOf(code, m.slug), datePublished: isoDay(pubDate(m, code)) })) };
   const groups = ARTICLE_TAGS.map(tag => [tag, list.filter(m => m.tag === tag)]).filter(([, l]) => l.length);
   const body = `
 <main class="wrap ar-hub" lang="${esc(L.hreflang)}">
@@ -85,7 +94,7 @@ function hubPage(res, code){
   ${groups.map(([tag, l]) => `<section class="ar-group"><h2>${esc(t(code, 'tag.' + tag))}</h2><ul class="ar-list">${l.map(m => { const a = textFor(code, m.slug); return `
     <li><a class="ar-card" href="${esc(pathOf(code, m.slug))}">
       ${m.shots?.[0] ? `<img src="${esc(m.shots[0].src)}" width="320" height="180" alt="" loading="lazy" decoding="async">` : ''}
-      <span class="ar-meta"><time datetime="${esc(m.date)}">${esc(dateText(code, m.date))}</time> · ${esc(t(code, 'read.min').replace('{n}', readMin(a)))}</span>
+      <span class="ar-meta"><time datetime="${esc(pubDate(m, code))}">${esc(dateText(code, pubDate(m, code)))}</time> · ${esc(t(code, 'read.min').replace('{n}', readMin(a)))}</span>
       <b>${esc(a.title)}</b><span class="ar-lead">${esc(a.lead)}</span></a></li>`; }).join('')}</ul></section>`).join('')}
   <p class="ar-note">${esc(t(code, 'articles.note'))}</p>
 </main>`;
@@ -98,9 +107,9 @@ function articlePage(res, code, meta){
   const L = langOf(code), a = textFor(code, meta.slug), url = SITE + pathOf(code, meta.slug);
   const codes = langsFor(meta.slug).map(l => l.code);
   const words = wordCount(a), ads = ARTICLES_ADS && L.ads && words >= ADS_MIN_WORDS;
-  const upd = meta.updated && meta.updated > meta.date ? meta.updated : meta.date;
+  const pd = pubDate(meta, code), upd = meta.updated && meta.updated > pd ? meta.updated : pd;
   const ld = { '@context': 'https://schema.org', '@type': 'Article', headline: a.title, description: a.lead, url, mainEntityOfPage: url,
-    datePublished: isoDay(meta.date), dateModified: isoDay(upd), inLanguage: L.hreflang, wordCount: words,
+    datePublished: isoDay(pd), dateModified: isoDay(upd), inLanguage: L.hreflang, wordCount: words,
     ...(meta.shots?.length ? { image: meta.shots.map(s => abs(s.src)) } : {}), author: AUTHOR, publisher: PUBLISHER };
   const { html, used } = bodyHtml(meta, a);
   const shots = meta.shots || [];
@@ -110,7 +119,7 @@ function articlePage(res, code, meta){
   ${crumbs(code, a.title)}
   ${switcher(code, meta.slug, codes)}
   <article>
-    <p class="ar-meta">${tagHtml(code, meta.tag)}<span>${esc(t(code, 'by'))} <a href="/about" rel="author">dan4ik37</a></span><span>${esc(t(code, 'published'))} <time datetime="${esc(meta.date)}">${esc(dateText(code, meta.date))}</time></span>${upd !== meta.date ? `<span>${esc(t(code, 'updated'))} <time datetime="${esc(upd)}">${esc(dateText(code, upd))}</time></span>` : ''}<span>${esc(t(code, 'read.min').replace('{n}', readMin(a)))}</span></p>
+    <p class="ar-meta">${tagHtml(code, meta.tag)}<span>${esc(t(code, 'by'))} <a href="/about" rel="author">dan4ik37</a></span><span>${esc(t(code, 'published'))} <time datetime="${esc(pd)}">${esc(dateText(code, pd))}</time></span>${upd !== pd ? `<span>${esc(t(code, 'updated'))} <time datetime="${esc(upd)}">${esc(dateText(code, upd))}</time></span>` : ''}<span>${esc(t(code, 'read.min').replace('{n}', readMin(a)))}</span></p>
     <h1>${esc(a.title)}</h1>
     <p class="ar-leadp">${esc(a.lead)}</p>
     ${shots[0] && !used.has(0) ? shotHtml(shots[0], a.shots?.[0], true) : ''}
@@ -138,10 +147,10 @@ function notFound(res, code){
 // для карты сайта (api/sitemap.js): каждая страница со всеми своими языковыми версиями
 export function articleSitemap(){
   const hubCodes = LANGS.filter(l => listFor(l.code).length).map(l => l.code);
-  const out = hubCodes.map(c => ({ path: pathOf(c, ''), date: listFor(c)[0]?.date || '', alts: hubCodes.map(x => [langOf(x).hreflang, pathOf(x, '')]) }));
+  const out = hubCodes.map(c => ({ path: pathOf(c, ''), date: pubDate(listFor(c)[0], c), alts: hubCodes.map(x => [langOf(x).hreflang, pathOf(x, '')]) }));
   for (const m of ARTICLES) {
     const codes = langsFor(m.slug).map(l => l.code);
-    for (const c of codes) out.push({ path: pathOf(c, m.slug), date: m.updated || m.date, alts: codes.map(x => [langOf(x).hreflang, pathOf(x, m.slug)]) });
+    for (const c of codes) out.push({ path: pathOf(c, m.slug), date: (m.updated && m.updated > pubDate(m, c) ? m.updated : pubDate(m, c)), alts: codes.map(x => [langOf(x).hreflang, pathOf(x, m.slug)]) });
   }
   return out;
 }

@@ -10,6 +10,8 @@ const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 let pass = 0, fail = 0;
 const ok = (c, name, extra) => { if (c) pass++; else { fail++; console.log('FAIL', name, extra === undefined ? '' : JSON.stringify(extra)); } };
 const imp = f => import(pathToFileURL(path.join(ROOT, f)).href);
+// the full matrix checks every translation as if all batches were already out (pub dates); the release gate is tested at the end
+process.env.ARTICLES_TODAY = '2099-12-31';
 
 const { LANGS, DEFAULT_LANG, t, langOf } = await imp('api/_lib/i18n/langs.js');
 const { ARTICLES, ARTICLE_TAGS } = await imp('api/_lib/articles.js');
@@ -221,6 +223,42 @@ for (const s of ['/:lang([a-z]{2})/games', '/:lang([a-z]{2})/games/:id', '/:lang
 ok(SITE_LANGS.every(l => /^(en|uk|kk)$/.test(l.code)), 'every whole-site language has the app rewrites /:lang(en|uk|kk) (vercel.json) — add a new one there', SITE_LANGS.map(l => l.code).join());
 const { sitePages } = await imp('api/_lib/i18n/pages.js');
 ok(sitePages().every(p => p.alts.ru) && sitePages().some(p => p.alts.en === '/en/games/chess') && sitePages()[0].alts.en === '/en/', 'sitemap: multi-language pages (home, games, about, Studio)');
+
+
+// ── staged release by language (pub: { <lang>: day }, critic 18.12) ──
+{
+  const staged = ARTICLES.filter(m => m.pub && Object.keys(m.pub).length);
+  ok(staged.length > 0, 'some articles are released by language in batches');
+  for (const m of staged) for (const [c, d] of Object.entries(m.pub)) {
+    ok(langOf(c) && c !== DEFAULT_LANG && /^\d{4}-\d{2}-\d{2}$/.test(d) && d >= m.date, 'pub: known language, a real day, not before the Russian date', [m.slug, c, d]);
+    const before = new Date(Date.parse(d + 'T00:00:00Z') - 864e5).toISOString().slice(0, 10);
+    process.env.ARTICLES_TODAY = before;
+    const r0 = await call({ lang: c, slug: m.slug }), ru0 = await call({ slug: m.slug });
+    ok(r0.code === 404 && !A.textFor(c, m.slug), 'translation hidden before its day', [m.slug, c, before]);
+    ok(!ru0.body.includes(`hreflang="${langOf(c).hreflang}" href="${SITE}/${c}/articles/${m.slug}"`), 'no hreflang to a hidden translation', [m.slug, c]);
+    ok(!A.articleSitemap().some(x => x.path === `/${c}/articles/${m.slug}`), 'hidden translation not in the sitemap', [m.slug, c]);
+    process.env.ARTICLES_TODAY = d;
+    const r1 = await call({ lang: c, slug: m.slug });
+    ok(r1.code === 200 && r1.body.includes(`<time datetime="${d}">`) && r1.body.includes(`"datePublished":"${d}T`), 'translation visible on its day, dated that day', [m.slug, c]);
+    ok(A.articleSitemap().some(x => x.path === `/${c}/articles/${m.slug}` && x.date >= d), 'released translation in the sitemap with its date', [m.slug, c]);
+  }
+  // no visible page carries a future date: on every day of the release window, every visible version is dated today or earlier
+  for (const day of ['2026-12-18', '2026-12-22', '2026-12-26', '2026-12-30', '2027-01-02']) {
+    process.env.ARTICLES_TODAY = day;
+    const bad = A.articleSitemap().filter(x => x.date > day).map(x => x.path);
+    ok(!bad.length, 'no future dates on visible pages', [day, bad.slice(0, 3)]);
+  }
+  process.env.ARTICLES_TODAY = '2099-12-31';
+}
+
+
+// Discord invite in article text is a real link, and only the site's own invite is ever linked
+{
+  const r = await call({ slug: 'razrusheniya' });
+  ok(r.body.includes('<a href="https://discord.gg/Z2Thp46WvR" target="_blank" rel="noopener">discord.gg/Z2Thp46WvR</a>'), 'Discord invite in an article tip is a link');
+  const other = [...r.body.matchAll(/href="https:\/\/discord\.gg\/([A-Za-z0-9]+)"/g)].map(m => m[1]).filter(x => x !== 'Z2Thp46WvR');
+  ok(!other.length, 'no other Discord invite is linked', other);
+}
 
 console.log(`i18n-test: ${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);
