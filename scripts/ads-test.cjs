@@ -381,6 +381,35 @@ ok(typeof A.render === 'function' && typeof M.why === 'function' && typeof M.loa
   ok(M.gambling(['Открыл кейсы на GGDROP', 'x']) && !M.gambling(['Minecraft выживание', 'Roblox']), 'азартные названия узнаются');
 }
 
+// ═══ 1b. Язык без AdSense (kk, 18.12, R-LATE-1215-04): Google нет совсем, РСЯ и прямая — как обычно ═══
+{
+  fresh();
+  const langsSrc = read('api/_lib/i18n/langs.js');
+  const noAds = [...langsSrc.matchAll(/code: '([a-z]{2})'[^\n]*ads: false/g)].map(m => m[1]).sort();
+  ok(JSON.stringify(noAds) === JSON.stringify([...M.NO_GOOGLE_LANGS].sort()), 'NO_GOOGLE_LANGS = языки с ads:false в langs.js', [noAds, M.NO_GOOGLE_LANGS]);
+  ok(!M.gLangOff() && M.ids('feed_games').g !== '', 'русская страница: Google есть');
+  window.D37I18n = { code: 'kk' };
+  ok(M.gLangOff(), 'kk: Google выключен');
+  ok(M.ids('feed_games').g === '' && M.ids('game_over').g === '', 'kk: номеров Google нет ни у ленты, ни под игрой', [M.ids('feed_games'), M.ids('game_over')]);
+  const ya = window.ADS_IDS.yandex.feed_games; window.ADS_IDS.yandex.feed_games = '';
+  ok(M.why('feed_games') === 'lang' || M.why('feed_games') === 'id', 'kk: место только с Google — не показываем', M.why('feed_games'));
+  ok(M.why('feed_games', { ignoreId: true }) === 'lang', 'kk: why() = lang даже без проверки номера', M.why('feed_games', { ignoreId: true }));
+  window.ADS_IDS.yandex.feed_games = 'R-A-9-9';
+  ok(M.why('feed_games', { ignoreId: true }) !== 'lang' && M.net('feed_games') === 'ya', 'kk: РСЯ остаётся', [M.why('feed_games', { ignoreId: true }), M.net('feed_games')]);
+  window.ADS_IDS.yandex.feed_games = ya;
+  window.adsbygoogle = []; window.__d37Paused = true; window.adsbygoogle.pauseAdRequests = 1;
+  M.gate();
+  ok(window.adsbygoogle.pauseAdRequests === 1 && window.__d37Paused === true, 'kk: запросы Google остаются на паузе (и «автоматическая» реклама)');
+  window.ADS_IDS.h5games = true;
+  ok(!M.hasNet('interstitial') || !!M.ids('interstitial').ya, 'kk: H5 Google (interstitial) не считается сетью');
+  window.ADS_IDS.h5games = false;
+  window.D37I18n = { code: 'uk' };
+  ok(!M.gLangOff() && M.ids('feed_games').g !== '', 'uk: AdSense поддерживает — Google есть');
+  M.gate();
+  ok(window.adsbygoogle.pauseAdRequests === 0, 'uk: пауза Google снимается как обычно');
+  delete window.D37I18n;
+}
+
 // ═══ 2. ads-core через диспетчер ═══
 {
   fresh(); window.ADS_IDS.google = {};

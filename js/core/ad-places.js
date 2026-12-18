@@ -156,11 +156,11 @@
   // Запросы Google: без персональной рекламы по возрасту; пауза — у VIP. В <head> запросы на паузе с самого начала (index.html,
   // page.js) — здесь решаем и снимаем, поэтому даже «автоматическая реклама» не уйдёт раньше, чем узнаем возраст. → VIP ли
   function gate(){
-    const on = noAdsPerk();
+    const on = noAdsPerk(), hold = on || gLangOff();   // язык без AdSense — запросы Google так и остаются на паузе
     try {
       const A = window.adsbygoogle = window.adsbygoogle || [];
       A.requestNonPersonalizedAds = ageRule().npa ? 1 : 0;
-      if (on || window.__d37Paused) { A.pauseAdRequests = on ? 1 : 0; window.__d37Paused = on; }
+      if (hold || window.__d37Paused) { A.pauseAdRequests = hold ? 1 : 0; window.__d37Paused = hold; }
     } catch (e) {}
     return on;
   }
@@ -185,14 +185,21 @@
   const gambling = list => (list || []).some(t => GAMBLING_RE.test(String(t || '')));
 
   // ── Номера блоков ──
+  // Язык страницы, который AdSense не поддерживает (support.google.com/adsense/answer/9727) — Google там нет совсем: ни блоков,
+  // ни «автоматической», ни H5; РСЯ и прямая реклама остаются. Список = языки с ads:false в api/_lib/i18n/langs.js (ads-test сверяет).
+  const NO_GOOGLE_LANGS = ['kk'];
+  function gLangOff(){
+    try { const c = (window.D37I18n && window.D37I18n.code) || document.documentElement.lang || ''; return NO_GOOGLE_LANGS.includes(String(c).slice(0, 2).toLowerCase()); }
+    catch (e) { return false; }
+  }
   function ids(key){
     const A = window.ADS_IDS || {}, Y = A.yandex || {}, Gg = A.google || {}, b = base(key);
-    const g = gStrict() && G_NO.has(b) ? '' : Gg[key] || Gg[b] || Gg[G_FB[b]] || '';
+    const g = gLangOff() || (gStrict() && G_NO.has(b)) ? '' : Gg[key] || Gg[b] || Gg[G_FB[b]] || '';
     return { ya: Y[key] || Y[b] || Y[YA_FB[b]] || '', g };
   }
   function hasNet(key){
     const i = ids(key), b = base(key);
-    if (b === 'interstitial') return !!i.ya || !!(window.ADS_IDS && window.ADS_IDS.h5games);
+    if (b === 'interstitial') return !!i.ya || !!(window.ADS_IDS && window.ADS_IDS.h5games && !gLangOff());
     if (b === 'floor') return !!i.ya;
     return !!(i.ya || i.g);
   }
@@ -205,6 +212,7 @@
     const b = base(key), R = rule(key), t = now(), s = st(), p = s.p[b] || {};
     if (!o.ignoreId && !hasId(key)) return 'id';
     if (noAdsPerk()) return 'vip';
+    if (gLangOff() && !ids(key).ya && !window.D37AdDirect?.has?.(key)) return 'lang';   // kk: только РСЯ и прямая реклама
     if (ageOff(b)) return 'age';   // этого места у возрастной группы нет (детям — без полноэкранной и полоски)
     for (const c in CTX) if ((CTX[c] === '*' || CTX[c].includes(b)) && isOn(c)) return c;
     if (o.ugc && CTX.ugc.includes(b)) return 'ugc';
@@ -923,7 +931,7 @@ html.d37-ads-debug .d37-ad{outline:2px dashed #22d3ee;outline-offset:3px}
   }
 
   window.D37AdPlaces = {
-    RULES, why, mark, show, ids, hasId, net, loading, afterRound, interRound, feed, coinOffer, worldPromo, sponsor, fillAll, noAdsPerk,
+    RULES, why, mark, show, ids, hasId, net, gLangOff, NO_GOOGLE_LANGS, loading, afterRound, interRound, feed, coinOffer, worldPromo, sponsor, fillAll, noAdsPerk,
     placeholder, gambling, railTick, direct, hasNet, guard, settle, slot, hold,
     adAge, ageOff, gate, googleTag: () => ageRule().tfat || 0,   // возраст: группа рекламы, место выключено, «обработка» Google
     ctx(name, on){ if (on) ctxOn.add(name); else ctxOn.delete(name); if (on && name !== 'playing') { railOff(); } },

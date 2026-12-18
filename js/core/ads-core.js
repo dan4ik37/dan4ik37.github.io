@@ -143,7 +143,7 @@ window.ADS_IDS = {
   function prepareReward(name){
     if (rewardOff()) return Promise.resolve(false);
     if (rewardId()) return Promise.resolve(true);
-    if (!window.ADS_IDS.h5games) return Promise.resolve(false);
+    if (!window.ADS_IDS.h5games || window.D37AdPlaces?.gLangOff?.()) return Promise.resolve(false);
     if (h5Show) return Promise.resolve(true);
     h5Setup();
     return new Promise(resolve => {
@@ -201,7 +201,7 @@ window.ADS_IDS = {
       window.yaContextCb.push(() => { try { Ya.Context.AdvManager.render({ blockId: id, type: 'fullscreen', platform: 'touch' }); } catch (e) {} });
       return true;
     }
-    if (window.ADS_IDS.h5games) { h5Setup(); interAt = Date.now(); M?.mark('interstitial'); window.adBreak({ type: 'next', name: name || 'next' }); return true; }
+    if (window.ADS_IDS.h5games && !window.D37AdPlaces?.gLangOff?.()) { h5Setup(); interAt = Date.now(); M?.mark('interstitial'); window.adBreak({ type: 'next', name: name || 'next' }); return true; }
     return false;
   }
 
