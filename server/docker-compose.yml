@@ -50,8 +50,12 @@ services:
     network_mode: host
     environment:
       RT_HOST: "${RT_HOST:?RT_HOST is empty: run bash make-env.sh <IP>}"
+      # ORACLE step 1: the game files' own name (DNS A record -> this server); empty = the default in Caddyfile
+      GAME_HOST: "${GAME_HOST:-game.dan4ik37.com}"
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      # ORACLE step 1: the engine pack (a sparse clone of the site repo, ~/d37-pack, pack-sync/), read-only
+      - ../../d37-pack:/srv/pack:ro
       - caddy_data:/data
       - caddy_config:/config
     mem_limit: 256m

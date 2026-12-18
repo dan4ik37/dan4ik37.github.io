@@ -1,0 +1,12 @@
+[Unit]
+Description=d37: update the game pack clone (~/d37-pack) from the public site repo
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=ubuntu
+ExecStart=/bin/sh /home/ubuntu/d37/server/pack-sync/pack-sync.sh
+Nice=10
+IOSchedulingClass=idle
+TimeoutStartSec=600

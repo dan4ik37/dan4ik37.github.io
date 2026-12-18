@@ -35,3 +35,47 @@ https://{$RT_HOST} {
 		}
 	}
 }
+
+# ORACLE step 1 (websize, owner 18.12 «давай»): the game's heavy files from this server. GAME_HOST (from .env, default below)
+# needs a DNS A record -> this server's IP; Caddy gets its certificate itself (ports 80 + 443). The files are a sparse,
+# shallow clone of the public site repo's d37/ and d37-preview/ (~/d37-pack, kept fresh by pack-sync/ every 5 minutes),
+# mounted read-only at /srv/pack. The site still serves everything else (and these files too, as the fallback).
+{$GAME_HOST:game.dan4ik37.com} {
+	header -Server
+	root * /srv/pack
+	# only the engine's folders; the clone's .git and anything else: 404
+	@outside not path /d37/* /d37-preview/*
+	respond @outside 404
+	# CORS: the site's pages only (the wasm is fetched cross-origin by engine-host.js)
+	@site header_regexp Origin ^https://(www\.)?dan4ik37\.com$
+	header @site {
+		Access-Control-Allow-Origin {http.request.header.Origin}
+		Vary Origin
+	}
+	header Cross-Origin-Resource-Policy cross-origin
+	@wasm path *.wasm
+	header @wasm Content-Type application/wasm
+	# pack.mjs D37_WASM_BR=1 files asked for by name (the page's brotli-11 path): sent as brotli, never compressed again
+	@brwasm path *.wasm.br
+	header @brwasm {
+		Content-Type application/wasm
+		Content-Encoding br
+	}
+	@brbin path *.pack.bin.br
+	header @brbin {
+		Content-Type application/octet-stream
+		Content-Encoding br
+	}
+	# cache: the CC0 material images keep their names -> a week; everything else is revalidated by its ETag every time
+	# (a cheap 304; the page also refuses a wasm of another build and takes the site's copy)
+	@materials path */materials/*
+	header @materials Cache-Control "public, max-age=604800"
+	@rest not path */materials/*
+	header @rest Cache-Control "public, no-cache"
+	# a file without a sidecar (an older pack without the .br) is gzipped on the fly rather than sent raw
+	encode gzip
+	file_server {
+		# the .br / .gz sidecars pack.mjs writes (D37_PRECOMPRESS=1, D37_WASM_BR=1) go out as they are
+		precompressed br gzip
+	}
+}
