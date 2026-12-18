@@ -149,7 +149,7 @@
       const host = await import(BASE + 'engine-host.js' + (/^[0-9a-f]{6,16}$/.test(String(b.id || '')) ? '?v=' + b.id : ''));
       const touch = typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches;
       let gl = ''; try { gl = new URLSearchParams(location.search).get('gl') || ''; } catch (e) {}
-      const h = await host.start({ root: s.querySelector('.s3d-host'), scene: 'studio', world: 'main', rawSize: +b.wasm_raw || 0, quality: touch ? 'low' : '', gl: gl === '1',
+      const h = await host.start({ assetBase: (typeof HUB_ASSETS === 'string' && /^https:\/\/[a-z0-9.-]+$/i.test(HUB_ASSETS) && /^\/[a-z0-9\/_-]*\/$/i.test(BASE)) ? HUB_ASSETS + BASE : '', root: s.querySelector('.s3d-host'), scene: 'studio', world: 'main', rawSize: +b.wasm_raw || 0, quality: touch ? 'low' : '', gl: gl === '1',
         onMessage: m => onMsg(m), onProgress: () => {} });
       H = h;
       try { h.studio.hud(false); h.input(false); } catch (e) {}

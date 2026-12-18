@@ -369,7 +369,7 @@
     const b = await build();
     const host = await import(BASE + 'engine-host.js' + (/^[0-9a-f]{6,16}$/.test(String(b.id || '')) ? '?v=' + b.id : ''));
     const touch = typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches;
-    return host.start({ root: stage, scene: 'umode', modeText: text, rawSize: +b.wasm_raw || 0, quality: touch ? 'low' : '', onMessage: on.message, onProgress: on.progress });
+    return host.start({ assetBase: (typeof HUB_ASSETS === 'string' && /^https:\/\/[a-z0-9.-]+$/i.test(HUB_ASSETS) && /^\/[a-z0-9\/_-]*\/$/i.test(BASE)) ? HUB_ASSETS + BASE : '', root: stage, scene: 'umode', modeText: text, rawSize: +b.wasm_raw || 0, quality: touch ? 'low' : '', onMessage: on.message, onProgress: on.progress });
   }
 
   // ═══ Страница выложенной арены: #/games/studio/arena/play/<id> — только наш движок, файл ещё раз проверяется движком ═══
