@@ -2356,6 +2356,7 @@ export const texts = {
   "Тема сайта": "Site theme",
   "Темы и ответы пишут другие игроки — что угодно.": "Topics and replies are written by other players — anything goes.",
   "Тени": "Shadows",
+  "☁ Тень облаков на сцене": "☁ Cloud shadows on the stage",
   "Тест дня": "Quiz of the day",
   "Тест печати": "Typing Test",
   "Тест скорости печати": "Typing speed test",

@@ -28,6 +28,7 @@ const APP = `D37E.studioD37.handle().state.app`;
       const n = d.length / 4; window['__px_${name}'] = Array.from(d); return JSON.stringify(m.map(v => +(v / n).toFixed(1))); })()`);
     return JSON.parse(st);
   };
+  const probe = async () => { try { return JSON.parse(await B.ev(`${APP}.look_probe()`)); } catch (e) { return null; } };
   const clock = async () => { try { return JSON.parse(await B.ev(`${APP}.planet_stats()`)).time; } catch (e) { return null; } };
   try {
     if (!await waitPort(port)) throw new Error('serve.py не поднялся');
@@ -46,6 +47,8 @@ const APP = `D37E.studioD37.handle().state.app`;
     await B.ev(`(async () => { for (let k = 0; k < 20; k++) { document.querySelector('.s3x-sheet [data-x="close"]')?.click(); await new Promise(r => setTimeout(r, 100)); } return 1; })()`);
     await sleep(6000);
     const t0 = await clock(), m0 = await frame('before');
+    const p0 = await probe();
+    ok(p0 && p0.cloud && p0.cloud[3] === 0, `${tag}: «Тень облаков на сцене» по умолчанию выкл — тени облаков на сцене нет (cloud.on ${p0?.cloud?.[3]})`);
     await B.ev(`document.querySelector('.s3-play').click(); 1`);
     ok(await B.until(`${ST}?.playing === true`, 120000), `${tag}: «▶» играет на движке`, await B.ev(ST));
     await sleep(6000);
@@ -60,6 +63,25 @@ const APP = `D37E.studioD37.handle().state.app`;
       let s = 0, big = 0, n = 0; for (let i = 0; i < a.length; i += 4) { const d = (Math.abs(a[i] - b[i]) + Math.abs(a[i + 1] - b[i + 1]) + Math.abs(a[i + 2] - b[i + 2])) / 3; s += d; if (d > 24) big++; n++; }
       return JSON.stringify({ mean: +(s / n).toFixed(2), big: +(big / n).toFixed(4) }); })()`));
     ok(px.mean >= 0 && px.mean < 5 && px.big < 0.02, `${tag}: пиксели до / после игры совпадают (средняя разница ${px.mean} < 5, сильно отличных ${(px.big * 100).toFixed(2)}% < 2%)`);
+    // owner 18.12: «☁ Тень облаков на сцене» = вкл -> тень облаков может лечь на сцену (флаг движка); сохраняется с миром
+    await B.ev(`(() => { __s3.ed.R.setLighting({ gfx: { preset: '', shadow: { clouds: true } } }); __s3.markDirty(); return 1; })()`);
+    await sleep(2500);
+    const p1 = await probe();
+    if (p1?.quality === 'low') ok(true, `${tag}: (качество low — теней облаков нет ни у чего; проверка «вкл» — на mid/high)`);
+    else ok(p1 && p1.cloud && p1.cloud[3] === 1, `${tag}: вкл — тень облаков доходит до сцены (cloud.on ${p1?.cloud?.[3]}, качество ${p1?.quality})`);
+    await B.ev(`window.__s3.core.save(true); 1`); await sleep(800);
+    const wid = await B.ev(`String(__s3.ed.placeId || '')`);
+    ok(!!wid, `${tag}: мир сохранён (${wid})`);
+    await B.send('Page.reload', { ignoreCache: false });
+    await B.until(`typeof sbClient !== 'undefined' && !!window.D37Route && document.readyState === 'complete'`, 90000);
+    await open(B, '#/games/studio3d/open/' + wid, tag + ' после перезагрузки');
+    const kept = await B.until(`__s3?.ed?.R?.lighting?.gfx?.shadow?.clouds === true`, 20000);
+    ok(kept, `${tag}: после перезагрузки страницы настройка осталась вкл`, await B.ev(`JSON.stringify(__s3?.ed?.R?.lighting?.gfx?.shadow || null)`));
+    if (await B.until(`${ST}?.ev === 'on'`, 300000)) {
+      await sleep(3000);
+      const p2 = await probe();
+      if (p2?.quality !== 'low') ok(p2 && p2.cloud && p2.cloud[3] === 1, `${tag}: после перезагрузки движок тоже с тенью облаков (cloud.on ${p2?.cloud?.[3]})`);
+    } else ok(false, `${tag}: после перезагрузки картинка движка не включилась`, await B.ev(ST));
     const errs = H.realErrors(B.errs);
     ok(errs.length === 0, `${tag}: ошибок в консоли нет`, errs.slice(0, 6));
   } catch (e) { ok(false, 'прогон', String(e && e.stack || e).slice(0, 600)); }
