@@ -16,6 +16,12 @@ export const patterns = [
   ["Слово дня #{n}", "Word of the day #{n}"], ["Филворд дня #{n}", "Word search of the day #{n}"], ["Судоку дня #{n}", "Sudoku of the day #{n}"],
   // 16.12: chat message view (msgview.js)
   ["Зовёт в «{x}»", "Invites you to «{x}»"], ["Комната {x} · {x}", "Room {x} · {x}"], ["Написать в {x}", "Message {x}"], ["{n} участник", "{n} member"], ["{n} участника", "{n} members"], ["{n} участников", "{n} members"], ["{n} участник · {x}", "{n} member · {x}"], ["{n} участника · {x}", "{n} members · {x}"], ["{n} участников · {x}", "{n} members · {x}"], ["{n} новое сообщение", "{n} new message"], ["{n} новых сообщения", "{n} new messages"], ["{n} новых сообщений", "{n} new messages"], ["Медленный режим: одно сообщение в {n} с", "Slow mode: one message every {n} s"], ["Файл не отправлен: {x}", "File not sent: {x}"], ["Не изменилось: {x}", "Not changed: {x}"], ["Не отправлено: {x}", "Not sent: {x}"], ["Не удалилось: {x}", "Not deleted: {x}"],
+  // 18.12: /play secrets hunt, daily bonus
+  ["На сайте спрятано {n} знаков", "{n} signs are hidden on the site"],
+  ["Найдено {n} из {n}", "Found {n} of {n}"],
+  ["{n} из {n}", "{n} of {n}"],
+  ["Бонус дня: +{n} 🪙", "Daily bonus: +{n} 🪙"],
+  ["Радужный ник активен до {x}", "Rainbow nick active until {x}"],
 ];
 export const texts = {
   "-й попытки": "tries",
@@ -2797,4 +2803,17 @@ export const texts = {
   "Среди хорроров канала (раздел «Игры канала»)": "Among the channel’s horror games (the “Channel games” section)",
   "Там, где написано, что даёт уровень": "Where it says what a level gives you",
   "Угадай «Слово дня» в «5 букв» — и присмотрись к итогам": "Guess the “Word of the day” in “5 Letters” — and look closely at the results",
+  // 18.12: /play — secrets hunt panel, game-page dot, age badge title, daily bonus (scan of /en/play)
+  "Охота за секретами": "Secret hunt",
+  ". Найди все — и получишь": ". Find them all and you get a",
+  "радужный ник": "rainbow nick",
+  "на 30 дней.": "for 30 days.",
+  "Все найдены!": "All found!",
+  ", чтобы забрать награду": ", to collect the reward",
+  "Страница игры: описание, кто играет, рекорды": "Game page: description, who plays, records",
+  "Страница игры": "Game page",
+  "Без ограничений": "No age limit",
+  "Бонус дня": "Daily bonus",
+  "Бонус дня получен": "Daily bonus collected",
+  "монет": "coins",
 };
