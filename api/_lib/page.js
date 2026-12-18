@@ -151,7 +151,7 @@ ${ld ? `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Montserrat:wght@400;600;700;800&family=Oswald:wght@500;600&display=swap" rel="stylesheet">
-${AGE_HEAD}
+${/^(hy|ka)$/.test(L.code) ? '<link rel="stylesheet" href="/css/i18n-fonts.css">\n' : ''}${AGE_HEAD}
 ${THEME_HEAD}
 ${REF_HEAD}
 ${ERR_HEAD}

@@ -261,5 +261,14 @@ ok(sitePages().every(p => p.alts.ru) && sitePages().some(p => p.alts.en === '/en
   ok(!other.length, 'no other Discord invite is linked', other);
 }
 
+// Armenian / Georgian fonts (18.12): only on /hy/ and /ka/, files small, families the site uses
+{
+  const css = fs.readFileSync(path.join(ROOT, 'css/i18n-fonts.css'), 'utf8');
+  for (const fam of ['Montserrat', 'Oswald', 'Bebas Neue']) ok(css.includes("font-family:'" + fam + "'"), 'i18n-fonts.css covers ' + fam);
+  for (const fn of ['noto-armenian', 'noto-georgian']) { const p = path.join(ROOT, 'fonts', fn + '.woff2'); ok(fs.existsSync(p) && fs.statSync(p).size < 60000, 'font file present and < 60 KB', fn); }
+  const hy = await run(gameH, { lang: 'hy' }), ka = await run(gameH, { lang: 'ka', id: 'chess' }), en = await run(gameH, { lang: 'en' }), ru = await run(gameH, {});
+  ok(hy.body.includes('/css/i18n-fonts.css') && ka.body.includes('/css/i18n-fonts.css') && !en.body.includes('/css/i18n-fonts.css') && !ru.body.includes('/css/i18n-fonts.css'), 'Armenian / Georgian fonts load only on hy / ka pages');
+  ok(/(hy|ka)/.test(fs.readFileSync(path.join(ROOT, 'js/core/i18n.js'), 'utf8')) , 'the app adds the fonts for hy / ka');
+}
 console.log(`i18n-test: ${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

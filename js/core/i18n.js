@@ -59,6 +59,9 @@
     apply: function (root) { if (exact) walk(root || D.body); },
   };
   if (code === DEF) return;
+  // Armenian / Georgian letters: the site fonts have none — Noto faces under the same family names (css/i18n-fonts.css; the font
+  // files, ~27 / ~42 KB, are fetched only when such letters are on the page: unicode-range). Only on /hy/ and /ka/.
+  if (/^(hy|ka)$/.test(code)) try { var fl = D.createElement('link'); fl.rel = 'stylesheet'; fl.href = '/css/i18n-fonts.css'; (D.head || D.documentElement).appendChild(fl); } catch (e) {}
   D.documentElement.lang = code;
   D.documentElement.setAttribute('translate', 'no');   // no browser auto-translate on top of ours
   // Google Translate cookie from the old menu would translate a second time — drop it for our own languages
