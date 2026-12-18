@@ -235,6 +235,7 @@ for (const s of ['/:lang([a-z]{2})/games', '/:lang([a-z]{2})/games/:id', '/:lang
 ok(SITE_LANGS.every(l => /^(en|uk|kk|be|uz|ky|tg|az|hy|ka)$/.test(l.code)), 'every whole-site language has the app rewrites /:lang(en|uk|kk|be|uz|ky|tg|az|hy|ka) (vercel.json) — add a new one there', SITE_LANGS.map(l => l.code).join());
 const { sitePages } = await imp('api/_lib/i18n/pages.js');
 ok(sitePages().every(p => p.alts.ru) && sitePages().some(p => p.alts.en === '/en/games/chess') && sitePages()[0].alts.en === '/en', 'sitemap: multi-language pages (home, games, about, Studio)');
+for (const pg of sitePages()) for (const [c, u] of Object.entries(pg.alts)) ok(!/^\/[a-z]{2}\/$/.test(u) && !/\/$/.test(u.length > 1 ? u : ''), 'sitemap alternates: no trailing slash (Vercel would 308)', [c, u]);
 
 
 // ── staged release by language (pub: { <lang>: day }, critic 18.12) ──
