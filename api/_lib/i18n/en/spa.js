@@ -2829,4 +2829,6 @@ export const texts = {
   "Год видишь только ты: ни другие игроки, ни модераторы, ни админ. Удалить — в ⚙️ Настройки → Сайт.": "Only you can see the year: not other players, not moderators, not the admin. To delete it: ⚙️ Settings → Site.",
   "Потом": "Later",
   "Сохранено — видишь только ты": "Saved — only you can see it",
+  // 18.12 studio-eng 7f17dd1: «🎨 Графика мира» → shadow.clouds
+  "☁ Тень облаков на сцене": "☁ Cloud shadows on the stage",
 };

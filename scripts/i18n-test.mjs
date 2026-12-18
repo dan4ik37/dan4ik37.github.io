@@ -282,5 +282,19 @@ for (const pg of sitePages()) for (const [c, u] of Object.entries(pg.alts)) ok(!
   ok(hy.body.includes('/css/i18n-fonts.css') && ka.body.includes('/css/i18n-fonts.css') && !en.body.includes('/css/i18n-fonts.css') && !ru.body.includes('/css/i18n-fonts.css'), 'Armenian / Georgian fonts load only on hy / ka pages');
   ok(/(hy|ka)/.test(fs.readFileSync(path.join(ROOT, 'js/core/i18n.js'), 'utf8')) , 'the app adds the fonts for hy / ka');
 }
+// whole-pack static check (18.12): every translated language has the same strings (ui, games, about, Studio, app) as every other,
+// and no value has Russian left (Russian words of Russian word games go in «…»); spa.patterns[i][0] is the Russian source, skipped
+{
+  const leaves = (o, pre, out = new Map()) => { if (typeof o === 'string') out.set(pre, o); else if (o && typeof o === 'object') for (const k of Object.keys(o)) leaves(o[k], pre + '.' + k, out); return out; };
+  const packOf = L => { const m = new Map(); for (const part of ['ui', 'games', 'about', 'studio', 'spa']) leaves(L.pack[part], part, m); return m; };
+  const others = LANGS.filter(L => L.code !== DEFAULT_LANG), packs = new Map(others.map(L => [L.code, packOf(L)]));
+  const all = new Set([...packs.values()].flatMap(m => [...m.keys()]));
+  for (const L of others) {
+    const m = packs.get(L.code), miss = [...all].filter(k => !m.get(k));
+    ok(!miss.length, 'pack has every string the other languages have', [L.code, miss.slice(0, 5)]);
+    const left = [...m].filter(([k, v]) => !/^spa\.patterns\.\d+\.0$/.test(k) && ruLeft(v, L.code));
+    ok(!left.length, 'pack: no Russian left in any string', [L.code, left.slice(0, 3).map(([k]) => k)]);
+  }
+}
 console.log(`i18n-test: ${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);
