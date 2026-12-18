@@ -22,6 +22,10 @@ export const patterns = [
   ["{n} из {n}", "{n} of {n}"],
   ["Бонус дня: +{n} 🪙", "Daily bonus: +{n} 🪙"],
   ["Радужный ник активен до {x}", "Rainbow nick active until {x}"],
+  // 18.12: age dialog hint and toast
+  ["Тебе примерно {n}–{n} лет", "You are about {n}–{n}"],
+  ["Готово! Правила для нового возраста включатся с {x} — так сайт бережёт младших ребят.", "Done! The rules for your new age start on {x} — this is how the site protects younger kids."],
+  ["Готово! Правила для нового возраста включатся через {n} дней — так сайт бережёт младших ребят.", "Done! The rules for your new age start in {n} days — this is how the site protects younger kids."],
 ];
 export const texts = {
   "-й попытки": "tries",
@@ -2816,4 +2820,11 @@ export const texts = {
   "Бонус дня": "Daily bonus",
   "Бонус дня получен": "Daily bonus collected",
   "монет": "coins",
+  // 18.12: the age dialog «Сколько тебе лет?» (js/core/age.js) — translated whole, no mixed languages
+  "Сколько тебе лет?": "How old are you?",
+  "Выбери год рождения — сайт покажет игры, ролики и рекламу, которые подходят по возрасту.": "Pick your birth year and the site will show games, videos and ads that suit your age.",
+  "Меняй, если ошибся. Год нужен, чтобы показывать подходящие тебе игры, ролики и рекламу.": "Change it if you made a mistake. The year is used to show games, videos and ads that suit you.",
+  "Год видишь только ты: ни другие игроки, ни модераторы, ни админ. Удалить — в ⚙️ Настройки → Сайт.": "Only you can see the year: not other players, not moderators, not the admin. To delete it: ⚙️ Settings → Site.",
+  "Потом": "Later",
+  "Сохранено — видишь только ты": "Saved — only you can see it",
 };

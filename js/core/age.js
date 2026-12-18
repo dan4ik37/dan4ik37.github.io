@@ -346,7 +346,7 @@
     for (let y = Y - 4; y >= Y - 99; y--) h += `<option value="${y}"${y === sel ? ' selected' : ''}>${y}</option>`;
     return h;
   }
-  const fmtDate = iso => { const t = ts(iso); return t ? new Date(t).toLocaleDateString('ru-RU', { day: 'numeric', month: 'long' }) : ''; };
+  const fmtDate = iso => { const t = ts(iso); return t ? new Date(t).toLocaleDateString((window.D37I18n && window.D37I18n.code) || 'ru', { day: 'numeric', month: 'long' }) : ''; };
   function errText(r){
     if (r?.reason === 'rate') return `Менять год можно 2 раза за 30 дней${r.next_at ? ` — следующий раз с ${fmtDate(r.next_at)}` : ''}.`;
     if (r?.reason === 'year') return 'Выбери год из списка.';
