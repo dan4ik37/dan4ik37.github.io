@@ -5,6 +5,8 @@
 // patterns: [Russian with {n} = a number or {x} = any text, Ukrainian with the same placeholders in the same order].
 export { skip } from '../en/spa.js';   // user content selectors are language-neutral: one list
 export const patterns = [
+  // 18.12: VIP badge title (js/features/profile.js adds the tier label at the end)
+  ["Статус за поддержку стрима: бонусы как у {x}", "Статус за підтримку стріму: бонуси як у {x}"],
   ["{n} мин назад", "{n} хв тому"],
   ["{n} ч назад", "{n} год тому"],
   ["{n} дн назад", "{n} дн тому"],

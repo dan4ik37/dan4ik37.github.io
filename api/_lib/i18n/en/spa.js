@@ -7,6 +7,8 @@
 export const skip = ['.mv-text:not(.mv-blk)', '.mv-nick', '.mv-rq', '.mv-cards', '.d37m-nick', '.d37m-name', '.ph-nick', '.ds-mbody', '.ds-mtitle',
   '.vtitle', '.pf-nick', '.pf-status', '.pf-statusline', '.notif-text', '.notif-body', '.role-result-nick', '.forum-spoiler', '[data-user-text]'];
 export const patterns = [
+  // 18.12: VIP badge title (js/features/profile.js adds the tier label at the end)
+  ["Статус за поддержку стрима: бонусы как у {x}", "Status for supporting the stream: bonuses like {x}"],
   ['{n} мин назад', '{n} min ago'], ['{n} ч назад', '{n} h ago'], ['{n} дн назад', '{n} d ago'],
   ['{n} видео', '{n} videos'], ['{n} просмотров', '{n} views'], ['{n} подписчиков', '{n} subscribers'],
   ['{n} в сети', '{n} online'], ['Онлайн: {n}', 'Online: {n}'], ['Уровень {n}', 'Level {n}'], ['{n} XP', '{n} XP'],
