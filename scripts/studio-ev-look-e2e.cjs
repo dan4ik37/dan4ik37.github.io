@@ -74,7 +74,7 @@ const APP = `D37E.studioD37.handle().state.app`;
     await B.ev(`window.__s3.core.save(true); 1`); await sleep(800);
     const wid = await B.ev(`String(__s3.ed.placeId || '')`);
     ok(!!wid, `${tag}: мир сохранён (${wid})`);
-    await B.send('Page.reload', { ignoreCache: false });
+    await B.send('Page.reload', { ignoreCache: true });   // мимо кэша: config.js снова через подмену папки движка (D37_E2E_ENGINE)
     await sleep(1500);
     ok(await B.until(`typeof sbClient !== 'undefined' && !!window.D37Route && document.readyState === 'complete'`, 120000), `${tag}: страница перезагрузилась`);
     await open(B, '#/games/studio3d/open/' + wid, tag + ' после перезагрузки');

@@ -2,7 +2,7 @@
 // studio-eng S3 (DESIGN b.5): породы деревьев сайта (trees.js, Prefab kind tree_<порода>) рисует движок — его деревья планеты
 // (catalog.rs -> plants.json). Лист снимков: все породы в ряд + каждая крупно (для критика: сравнить с деревьями планеты).
 // Проверка: движок говорит, что умеет все 9 пород (missing — только сухое дерево: ему нужен профиль без листвы), картинка движка
-// не выключается, у каждой породы в кадре есть «дерево» (цвет в кадре отличается от пустого пола).
+// не выключается, у каждой породы в кадре есть дерево (кадр отличается от того же вида на пустом месте).
 // Запуск из корня сайта: node scripts/studio-ev-species-e2e.cjs [--gl 0|1] [--view pc|phone] ; движок — D37_E2E_ENGINE.
 const H = require('./studio-d37-e2e.cjs');
 const { chrome, open, fresh, startServe, waitPort, ok, sleep, ST, VIEW, GL, VIEWN } = H;
@@ -17,15 +17,16 @@ const GAP = 30;
   const viewMean = async () => JSON.parse(await B.ev(`(async () => { const b = document.querySelector('.d37h-canvas').getBoundingClientRect(); return JSON.stringify([b.x, b.y, b.width, b.height]); })()`));
   const camAt = async (x, y, z, tx, ty, tz) => B.ev(`(() => { const ed = __s3.ed, dx = ${tx} - ${x}, dy = ${ty} - ${y}, dz = ${tz} - ${z};
     Object.assign(ed.cam, { x: ${x}, y: ${y}, z: ${z}, yaw: Math.atan2(-dx, -dz), pitch: -Math.atan2(dy, Math.hypot(dx, dz)) }); __s3.markDirty(); return 1; })()`);
+  // кадр движка, уменьшенный до 120 px по ширине: пиксели (для сравнения с пустым местом)
   const stat = async () => {
     const box = await viewMean();
     const r = await B.send('Page.captureScreenshot', { format: 'png', clip: { x: box[0], y: box[1], width: box[2], height: box[3], scale: 1 } });
     return JSON.parse(await B.ev(`(async () => { const im = new Image(); im.src = 'data:image/png;base64,${r.data}'; await im.decode();
       const c = document.createElement('canvas'); c.width = 120; c.height = Math.round(120 * im.height / im.width); const x = c.getContext('2d');
-      x.drawImage(im, 0, 0, c.width, c.height); const d = x.getImageData(0, 0, c.width, c.height).data; let g = 0, n = 0;
-      for (let i = 0; i < d.length; i += 4) { n++; if (d[i + 1] > d[i] + 12 && d[i + 1] > d[i + 2] + 8 || d[i] > d[i + 2] + 25 && d[i + 1] > d[i + 2] + 10 && d[i] < 200) g++; }
-      return JSON.stringify({ tree: +(g / n).toFixed(3) }); })()`));
+      x.drawImage(im, 0, 0, c.width, c.height); return JSON.stringify(Array.from(x.getImageData(0, 0, c.width, c.height).data)); })()`));
   };
+  // доля пикселей, заметно отличных от пустого места (то же положение камеры относительно точки): там дерево и его тень
+  const differ = (a, b) => { if (!a || !b || a.length !== b.length) return 0; let n = 0, k = 0; for (let i = 0; i < a.length; i += 4) { k++; if (Math.abs(a[i] - b[i]) + Math.abs(a[i + 1] - b[i + 1]) + Math.abs(a[i + 2] - b[i + 2]) > 60) n++; } return +(n / k).toFixed(4); };
   try {
     if (!await waitPort(port)) throw new Error('serve.py не поднялся');
     await B.send('Emulation.setDeviceMetricsOverride', VIEW[VIEWN] || VIEW.pc);
@@ -50,15 +51,16 @@ const GAP = 30;
     ok(KINDS.every(k => !miss.includes('prefab.tree_' + k)), `${tag}: движок умеет все 9 пород (не умеет: ${miss.join(', ') || 'ничего'})`);
     ok(miss.includes('prefab.tree_dead'), `${tag}: сухое дерево честно в «не умеет» (профиля без листвы ещё нет)`, miss);
     await B.shot(`${tag}-row`);
-    // пустое место того же вида (пол, горизонт) — от него считается «дерево в кадре»
-    await camAt(180 + 14, 10, 30, 180, 7, 0); await sleep(1800);
-    const base = (await stat()).tree;
+    // каждая порода крупно, камера по её росту (середина диапазона породы на сайте); то же положение камеры над пустым местом — для сравнения
+    const HMID = { oak: 9, birch: 10.5, spruce: 12, pine: 13.5, acacia: 7.5, willow: 8.5, tropical: 17, giant_oak: 21, giant_spruce: 26 };
+    const look = async (x, h) => { await camAt(x + h * 0.55, h * 0.5, h * 1.25, x, h * 0.45, 0); await sleep(1800); return stat(); };
     for (const [i, k] of KINDS.entries()) {
-      const x = (i - 4) * GAP;
-      await camAt(x + 14, 10, 30, x, 7, 0); await sleep(1800);
-      const s = await stat();
+      const h = HMID[k], x = (i - 4) * GAP;
+      const base = await look(180, h);
+      const s = await look(x, h);
       await B.shot(`${tag}-${k}`);
-      ok(s.tree > base + 0.03, `${tag}: ${k} — дерево в кадре (доля цветов дерева ${s.tree}, пустое место ${base})`);
+      const dif = differ(s, base);
+      ok(dif > 0.03, `${tag}: ${k} — дерево в кадре (отличается от пустого места ${(dif * 100).toFixed(1)}% кадра > 3%)`);
     }
     const errs = H.realErrors(B.errs);
     ok(errs.length === 0, `${tag}: ошибок в консоли нет`, errs.slice(0, 6));
