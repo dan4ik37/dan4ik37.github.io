@@ -110,7 +110,7 @@
   // studio-eng S4: «вставить» ставит деталь, предмет или свет туда, куда смотрит центр окна, по лучу движка (то, что
   // видно в окне, — картинка движка). Откат: false (луч three.js, как было).
   const ENGINE_INSERT = true;
-  // studio-eng S3 (DESIGN b.2): камера редактора — в движке: F (вся выбранная деталь в кадре; закладки Alt+1–4 — у
+  // studio-eng S3 (DESIGN b.2): камера редактора — в движке: колесо к точке под мышью, F (вся выбранная деталь в кадре; закладки Alt+1–4 — у
   // studio3d-tools, движок умеет и их: camin mark/go). Движок отвечает позой (событие cam) — камера страницы ставится по ней. Сборка без
   // «camin» молчит — тогда всё как было (своя камера страницы). Откат: false.
   const ENGINE_CAM = true;
@@ -815,6 +815,8 @@
       }
     },
     // S3: F — вся выбранная деталь в кадре; закладки камеры (Alt+1–4, Shift+Alt — запомнить) — в движке
+    // S3: колесо — к точке под мышью (деталь или земля; Roblox / UEFN), считает движок; Shift+колесо в «Ландшафте» — кисть, как было
+    wheel(e){ if (!engCam() || (api.ed.panel === 'terrain' && e.shiftKey)) return null; camSet(); const [x, y, a] = ndc(e); return !/^отказ/.test(admin(`game studio camin wheel ${e.deltaY > 0 ? -1 : 1} ${x} ${y} ${a}`)); },
     focus(){ if (!engCam() || !api?.ed?.sel) return null; camSet(); return !/^отказ/.test(admin('game studio camin frame' + selArgs())); },
     // S4: «вставить» — по лучу движка, если ответ свежий (иначе луч страницы, как было)
     insertPoint(snap){

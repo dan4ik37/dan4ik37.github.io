@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // studio-eng S3 (DESIGN b.2): камера редактора — в движке. F: выбранный блок целиком в кадре (по центру окна), поза
-// приходит от движка (событие cam). Закладки Alt+1–4 — у studio3d-tools (движок: camin mark/go, тест в edit_tests.rs).
+// приходит от движка (событие cam); колесо — к точке под мышью. Закладки Alt+1–4 — у studio3d-tools (движок: camin mark/go, тест в edit_tests.rs).
 // Запуск из корня сайта: node scripts/studio-ev-cam-e2e.cjs [--gl 0|1] [--view pc|phone] ; движок — D37_E2E_ENGINE.
 const H = require('./studio-d37-e2e.cjs');
 const { chrome, open, fresh, startServe, waitPort, ok, sleep, ST, VIEW, GL, VIEWN } = H;
@@ -37,6 +37,13 @@ const key = (code, mods = {}) => `(() => { window.dispatchEvent(new KeyboardEven
     const to = [12 - c1.x, 2 - c1.y, -10 - c1.z], d = Math.hypot(...to), cos = (f[0] * to[0] + f[1] * to[1] + f[2] * to[2]) / d;
     ok(cos > 0.999 && d > 3.5 && d < 40, `${tag}: F — блок по центру окна и целиком (cos ${cos.toFixed(5)}, до него ${d.toFixed(1)})`, c1);
     await B.shot(`${tag}-F`);
+    // колесо: к точке под мышью — к красному блоку в центре окна (камера ближе к нему, направление то же)
+    const box = await B.ev(`(() => { const b = __s3.ed.R.r.domElement.getBoundingClientRect(); return [b.x + b.width / 2, b.y + b.height / 2]; })()`);
+    const nW = (await B.ev(ST)).evlog.filter(e => e === 'cam').length;
+    for (let k = 0; k < 3; k++) { await B.send('Input.dispatchMouseEvent', { type: 'mouseWheel', x: box[0], y: box[1], deltaX: 0, deltaY: -120 }); await sleep(200); }
+    await sleep(400);
+    const c3 = await cam(), dist = c => Math.hypot(12 - c.x, 2 - c.y, -10 - c.z);
+    ok((await B.ev(ST)).evlog.filter(e => e === 'cam').length > nW && dist(c3) < dist(c1) * 0.75, `${tag}: колесо — ближе к блоку под мышью (${dist(c1).toFixed(1)} -> ${dist(c3).toFixed(1)})`, c3);
     const errs = H.realErrors(B.errs);
     ok(errs.length === 0, `${tag}: ошибок в консоли нет`, errs.slice(0, 6));
   } catch (e) { ok(false, 'прогон', String(e && e.stack || e).slice(0, 600)); }
