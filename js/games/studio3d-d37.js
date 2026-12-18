@@ -110,8 +110,8 @@
   // studio-eng S4: «вставить» ставит деталь, предмет или свет туда, куда смотрит центр окна, по лучу движка (то, что
   // видно в окне, — картинка движка). Откат: false (луч three.js, как было).
   const ENGINE_INSERT = true;
-  // studio-eng S3 (DESIGN b.2): камера редактора — в движке: F (вся выбранная деталь в кадре), Alt+1–4 (закладки;
-  // Shift+Alt+1–4 — запомнить). Движок отвечает позой (событие cam) — камера страницы ставится по ней. Сборка без
+  // studio-eng S3 (DESIGN b.2): камера редактора — в движке: F (вся выбранная деталь в кадре; закладки Alt+1–4 — у
+  // studio3d-tools, движок умеет и их: camin mark/go). Движок отвечает позой (событие cam) — камера страницы ставится по ней. Сборка без
   // «camin» молчит — тогда всё как было (своя камера страницы). Откат: false.
   const ENGINE_CAM = true;
   const r1 = () => on() && fitsR1(S.gate) && !(OLD_OPT && optedOut());
@@ -419,6 +419,7 @@
   function gzEv(d){
     const P = S.ptr, ed = api?.ed; if (!ed) return;
     if (d.ev === 'xf') { if (P?.state === 'gizmo') api.core.applyXf({ pos: d.pos, rot: d.rot, size: d.size }); return; }
+    if (d.ev === 'gz') S.lastGz = { down: d.down, pick: d.pick ?? null, alt: !!P?.alt };   // для проверок
     if (d.ev !== 'gz' || !P) return;
     if (d.down === true) {
       P.state = 'gizmo'; api.pushHist('drag');
@@ -815,7 +816,6 @@
     },
     // S3: F — вся выбранная деталь в кадре; закладки камеры (Alt+1–4, Shift+Alt — запомнить) — в движке
     focus(){ if (!engCam() || !api?.ed?.sel) return null; camSet(); return !/^отказ/.test(admin('game studio camin frame' + selArgs())); },
-    camMark(n, save){ if (!engCam() || !(n >= 1 && n <= 4)) return null; camSet(); return !/^отказ/.test(admin(`game studio camin ${save ? 'mark' : 'go'} ${n}`)); },
     // S4: «вставить» — по лучу движка, если ответ свежий (иначе луч страницы, как было)
     insertPoint(snap){
       if (!ENGINE_INSERT || S.ev !== 'on' || S.play || !S.center?.point || S.center.key !== (S.camSig || '') + '|' + (S.loadedSig || '')) return null;
@@ -864,5 +864,5 @@
   // для проверок (scripts/studio-d37-e2e.cjs): состояние без внутренностей
   // для проверки в node (scripts/studio-d37-host-test.cjs): игра без движка — api, окно и движок подставные
   const _test = { boot(a, stageEl, h){ api = a; S.stage = stageEl; H = h; const pl = S.play = mkPl('Игрок'); return pl; }, startMode, cmd, studioEv, frame, end(){ try { S.play?.mod?.stop(); } catch (e) {} S.play = null; H = null; api = null; S.stage = null; } };
-  E.studioD37 = { _test, wantView, state: () => ({ evlog: (S.evlog || []).slice(), ev: S.ev, histOk: !!S.histOk, camOk: !!S.camOk, hist: S.hist || null, brushing: !!S.brushing, gzBoxes: (() => { try { return (JSON.parse(S.gzSig || '{}').boxes || []).length; } catch (e) { return 0; } })(), egz: !!S.egz, ptr: S.ptr ? S.ptr.state : null, dirty: S.dirty.size, engHash: S.engHash || '', engN: S.engN || 0, objsOk: S.objsOk, cam7: S.cam7, on: on(), r1: r1(), near: S.play?.near || null, mode: S.play?.mod ? (v => v ? { m: v.m, ph: v.ph, r: v.r, me: (v.ps || []).find(p => p.id === 'me') || null } : null)(E.s3play?._test?.state?.().st?.view) : null, gate: S.gate, side: S.side, playing: !!S.play, engine: !!H, me: S.play?.me || null, hp: S.play ? S.play.health : null, stats: S.play ? { ...S.play.stats } : null, labels: S.play ? { ...S.play.labels } : null }), handle: () => H };
+  E.studioD37 = { _test, wantView, state: () => ({ evlog: (S.evlog || []).slice(), ev: S.ev, histOk: !!S.histOk, camOk: !!S.camOk, lastGz: S.lastGz || null, hist: S.hist || null, brushing: !!S.brushing, gzBoxes: (() => { try { return (JSON.parse(S.gzSig || '{}').boxes || []).length; } catch (e) { return 0; } })(), egz: !!S.egz, ptr: S.ptr ? S.ptr.state : null, dirty: S.dirty.size, engHash: S.engHash || '', engN: S.engN || 0, objsOk: S.objsOk, cam7: S.cam7, on: on(), r1: r1(), near: S.play?.near || null, mode: S.play?.mod ? (v => v ? { m: v.m, ph: v.ph, r: v.r, me: (v.ps || []).find(p => p.id === 'me') || null } : null)(E.s3play?._test?.state?.().st?.view) : null, gate: S.gate, side: S.side, playing: !!S.play, engine: !!H, me: S.play?.me || null, hp: S.play ? S.play.health : null, stats: S.play ? { ...S.play.stats } : null, labels: S.play ? { ...S.play.labels } : null }), handle: () => H };
 })();

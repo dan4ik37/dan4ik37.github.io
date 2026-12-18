@@ -79,7 +79,7 @@ const RED = `(__s3.ed.SC.get(window.__redId) || null)`;
     await B.ev(`(async () => { for (let k = 0; k < 205; k++) { __s3.pushHist(); __s3.ed.SC.set(${RED}, 'pos', [k % 7, 2, 0]); await new Promise(r => requestAnimationFrame(r)); } return 1; })()`, 60000);
     ok(await B.until(`${ST}?.hist?.undo === 200`, 8000), `${tag}: в истории 200 шагов`, (await B.ev(ST)).hist);
     // 7) «вставить» — по лучу движка: точка в центре окна та же, что у луча страницы (пол), с шагом сетки
-    await B.ev(`(() => { Object.assign(__s3.ed.cam, { x: 3, y: 12, z: 18, yaw: 0, pitch: -0.6 }); return 1; })()`);
+    await B.ev(`(() => { Object.assign(__s3.ed.cam, { x: 3, y: 12, z: 18, yaw: 0, pitch: 0.6 }); return 1; })()`);
     await sleep(900);
     const pts = await B.ev(`(() => { const ed = __s3.ed, T = ed.R.T; ed.R.camera.updateMatrixWorld(); ed.ray.setFromCamera(new T.Vector2(0, 0), ed.R.camera);
       const h = ed.SC.pick(ed.ray); const s = ed.G.snap || 1; const p = h ? h.point : null;

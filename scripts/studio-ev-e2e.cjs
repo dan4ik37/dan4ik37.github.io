@@ -167,7 +167,7 @@ async function run(port, ev){
       await click(pP1);
       ok(await B.ev(`__s3.ed.sel === __m`), `${tag}: S2 — щелчок по детали модели берёт всю модель`, await B.ev(`__s3.ed.sel?.name || null`));
       await click(pP1, 1);
-      ok(await B.ev(`__s3.ed.sel === __p1`), `${tag}: S2 — Alt-щелчок берёт саму деталь`, await B.ev(`__s3.ed.sel?.name || null`));
+      ok(await B.ev(`__s3.ed.sel === __p1`), `${tag}: S2 — Alt-щелчок берёт саму деталь`, await B.ev(`JSON.stringify({ sel: __s3.ed.sel?.name || null, gz: D37E.studioD37.state().lastGz || null })`));
       await click(pLk);
       ok(await B.ev(`__s3.ed.sel !== __lk`), `${tag}: S2 — запертую деталь щелчок не берёт`, await B.ev(`__s3.ed.sel?.name || null`));
       await click(pP1, 1); await click(mid, 8);

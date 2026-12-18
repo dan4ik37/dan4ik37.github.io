@@ -592,7 +592,6 @@ Players.PlayerAdded.Connect(player => {
       if (ctrl && k === 'KeyA') { e.preventDefault(); setSel(ed.SC.children(null).filter(o => o.cls !== 'Script' && !o.locked)); return; }
       if (ctrl && k === 'KeyS') { e.preventDefault(); save(); return; }
       if (k === 'Delete' || k === 'Backspace') { e.preventDefault(); remove(); return; }
-      if (e.altKey && /^Digit[1-4]$/.test(k) && extAny('camMark', +k.slice(5), e.shiftKey)) { e.preventDefault(); return; }   // studio-eng S3: закладки камеры
       if (k === 'Digit1') setTool('select'); else if (k === 'Digit2') setTool('move'); else if (k === 'Digit3') setTool('scale'); else if (k === 'Digit4') setTool('rotate');
       else if (k === 'KeyF') { if (!extAny('focus')) focusSel(); }   // studio-eng S3: F — камерой движка, если она есть
       else if (k === 'Escape') { closeMenu(); select(null); }

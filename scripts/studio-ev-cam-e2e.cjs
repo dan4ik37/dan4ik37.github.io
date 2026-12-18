@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // studio-eng S3 (DESIGN b.2): камера редактора — в движке. F: выбранный блок целиком в кадре (по центру окна), поза
-// приходит от движка (событие cam); Shift+Alt+2 запоминает, Alt+2 возвращает позу после сдвига камеры.
+// приходит от движка (событие cam). Закладки Alt+1–4 — у studio3d-tools (движок: camin mark/go, тест в edit_tests.rs).
 // Запуск из корня сайта: node scripts/studio-ev-cam-e2e.cjs [--gl 0|1] [--view pc|phone] ; движок — D37_E2E_ENGINE.
 const H = require('./studio-d37-e2e.cjs');
 const { chrome, open, fresh, startServe, waitPort, ok, sleep, ST, VIEW, GL, VIEWN } = H;
@@ -37,11 +37,6 @@ const key = (code, mods = {}) => `(() => { window.dispatchEvent(new KeyboardEven
     const to = [12 - c1.x, 2 - c1.y, -10 - c1.z], d = Math.hypot(...to), cos = (f[0] * to[0] + f[1] * to[1] + f[2] * to[2]) / d;
     ok(cos > 0.999 && d > 3.5 && d < 40, `${tag}: F — блок по центру окна и целиком (cos ${cos.toFixed(5)}, до него ${d.toFixed(1)})`, c1);
     await B.shot(`${tag}-F`);
-    await B.ev(key('Digit2', { altKey: true, shiftKey: true })); await sleep(300);
-    await B.ev(`(() => { Object.assign(__s3.ed.cam, { x: -20, y: 15, z: 30 }); return 1; })()`); await sleep(400);
-    await B.ev(key('Digit2', { altKey: true })); await sleep(600);
-    const c2 = await cam();
-    ok(Math.hypot(c2.x - c1.x, c2.y - c1.y, c2.z - c1.z) < 0.01 && Math.abs(c2.yaw - c1.yaw) < 1e-3, `${tag}: Alt+2 — закладка вернула позу`, { c1, c2 });
     const errs = H.realErrors(B.errs);
     ok(errs.length === 0, `${tag}: ошибок в консоли нет`, errs.slice(0, 6));
   } catch (e) { ok(false, 'прогон', String(e && e.stack || e).slice(0, 600)); }
