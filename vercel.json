@@ -117,7 +117,7 @@
       ]
     },
     {
-      "source": "/:lang(en|uk|kk)/:shell(chat|profile|phone|shorts|invite|adv|donate|poll|soundboard|clicker|lfg|app|hub|play|photo|shop|forum|ideas|tools)/:path*",
+      "source": "/:lang(en|uk|kk|be|uz|ky|tg|az|hy|ka)/:shell(chat|profile|phone|shorts|invite|adv|donate|poll|soundboard|clicker|lfg|app|hub|play|photo|shop|forum|ideas|tools)/:path*",
       "headers": [
         {
           "key": "X-Robots-Tag",
@@ -591,15 +591,15 @@
       "destination": "/index.html"
     },
     {
-      "source": "/:lang(en|uk|kk)",
+      "source": "/:lang(en|uk|kk|be|uz|ky|tg|az|hy|ka)",
       "destination": "/index.html"
     },
     {
-      "source": "/:lang(en|uk|kk)/:sec(play|chat|profile|phone|shorts|invite|adv|donate|poll|soundboard|clicker|lfg|ads|app|photo|hub|forum|ideas|shop)",
+      "source": "/:lang(en|uk|kk|be|uz|ky|tg|az|hy|ka)/:sec(play|chat|profile|phone|shorts|invite|adv|donate|poll|soundboard|clicker|lfg|ads|app|photo|hub|forum|ideas|shop)",
       "destination": "/index.html"
     },
     {
-      "source": "/:lang(en|uk|kk)/:sec(play|chat|profile|phone|shorts|invite|adv|donate|poll|soundboard|clicker|lfg|ads|app|photo|hub|forum|ideas|shop)/:path+",
+      "source": "/:lang(en|uk|kk|be|uz|ky|tg|az|hy|ka)/:sec(play|chat|profile|phone|shorts|invite|adv|donate|poll|soundboard|clicker|lfg|ads|app|photo|hub|forum|ideas|shop)/:path+",
       "destination": "/index.html"
     }
   ]

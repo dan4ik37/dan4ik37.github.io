@@ -11,7 +11,7 @@
 // and setAttribute — never as HTML.
 (function () {
   var W = window, D = document;
-  var LANGS = ['ru', 'en', 'uk', 'kk'];   // languages that have js/i18n/<code>.js (ru = the source, nothing to load)
+  var LANGS = ['ru', 'en', 'uk', 'kk', 'be', 'uz', 'ky', 'tg', 'az', 'hy', 'ka'];   // languages that have js/i18n/<code>.js (ru = the source, nothing to load)
   var DEF = 'ru';
   var BOT = /bot|crawl|spider|slurp|lighthouse|preview|headless/i;
   function get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }

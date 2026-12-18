@@ -172,8 +172,9 @@ for (const L of LANGS.filter(l => l.pack.games)) {
 // pages render (node, no network): every English game page, the hub, about, Studio — 200, <html lang>, hreflang both ways, no Russian left
 const gameH = (await imp('api/game.js')).default, pagesH = (await imp('api/pages.js')).default;
 const run = (h, query) => new Promise(r => { const out = { code: 200, body: '' }; const res = { setHeader() { return res; }, status(c) { out.code = c; return res; }, send(b) { out.body = String(b); r(out); return res; }, end(b) { out.body = String(b || ''); r(out); } }; Promise.resolve(h({ query, headers: {} }, res)).catch(e => { out.code = 500; out.body = String(e && e.stack); r(out); }); });
-const visibleText = html => html.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/g, '').replace(/<div lang="ru">[\s\S]*?<\/section><\/div>/g, '').replace(/Русский|Қазақша|Українська/g, '').split(/<[^>]*>/).map(x => x.trim()).filter(Boolean);
-const visibleCyr = html => (html.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/g, '').replace(/<div lang="ru">[\s\S]*?<\/section><\/div>/g, '').replace(/Русский|Қазақша|Українська/g, '').match(/[^<>"]{0,20}[\u0400-\u04FF][^<>"]{0,30}/g) || []);
+const LANG_NAMES_RE = new RegExp(LANGS.map(l => l.name).join('|'), 'g');   // the switch names every language in its own script
+const visibleText = html => html.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/g, '').replace(/<div lang="ru">[\s\S]*?<\/section><\/div>/g, '').replace(LANG_NAMES_RE, '').split(/<[^>]*>/).map(x => x.trim()).filter(Boolean);
+const visibleCyr = html => (html.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/g, '').replace(/<div lang="ru">[\s\S]*?<\/section><\/div>/g, '').replace(LANG_NAMES_RE, '').match(/[^<>"]{0,20}[\u0400-\u04FF][^<>"]{0,30}/g) || []);
 // every whole-site language covers every game, every app string and pattern the English one does (uk, kk: 18.12)
 const EN = LANGS.find(l => l.code === 'en').pack;
 for (const L of SITE_LANGS) {
@@ -219,8 +220,8 @@ for (const L of SITE_LANGS) ok(idx.includes(`hreflang="${L.hreflang}" href="http
 ok(idx.includes('hreflang="x-default" href="https://www.dan4ik37.com/"'), 'index.html: x-default');
 const I18NJS = fs.readFileSync(path.join(ROOT, 'js/core/i18n.js'), 'utf8');
 for (const L of SITE_LANGS) ok(new RegExp(`var LANGS = \\[[^\\]]*'${L.code}'`).test(I18NJS), 'js/core/i18n.js knows the language', L.code);
-for (const s of ['/:lang([a-z]{2})/games', '/:lang([a-z]{2})/games/:id', '/:lang([a-z]{2})/about', '/:lang([a-z]{2})/studio', '/:lang(en|uk|kk)']) ok(!!rw(s), 'rewrite ' + s);
-ok(SITE_LANGS.every(l => /^(en|uk|kk)$/.test(l.code)), 'every whole-site language has the app rewrites /:lang(en|uk|kk) (vercel.json) — add a new one there', SITE_LANGS.map(l => l.code).join());
+for (const s of ['/:lang([a-z]{2})/games', '/:lang([a-z]{2})/games/:id', '/:lang([a-z]{2})/about', '/:lang([a-z]{2})/studio', '/:lang(en|uk|kk|be|uz|ky|tg|az|hy|ka)']) ok(!!rw(s), 'rewrite ' + s);
+ok(SITE_LANGS.every(l => /^(en|uk|kk|be|uz|ky|tg|az|hy|ka)$/.test(l.code)), 'every whole-site language has the app rewrites /:lang(en|uk|kk|be|uz|ky|tg|az|hy|ka) (vercel.json) — add a new one there', SITE_LANGS.map(l => l.code).join());
 const { sitePages } = await imp('api/_lib/i18n/pages.js');
 ok(sitePages().every(p => p.alts.ru) && sitePages().some(p => p.alts.en === '/en/games/chess') && sitePages()[0].alts.en === '/en/', 'sitemap: multi-language pages (home, games, about, Studio)');
 

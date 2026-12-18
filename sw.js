@@ -50,7 +50,7 @@ function route(req){
     // /api/* (и /api/geo), /go/* — переходы по рекламе кабинета, /_vercel — статистика: только сеть
     if (/^\/(api|go)(\/|$)/.test(p) || /^\/(_vercel|studio|sdk|d37|\.well-known)\//.test(p) || p === '/sw.js') return 'pass';
     if (/^\/(ads\.txt|robots\.txt|llms\.txt|sitemap[\w-]*\.xml|[0-9a-f]{32}\.txt|yandex_[0-9a-f]+\.html)$/.test(p)) return 'pass';
-    if (req.mode === 'navigate') { const q = p.replace(/^\/(en|uk|kk)(?=\/|$)/, '') || '/';   // /en/, /uk/, /kk/… — те же разделы с переведённым интерфейсом (js/core/i18n.js)
+    if (req.mode === 'navigate') { const q = p.replace(/^\/(en|uk|kk|be|uz|ky|tg|az|hy|ka)(?=\/|$)/, '') || '/';   // /en/, /uk/, /kk/… — те же разделы с переведённым интерфейсом (js/core/i18n.js)
       return q === '/' || q === '/index.html' || SPA_PATH.test(q) ? 'shell' : 'page'; }
     if (u.searchParams.has('v')) return 'swr';
     if (/\.(png|jpe?g|webp|gif|svg|ico|avif|woff2?|ttf|otf|glb|gltf|mp3|ogg|wav)$/i.test(p)) return 'swr';
