@@ -1,6 +1,6 @@
 export default {
   title: 'Raids: how a battle is scored, where troops go, and how to build a base that is hard to take',
-  lead: 'In Raids, a battle is decided by rules, not luck, and those rules are the same in your browser and on the server. We went through the battle code: how troops pick targets and find a path, how defenses shoot, where stars and trophies come from, and what all of that means for attack and defense.',
+  lead: 'In Raids, a battle is decided by rules, not luck, and those rules are the same in your browser and on the server. Here is how troops pick targets and find a path, how defenses shoot, where stars and trophies come from, and what all of that means for attack and defense.',
   shots: [
     { alt: "The “How to play” screen in Raids: eight short rules — base, defense, barracks, battle, deployment, stars, protection — with the “Training raid” and “Got it” buttons below", cap: "Before the first battle the game shows the rules and offers a training raid." },
   ],

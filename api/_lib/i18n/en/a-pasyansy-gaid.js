@@ -1,6 +1,6 @@
 export default {
   title: 'Klondike, FreeCell and Spider: the rules of our versions and how to win more often',
-  lead: 'The site’s three solitaire games run on one engine, but they play very differently. Going by the source code, we explain how scoring works, what auto-collect does, why undo costs nothing, and which habits help you finish more games.',
+  lead: 'The site’s three solitaire games run on one engine, but they play very differently. Here is how scoring works, what auto-collect does, why undo costs nothing, and which habits help you finish more games.',
   shots: [
     { alt: 'Klondike solitaire: the stock and waste pile at the top left, four foundation spots at the right, seven columns of cards below', cap: 'Klondike on the site: the stock, the waste pile, four foundation piles and seven columns.' },
     { alt: 'FreeCell solitaire: four empty cells and four foundation spots at the top, eight face-up columns', cap: 'FreeCell: all cards are face up, four cells and the foundations at the top, the deal number above the table.' },

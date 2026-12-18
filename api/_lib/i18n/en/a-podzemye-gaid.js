@@ -1,6 +1,6 @@
 export default {
   title: 'Underground: a guide in numbers to pickaxes, ores, layers, night and the two bosses',
-  lead: 'Underground (Podzemye in Russian) is our side-view sandbox in the spirit of Terraria. We went through its code and collected what the rules don’t tell you: which pickaxe mines which ore, at what depth the monsters change, how both bosses behave and why a bed matters more than a sword.',
+  lead: 'Underground (Podzemye in Russian) is our side-view sandbox in the spirit of Terraria. This guide collects what the short rules don’t tell you: which pickaxe mines which ore, at what depth the monsters change, how both bosses behave and why a bed matters more than a sword.',
   shots: [
     { alt: "A new Underground world: the hero and the Guide villager by the forest, the item bar at the top, the quest “Chop a tree: 10 wood needed” on the left, time, height and distance from home at the bottom", cap: "The first seconds of a new world: the Guide is next to you, and the first quest is to chop 10 wood." },
   ],
@@ -52,6 +52,6 @@ export default {
     { p: 'The Recall Amulet (8 silver bars and 2 crystals at the anvil) takes you home and isn’t used up. With it you can go deep without leaving a ladder hundreds of meters long behind you. A grappling hook made from three iron bars and ten ropes helps you climb out when you don’t have the amulet yet.' },
     { h: 'World settings worth knowing in advance' },
     { p: 'When creating a world, you can turn on collapsing for buildings and caves. In “Soft” mode, long beams without columns fall, and very wide caves cave in. In “Realism”, stone holds sideways for 4 tiles, wood for 6, and ceilings wider than about 18 tiles collapse. Fire is chosen separately: either only what you light with a flint burns, or flames spread to trees, grass and wooden buildings. You can change the fire setting later in the settings, but not collapsing.' },
-    { p: 'To be honest about what’s not there yet: you can’t play Underground with two or four people. A co-op plan is written, but there’s no code yet. What there is, though, is mods in JavaScript and Lua: your own blocks, items, ores and scripts that run in a safe sandbox.' },
+    { p: 'What’s not there yet: you can’t play Underground with two or four people. A co-op plan is written, but there’s no code yet. What there is, though, is mods in JavaScript and Lua: your own blocks, items, ores and scripts that run in a safe sandbox.' },
   ],
 };

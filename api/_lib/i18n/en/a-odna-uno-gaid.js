@@ -1,6 +1,6 @@
 export default {
   title: '“One!”, a card game with Uno rules: how to play on the site, how the bots think and how not to get caught',
-  lead: 'We break down “One!” (Odna! in Russian) on dan4ik37.com based on the game’s code: what’s in the deck and the rules at our table, when to press “One!” and how to catch your rivals, how Robo-Vasya, Bot Petya and Cyber-Masha play, how scoring works and how to set up a table with friends.',
+  lead: 'Everything about our “One!” (Odna! in Russian): what’s in the deck and the rules at our table, when to press “One!” and how to catch your rivals, how Robo-Vasya, Bot Petya and Cyber-Masha play, how scoring works and how to set up a table with friends.',
   shots: [
     { alt: "A “One!” table against two bots: the bots and their card counts at the top, the deck and the open card in the middle, the player’s hand at the bottom and “Your move”", cap: "“One!” against bots: opponents and their card counts at the top, the deck and the open card in the middle, your hand at the bottom." },
   ],
@@ -52,6 +52,6 @@ export default {
       'Not watching who has how many cards: each rival’s card count is shown next to their nickname.',
     ] },
     { h: 'Scoring, the online table and differences from the original' },
-    { p: 'The winner gets the total points for the cards left in the rivals’ hands, and that’s what goes to the leaderboard, so a win against three bots with full hands is worth more. Against bots, you can play one, two or three of them. The online table by link seats two to four players, and the host can add bots to the empty seats. Each player’s cards are sent encrypted, so nobody can peek at another hand. Online you get 30 seconds per move, then the game draws a card for you. If someone leaves, a bot finishes the game for them. Unlike the classic rules, a game is played to a single win rather than to 500 points, and you can’t challenge a “+4”.' },
+    { p: 'The winner gets the total points for the cards left in the rivals’ hands, and that’s what goes to the leaderboard, so a win against three bots with full hands is worth more. Against bots, you can play one, two or three of them. The online table by link seats two to four players, and the host can add bots to the empty seats. The host’s browser deals the cards and checks the moves, so every card passes through it; the other guests receive their cards encrypted and can’t see your hand. Online you get 30 seconds per move, then the game draws a card for you. If someone leaves, a bot finishes the game for them. Unlike the classic rules, a game is played to a single win rather than to 500 points, and you can’t challenge a “+4”.' },
   ],
 };

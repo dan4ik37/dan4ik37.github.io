@@ -4,7 +4,7 @@ export default {
   shots: [
     { alt: 'A green meadow, a shallow pit with an earthen rim, a pile of dug-out brown soil next to it, and a hint and a selected wooden shovel at the bottom', cap: 'A pit dug with a wooden shovel and the pile of dug-out soil next to it. The soil does not disappear: you can fill the pit back in.' },
     { alt: 'A close-up of grass with two dark oval pits in the ground, their edges undercut', cap: 'An undercutting test: loose soil on the left, clay on the right. The inside of the pits is still drawn almost black, which is a known flaw in the picture.' },
-    { alt: 'A meadow with a large gray boulder, the message “THE ROCK SLIPPED!” on the left, and a wooden shovel in hand', cap: 'A boulder at the edge of an undercut pit lost its support and slid down. The game reports it in one line.' },
+    { alt: 'A meadow with a large gray boulder, the message “THE ROCK SLIPPED!” on the left, and a wooden shovel in hand', cap: 'The boulder on the meadow just after it slipped: on the left, the event feed shows the line “THE ROCK SLIPPED!”. This frame does not show the moment it slipped or the pit beneath the rock.' },
   ],
   links: ['Play the current build', 'Devlog (in Russian)'],
   body: [
@@ -61,6 +61,6 @@ export default {
       'When work on the soil ended, two tests were still red: the volume of the pile after undercutting beneath your own edge, and a box-shaped chamber in clay.',
       'At first the new state of the ground was not included in saves, and after loading, the digging could look different. The save format for digging was updated later.',
     ] },
-    { tip: 'You can dig, build and break things in the current build from the games section. Found a wall hanging in the air or a boulder that will not fall? Send a screenshot to the site’s Discord: https://discord.gg/Z2Thp46WvR. Finds like these go straight into the work plan.' },
+    { tip: 'You can dig, build and break things in the current build from the games section. Found a wall hanging in the air or a boulder that will not fall? Post a screenshot on our Discord server (https://discord.gg/Z2Thp46WvR): finds like these go straight into the work plan.' },
   ],
 };

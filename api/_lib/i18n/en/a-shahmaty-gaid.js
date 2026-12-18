@@ -1,6 +1,6 @@
 export default {
   title: 'Chess on the site: how the computer plays, undoing moves and playing a friend by link',
-  lead: 'A detailed look at chess on dan4ik37.com, based on the game’s code: how “Beginner”, “Amateur” and “Master” differ, when a game ends in a draw, how undo and the online table work, and which strategy to start with if you are still learning.',
+  lead: 'How to play chess on dan4ik37.com: how “Beginner”, “Amateur” and “Master” differ, when a game ends in a draw, how undo and the online table work, and which strategy to start with if you are still learning.',
   shots: [
     { alt: "A chess game against the computer on the “Amateur” level: the board in the starting position, White at the bottom, “Your move” under the board", cap: "A game against the computer has just started: “Amateur” level, you play White and it is your move." },
   ],

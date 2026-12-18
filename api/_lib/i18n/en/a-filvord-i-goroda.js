@@ -1,6 +1,6 @@
 export default {
   title: 'Fillword and Cities on the site: how our versions work and how to win at them',
-  lead: 'Two of the site’s word games, explained from the source code: how Fillword hides its words and scores speed, why the letter Ц (ts) is the most dangerous one in Cities, how the “Hard” bot plays tricks and what the per-letter city counter is good for.',
+  lead: 'Two of the site’s word games: how Fillword hides its words and scores speed, why the letter Ц (ts) is the most dangerous one in Cities, how the “Hard” bot plays tricks and what the per-letter city counter is good for.',
   shots: [
     { alt: "The Fillword game: a square grid of letters, with boxes below it for the words not yet found, grouped by length", cap: "Fillword on the site: a grid made entirely of hidden words; below it, how many words are left and how long they are." },
     { alt: "Cities against the bot: the bot has named Penza, the prompt says it is your turn with a city starting with А, below are the input line and the “Hint” and “Give up” buttons", cap: "Cities with the bot: the bot has named Penza, and now you need a city starting with А." },

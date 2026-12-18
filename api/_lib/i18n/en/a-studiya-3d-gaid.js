@@ -54,7 +54,7 @@ export default {
       '“📤 Publish” works once you are signed in: by a link for friends, or in the “Player games” catalog after a moderator checks it.',
     ] },
     { h: 'What is still rough' },
-    { p: 'An honest look at the weak spots. For now, the picture in the editor itself is drawn by the old engine, while ours turns on with “▶ Play” and in the “Side by side” window. So a world can look different in the editor and in the game; for example, trees are simpler in the editor. Moving the whole Studio to our engine (the editor, the arrows, objects, modes) is in progress right now, and the shot above was taken while testing it. That version is not on the site yet.' },
+    { p: 'Now for the weak spots. For now, the picture in the editor itself is drawn by the old engine, while ours turns on with “▶ Play” and in the “Side by side” window. So a world can look different in the editor and in the game; for example, trees are simpler in the editor. Moving the whole Studio to our engine (the editor, the arrows, objects, modes) is in progress right now, and the shot above was taken while testing it. That version is not on the site yet.' },
     { ul: [
       'The site owner himself called the editor “very rough and awkward.” A redesign is planned along with the move: a clear first screen, handy arrows, undo everywhere, a simple properties panel, phone controls.',
       'A bug has been found: after “▶ Play” and “■ Stop,” the editor’s picture on our engine looks different from before playing. The cause is still being tracked down.',
