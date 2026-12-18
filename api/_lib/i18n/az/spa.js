@@ -2859,4 +2859,6 @@ export const texts = {
   "Год видишь только ты: ни другие игроки, ни модераторы, ни админ. Удалить — в ⚙️ Настройки → Сайт.": "İli yalnız sən görürsən: nə başqa oyunçular, nə moderatorlar, nə də admin. Silmək — ⚙️ Ayarlar → Sayt.",
   "Потом": "Sonra",
   "Сохранено — видишь только ты": "Yadda saxlanıldı — yalnız sən görürsən",
+  // 18.12 studio-eng 7f17dd1: «🎨 Графика мира» → shadow.clouds
+  "☁ Тень облаков на сцене": "☁ Səhnədə bulud kölgələri",
 };
