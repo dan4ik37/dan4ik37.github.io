@@ -164,13 +164,16 @@ async function run(port, ev){
       const click = async (pt, modifiers = 0) => { await B.send('Input.dispatchMouseEvent', { type: 'mousePressed', x: pt[0], y: pt[1], button: 'left', buttons: 1, clickCount: 1, modifiers, pointerType: 'mouse' }); await sleep(60);
         await B.send('Input.dispatchMouseEvent', { type: 'mouseReleased', x: pt[0], y: pt[1], button: 'left', buttons: 0, clickCount: 1, modifiers, pointerType: 'mouse' }); await sleep(450); };
       const pP1 = await scr('__p1'), pLk = await scr('__lk');
+      // Alt-щелчки — не в центр стены: там стрелки выбранной модели (её центр = центр её единственной стены); щелчок по
+      // ним берёт стрелку, а не деталь (так и должно быть). Левый край стены — по −x стрелок нет.
+      const pP1side = await B.ev(`(() => { const ed = __s3.ed, T = ed.R.T, v = ed.R.r.domElement.getBoundingClientRect(); ed.R.camera.updateMatrixWorld(); const q = new T.Vector3(__p1.pos[0] - 1.2, __p1.pos[1], __p1.pos[2]).project(ed.R.camera); return [v.left + (q.x + 1) / 2 * v.width, v.top + (1 - q.y) / 2 * v.height]; })()`);
       await click(pP1);
       ok(await B.ev(`__s3.ed.sel === __m`), `${tag}: S2 — щелчок по детали модели берёт всю модель`, await B.ev(`__s3.ed.sel?.name || null`));
-      await click(pP1, 1);
+      await click(pP1side, 1);
       ok(await B.ev(`__s3.ed.sel === __p1`), `${tag}: S2 — Alt-щелчок берёт саму деталь`, await B.ev(`JSON.stringify({ sel: __s3.ed.sel?.name || null, gz: D37E.studioD37.state().lastGz || null })`));
       await click(pLk);
       ok(await B.ev(`__s3.ed.sel !== __lk`), `${tag}: S2 — запертую деталь щелчок не берёт`, await B.ev(`__s3.ed.sel?.name || null`));
-      await click(pP1, 1); await click(mid, 8);
+      await click(pP1side, 1); await click(mid, 8);
       ok(await B.ev(`__s3.ed.selSet.size === 2 && __s3.ed.selSet.has(__p1) && __s3.ed.selSet.has(__red)`), `${tag}: S2 — Shift добавляет к выбору`, await B.ev(`[...__s3.ed.selSet].map(o => o.name)`));
       ok(await B.until(`${ST}.gzBoxes === 2`, 2000), `${tag}: S2 — рамки движка у обоих выбранных`, await B.ev(ST));
       await B.shot(`${tag}-selset`);

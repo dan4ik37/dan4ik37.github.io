@@ -29,7 +29,8 @@ const APP = `D37E.studioD37.handle().state.app`;
     return JSON.parse(st);
   };
   let probeErr = '';
-  const probe = async () => { try { return JSON.parse(await B.ev(`${APP}.look_probe()`)); } catch (e) { probeErr = String(e).slice(0, 200); return null; } };
+  // проба движка: до 8 попыток за ~4 с (сразу после перезагрузки движок ещё может собираться); последняя ошибка — в probeErr
+  const probe = async () => { for (let k = 0; k < 8; k++) { try { const j = JSON.parse(await B.ev(`${APP}.look_probe()`)); if (j && j.cloud) { probeErr = ''; return j; } probeErr = 'нет поля cloud: ' + JSON.stringify(j).slice(0, 120); } catch (e) { probeErr = String(e).slice(0, 200); } await sleep(500); } return null; };
   const clock = async () => { try { return JSON.parse(await B.ev(`${APP}.planet_stats()`)).time; } catch (e) { return null; } };
   try {
     if (!await waitPort(port)) throw new Error('serve.py не поднялся');
@@ -49,7 +50,7 @@ const APP = `D37E.studioD37.handle().state.app`;
     await sleep(6000);
     const t0 = await clock(), m0 = await frame('before');
     const p0 = await probe();
-    ok(p0 && p0.cloud && p0.cloud[3] === 0, `${tag}: «Тень облаков на сцене» по умолчанию выкл — тени облаков на сцене нет (cloud.on ${p0?.cloud?.[3]})`);
+    ok(p0 && p0.cloud && p0.cloud[3] === 0, `${tag}: «Тень облаков на сцене» по умолчанию выкл — тени облаков на сцене нет (cloud.on ${p0?.cloud?.[3]})`, probeErr || undefined);
     await B.ev(`document.querySelector('.s3-play').click(); 1`);
     ok(await B.until(`${ST}?.playing === true`, 120000), `${tag}: «▶» играет на движке`, await B.ev(ST));
     await sleep(6000);
@@ -69,7 +70,7 @@ const APP = `D37E.studioD37.handle().state.app`;
     await sleep(2500);
     const p1 = await probe();
     if (p1?.quality === 'low') ok(true, `${tag}: (качество low — теней облаков нет ни у чего; проверка «вкл» — на mid/high)`);
-    else ok(p1 && p1.cloud && p1.cloud[3] === 1, `${tag}: вкл — тень облаков доходит до сцены (cloud.on ${p1?.cloud?.[3]}, качество ${p1?.quality})`);
+    else ok(p1 && p1.cloud && p1.cloud[3] === 1, `${tag}: вкл — тень облаков доходит до сцены (cloud.on ${p1?.cloud?.[3]}, качество ${p1?.quality})`, probeErr || undefined);
     await B.ev(`window.__s3.core.save(true); 1`); await sleep(800);
     const wid = await B.ev(`String(__s3.ed.placeId || '')`);
     ok(!!wid, `${tag}: мир сохранён (${wid})`);
