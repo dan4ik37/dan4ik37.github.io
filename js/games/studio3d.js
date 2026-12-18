@@ -663,6 +663,8 @@ Players.PlayerAdded.Connect(player => {
       if ((p.mode === 'click' || (p.mode === 'look' && p.type === 'touch')) && !p.moved && e.type === 'pointerup') { if (p.hit || !p.add) select(p.hit ? p.hit.obj : null, p.add); renderTree(); }
     };
     canvas.addEventListener('pointerup', up); canvas.addEventListener('pointercancel', up);
+    // studio-eng S3: двойной щелчок — камера к точке под мышью (камера движка; без неё — ничего, как было)
+    canvas.addEventListener('dblclick', e => { if (ed.playing) return; if (extAny('dblclick', e)) e.preventDefault(); });
     canvas.addEventListener('wheel', e => { if (ed.playing) return; e.preventDefault(); if (extAny('wheel', e)) return; if (ed.panel === 'terrain' && e.shiftKey) { ed.brush.r = Math.max(2, Math.min(30, ed.brush.r * (e.deltaY > 0 ? .9 : 1.1))); renderProps(); return; } flyMove(0, 0, e.deltaY > 0 ? -2.5 : 2.5); }, { passive: false });
     // тащим деталь по поверхностям (как в Roblox)
     function dragPart(ray, p){

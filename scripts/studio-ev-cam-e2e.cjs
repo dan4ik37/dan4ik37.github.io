@@ -44,6 +44,13 @@ const key = (code, mods = {}) => `(() => { window.dispatchEvent(new KeyboardEven
     await sleep(400);
     const c3 = await cam(), dist = c => Math.hypot(12 - c.x, 2 - c.y, -10 - c.z);
     ok((await B.ev(ST)).evlog.filter(e => e === 'cam').length > nW && dist(c3) < dist(c1) * 0.75, `${tag}: колесо — ближе к блоку под мышью (${dist(c1).toFixed(1)} -> ${dist(c3).toFixed(1)})`, c3);
+    // двойной щелчок по полу слева: камера смотрит на эту точку, ближе к ней
+    await B.ev(`(() => { Object.assign(__s3.ed.cam, { x: 0, y: 20, z: 40, yaw: 0, pitch: 0.45 }); return 1; })()`); await sleep(600);
+    const fp = await B.ev(`(() => { const ed = __s3.ed, T = ed.R.T, v = ed.R.r.domElement.getBoundingClientRect(); ed.R.camera.updateMatrixWorld(); const q = new T.Vector3(-15, 0, 5).project(ed.R.camera); return [v.left + (q.x + 1) / 2 * v.width, v.top + (1 - q.y) / 2 * v.height]; })()`);
+    for (const n of [1, 2]) { await B.send('Input.dispatchMouseEvent', { type: 'mousePressed', x: fp[0], y: fp[1], button: 'left', buttons: 1, clickCount: n }); if (n === 2) break; await B.send('Input.dispatchMouseEvent', { type: 'mouseReleased', x: fp[0], y: fp[1], button: 'left', buttons: 0, clickCount: 1 }); await sleep(60); } await B.send('Input.dispatchMouseEvent', { type: 'mouseReleased', x: fp[0], y: fp[1], button: 'left', buttons: 0, clickCount: 2 });
+    await sleep(700);
+    const c4 = await cam(), f4 = [-Math.sin(c4.yaw) * Math.cos(c4.pitch), -Math.sin(c4.pitch), -Math.cos(c4.yaw) * Math.cos(c4.pitch)], t4 = [-15 - c4.x, 0 - c4.y, 5 - c4.z], d4 = Math.hypot(...t4);
+    ok((f4[0] * t4[0] + f4[1] * t4[1] + f4[2] * t4[2]) / d4 > 0.995 && d4 < 15, `${tag}: двойной щелчок — камера смотрит на точку и рядом с ней (до неё ${d4.toFixed(1)})`, c4);
     const errs = H.realErrors(B.errs);
     ok(errs.length === 0, `${tag}: ошибок в консоли нет`, errs.slice(0, 6));
   } catch (e) { ok(false, 'прогон', String(e && e.stack || e).slice(0, 600)); }
