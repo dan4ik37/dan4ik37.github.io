@@ -59,7 +59,7 @@ const D37Route = (() => {
   // '#/games/chess/abcd' → '/play/chess/abcd'; '', '#/home' → '/'; '#/c/<код>' → '/chat/join/<код>'; неизвестный раздел — '/'
   // Язык (js/core/i18n.js): на английском все адреса разделов с префиксом /en (/en/chat, /en/play/…); toHash его снимает
   const LP = () => { const I = root.D37I18n; return I && I.code && I.code !== 'ru' ? '/' + I.code : ''; };
-  function toPath(h){ const p = toPath0(h), l = LP(); return l ? l + (p === '/' ? '/' : p) : p; }
+  function toPath(h){ const p = toPath0(h), l = LP(); return l ? l + (p === '/' ? '' : p) : p; }   // home of a language: /<code> (no trailing slash, no 308)
   function toPath0(h){
     const p = segs(String(h || '').replace(/^#\/?/, '')), r = p[0], rest = p.slice(1);
     if (!r || r === 'home') return '/';

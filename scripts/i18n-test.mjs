@@ -216,14 +216,14 @@ for (const L of LANGS.filter(l => l.pack.spa)) {
 }
 const idx = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
 ok(idx.indexOf('src="/js/core/i18n.js"') > 0 && idx.indexOf('src="/js/core/i18n.js"') < idx.indexOf('</head>'), 'index.html loads js/core/i18n.js in <head>');
-for (const L of SITE_LANGS) ok(idx.includes(`hreflang="${L.hreflang}" href="https://www.dan4ik37.com/${L.code}/"`), 'index.html: hreflang → /<code>/', L.code);
+for (const L of SITE_LANGS) ok(idx.includes(`hreflang="${L.hreflang}" href="https://www.dan4ik37.com/${L.code}"`) && !idx.includes(`href="https://www.dan4ik37.com/${L.code}/"`), 'index.html: hreflang → /<code> (no trailing slash: Vercel would 308)', L.code);
 ok(idx.includes('hreflang="x-default" href="https://www.dan4ik37.com/"'), 'index.html: x-default');
 const I18NJS = fs.readFileSync(path.join(ROOT, 'js/core/i18n.js'), 'utf8');
 for (const L of SITE_LANGS) ok(new RegExp(`var LANGS = \\[[^\\]]*'${L.code}'`).test(I18NJS), 'js/core/i18n.js knows the language', L.code);
 for (const s of ['/:lang([a-z]{2})/games', '/:lang([a-z]{2})/games/:id', '/:lang([a-z]{2})/about', '/:lang([a-z]{2})/studio', '/:lang(en|uk|kk|be|uz|ky|tg|az|hy|ka)']) ok(!!rw(s), 'rewrite ' + s);
 ok(SITE_LANGS.every(l => /^(en|uk|kk|be|uz|ky|tg|az|hy|ka)$/.test(l.code)), 'every whole-site language has the app rewrites /:lang(en|uk|kk|be|uz|ky|tg|az|hy|ka) (vercel.json) — add a new one there', SITE_LANGS.map(l => l.code).join());
 const { sitePages } = await imp('api/_lib/i18n/pages.js');
-ok(sitePages().every(p => p.alts.ru) && sitePages().some(p => p.alts.en === '/en/games/chess') && sitePages()[0].alts.en === '/en/', 'sitemap: multi-language pages (home, games, about, Studio)');
+ok(sitePages().every(p => p.alts.ru) && sitePages().some(p => p.alts.en === '/en/games/chess') && sitePages()[0].alts.en === '/en', 'sitemap: multi-language pages (home, games, about, Studio)');
 
 
 // ── staged release by language (pub: { <lang>: day }, critic 18.12) ──

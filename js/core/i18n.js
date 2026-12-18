@@ -30,7 +30,7 @@
 
   // address: /en/…, /uk/…, /kk/… for other languages, no prefix for Russian (the router keeps it on every move: js/ui/router.js)
   function strip(p) { return p.replace(/^\/[a-z]{2}(?=\/|$)/, function (m) { return pathLang(m) ? '' : m; }) || '/'; }
-  function withLang(p, c) { p = strip(p); return c === DEF ? p : '/' + c + (p === '/' ? '/' : p); }
+  function withLang(p, c) { p = strip(p); return c === DEF ? p : '/' + c + (p === '/' ? '' : p); }   // home: /<code>, no slash (no 308)
   if (SPA) try {
     var want = withLang(location.pathname, code);
     if (want !== location.pathname) history.replaceState(history.state, '', want + location.search + location.hash);
