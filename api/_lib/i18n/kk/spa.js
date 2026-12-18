@@ -15,6 +15,7 @@ export const patterns = [
   ["{n} подписчиков", "{n} жазылушы"],
   ["{n} в сети", "{n} желіде"],
   ["Онлайн: {n}", "Онлайн: {n}"],
+  ["Участники — сейчас на сайте {n}", "Қатысушылар — қазір сайтта {n}"],   // the members button title with the online count (js/features/community.js)
   ["Уровень {n}", "Деңгей {n}"],
   ["{n} XP", "{n} XP"],
   ["сегодня в {x}", "бүгін, {x}"],

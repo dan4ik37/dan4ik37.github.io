@@ -11,7 +11,7 @@ export const patterns = [
   ["Статус за поддержку стрима: бонусы как у {x}", "Status for supporting the stream: bonuses like {x}"],
   ['{n} мин назад', '{n} min ago'], ['{n} ч назад', '{n} h ago'], ['{n} дн назад', '{n} d ago'],
   ['{n} видео', '{n} videos'], ['{n} просмотров', '{n} views'], ['{n} подписчиков', '{n} subscribers'],
-  ['{n} в сети', '{n} online'], ['Онлайн: {n}', 'Online: {n}'], ['Уровень {n}', 'Level {n}'], ['{n} XP', '{n} XP'],
+  ['{n} в сети', '{n} online'], ['Онлайн: {n}', 'Online: {n}'], ['Участники — сейчас на сайте {n}', 'Members — on the site now {n}'], ['Уровень {n}', 'Level {n}'], ['{n} XP', '{n} XP'],
   // 16.12: home countdown, New Year quest, chat intro, forum feed, donation goal
   ["сегодня в {x}", "today at {x}"], ["завтра в {x}", "tomorrow at {x}"], ["воскресенье в {x}", "Sunday at {x}"], ["понедельник в {x}", "Monday at {x}"], ["вторник в {x}", "Tuesday at {x}"], ["среду в {x}", "Wednesday at {x}"], ["четверг в {x}", "Thursday at {x}"], ["пятницу в {x}", "Friday at {x}"], ["субботу в {x}", "Saturday at {x}"], ["через {n} ч {n} мин", "in {n} h {n} min"], ["через {n} мин", "in {n} min"], ["{n} дн {x}", "{n} d {x}"], ["День {n}: {x} · {n} из {n}", "Day {n}: {x} · {n} of {n}"], ["День {n}: {x}", "Day {n}: {x}"], ["Пиши в поле внизу и жми {x}.", "Type in the box below and press {x}."], ["Лента не загрузилась: {x}", "The feed did not load: {x}"], ["До цели доната: {n}%", "To the donation goal: {n}%"], ["Задание дня выполнено! {n} из {n}", "Today’s quest done! {n} of {n}"],
   // 16.12: today cards
