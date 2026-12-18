@@ -8,6 +8,8 @@ export default {
   'articles.metaTitle': 'Maqolalar — Rustdagi D37 oʻyin dvigateli, oʻyin qoʻllanmalari, oʻz rejiming | dan4ik37',
   'articles.metaDesc': 'dan4ik37 dan batafsil maqolalar: Rust tilida oʻz oʻyin dvigatelimizni qanday yaratyapmiz (sayyoralar, suv, daraxtlar, tezlik), «5 harf», «Hujayralar» va «Durak» boʻyicha qoʻllanmalar, Studiyada oʻz rejimingni yaratish, hamjamiyat va strimlar.',
   'articles.all': 'Barcha maqolalar',
+  'articles.ruOnly': 'Hozircha faqat rus tilida',
+  'lang.ruBadge': 'rus tilida',
   'tag.engine': 'D37 dvigateli',
   'tag.guide': 'Oʻyin qoʻllanmalari',
   'tag.studio': 'Studiya',

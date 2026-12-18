@@ -81,7 +81,18 @@ for (const L of LANGS) {
   const q = L.code === DEFAULT_LANG ? {} : { lang: L.code };
   const own = Object.keys(L.pack.articles);
   const H = await call(q);
-  if (!own.length) { ok(H.code === 404, 'empty language: hub 404', L.code); continue; }
+  // Russian-only articles on another language's hub (coordinator 18.12): only in the «only in Russian» block, every card a link to the
+  // Russian original marked hreflang="ru", its title lang="ru", and a «in Russian» badge in the page's language. Never unlabelled.
+  if (L.code !== DEFAULT_LANG) {
+    const main = H.body.slice(H.body.indexOf('<main'), H.body.indexOf('</main>'));
+    const ruCards = main.match(/<a class="ar-card" href="\/articles\/[^"]+"[\s\S]*?<\/a>/g) || [];
+    const ruCount = ARTICLES.filter(m => LANGS[0].pack.articles[m.slug] && !own.includes(m.slug)).length;
+    ok(ruCards.length > 0 === ruCount > 0, 'hub lists Russian-only articles in their own block', [L.code, ruCards.length, ruCount]);
+    ok(ruCards.every(c => /hreflang="ru"/.test(c) && /<b lang="ru">/.test(c) && c.includes(`class="ar-ru" lang="${L.hreflang}">${t(L.code, 'lang.ruBadge')}<`)), 'every Russian card is labelled in the page language', L.code);
+    ok(!ruCards.length || main.includes(`<h2>${t(L.code, 'articles.ruOnly')}</h2>`), 'Russian-only block heading', L.code);
+    ok(L.pack.ui['lang.ruBadge'] && L.pack.ui['articles.ruOnly'], 'own «in Russian» strings (no English fallback)', L.code);
+  }
+  if (!own.length) { ok(H.code === 200 && /noindex/.test(H.body) && !/rel="alternate" hreflang/.test(H.body), 'language without own articles: hub 200, noindex, no hreflang', L.code); continue; }
   ok(H.code === 200, 'hub 200', L.code);
   ok(H.body.includes(`<html lang="${L.hreflang}"`), 'hub html lang', L.code);
   ok(H.body.includes(`og:locale" content="${L.locale}"`), 'hub og:locale', L.code);

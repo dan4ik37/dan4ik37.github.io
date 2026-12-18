@@ -7,6 +7,8 @@ export default {
   'articles.metaTitle': 'Məqalələr — Rust dilində D37 oyun mühərriki, oyun bələdçiləri, öz rejimini yaratmaq | dan4ik37',
   'articles.metaDesc': 'dan4ik37-dən ətraflı məqalələr: Rust dilində öz oyun mühərrikimizi necə qururuq (planetlər, su, ağaclar, sürət), «5 hərf», «Hüceyrələr» və «Durak» bələdçiləri, Studiyada öz rejimini yaratmaq, icma və yayımlar.',
   'articles.all': 'Bütün məqalələr',
+  'articles.ruOnly': 'Hələlik yalnız rus dilində',
+  'lang.ruBadge': 'rus dilində',
   'tag.engine': 'D37 mühərriki',
   'tag.guide': 'Oyun bələdçiləri',
   'tag.studio': 'Studiya',
