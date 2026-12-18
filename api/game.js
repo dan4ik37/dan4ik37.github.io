@@ -15,7 +15,8 @@ import { page } from './_lib/page.js';
 import { GAME_PAGES, HUB, scoreLabel } from './_lib/games-seo.js';
 import { GAME_AGE, ageBadge } from './_lib/age.js';
 import { langOf, pageLang, prefix, tr as S, DEFAULT_LANG } from './_lib/i18n/langs.js';
-import { ARTICLES } from './_lib/articles.js';   // /en/games…: тексты — i18n/<lang>/games*.js, подписи — ui.js 'g.*'
+import { ARTICLES } from './_lib/articles.js';
+import { textFor } from './_lib/routes/articles.js';   // статья на языке страницы, только если уже выпущена (pub)   // /en/games…: тексты — i18n/<lang>/games*.js, подписи — ui.js 'g.*'
 // Возрастная метка игры (как GAMES[].age в js/features/games.js); причина — на языке страницы, если переведена
 const ageOf = (id, code) => { const a = GAME_AGE[id] || [0, '']; const w = code && code !== DEFAULT_LANG ? langOf(code)?.pack?.games?.PAGES?.[id]?.ageWhy : ''; return w ? [a[0], w] : a; };
 // Игра на языке страницы: русские поля + переведённые (у языка без перевода игры страницы нет — 404)
@@ -145,7 +146,7 @@ const wordsIn = s => (String(s).match(/[\p{L}\p{N}]+/gu) || []).length;
 const guideWords = g => wordsIn([g.lead, ...g.features, ...g.rules, ...(g.controls || []), ...tipsOf(g), ...(g.score || []), ...faqOf(g).flat()].join(' '));
 const articlesOf = id => ARTICLES.filter(a => (a.links || []).some(h => h === '/games/' + id || h === '/play/' + id)).map(a => a.slug);
 function deepBlock(id, code) {
-  const arts = langOf(code)?.pack?.articles || {};
+  const arts = Object.fromEntries(articlesOf(id).map(s => [s, textFor(code, s)]));
   // на латинских языках (en) — без заголовков с кириллицей (там название игры по-русски, «5 букв»): страница должна быть вся на своём языке
   const list = articlesOf(id).filter(s => arts[s]?.title && (['ru', 'uk', 'kk'].includes(code) || !/[Ѐ-ӿ]/.test(arts[s].title)));
   if (!list.length) return '';
