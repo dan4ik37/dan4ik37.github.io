@@ -28,7 +28,8 @@ const APP = `D37E.studioD37.handle().state.app`;
       const n = d.length / 4; window['__px_${name}'] = Array.from(d); return JSON.stringify(m.map(v => +(v / n).toFixed(1))); })()`);
     return JSON.parse(st);
   };
-  const probe = async () => { try { return JSON.parse(await B.ev(`${APP}.look_probe()`)); } catch (e) { return null; } };
+  let probeErr = '';
+  const probe = async () => { try { return JSON.parse(await B.ev(`${APP}.look_probe()`)); } catch (e) { probeErr = String(e).slice(0, 200); return null; } };
   const clock = async () => { try { return JSON.parse(await B.ev(`${APP}.planet_stats()`)).time; } catch (e) { return null; } };
   try {
     if (!await waitPort(port)) throw new Error('serve.py не поднялся');
@@ -83,7 +84,7 @@ const APP = `D37E.studioD37.handle().state.app`;
       await sleep(1500);
       const p2 = await probe();
       if (p2 && p2.quality === 'low') ok(true, `${tag}: (после перезагрузки качество low — теней облаков нет ни у чего)`);
-      else ok(p2 && p2.cloud && p2.cloud[3] === 1, `${tag}: после перезагрузки движок тоже с тенью облаков (cloud.on ${p2?.cloud?.[3]})`);
+      else ok(p2 && p2.cloud && p2.cloud[3] === 1, `${tag}: после перезагрузки движок тоже с тенью облаков (cloud.on ${p2?.cloud?.[3]})`, { probeErr, h: await B.ev(`(() => { try { const h = D37E.studioD37.handle(); return JSON.stringify({ h: !!h, app: !!h?.state?.app, keys: Object.keys(h || {}).slice(0, 12) }); } catch (e) { return String(e); } })()`) });
     } else ok(false, `${tag}: после перезагрузки картинка движка не включилась`, await B.ev(ST));
     const errs = H.realErrors(B.errs);
     ok(errs.length === 0, `${tag}: ошибок в консоли нет`, errs.slice(0, 6));
