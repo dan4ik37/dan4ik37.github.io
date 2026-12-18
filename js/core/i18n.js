@@ -134,8 +134,14 @@
     st.textContent = 'html.d37-i18n-wait body *{color:transparent!important;text-shadow:none!important;-webkit-text-fill-color:transparent!important}html.d37-i18n-wait ::placeholder{color:transparent!important}';
     (D.head || D.documentElement).appendChild(st);
     timer = setTimeout(show, WAIT_MS);
-    var sc = D.createElement('script');
-    sc.src = '/js/i18n/' + code + '.js?v=' + (W.D37_I18N_VER || '1'); sc.async = true; sc.onerror = show;
-    (D.head || D.documentElement).appendChild(sc);
+    // a failed fetch (flaky phone network, a busy server) is retried twice before the page gives up and stays Russian; the text
+    // layer is shown after WAIT_MS anyway, and the dictionary still applies whenever it arrives (critic 18.12)
+    var tries = 0;
+    (function load() {
+      var sc = D.createElement('script');
+      sc.src = '/js/i18n/' + code + '.js?v=' + (W.D37_I18N_VER || '1') + (tries ? '&r=' + tries : ''); sc.async = true;
+      sc.onerror = function () { if (sc.parentNode) sc.parentNode.removeChild(sc); if (exact) return; if (++tries <= 2) setTimeout(load, 700 * tries); else show(); };
+      (D.head || D.documentElement).appendChild(sc);
+    })();
   }
 })();
