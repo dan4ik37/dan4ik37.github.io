@@ -2,7 +2,7 @@ export default {
   title: '“One!”, a card game with Uno rules: how to play on the site, how the bots think and how not to get caught',
   lead: 'We break down “One!” (Odna! in Russian) on dan4ik37.com based on the game’s code: what’s in the deck and the rules at our table, when to press “One!” and how to catch your rivals, how Robo-Vasya, Bot Petya and Cyber-Masha play, how scoring works and how to set up a table with friends.',
   shots: [
-    { alt: 'The “One!” table: opponents with their card counts at the top, the deck and the top card in the center, the player’s cards fanned out at the bottom', cap: '“One!” on the site: opponents at the top, the deck and the face-up card in the center, your hand at the bottom.' },
+    { alt: "A “One!” table against two bots: the bots and their card counts at the top, the deck and the open card in the middle, the player’s hand at the bottom and “Your move”", cap: "“One!” against bots: opponents and their card counts at the top, the deck and the open card in the middle, your hand at the bottom." },
   ],
   links: ['Play “One!”', 'Rules and controls (in Russian)'],
   body: [

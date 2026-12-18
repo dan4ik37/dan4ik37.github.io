@@ -2,7 +2,7 @@ export default {
   title: 'Site games for streaming with viewers: what works, how to set it up, and where the limits are',
   lead: 'Which dan4ik37.com games work well on a stream, so that chat does not just watch but plays? We checked the code to see what each game can really do: how many people fit in, what viewers see, and where the streamer needs a trick or two.',
   shots: [
-    { alt: 'The lobby of an online Crocodile room: the room link and choices for rounds, time and words', cap: 'A Crocodile room: the link for viewers and the settings, including rounds, drawing time and custom words.' },
+    { alt: "A round of Defend the Stream: pink bots walk toward a screen that says LIVE, score, lives and remaining air time at the top, a blue ink bar at the bottom", cap: "Defend the Stream: draw walls with a finger or the mouse before the bots reach the screen; the ink slowly refills." },
   ],
   links: ['Crocodile', 'Defend the Stream', 'Catch the Donations', 'Guess the Video', 'Quizzes', 'Wheel of fortune', 'Randomizer'],
   body: [

@@ -2,7 +2,7 @@ export default {
   title: 'Long nardy on the site: the rules with examples, the bot and playing a friend by link',
   lead: 'A look at long nardy (Russian long backgammon) on dan4ik37.com based on the game’s code: the head and the exception for doubles, the ban on a six-point block, the rule to use the maximum of the dice, bearing off, how the easy and hard bots think, and how a move is built from several steps with undo.',
   shots: [
-    { alt: 'A long nardy board: 24 triangular points, each player has 15 checkers on the head, the dice button below the board', cap: 'Nardy on the site: a board with two heads; above and below it, the players and how many checkers each has borne off.' },
+    { alt: "Long nardy against the bot: the board with 24 points, 15 checkers on each head, the player has White, the bot has Black", cap: "The start of a game against the bot: each player’s 15 checkers all stand on their head." },
   ],
   links: ['Play nardy', 'Rules and controls (in Russian)'],
   body: [

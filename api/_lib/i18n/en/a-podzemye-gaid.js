@@ -2,7 +2,7 @@ export default {
   title: 'Underground: a guide in numbers to pickaxes, ores, layers, night and the two bosses',
   lead: 'Underground (Podzemye in Russian) is our side-view sandbox in the spirit of Terraria. We went through its code and collected what the rules don’t tell you: which pickaxe mines which ore, at what depth the monsters change, how both bosses behave and why a bed matters more than a sword.',
   shots: [
-    { alt: 'The Underground game screen: the hero on the surface of a side-view world, trees, dirt and a cave entrance', cap: 'The start of a world in Underground: a forest near the spawn point, with dirt, stone and caves underfoot.' },
+    { alt: "A new Underground world: the hero and the Guide villager by the forest, the item bar at the top, the quest “Chop a tree: 10 wood needed” on the left, time, height and distance from home at the bottom", cap: "The first seconds of a new world: the Guide is next to you, and the first quest is to chop 10 wood." },
   ],
   links: ['Play Underground', 'Rules and controls (in Russian)'],
   body: [

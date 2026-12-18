@@ -2,7 +2,7 @@ export default {
   title: 'Balda on the site: how words are checked, how the bots think and how to beat them',
   lead: 'We go through our Balda, the classic Russian word game, using its source code: which dictionary checks your words, why “котик” (kitty) counts but “коты” (cats) doesn’t, how the three bots differ and where “Hard” is weak. Plus a breakdown of the first move and tips for playing online.',
   shots: [
-    { alt: 'The Balda game: a five-by-five grid, the starting word in the middle row, both players’ word lists on the side', cap: 'Balda on the site: a 5×5 grid, the starting word in the middle, the players’ words and points on the right.' },
+    { alt: "Balda against the bot: a 5×5 field with the start word СТРОЙ in the middle row, the player’s and the bot’s scores at the top, and the “Skip move”, “Hint” and “Give up” buttons on the right", cap: "The start of a game with the bot: the start word СТРОЙ (“build”) in the middle of the field; on the right, skip, hint and give up." },
   ],
   links: ['Play Balda', 'Rules and controls (in Russian)'],
   body: [

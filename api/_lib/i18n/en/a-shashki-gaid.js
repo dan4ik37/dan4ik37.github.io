@@ -2,7 +2,7 @@ export default {
   title: 'Russian checkers on the site: the rules of our version, the bot levels and how to win',
   lead: 'We look at checkers on dan4ik37.com through the game’s code: which Russian checkers rules apply, how “Easy”, “Medium” and “Hard” calculate their moves, what undo changes, how playing a friend by link works, and the mistakes that cost beginners their pieces.',
   shots: [
-    { alt: 'An 8×8 Russian checkers board: white checkers at the bottom, black at the top, a line above the board showing the opponent and whose turn it is', cap: 'Checkers on the site: above the board, your opponent and whose turn it is; below it, the game buttons.' },
+    { alt: "The Checkers menu: choosing the opponent — bot levels or two players on one screen, the “Play” and “Play a friend online” buttons, a link to the rules", cap: "Before a game: pick a bot level or two players on one screen, or invite a friend online by link." },
   ],
   links: ['Play checkers', 'Rules and controls (in Russian)'],
   body: [

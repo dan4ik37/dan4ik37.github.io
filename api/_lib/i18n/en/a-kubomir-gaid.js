@@ -2,7 +2,7 @@ export default {
   title: 'Kubomir: a survival guide to difficulty, ores by height, felling trees and playing together',
   lead: 'Kubomir is our block sandbox, similar to Minecraft but with its own rules. Using the game’s code, we look at how the difficulty levels differ, at what height to look for ore, how to fell a tree properly and what you need to know before inviting friends into your world.',
   shots: [
-    { alt: 'A Kubomir world: block hills, trees, the sky and the item bar at the bottom of the screen', cap: 'A new Kubomir world: block hills, a forest and the item bar.' },
+    { alt: "A new Kubomir world: blocky hills with trees and snow, the hint “Walk up to a tree and hold LMB”, the health bar and the item bar at the bottom", cap: "A new Kubomir world: the first hint teaches you to chop a tree; health and the item bar are at the bottom." },
   ],
   links: ['Play Kubomir', 'Rules and controls (in Russian)'],
   body: [

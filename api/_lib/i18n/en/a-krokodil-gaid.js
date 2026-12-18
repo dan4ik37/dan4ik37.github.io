@@ -2,7 +2,7 @@ export default {
   title: 'Crocodile on the site: how rooms, points and guesses work, and how to play with your viewers',
   lead: 'We break down our Crocodile, a draw-and-guess game, from its source code: how rounds go, what earns points for the artist and the guessers, which guesses count, what the 🚩 and “Hide” buttons do and how to run a game with viewers on a stream.',
   shots: [
-    { alt: 'The Crocodile game: a white drawing canvas, a list of players with points and a chat for guesses', cap: 'Crocodile on the site: the canvas, the players with their points and the chat where guesses go.' },
+    { alt: "“Guess the bot’s drawing” in Crocodile: the bot draws on a white canvas, dashes above it show the number of letters, the guess box is on the right", cap: "Practice without friends: the bot draws and you guess the word in the box on the right." },
   ],
   links: ['Play Crocodile', 'Rules and controls (in Russian)', 'About the site and safety'],
   body: [
