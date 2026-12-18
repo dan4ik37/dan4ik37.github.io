@@ -47,6 +47,7 @@ function route(req){
   if (NEVER.test(u.hostname)) return 'pass';
   if (u.origin === self.location.origin) {
     const p = u.pathname;
+    if (GAME_HOST && GAME_FILE.test(p)) return 'game';   // ORACLE шаг 1: wasm движка — с нашего сервера, запасной — Vercel
     // /api/* (и /api/geo), /go/* — переходы по рекламе кабинета, /_vercel — статистика: только сеть
     if (/^\/(api|go)(\/|$)/.test(p) || /^\/(_vercel|studio|sdk|d37|\.well-known)\//.test(p) || p === '/sw.js') return 'pass';
     if (/^\/(ads\.txt|robots\.txt|llms\.txt|sitemap[\w-]*\.xml|[0-9a-f]{32}\.txt|yandex_[0-9a-f]+\.html)$/.test(p)) return 'pass';
@@ -152,7 +153,34 @@ async function cdn(event){
   if (storable(res, true)) keep(event, put(RT, req, res.clone()));
   return res;
 }
-const RUN = { shell, page, net, swr, cdn };
+// ═══ ORACLE шаг 1 (владелец 18.12 «давай»): wasm движка с нашего сервера Oracle ═══
+// Страница и движок (engine-host.js, воркеры, сцены) — как раньше, с этого сайта; только сам wasm (24 МБ) берётся с
+// game.dan4ik37.com, где он лежит сжатым brotli-11 (≈7 МБ вместо ≈9–10 МБ здесь). Странице отдаётся как ответ этого
+// же сайта — движку ничего менять не надо. Берётся оттуда, только если там ТА ЖЕ сборка (build-id.txt рядом совпадает
+// с build-id.txt здесь): сервер обновляется раз в 5 минут, сайт — когда выкладка; при любой ошибке, другой сборке или
+// тишине дольше GAME_WAIT — обычный запрос сюда. Откат — GAME_HOST = ''.
+const GAME_HOST = 'https://game.dan4ik37.com';
+const GAME_FILE = /^\/(d37|d37-preview)\/d37_web_bg\.wasm$/;
+const GAME_WAIT = self.__d37GameWait || 8000;   // (тест: scripts/sw-game-test.cjs ставит меньше)
+function inTime(p, ms){ return Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), ms))]); }
+async function game(event){
+  const req = event.request, u = new URL(req.url), dir = u.pathname.slice(0, u.pathname.lastIndexOf('/') + 1);
+  try {
+    const id = (r) => (r && r.ok ? r.text() : Promise.reject(new Error('build-id'))).then((t) => t.trim());
+    const [here, there] = await inTime(Promise.all([
+      fetch(dir + 'build-id.txt', { cache: 'no-cache' }).then(id),
+      fetch(GAME_HOST + dir + 'build-id.txt', { cache: 'no-cache', mode: 'cors', credentials: 'omit' }).then(id),
+    ]), GAME_WAIT);
+    if (!/^[0-9a-f]{6,16}$/.test(here) || here !== there) throw new Error('другая сборка: ' + here + ' / ' + there);
+    const r = await inTime(fetch(GAME_HOST + u.pathname, { cache: req.cache === 'reload' ? 'reload' : 'no-cache', mode: 'cors', credentials: 'omit' }), GAME_WAIT);
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    return new Response(r.body, { status: 200, headers: { 'content-type': 'application/wasm', 'cache-control': 'no-cache', 'x-d37-from': 'game' } });
+  } catch (e) {
+    return fetch(req);
+  }
+}
+
+const RUN = { shell, page, net, swr, cdn, game };
 
 // ═══ Установка, включение, обновление ═══
 self.addEventListener('install', event => {
@@ -239,4 +267,4 @@ self.addEventListener('notificationclick', (event) => {
 });
 
 // для scripts/pwa-test.cjs
-self.__d37sw = { route, shellAssets, VERSION, SHELL, RT, NEVER, OFFLINE, SPA_PATH };
+self.__d37sw = { route, shellAssets, VERSION, SHELL, RT, NEVER, OFFLINE, SPA_PATH, game, GAME_HOST };

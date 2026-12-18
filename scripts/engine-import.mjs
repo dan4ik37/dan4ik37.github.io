@@ -34,6 +34,15 @@ for (const f of fs.readdirSync(dist)) if (fs.statSync(path.join(dist, f)).isFile
 const copyDir = (rel) => { fs.mkdirSync(path.join(out, rel), { recursive: true }); for (const f of fs.readdirSync(path.join(dist, rel))) { const r = rel + '/' + f; if (fs.statSync(path.join(dist, r)).isDirectory()) copyDir(r); else copy(path.join(dist, r), r); } };
 for (const f of fs.readdirSync(dist)) if (fs.statSync(path.join(dist, f)).isDirectory()) copyDir(f);
 copy(hostSrc, 'engine-host.js');
+// ORACLE шаг 1: d37_web_bg.wasm.br — brotli-11 ЭТОГО wasm, при каждом импорте заново (старый .br рядом с новым wasm отдал бы
+// чужую сборку). Его отдаёт наш сервер game.dan4ik37.com (Caddy precompressed: ≈7 МБ вместо ≈10 МБ gzip); Vercel его не трогает.
+{
+  const zlib = await import('node:zlib');
+  const br = zlib.brotliCompressSync(wasm, { params: { [zlib.constants.BROTLI_PARAM_QUALITY]: 11, [zlib.constants.BROTLI_PARAM_LGWIN]: 24, [zlib.constants.BROTLI_PARAM_SIZE_HINT]: wasm.length } });
+  fs.writeFileSync(path.join(out, 'd37_web_bg.wasm.br'), br);
+  copied['d37_web_bg.wasm.br'] = br.length;
+  console.log(`engine-import: d37_web_bg.wasm.br ${(br.length / 1048576).toFixed(2)} МБ (brotli-11)`);
+}
 // тестовая страница открывается и как /d37 (без «/» в конце): свои файлы она ищет относительно <base href="/d37/">
 const idx = path.join(out, 'index.html');
 let html = fs.readFileSync(idx, 'utf8');
