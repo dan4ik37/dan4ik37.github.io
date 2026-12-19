@@ -12,8 +12,7 @@ function load(net) {
   const fetch = (u, init = {}) => { const url = typeof u === 'string' ? (u.startsWith('/') ? ORIGIN + u : u) : u.url; calls.push(url); return net(url, init); };
   const ctx = { self, fetch, Response, Request, URL, Headers, setTimeout, clearTimeout, Promise, caches: { open: async () => ({}) }, console };
   vm.createContext(ctx);
-  // 19.12 (R-LATE-1219-12): the route is switched off on the site (GAME_HOST = ''); its logic is still tested with the host put back
-  vm.runInContext(fs.readFileSync(path.join(SITE, 'sw.js'), 'utf8').replace("const GAME_HOST = '';", `const GAME_HOST = '${GAME}';`), ctx);
+  vm.runInContext(fs.readFileSync(path.join(SITE, 'sw.js'), 'utf8'), ctx);
   return { sw: self.__d37sw, calls };
 }
 const txt = (t) => Promise.resolve(new Response(t, { status: 200 }));
@@ -22,8 +21,7 @@ const ev = (p) => ({ request: new Request(ORIGIN + p) });
 (async () => {
   // маршруты
   const { sw } = load(() => txt('x'));
-  ok(sw.GAME_HOST === GAME, 'GAME_HOST = game.dan4ik37.com (in the test)');
-  ok(/^const GAME_HOST = '';/m.test(fs.readFileSync(path.join(SITE, 'sw.js'), 'utf8')), 'on the site the route is off (19.12, R-LATE-1219-12)');
+  ok(sw.GAME_HOST === GAME, 'GAME_HOST = game.dan4ik37.com');
   ok(sw.route(new Request(ORIGIN + '/d37/d37_web_bg.wasm')) === 'game', '/d37/ wasm → game');
   ok(sw.route(new Request(ORIGIN + '/d37-preview/d37_web_bg.wasm')) === 'game', '/d37-preview/ wasm → game');
   ok(sw.route(new Request(ORIGIN + '/d37/engine-host.js')) === 'pass', 'остальное в /d37/ — мимо, как раньше');

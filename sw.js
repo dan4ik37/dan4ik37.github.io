@@ -20,7 +20,7 @@
 // Обновление: новая версия ставится и ЖДЁТ — app.js показывает «Доступна новая версия — Обновить» и шлёт SKIP_WAITING.
 // Самая первая установка и переход со старого sw.js (кэши dan4ik37-shell-v1/v2) — сразу, без кнопки.
 // Поменял этот файл — подними VERSION (у всех откроется «Доступна новая версия»). Тест: node scripts/pwa-test.cjs.
-const VERSION = 'v10';   // v10 — wasm движка снова только с этого сайта (GAME_HOST = '', 19.12); v9 — платформа D37 /hub (меню и игра нового движка) открывается оболочкой и без сети; v8 — 3D-мастерская AI3D /tools/3d (раздел SPA, скрытый); v7 — фоторедактор /photo открывается и без сети (fabric.js с точной версией — в кэше после первого раза); v6 — офлайн-страница: «Клеточки» и «Червячки» (с ботами без сети); v5 — настоящие адреса разделов (/chat, /play/…) открываются оболочкой и без сети
+const VERSION = 'v9';   // v9 — платформа D37 /hub (меню и игра нового движка) открывается оболочкой и без сети; v8 — 3D-мастерская AI3D /tools/3d (раздел SPA, скрытый); v7 — фоторедактор /photo открывается и без сети (fabric.js с точной версией — в кэше после первого раза); v6 — офлайн-страница: «Клеточки» и «Червячки» (с ботами без сети); v5 — настоящие адреса разделов (/chat, /play/…) открываются оболочкой и без сети
 const SHELL = 'd37-shell-' + VERSION;
 const RT = 'd37-rt-v1';
 const MINE = /^(d37-shell-|d37-rt-|dan4ik37-shell-)/;
@@ -159,7 +159,7 @@ async function cdn(event){
 // же сайта — движку ничего менять не надо. Берётся оттуда, только если там ТА ЖЕ сборка (build-id.txt рядом совпадает
 // с build-id.txt здесь): сервер обновляется раз в 5 минут, сайт — когда выкладка; при любой ошибке, другой сборке или
 // тишине дольше GAME_WAIT — обычный запрос сюда. Откат — GAME_HOST = ''.
-const GAME_HOST = '';   // 19.12: off until the Oracle sync writes build-id.txt last / compares the wasm hash; see R-LATE-1219-12 (live 19.12: www glue be94ece627 got wasm 4e7131d256 from game.dan4ik37.com). Back on: 'https://game.dan4ik37.com'
+const GAME_HOST = 'https://game.dan4ik37.com';
 const GAME_FILE = /^\/(d37|d37-preview)\/d37_web_bg\.wasm$/;
 const GAME_WAIT = self.__d37GameWait || 8000;   // (тест: scripts/sw-game-test.cjs ставит меньше)
 function inTime(p, ms){ return Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), ms))]); }

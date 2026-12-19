@@ -48,19 +48,6 @@ export function capGate(g, now, cap) {
   g.due += step;
   return true;
 }
-// 13.12 (site-perf browser check: a hidden pane measured 1 fps and «Авто» stored «Низкая» for good — a player who opens
-// the game in a background or minimised tab would be stuck on low forever): the first-run «Авто» measure counts a frame
-// only while the page is visible and the world runs, never a gap over MEASURE_GAP_MS (a throttled / hidden tab, a stall,
-// a pause), and gives a verdict only after MEASURE_MS of counted play AND MEASURE_MIN_FRAMES frames; until then it is
-// postponed (nothing stored, measured again next time). `m` = {n, t} kept by the caller.
-export const MEASURE_MS = 5000, MEASURE_GAP_MS = 250, MEASURE_MIN_FRAMES = 60;
-export function measureFrame(m, dt, live) {
-  if (!live || !(dt > 0) || dt > MEASURE_GAP_MS) return;
-  m.n++; m.t += dt;
-}
-export function measureVerdict(m) {
-  return m.t >= MEASURE_MS && m.n >= MEASURE_MIN_FRAMES ? m.n * 1000 / m.t : null;
-}
 const HERE = (f) => new URL('./' + f, import.meta.url).href;
 // ep38 A2 switches (one-line rollbacks): the CC0 object images loaded by this page; the build check below.
 const OBJ_TEXTURES = true;
@@ -97,7 +84,7 @@ function collectDevices(list) {
 }
 // ep38 A2: the build this page script belongs to — stamped by scripts/pack.mjs into this file, d37-page.js, d37_web.js
 // (D37_GLUE_BUILD) and the wasm (custom section «d37_build»); '' = an unpacked page (the repo's web/): no check.
-export const PAGE_BUILD = 'be94ece627';
+export const PAGE_BUILD = '4e7131d256';
 export function wasmBuildOf(module) {
   try { const s = WebAssembly.Module.customSections(module, 'd37_build'); return s.length ? new TextDecoder().decode(s[0]) : ''; } catch (e) { return ''; }
 }
@@ -139,28 +126,6 @@ function bakeIn(module, type) {
       w.onmessage = ({ data: m }) => { if (m && m.type === 'chars') end(m.bytes ? new Uint8Array(m.bytes) : null, m.ms); else if (m && m.type === 'error') end(null); };
       w.onerror = (e) => { try { e.preventDefault(); } catch (er) { /* old event */ } end(null); };
       w.postMessage({ type, module });
-    } catch (e) { end(null); }
-  });
-}
-// R-LATE-1213 startup (DEVICES.md rule 8: no long task on the page's thread): a new generated world's scene is made in
-// a one-shot Worker; its start search's drainage goes on to the world Worker. Rollback: false (made on the page).
-const SCENE_IN_WORKER = true;
-function sceneInWorker(module, template, save, seed) {
-  return new Promise((resolve) => {
-    let w = null, done = false, to = 0;
-    const end = (r) => {
-      if (done) return;
-      done = true;
-      clearTimeout(to);
-      try { w && w.terminate(); } catch (e) { /* gone */ }
-      resolve(r);
-    };
-    to = setTimeout(() => end(null), 60000);
-    try {
-      w = new Worker(HERE('d37-terrain-worker.js'), { type: 'module' });
-      w.onmessage = ({ data: m }) => { if (m && m.type === 'scene') end(m); else if (m && m.type === 'error') end({ error: m.error }); };
-      w.onerror = (e) => { try { e.preventDefault(); } catch (er) { /* old event */ } end(null); };
-      w.postMessage({ type: 'gen-scene', module, template, save, seed });
     } catch (e) { end(null); }
   });
 }
@@ -372,11 +337,6 @@ async function compileWasm(url, rawSize, onBytes) {
 // turn the camera round the character instead), no jump / orbit / 👕 buttons; «Готово» is sent to the page as
 // {t:'wardrobe', on:false} as always (the site goes back where it came from).
 const SCENE_ID = /^[a-z0-9_]{1,32}$/;
-// R-LATE-1212-04 rollback switch: false = an old home-planet save opens as it is (no move onto a random planet)
-const HOME_MOVE = true;
-// FNV-1a of some bytes as a planet seed: the moved planet's (the old save's bytes: the same save -> the same new planet on
-// every retry) and a shared world's (its join code)
-function homeMoveSeed(bytes) { let h = 0x811c9dc5; for (let i = 0; i < bytes.length; i++) h = Math.imul(h ^ bytes[i], 0x01000193); return (h >>> 0) & 0x7fffffff; }
 // ep36: a mode file as one command word (hex of its UTF-8 bytes: no spaces, no `;`), solo, (re)started at once
 const MODE_CMD = (text) => { let h = ''; for (const b of new TextEncoder().encode(String(text))) h += (b < 16 ? '0' : '') + b.toString(16); return 'game umode file ' + h + '; game umode play mine'; };
 // c-studio: a text as one command word (base64 of its UTF-8 bytes: no spaces, no `;`)
@@ -411,9 +371,7 @@ export async function start(o) {
   canvas.setAttribute('tabindex', '0');
   canvas.setAttribute('aria-label', 'Игра D37');
   canvas.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:none';
-  const st = { t0: performance.now(), marks: {}, app: null, pool: [], raf: 0, paused: false, dead: false, loaded: false, error: null, frames: 0, fps: 0, backend: '', listeners: [], keys: new Set(), inputOn: true, config: null, crash: null, log: [], timers: [], poolLog: [] };
-  // R-LATE-1213 startup split (PROFILE.md): ms since start() for each step of the way in, the first time it is reached
-  const mark = (k) => { if (st.marks[k] == null) st.marks[k] = Math.round(performance.now() - st.t0); };
+  const st = { t0: performance.now(), app: null, pool: [], raf: 0, paused: false, dead: false, loaded: false, error: null, frames: 0, fps: 0, backend: '', listeners: [], keys: new Set(), inputOn: true, config: null, crash: null, log: [], timers: [] };
   // the last 20 lines of what happened (a crash report carries them)
   // the world Worker was heard (a frame, its 'alive', a fresh start / resume): the watchdog's clock and credit restart
   const seenWorld = () => { const t = performance.now(); const w = st.wd || (st.wd = { at: 0, real: 0, credit: 0 }); w.at = w.real = t; w.credit = 0; st.worldAt = t; };
@@ -422,9 +380,7 @@ export async function start(o) {
   // a lost graphics context (WebGL2; a lost WebGPU device fails the next frame) stops the game with the message
   on(canvas, 'webglcontextlost', (e) => { try { e.preventDefault(); } catch (er) { /* old event */ } fail('context-lost', 'WebGL context lost'); });
 
-  // R-LATE-1212-04 (owner 12.12: «У нас же должна быть рандомная а не старая»): the old home planet's scene `valley` is
-  // gone — a page that still asks for it gets the player's own random planet (REPLACES: scenes/valley.ron)
-  const sceneName = typeof o.scene === 'string' && SCENE_ID.test(o.scene) ? (o.scene === 'valley' ? 'world_random' : o.scene) : 'planet';
+  const sceneName = typeof o.scene === 'string' && SCENE_ID.test(o.scene) ? o.scene : 'planet';
   const studio = sceneName === 'wardrobe';
   // a portrait phone: the wardrobe panel takes the lower 44 % — the studio draws the character in the free part above it
   const place = () => { canvas.style.height = studio && typeof matchMedia === 'function' && matchMedia('(max-width: 700px)').matches ? '56%' : '100%'; };
@@ -441,7 +397,6 @@ export async function start(o) {
     }),
     fetchLayers(o.config).then((l) => { st.cfgFetchMs = Math.round(performance.now() - tCfg); return l; }),
   ]);
-  mark('wasm_scene');
   if (BUILD_CHECK && PAGE_BUILD) {
     const wb = wasmBuildOf(module), gb = wasmApi.D37_GLUE_BUILD || '';
     st.build = { page: PAGE_BUILD, wasm: wb, glue: gb };
@@ -449,7 +404,6 @@ export async function start(o) {
     try { sessionStorage.removeItem('d37.buildreload.' + PAGE_BUILD); } catch (e) { /* storage off */ }
   }
   await init({ module_or_path: module });
-  mark('init');
   // lane M 04.12 (owner: «чтобы не создавалось через племя»): a bare mode (the engine's game/scene/bare.rs — klet2, hole2,
   // a player's arena) has no world under it: no world Worker, no terrain Workers, no character bake, no object images,
   // nothing of the planet is fetched, built or drawn. An older engine without the check boots as before.
@@ -484,48 +438,14 @@ export async function start(o) {
   if (!trip && o.save && o.save.length && typeof wasmApi.saved_run_planet === 'function') { try { runSave = wasmApi.saved_run_planet(o.save); } catch (e) { runSave = ''; } }
   const runTemplate = trip || runSave ? await fetch(HERE('scenes/world_random.ron')).then(res => { if (!res.ok) throw new Error('scene: HTTP ' + res.status); return res.text(); }) : '';
   st.runWorld = trip ? { kind: 'trip', planet: trip.split('|')[1] || '', run: +(trip.split('|')[2] || 0) } : runSave ? { kind: 'run', planet: runSave } : { kind: 'scene', planet: '' };
-  // R-LATE-1212-04: a save of the old home planet moves ONCE onto a new random planet (the pockets, skills, path and
-  // play time with it; the old base as materials in a chest at the new start); the page stores the moved save in the
-  // player's slot on its next save, so it never moves twice
-  // The new planet's seed comes from the old save's bytes (critic 13.12): a tab closed before the site stored the moved
-  // save moves it again onto the SAME planet. A move that fails stops the start (critic 13.12): a fresh world here would
-  // be saved over the player's only home save; the old save stays untouched in the slot.
-  if (HOME_MOVE && !trip && !runSave && sceneName === 'world_random' && o.save && o.save.length && typeof wasmApi.is_home_save === 'function' && wasmApi.is_home_save(o.save)) {
-    let moved;
-    try { moved = wasmApi.migrate_home_save(sceneTemplate, o.save, homeMoveSeed(o.save)); } catch (e) {
-      log('home save move: ' + String(e).slice(0, 160));
-      emit({ t: 'error', code: 'home-move', msg: String(e).slice(0, 200) });
-      throw new Error('home-move: ' + String(e).slice(0, 200));
-    }
-    o.save = moved;
-    st.migrated = true;
-    log('old home-planet save moved onto a new random planet');
-    emit({ t: 'event', code: 'migrated_home' });
-  }
-  const joinSeed = o.join && typeof o.join.code === 'string' && o.join.code.trim() ? homeMoveSeed(new TextEncoder().encode('join:' + o.join.code.trim().toUpperCase())) : null;
-  if (joinSeed !== null) log('shared world: the planet of join code ' + o.join.code.trim().toUpperCase());
-  mark('save_checked');
   const tScene = performance.now();
-  // R-LATE-1213: a new generated world (random or a join code's) is made in a Worker; a refusal there (a save of
-  // another world: an Error with its text) is thrown as before; no Worker result: made here as before
-  let workerScene = null;
-  const genSeed = joinSeed !== null ? joinSeed : crypto.getRandomValues(new Uint32Array(1))[0] & 0x7fffffff;
-  const genSave = joinSeed !== null ? new Uint8Array(0) : (o.save || new Uint8Array(0));
-  if (SCENE_IN_WORKER && !trip && !runSave && sceneName === 'world_random' && typeof Worker !== 'undefined' && typeof wasmApi.take_scene_hydro === 'function') {
-    workerScene = await sceneInWorker(module, sceneTemplate, genSave.slice(), genSeed);
-    if (workerScene?.error) throw new Error(String(workerScene.error).replace(/^Error: /, ''));
-    if (workerScene) { st.sceneWorkerMs = Math.round(workerScene.ms || 0); st.sceneHydro = workerScene.hydro; }
-  }
-  const sceneText = workerScene ? workerScene.scene
-    : trip ? wasmApi.run_planet_scene(runTemplate, trip)
+  const sceneText = trip ? wasmApi.run_planet_scene(runTemplate, trip)
     : runSave ? wasmApi.run_planet_resume_scene(runTemplate, o.save)
-    // «Играть вместе» (W11 net-shards): every player of one join code must stand on ONE planet (the home planet was
-    // the same for all before R-LATE-1212-04) — the code's own planet, the same for everyone who joins with it
     : sceneName === 'world_random'
-    ? wasmApi.generated_planet_scene(sceneTemplate, genSave, genSeed)
+    ? wasmApi.generated_planet_scene(sceneTemplate, o.save || new Uint8Array(0),
+        crypto.getRandomValues(new Uint32Array(1))[0] & 0x7fffffff)
     : sceneTemplate;
   // cellexit: the trip's timing (the page's loading screen while the new planet is made): start -> scene -> loaded
-  mark('scene_text');
   if (trip || runSave) { st.tripT = { start: st.t0 || tScene, scene: Math.round(performance.now() - tScene) }; log('run world: ' + st.runWorld.kind + ' ' + st.runWorld.planet + ' (scene ' + st.tripT.scene + ' ms)'); }
   try { st.panic0 = last_panic(); } catch (e) { st.panic0 = ''; }
   if (bridge_version() !== BRIDGE) throw new Error('bridge version ' + bridge_version() + ', the page speaks ' + BRIDGE);
@@ -545,7 +465,6 @@ export async function start(o) {
   const t0 = performance.now();
   applyConfig(true);
   st.cfgApplyMs = Math.round((performance.now() - t0) * 10) / 10;
-  mark('config');
   // the world Worker's own apply: the same RULE hash as this page, or the run is reported (never two rule sets)
   function checkWorkerConfig(m) {
     st.workerConfig = m.report || null;
@@ -566,12 +485,6 @@ export async function start(o) {
         worker.onmessage = ({ data: m }) => {
           if (m.type === 'frame') { first.bytes ??= m.bytes; hydroSettled(); resolve(); }
           else if (m.type === 'spawn-basins') first.preparedBasins = m.bytes;
-          // R-LATE-1213: the spawn chunks planned in the world Worker (each terrain Worker's share, pool order)
-          else if (m.type === 'spawn-plan') {
-            m.parts.forEach((keys, i) => { const slot = st.pool[i]; if (slot?.boot) slot.boot.keys = keys; });
-            mark('spawn_plan');
-          }
-          else if (m.type === 'boot') st.workerBoot = m.ms;   // R-LATE-1213 startup split
           else if (m.type === 'hydro') {
             first.hydro = m.bytes;
             first.basins = m.basins;
@@ -611,12 +524,8 @@ export async function start(o) {
     try {
       const w = new Worker(HERE('d37-terrain-worker.js'), { type: 'module' });
       const slot = { w, ready: false, busy: false, dead: false, ground: false };
-      const slotIx = i;
       w.onmessage = (ev) => {
         const m = ev.data;
-        // R-LATE-1213 tail: what each terrain Worker answered and when (ms since start(), the job's own ms, bootstrap /
-        // from disk, the drainage it got) — startprof-e2e reads st.poolLog to find where 'loaded' waits after frame 1
-        if (st.poolLog && st.poolLog.length < 1500 && m.type !== 'cancel') st.poolLog.push([Math.round(performance.now() - st.t0), slotIx, m.type, Math.round(m.ms || 0), m.bootstrap ? 1 : 0, m.fromDisk ? 1 : 0, m.type === 'ready' ? (m.hydro ? 1 : 0) : -1, m.type === 'ready' ? Math.round(m.hydroWaitMs || 0) : -1]);
         try {
           if (m.type === 'ready') slot.ready = true;
           else if (m.type === 'chunk' && m.bootstrap) {
@@ -643,22 +552,13 @@ export async function start(o) {
       st.pool.push(slot);
     } catch (e) { /* no Worker: built on this thread */ }
   }
-  mark('terrain_workers');
   const hydroPorts = worldStart && typeof wasmApi.build_spawn_hydro === 'function' ? terrainHydroPorts(st.pool) : undefined;
-  // R-LATE-1213 startup: a fresh world's spawn chunks are planned in the world Worker with the drainage it builds
-  // (PLAN_IN_WORLD; rollback: false = planned here on the page's thread, which built the drainage a second time)
-  const PLAN_IN_WORLD = true;
-  const planInWorld = PLAN_IN_WORLD && !!hydroPorts && !o.save?.length && st.pool.length > 0
-    && typeof wasmApi.plan_spawn_chunks_hydro === 'function';
   if (worldStart) {
     try {
       worldStart.worker.postMessage({
         type: 'init', scene: sceneText, save: o.save && o.save.length ? o.save : null, module,
         config: st.cfgJson, pauseAfterFirstFrame: true, hydroPorts,
-        planSpawn: planInWorld ? Math.min(96, st.pool.length * 24) : 0,
-        sceneHydro: hydroPorts && st.sceneHydro ? new Uint8Array(st.sceneHydro) : undefined,
-      }, hydroPorts && st.sceneHydro ? [...hydroPorts, st.sceneHydro] : (hydroPorts || []));
-      st.sceneHydro = null;
+      }, hydroPorts || []);
     } catch (e) {
       worldStart.worker.terminate();
       worldStart = null;
@@ -666,20 +566,13 @@ export async function start(o) {
       log('world worker init: ' + String(e).slice(0, 120));
     }
   }
-  const initTerrainWorker = (slot, planet, bootstrap, bootFromWorld) => {
+  const initTerrainWorker = (slot, planet, bootstrap) => {
     const hydroPort = slot.hydroPort;
-    slot.w.postMessage({ type: 'init', scene: sceneText, planet, module, bootstrap, hydroPort, bootFromWorld }, hydroPort ? [hydroPort] : []);
+    slot.w.postMessage({ type: 'init', scene: sceneText, planet, module, bootstrap, hydroPort }, hydroPort ? [hydroPort] : []);
     slot.hydroPort = undefined;
     slot.initialized = true;
   };
-  if (worldStart && planInWorld) {
-    // the keys arrive with the world Worker's 'spawn-plan' (before its 'hydro', which initTerrain waits for)
-    for (const slot of st.pool) {
-      initTerrainWorker(slot, true, undefined, true);
-      slot.boot = { keys: new Uint32Array(0), next: 0, results: [] };
-      slot.busy = true;
-    }
-  } else if (worldStart && !o.save?.length && st.pool.length && typeof wasmApi.plan_spawn_chunks === 'function') {
+  if (worldStart && !o.save?.length && st.pool.length && typeof wasmApi.plan_spawn_chunks === 'function') {
     try {
       // Each worker can keep building while the main thread is in GPU setup.
       const jobs = wasmApi.plan_spawn_chunks(sceneText, Math.min(96, st.pool.length * 24));
@@ -696,7 +589,6 @@ export async function start(o) {
         slot.busy = true;
       }
     } catch (e) { log('terrain bootstrap: ' + String(e).slice(0, 120)); }
-    mark('spawn_plan');
   }
   const initTerrain = () => {
     const planet = st.app.is_planet();
@@ -714,9 +606,6 @@ export async function start(o) {
   progress('gpu', 0, 1);
   // c-settings ST-05b: the render scale (gfx.render_scale, battery mode, the dynamic resolution) shrinks the canvas'
   // backing size; the page's CSS size stays (the browser scales the picture up)
-  // R-LATE-1212-03 (the site's FPS counter and «что не так», js/features/perf.js): per drawn frame the rAF interval and the page's
-  // own work (JS + wasm: frame building, submits, the world's messages) in ms — a ring of the last 1024 frames. Nothing is sent from here.
-  const pr = { iv: new Float32Array(1024), host: new Float32Array(1024), n: 0, last: 0 };
   const hs = { gen: -1, v: {}, dyn: 1, fpsT: 0, fpsN: 0, gate: { due: 0, prev: 0, dt: 0, last: 0 }, measure: null };
   const renderScale = () => {
     let k = (hs.v['gfx.render_scale'] || 100) / 100;
@@ -734,7 +623,6 @@ export async function start(o) {
   const gpuDevices = [];
   const collecting = gpuFree(o) && collectDevices(gpuDevices);
   let app;
-  mark('gpu_start');
   try {
     app = await D37Web.create(canvas, !!o.gl);
   } catch (e) {
@@ -744,14 +632,9 @@ export async function start(o) {
   } finally {
     if (collecting) devCollect = null;
   }
-  mark('gpu_created');
   st.gpuDevices = gpuDevices;
   st.app = app;
   st.backend = app.backend();
-  // train-1212 (R-LATE-1213-07): a WebGPU PC never sits on WebGL2 silently — the engine retried WebGPU; when it still fell
-  // back (not asked for), the reason goes to the site's error log (no notice on the player's screen: minimal HUD)
-  st.backendNote = typeof app.backend_note === 'function' ? app.backend_note() : '';
-  if (st.backendNote && !o.gl) { log(st.backendNote); emit({ t: 'error', code: 'webgl2-fallback', msg: st.backendNote + ' · ' + st.backend }); }
   if (typeof app.set_gpu_culling === 'function'
     && (o.gpuCulling ?? (new URLSearchParams(location.search).get('gpu_cull') === '1'))) {
     st.gpuCullingEnabled = await app.set_gpu_culling(true);
@@ -788,17 +671,11 @@ export async function start(o) {
     }));
   }
   progress('gpu', 1, 1);
-  mark('gpu_done');
   await takeChars();   // freeze-fix: before the scene load (load_scene_remote / load_scene) takes them
-  mark('chars');
 
   // a save made earlier: the world starts where it was made (refused saves are reported, the world starts fresh)
   if (o.save && o.save.length) {
-    try { emit({ t: 'resumed', summary: JSON.parse(app.load_save(o.save)) }); } catch (e) {
-      // a refused MOVED save stops the game (critic 13.12): a fresh world would be saved over the old home save
-      if (st.migrated) { fail('home-move', e); throw new Error('home-move: ' + String(e).slice(0, 200)); }
-      emit({ t: 'error', code: 'save', msg: String(e).slice(0, 200) });
-    }
+    try { emit({ t: 'resumed', summary: JSON.parse(app.load_save(o.save)) }); } catch (e) { emit({ t: 'error', code: 'save', msg: String(e).slice(0, 200) }); }
   }
   // The renderer and the world use the same scene, save and rule layers.
   let ww = null;
@@ -810,16 +687,13 @@ export async function start(o) {
         timeout = setTimeout(() => { first.error = 'no first world frame in 20 s'; resolve(); }, 20000);
       });
       await Promise.race([hydroReady, deadline]);
-      mark('hydro');
       if (first.error) throw new Error(first.error);
       app.load_scene_remote(sceneText, st.pool.some(s => !s.dead),
         first.hydro ? new Uint8Array(first.hydro) : undefined,
         first.basins ? new Uint8Array(first.basins) : undefined);
       first.hydro = first.basins = null;
-      mark('scene_remote');
       initTerrain();
       await Promise.race([ready, deadline]);
-      mark('keyframe');
       if (first.error) throw new Error(first.error);
       if (first.preparedBasins) {
         try { app.install_boot_basins(new Uint8Array(first.preparedBasins)); }
@@ -829,7 +703,6 @@ export async function start(o) {
       app.warm_spawn_water?.();
       seenWorld();
       app.world_in(new Uint8Array(first.bytes));
-      mark('world_in');
       w.onmessage = (ev) => {
         const m = ev.data;
         if (!st.app || st.dead) return;
@@ -866,7 +739,6 @@ export async function start(o) {
   log('world: ' + st.world + ' · backend ' + st.backend);
   if (!ww) {
     app.load_scene(sceneText, st.pool.some(s => !s.dead));
-    mark('scene_main');
     initTerrain();
   }
   const planet = app.is_planet();
@@ -883,9 +755,6 @@ export async function start(o) {
   // the site passes its settings.theme / language; none given = dark, Russian, as before)
   const hudSet = (k, v) => { try { if (game && v && app.game_hud_set) app.game_hud_set(k, String(v)); } catch (e) { /* an older engine */ } };
   hudSet('theme', o.theme); hudSet('lang', o.lang);
-  // R-LATE-1213 (owner rule: minimal HUD): the systems' status lines only for a developer (o.dev or ?dev=1)
-  let devUrl = ''; try { devUrl = new URLSearchParams(location.search).get('dev') || ''; } catch (e) { /* no address */ }
-  hudSet('dev', o.dev || devUrl === '1' ? '1' : '');
   // the engine's own phone controls replace this page's discs (an older engine without them keeps the page's)
   const engineTouch = ENGINE_TOUCH && game && typeof app.game_hud_ask === 'function';
   const mouse = { act: false, use: false };
@@ -927,8 +796,7 @@ export async function start(o) {
   if (o.wardrobe || studio) send({ t: 'wardrobe', on: true });
 
   // ── input: the held keys -> one action state (the same as the engine's test page d37-page.js) ──
-  // interact (E) = the second button byte's first bit (d37_mover::BTN2_INTERACT), sent as bit 8 of set_move
-  const BTN = { run: 1, jump: 2, crouch: 4, fly: 8, orbit: 16, act: 32, use: 64, guard: 128, interact: 256, throw: 512 };
+  const BTN = { run: 1, jump: 2, crouch: 4, fly: 8, orbit: 16, act: 32, use: 64, guard: 128 };
   let fly = false, third = true, body = (o.look && o.look.body) || 'girl', touchJump = false, touchCrouch = false, orbitHeld = false, touchGuard = false, guardOn = false;
   // c-settings IN-02c: the gamepad (the Gamepad API, polled each frame): the left stick, the buttons as actions
   const pad = { sx: 0, sy: 0, held: new Map(), present: false };
@@ -951,9 +819,7 @@ export async function start(o) {
     if (touchCrouch || k('ControlLeft') || k('ControlRight') || k('KeyC')) b |= BTN.crouch;
     if (fly) b |= BTN.fly;
     if (planet && (!game || creative) && (orbitHeld || k('KeyO'))) b |= BTN.orbit;
-    if (game && (mouse.act || k('Mouse0'))) b |= BTN.act; // (the act action's canonical code is Mouse0 since E became interact)
-    if (game && k('KeyE')) b |= BTN.interact;
-    if (game && k('KeyG')) b |= BTN.throw; // R-LATE-1217-06 c: G tap = drop, hold = aim, release = throw
+    if (game && (mouse.act || k('KeyE'))) b |= BTN.act;
     if (game && mouse.use) b |= BTN.use;
     // combat v1: the one guard button (Q / the phone's shield): hold = block, tap = dodge
     // c-settings: «Защита: нажать, не держать» (ctl.guard_toggle) — Q / the shield toggle the same guard bit
@@ -1034,10 +900,6 @@ export async function start(o) {
   const down = new Map();
   on(window, 'keydown', (ev) => {
     if (!live() || ev.ctrlKey || ev.metaKey || ev.altKey) return;
-    // R-LATE-1212-03: F4 (Reserved in the engine) is the site's FPS counter — kept from the browser, passed on to the page
-    if (ev.code === 'F4') { ev.preventDefault(); return; }
-    // R-LATE-1216-02: Shift+F3 = the dev freeze line («last freeze: X ms - cause»)
-    if (ev.code === 'F3' && ev.shiftKey) { ev.preventDefault(); hitchBox(); return; }
     if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Tab'].includes(ev.code)) ev.preventDefault();
     // F5 never reloads the site, F1 never opens the browser's help, F3 never its search, F11 is ours
     if (GAME_FKEY.test(ev.code)) ev.preventDefault();
@@ -1301,7 +1163,6 @@ export async function start(o) {
     // c-settings ST-05b: the frame cap (gfx.fps_cap, battery mode = 30 at most): a frame comes early is skipped
     const cap = Math.min(+hs.v['gfx.fps_cap'] || 1e9, hs.v['gfx.battery'] ? 30 : 1e9);
     if (!capGate(hs.gate, now, cap)) { st.raf = requestAnimationFrame(frame); return; }
-    const prT = performance.now();   // R-LATE-1212-03: the page's own work for this frame starts here
     pollPad();
     // a world Worker that died without a word (killed for memory): no frame for o.worldTimeoutMs while the game runs
     // train-1204: only the time the PAGE itself was running counts. A long block of the page's own thread (measured:
@@ -1327,16 +1188,9 @@ export async function start(o) {
         const jobs = a.take_jobs(idle.length);
         for (let i = 0; i * 4 < jobs.length; i++) { idle[i].busy = true; idle[i].w.postMessage({ type: 'job', cx: jobs[i * 4], cz: jobs[i * 4 + 1], lo: jobs[i * 4 + 2] >>> 0, hi: jobs[i * 4 + 3] >>> 0 }); }
       }
-      // train-1212: a lost WebGPU device (wgpu's device-lost callback) stops the game with the context-lost message
-      // (its own counter: after a device loss the frames stop counting)
-      st.lostPoll = (st.lostPoll || 0) + 1;
-      if ((st.lostPoll & 15) === 0 && typeof a.device_lost === 'function') { const why = a.device_lost(); if (why) { fail('context-lost', 'graphics device lost: ' + why); return; } }
       if (st.debugPanic) { st.debugPanic = false; wasmApi.debug_panic('page'); }
-      // R-LATE-1216-02: long tasks the browser saw since the last frame go into the engine's hitch catcher
-      if (st.longMs && typeof a.hitch_fact === 'function') { a.hitch_fact('long task ms', st.longMs); st.longMs = 0; }
       a.frame(now);
       st.frames++;
-      if (st.frames === 1) mark('frame1');
       // ep13-worker: this frame's action state and commands to the world's thread
       if (ww) {
         const b = a.world_out();
@@ -1354,7 +1208,7 @@ export async function start(o) {
         for (const m of JSON.parse(out)) {
           // NET_JOIN §6 P2P: the engine's room frames for the page's data channels, its events (never logged per frame)
           if (m.t === 'mode' && m.data && m.data.kind === 'p2p') { p2pLine(m.data); continue; }
-          if (m.t === 'loaded') { mark('loaded'); st.loaded = true; if (st.tripT) { st.tripT.loaded = Math.round(performance.now() - st.tripT.start); log('run world loaded in ' + st.tripT.loaded + ' ms'); } try { const p = JSON.parse(a.planet_stats()); if (planet && p.alt < 100) levelLook(-12); } catch (e) { /* numbers only */ } spawnOnce(); }
+          if (m.t === 'loaded') { st.loaded = true; if (st.tripT) { st.tripT.loaded = Math.round(performance.now() - st.tripT.start); log('run world loaded in ' + st.tripT.loaded + ' ms'); } try { const p = JSON.parse(a.planet_stats()); if (planet && p.alt < 100) levelLook(-12); } catch (e) { /* numbers only */ } spawnOnce(); }
           if (m.t === 'event' && m.code === 'landed') levelLook(-12);
           if (m.t === 'wardrobe') syncPanel(m.on);
           if (m.t !== 'look_changed') log('engine: ' + m.t + (m.code ? ' ' + m.code : '') + (m.why ? ' ' + m.why : ''));
@@ -1367,7 +1221,6 @@ export async function start(o) {
       // a surface configured again is not an error; anything else stops the world (the page shows its error screen)
       if (!String(e).includes('reconfigured')) { fail('frame', e); return; }
     }
-    if (hs.measure) measureFrame(hs.measure, now - last, document.visibilityState === 'visible' && !st.paused && !paused());
     acc += now - last; last = now; n++;
     if (now - lastT > 250) {
       st.fps = n * 1000 / Math.max(acc, 1); acc = 0; n = 0; lastT = now;
@@ -1379,7 +1232,6 @@ export async function start(o) {
       if (engineTouch) { try { if (a.game_hud_ask() === 'wardrobe') send({ t: 'wardrobe', on: !wardrobeShown }); } catch (e) { /* numbers only */ } }
       if (!st.loaded && planet) { try { const p = JSON.parse(a.planet_stats()); progress('world', p.shown || 0, (p.shown || 0) + (p.queued || 0) + (p.ready || 0)); } catch (e) { /* numbers only */ } }
     }
-    { const i = pr.n & 1023; pr.iv[i] = pr.last ? now - pr.last : 0; pr.host[i] = performance.now() - prT; pr.n++; pr.last = now; }
     st.raf = requestAnimationFrame(frame);
   }
   // W9 keys, F2: a PNG of the frame just drawn into the page's gallery (onMessage {t:'shot'}); never a download
@@ -1402,7 +1254,7 @@ export async function start(o) {
     // EP8 fix (play check): «Играть» with no world yet starts the path from the cell, like «Новый мир»
     // cellexit: a run world (the exit's new planet, or its save) is never «fresh»: its own scene starts the creature era
     if (st.runWorld && st.runWorld.kind !== 'scene') return;
-    const fresh = (o.scene === 'valley' || o.scene === 'world_random') && !(o.save && o.save.length) && !o.skipTribe && o.spawn !== 'orbit' && !o.arena;
+    const fresh = o.scene === 'valley' && !(o.save && o.save.length) && !o.skipTribe && o.spawn !== 'orbit' && !o.arena;
     const cmds = o.newWorld || fresh ? ['game progress new'] : o.skipTribe ? ['game progress skip tribe'] : o.spawn === 'orbit' ? ['travel orbit'] : o.spawn === 'home' ? ['game place goto home_valley'] : [];
     // cellexit: every new world is its own lineage UNIVERSE (the seed chain's root): two fresh runs never share their
     // exit planets (the root was the home world's seed before: every «Новый мир» exited onto the same first planet)
@@ -1452,7 +1304,7 @@ export async function start(o) {
       else if (st.fps > target * 0.97 && hs.dyn < 1) hs.dyn = Math.min(1, hs.dyn + 0.05);
       if (was !== hs.dyn && fit()) st.app.resize(canvas.width, canvas.height);
     }
-    // «Авто» on its first run: 5 s of visible play are measured once (measureFrame / measureVerdict); a slow device steps down to «Низкая» (stored), a fast
+    // «Авто» on its first run: 5 s of play are measured once; a slow device steps down to «Низкая» (stored), a fast
     // one keeps the site's tier; the result is kept and never measured again
     if (st.loaded && hs.v && typeof wasmApi.settings_set === 'function') {
       // 12.12 (a player's laptop: GPU 99 %, CPU 6 %, the forest lags): the dynamic resolution is switched on ONCE for
@@ -1465,16 +1317,16 @@ export async function start(o) {
         }
       } catch (e) { /* storage off or an older engine: unchanged */ }
       let done = true;
-      try { done = !!hs.measuredOnce || !!localStorage.getItem(SKEY + '.measured'); } catch (e) { done = true; }
+      try { done = !!localStorage.getItem(SKEY + '.measured'); } catch (e) { done = true; }
       if (!done) {
-        if (!hs.measure) hs.measure = { n: 0, t: 0 };   // fed per drawn frame in frame() (measureFrame)
-        const fps = measureVerdict(hs.measure);
-        if (fps != null) {
+        if (!hs.measure) hs.measure = { t0: now, n: 0, sum: 0 };
+        hs.measure.n++; hs.measure.sum += st.fps;
+        if (now - hs.measure.t0 > 5000) {
+          const fps = hs.measure.sum / Math.max(1, hs.measure.n);
           let picked = 'auto';
           try { if (fps < 28 && wasmApi.settings_preset() === 'auto') { wasmApi.settings_set('gfx.preset', 1); picked = 'low'; } } catch (e) { /* older engine */ }
           try { localStorage.setItem(SKEY + '.measured', JSON.stringify({ fps: Math.round(fps), picked })); } catch (e) { /* storage off */ }
           log('settings: first-run measure ' + Math.round(fps) + ' fps -> ' + picked);
-          hs.measuredOnce = true; hs.measure = null;   // once per page even when storage refuses the write
         }
       }
     }
@@ -1520,19 +1372,7 @@ export async function start(o) {
   on(window, 'gamepaddisconnected', () => padRelease());
   settingsTick(performance.now());
   publish();
-  on(document, 'visibilitychange', () => { pr.last = 0; st.app?.reset_frame_clock?.(); });
-  // R-LATE-1216-02: long tasks (main thread > 50 ms: GC, shader compile/link, big uploads) for the hitch catcher; the
-  // dev freeze line (Shift+F3) and window.__d37hitch() (the session's freezes, for agents and benches)
-  try { const po = new PerformanceObserver((l) => { for (const e of l.getEntries()) st.longMs = (st.longMs || 0) + e.duration; }); po.observe({ type: 'longtask', buffered: false }); } catch (e) { /* no longtask API */ }
-  window.__d37hitch = () => (st.app && typeof st.app.hitch_log === 'function' ? st.app.hitch_log() : '');
-  function hitchBox() {
-    if (st.hitchEl) { clearInterval(st.hitchT); st.hitchEl.remove(); st.hitchEl = null; return; }
-    const el = document.createElement('div');
-    el.style.cssText = 'position:fixed;left:8px;top:8px;z-index:99999;padding:4px 8px;background:rgba(0,0,0,.6);color:#ffcc66;font:12px monospace;pointer-events:none';
-    document.body.appendChild(el); st.hitchEl = el;
-    const show = () => { try { el.textContent = (st.app && st.app.hitch_line && st.app.hitch_line()) || 'no freeze yet'; } catch (e) { el.textContent = ''; } };
-    show(); st.hitchT = setInterval(show, 500);
-  }
+  on(document, 'visibilitychange', () => st.app?.reset_frame_clock?.());
   st.raf = requestAnimationFrame(frame);
 
   // EP14-config live: the files again when the tab comes back and every o.config.poll ms (default 5 min); a changed
@@ -1576,27 +1416,10 @@ export async function start(o) {
     hitchStats() { return st.app?.hitch_stats ? JSON.parse(st.app.hitch_stats()) : []; },
     // a DOM sheet over the world (chat, menu): the keys stop reaching the game
     input(enabled) { st.inputOn = !!enabled; if (!enabled) { keys.clear(); unlock(); } publish(); },
-    pause() { if (st.paused || st.dead) return; st.paused = true; pr.last = 0; if (ww) ww.postMessage({ type: 'pause' }); keys.clear(); publish(); try { st.app && st.app.audio_park(true); } catch (e) { /* no sound */ } cancelAnimationFrame(st.raf); st.raf = 0; unlock(); },
+    pause() { if (st.paused || st.dead) return; st.paused = true; if (ww) ww.postMessage({ type: 'pause' }); keys.clear(); publish(); try { st.app && st.app.audio_park(true); } catch (e) { /* no sound */ } cancelAnimationFrame(st.raf); st.raf = 0; unlock(); },
     // W9 keys: the pictures F2 took this run (newest last, at most 8; Blob PNG)
     shots() { return st.shots.slice(); },
     // W9 keys: the game's pause menu (the page opens it e.g. when its own sheet closes)
-    // R-LATE-1212-03: numbers for the site's FPS counter / «Производительность» (read-only; the ring is live — copy what you keep)
-    perf() {
-      let preset = '', text = '';
-      try { preset = hasSettings ? String(wasmApi.settings_preset()) : ''; text = hasSettings ? String(wasmApi.settings_text()) : ''; } catch (e) { /* older engine */ }
-      const base = /^gfx\.base\s*=\s*([a-z]+)/m.exec(text);
-      return { ring: pr, fps: st.fps, backend: st.backend, w: canvas.width, h: canvas.height, cw: canvas.clientWidth, ch: canvas.clientHeight,
-        scale: renderScale(), dyn: hs.dyn, v: Object.assign({}, hs.v), preset, base: base ? base[1] : '', touch: !!touch, quality: o.quality || '',
-        loaded: !!st.loaded, paused: !!st.paused, gamePaused: !!paused(), canSet: hasSettings && typeof wasmApi.settings_set === 'function' };
-    },
-    // R-LATE-1212-03: one settings value through the engine's own settings (kept in localStorage like a menu change)
-    setting(id, value) {
-      if (!hasSettings || typeof wasmApi.settings_set !== 'function' || st.dead) return false;
-      let ok = false;
-      try { ok = !!wasmApi.settings_set(String(id), +value); } catch (e) { return false; }
-      try { settingsTick(performance.now()); } catch (e) { /* applied on the next tick */ }
-      return ok;
-    },
     pauseMenu(on) { if (game && st.app && !st.dead) { try { st.app.game_pause(!!on); if (on) unlock(); publish(); } catch (e) { /* gone */ } } },
     // tests: force a crash — 'page' (a panic in the page's wasm), 'worker' (a panic in the world Worker), 'kill' (the
     // Worker terminated without a word: the watchdog notices)

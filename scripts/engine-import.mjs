@@ -24,8 +24,7 @@ const glue = fs.readFileSync(path.join(dist, 'd37_web.js'), 'utf8');
 if (!/export function bridge_version\b/.test(glue) || !/host_in\(/.test(glue)) die('в сборке нет моста v1 (bridge_version / host_in) — это старая сборка');
 const wasm = fs.readFileSync(path.join(dist, 'd37_web_bg.wasm'));
 // owner-side limit is load time; 14.11 coordinator raised for w12 content (was 16 MiB); binaryen wasm-opt would need the owner yes
-// 19.12 coordinator: 26 MiB for the pre-demo (kolesoboy + pzh guns); websize q16 (05578597) brings it back under 24 MiB next
-if (wasm.length > 26 * 1048576) die(`wasm ${wasm.length} байт — больше 26 МБ, так не выкладываем`);
+if (wasm.length > 24 * 1048576) die(`wasm ${wasm.length} байт — больше 24 МБ, так не выкладываем`);
 
 fs.mkdirSync(path.join(out, 'scenes'), { recursive: true });
 const copied = {};

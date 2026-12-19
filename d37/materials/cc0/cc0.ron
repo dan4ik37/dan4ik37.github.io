@@ -42,13 +42,5 @@
         (class: "tree_imp_stand_conifer", source: "code/make_tree_impostors", tile_m: 1.00),
         (class: "tree_imp_stand_broad", source: "code/make_tree_impostors", tile_m: 1.00),
         (class: "tree_imp_stand_top", source: "code/make_tree_impostors", tile_m: 1.00),
-        // studio3 (11.12): a solid grass surface (code 23, after the cards: common.wgsl OBJ_SOLID_FROM) — the studio's
-        // «Трава» material drew the mossy-rock scan (dark cracks, a stone look on every lawn); the leafy-grass scan
-        // of the terrain's grass layer at the objects' 256 px (process_cc0.py make)
-        (class: "grass", source: "polyhaven/leafy_grass", tile_m: 2.00),
-        // studio3 (13.12, the night critic: «Дом с камерами» walls flat beige next to the old engine's plaster): a plaster
-        // surface (code 24, solid) for the studio's «Бетон» — polyhaven/plastered_wall_04 (CC0 1.0, Rob Tuytel; row in
-        // M:/d37/d37-assets-src/cc0/LICENSES.md), low-contrast grey mottle tinted by the part's colour, 256 px (process_cc0.py make)
-        (class: "plaster", source: "polyhaven/plastered_wall_04", tile_m: 3.20),
     ],
 )
