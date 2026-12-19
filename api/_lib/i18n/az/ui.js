@@ -13,7 +13,7 @@ export default {
   'tag.guide': 'Oyun bələdçiləri',
   'tag.studio': 'Studiya',
   'tag.community': 'İcma və yayımlar',
-  'read.min': '{n} dəq oxu',
+  'read.min': 'Oxu müddəti: {n} dəq',
   'by': 'Müəllif',
   'published': 'Dərc olunub',
   'updated': 'Yenilənib',

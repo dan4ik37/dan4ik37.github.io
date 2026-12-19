@@ -265,7 +265,7 @@ export default {
   "popit": {
     "name": "Pop-it",
     "title": "Pop-it onlayn — pufakchalarni tezlikka yorib chiq, bepul",
-    "h1": "Pop-it: pufakchalarni vaqtga yor",
+    "h1": "Pop-it: pufakchalarni vaqtga qarshi yor",
     "description": "Brauzerda bepul pop-it: rang-barang pufakchalarni 40 soniyada imkon qadar tez yor, oltin pufakchalarni tut va varaqlarni agʻdar. Rekordlar va havola orqali doʻst bilan musobaqa.",
     "lead": "Oʻttizta rang-barang pufakcha va 40 soniya. Ularni imkon qadar tez yor — har biri oʻz notasi bilan chiqillaydi. Butun varaqni yorib chiqding — u agʻdariladi va pufakchalar yana butun. Baʼzan oltin pufakcha paydo boʻladi — tutib ulgur!",
     "features": [

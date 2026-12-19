@@ -296,5 +296,34 @@ for (const pg of sitePages()) for (const [c, u] of Object.entries(pg.alts)) ok(!
     ok(!left.length, 'pack: no Russian left in any string', [L.code, left.slice(0, 3).map(([k]) => k)]);
   }
 }
+// SEO meta (critic 19.12): page titles / descriptions of every non-Russian, non-English language have no Russian at all — the «…»
+// exemption of ruLeft does not apply here (a search snippet shows «5 букв» as Russian whatever the quotes); same for the router titles
+{
+  // + Russian game names that read as Russian in a Cyrillic language too («5 букв» was left in tg)
+  const RU_GAME = /(^|[^\p{L}])(букв|буквы|морской бой|клеточки|слово дня)(?=[^\p{L}]|$)/iu;
+  const strict = (v, c) => ruLeft(String(v).replace(/«/g, ' ').replace(/»/g, ' '), c) || (c !== 'uk' && RU_GAME.test(v));   // uk keeps the game's own name «5 букв» (site rule)
+  const leaves = (o, pre, out = []) => { if (typeof o === 'string') out.push([pre, o]); else if (o && typeof o === 'object') for (const k of Object.keys(o)) leaves(o[k], pre + '.' + k, out); return out; };
+  const isMeta = k => /(^|\.)(title|description|metaTitle|metaDesc|seoTitle|seoDesc)$/.test(k) || /^ui\.[^.]*meta/i.test(k);
+  const routerSrc = fs.readFileSync(path.join(ROOT, 'js/ui/router.js'), 'utf8'), ra = routerSrc.indexOf('const ROUTE_META');
+  const ROUTE = Object.values((0, eval)('(' + routerSrc.slice(routerSrc.indexOf('{', ra), routerSrc.indexOf('};', ra) + 1) + ')')).flat();
+  for (const L of LANGS.filter(l => l.code !== DEFAULT_LANG && l.code !== 'en')) {
+    const bad = ['ui', 'games', 'about', 'studio'].flatMap(p => leaves(L.pack[p], p)).filter(([k, v]) => (isMeta(k) || k.startsWith('ui.articles.meta')) && strict(v, L.code));
+    ok(!bad.length, 'SEO meta: no Russian (quotes do not excuse it)', [L.code, bad.slice(0, 3).map(([k, v]) => k + '=' + v.slice(0, 60))]);
+    const tx = L.pack.spa.texts || {}, missing = ROUTE.filter(r => !tx[r]), ru = ROUTE.filter(r => tx[r] && strict(tx[r], L.code));
+    ok(!missing.length && !ru.length, 'router page titles / descriptions translated, no Russian', [L.code, missing.length, ru.slice(0, 2)]);
+  }
+  for (const r of ROUTE) ok(langOf('en').pack.spa.texts[r] && !/[Ѐ-ӿ]/.test(langOf('en').pack.spa.texts[r]), 'en router title / description translated, no Cyrillic', r.slice(0, 40));
+  ok(/metas\(\)/.test(fs.readFileSync(path.join(ROOT, 'js/core/i18n.js'), 'utf8')), 'the app translates the meta description / og tags too');
+}
+// brand names under Turkic casing (critic 19.12, az): logo, footer logo and the Twitch button are lang="en" translate="no";
+// the app wraps brand names in text on az pages (DAN4IK37, not DAN4İK37)
+{
+  const idx = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+  ok(/<a class="nav-logo"[^>]*lang="en"[^>]*translate="no"/.test(idx), 'nav logo lang="en" translate="no"');
+  ok(/<div class="footer-logo"[^>]*lang="en"[^>]*translate="no"/.test(idx), 'footer logo lang="en" translate="no"');
+  ok(/<span lang="en" translate="no">Twitch<\/span>/.test(idx), 'Twitch button text lang="en"');
+  const i18nSrc = fs.readFileSync(path.join(ROOT, 'js/core/i18n.js'), 'utf8');
+  ok(/TURKIC = code === 'az'/.test(i18nSrc) && /dan4ik37\|denchik37\|twitch\|discord\|tiktok/.test(i18nSrc), 'az: brand names wrapped in lang="en"');
+}
 console.log(`i18n-test: ${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

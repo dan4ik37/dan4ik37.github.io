@@ -661,7 +661,7 @@ export default {
     ],
     "rules": [
       "Bosh kelishikdagi, birlikdagi besh harfli rus otidan soʻz yashirilgan.",
-      "Lugʻatda bor istalgan besh harfli soʻzni kirit va «Ввод» (Kiritish) ni bos.",
+      "Lugʻatda bor istalgan besh harfli soʻzni kirit va «Kiritish»ni bos.",
       "Yashil katak — harf soʻzda bor va aynan shu joyda turibdi.",
       "Sariq katak — harf soʻzda bor, lekin boshqa joyda.",
       "Kulrang katak — bunday harf soʻzda yoʻq.",
@@ -687,7 +687,7 @@ export default {
         "Qoidalar bir xil, lekin soʻzlar rus tilida, cheklovsiz erkin oʻyin va havola orqali doʻst bilan bellashuv bor."
       ],
       [
-        "Oʻyin «нет в словаре» (lugʻatda yoʻq) desa, nima qilish kerak?",
+        "Oʻyin «lugʻatda yoʻq» desa, nima qilish kerak?",
         "Yozilishini tekshir. Rus tili lugʻatidagi boshlangʻich shakldagi soʻzlar qabul qilinadi: «кошки» emas, «кошка»."
       ],
       [

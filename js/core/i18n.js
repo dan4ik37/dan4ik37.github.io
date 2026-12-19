@@ -80,9 +80,23 @@
   }
   var ATTRS = ['placeholder', 'title', 'aria-label', 'alt', 'data-tip'];
   function skip(el) { try { return !!(el && el.closest && el.closest(skipSel)); } catch (e) { return false; } }
+  // Turkic casing (critic 19.12): under <html lang="az"> CSS uppercase turns the Latin «i» of a brand into «İ» (DAN4İK37, TWİTCH).
+  // Brand names in a text node are wrapped in <span lang="en" translate="no">, so they stay DAN4IK37 / TWITCH; Azerbaijani words keep İ.
+  var TURKIC = code === 'az', BRAND = /(dan4ik37|denchik37|twitch|discord|tiktok|minecraft|wordle)/i;
+  function brand(n) {
+    var v = n.nodeValue, p = n.parentNode; if (!p || !BRAND.test(v) || (p.closest && p.closest('[lang="en"]'))) return;
+    var parts = v.split(new RegExp(BRAND.source, 'ig')), f = D.createDocumentFragment();
+    for (var i = 0; i < parts.length; i++) {
+      if (!parts[i]) continue;
+      if (i % 2) { var s = D.createElement('span'); s.lang = 'en'; s.translate = false; s.setAttribute('translate', 'no'); s.textContent = parts[i]; f.appendChild(s); }
+      else f.appendChild(D.createTextNode(parts[i]));
+    }
+    p.replaceChild(f, n);
+  }
   function doText(n) {
-    var v = n.nodeValue; if (!v || !/[Ѐ-ӿ]/.test(v)) return;
-    var t = I.tr(v); if (t !== v) n.nodeValue = t;
+    var v = n.nodeValue; if (!v) return;
+    if (/[Ѐ-ӿ]/.test(v)) { var t = I.tr(v); if (t !== v) n.nodeValue = t; }
+    if (TURKIC) brand(n);
   }
   function doEl(el) {
     for (var i = 0; i < ATTRS.length; i++) {
@@ -99,10 +113,16 @@
     var tw = D.createTreeWalker(root, 5, { acceptNode: function (n) { return n.nodeType === 1 && n.matches(skipSel) ? 2 : 1; } });
     for (var n = tw.nextNode(); n; n = tw.nextNode()) n.nodeType === 3 ? doText(n) : doEl(n);
   }
-  var queue = [], pend = false;
+  var queue = [], pend = false, metaPend = false;
   function flush() {
     pend = false; var q = queue; queue = [];
     for (var i = 0; i < q.length; i++) { var n = q[i]; if (n.isConnected) walk(n); }
+  }
+  // page description for search / sharing (critic 19.12): the router may set it before the dictionary arrives — translate it here too,
+  // and again whenever <title> changes (the router sets the title and the meta tags together)
+  function metas() {
+    var m = D.querySelectorAll('meta[name="description"],meta[property="og:title"],meta[property="og:description"],meta[name="twitter:title"],meta[name="twitter:description"]');
+    for (var i = 0; i < m.length; i++) { var c = m[i].getAttribute('content'); if (c && /[Ѐ-ӿ]/.test(c)) { var t = I.tr(c); if (t !== c) m[i].setAttribute('content', t); } }
   }
   function notes() {   // shown only on other languages (e.g. «legal pages are in Russian» under the footer links): data-i18n-note
     var n = D.querySelectorAll('[data-i18n-note]'); for (var k = 0; k < n.length; k++) n[k].hidden = false;
@@ -112,14 +132,16 @@
   function start() {
     walk(D.body);
     if (D.title) D.title = I.tr(D.title);
+    metas();
     notes(); if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', notes);
     new MutationObserver(function (list) {
       for (var i = 0; i < list.length; i++) {
         var r = list[i];
-        if (r.type === 'childList') { for (var j = 0; j < r.addedNodes.length; j++) queue.push(r.addedNodes[j]); }
+        if (r.type === 'childList') { for (var j = 0; j < r.addedNodes.length; j++) queue.push(r.addedNodes[j]); if (r.target.nodeName === 'TITLE') metaPend = true; }
         else if (r.type === 'characterData') queue.push(r.target);
         else if (r.type === 'attributes') queue.push(r.target);
       }
+      if (metaPend) { metaPend = false; (W.queueMicrotask || setTimeout)(metas); }
       if (queue.length && !pend) { pend = true; (W.queueMicrotask || setTimeout)(flush); }
     }).observe(D.documentElement, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ATTRS });
     show();
