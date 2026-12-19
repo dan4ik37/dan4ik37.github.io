@@ -6,7 +6,7 @@ const H = require('./studio-d37-e2e.cjs');
 const { chrome, open, fresh, startServe, waitPort, ok, sleep, ST, VIEW, GL, VIEWN } = H;
 const tag = `cam-gl${GL}-${VIEWN}`;
 const CAM = `JSON.stringify(__s3.ed.cam && { x: __s3.ed.cam.x, y: __s3.ed.cam.y, z: __s3.ed.cam.z, yaw: __s3.ed.cam.yaw, pitch: __s3.ed.cam.pitch })`;
-const key = (code, mods = {}) => `(() => { window.dispatchEvent(new KeyboardEvent('keydown', { code, key: '', bubbles: true, ...${JSON.stringify(mods)}, code: ${JSON.stringify(code)} })); window.dispatchEvent(new KeyboardEvent('keyup', { code: ${JSON.stringify(code)}, bubbles: true })); return 1; })()`;
+const key = (code, mods = {}) => `(() => { window.dispatchEvent(new KeyboardEvent('keydown', { key: '', bubbles: true, ...${JSON.stringify(mods)}, code: ${JSON.stringify(code)} })); window.dispatchEvent(new KeyboardEvent('keyup', { code: ${JSON.stringify(code)}, bubbles: true })); return 1; })()`;
 
 (async () => {
   const port = 8700 + Math.floor(Math.random() * 200);
