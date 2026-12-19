@@ -29,5 +29,5 @@
             "terraces_ground": (lat: -14.58, lon: 8.13, altitude: 2, yaw_deg: 60, pitch_deg: 4, time: 2090, fov_y_deg: 70),
         },
     ),
-    game: (spawn: Last, hints: false, radius: 72, forest: 0.5, gradual: true),
+    game: (spawn: Last, hints: false, radius: 72, forest: 0.5),
 )

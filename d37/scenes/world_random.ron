@@ -18,5 +18,5 @@
             "surface": (lat: 0, lon: 0, altitude: 50, pitch_deg: -20),
         },
     ),
-    game: (spawn: Last, hints: false, radius: 72, forest: 0.5, gradual: true),
+    game: (spawn: Last, hints: false, radius: 72, forest: 0.5),
 )
