@@ -31,12 +31,51 @@ const state = { ready: false, loaded: false, error: null, backend: '', firstFram
 addEventListener('unhandledrejection', (e) => { state.rejections++; console.warn('d37: unhandled rejection', e.reason); e.preventDefault(); });
 window.__d37 = state;
 
-function fail(e) {
-  state.error = String(e && e.message ? e.message : e);
-  const box = $('error');
-  box.textContent = 'D37 не запустился: ' + state.error;
-  box.style.display = 'flex';
+// train-1212: the page's error log = the site's errlog (window.d37Err here or in a same-origin parent page), and the
+// console always (the probes read it)
+function errLog(kind, why) {
+  const msg = String(why || '').slice(0, 300);
+  console.warn('d37-page: ' + kind + ': ' + msg);
+  let up = null;
+  try { up = window.parent !== window ? window.parent : null; } catch (e) { /* no parent */ }
+  for (const w of [window, up]) {
+    try { if (w && typeof w.d37Err === 'function') { w.d37Err('d37-page: ' + kind, new Error(msg)); return; } } catch (e) { /* cross-origin parent */ }
+  }
 }
+
+// a failure stops the page: the frame loop ends (state.error), the world Worker stops, the reason goes to the error
+// log, and a short Russian message with one reload button covers the canvas — never a silent black frame.
+// code: 'context-lost' (WebGL2 context or WebGPU device lost), 'start' (before the first frame), 'error' (later)
+function fail(e, code) {
+  if (state.error) return;
+  state.error = String(e && e.message ? e.message : e);
+  code = code || (state.firstFrameMs === null ? 'start' : 'error');
+  state.errorCode = code;
+  errLog(code, state.error);
+  try { if (state.stopWorld) state.stopWorld(); } catch (er) { /* gone */ }
+  try { if (document.pointerLockElement) document.exitPointerLock(); } catch (er) { /* not locked */ }
+  const box = $('error');
+  box.textContent = '';
+  box.style.cssText = 'display:flex;flex-direction:column;gap:12px;color:#fff;font:15px/1.4 system-ui,sans-serif;z-index:20';
+  box.setAttribute('role', 'alert');
+  const line = (text, css) => { const d = document.createElement('div'); d.textContent = text; if (css) d.style.cssText = css; box.appendChild(d); };
+  const lost = code === 'context-lost';
+  line(lost ? 'Видеокарта сбросила картинку' : code === 'start' ? 'D37 не запустился' : 'Игра остановилась из-за ошибки', 'font-weight:700;font-size:19px');
+  line(lost ? 'Так бывает, если браузеру не хватило памяти видеокарты. Перезагрузи страницу — игра запустится снова.' : 'Перезагрузи страницу. Если повторится — мы уже получили отчёт.');
+  line(state.error.slice(0, 200), 'opacity:.55;font-size:12px;max-width:640px;word-break:break-word');
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.textContent = 'Перезагрузить';
+  b.style.cssText = 'font:inherit;font-weight:700;padding:12px 22px;border-radius:12px;border:0;background:#ffb347;color:#1a1206;cursor:pointer;min-height:48px;align-self:center';
+  b.addEventListener('click', (ev) => { ev.stopPropagation(); location.reload(); });
+  box.appendChild(b);
+}
+
+// a lost WebGL2 context stops the page with the message (a lost WebGPU device: `device_lost`, polled in the frame)
+canvas.addEventListener('webglcontextlost', (e) => {
+  try { e.preventDefault(); } catch (er) { /* old event */ }
+  fail('WebGL context lost' + (e.statusMessage ? ': ' + e.statusMessage : ''), 'context-lost');
+});
 
 function fitCanvas() {
   const dpr = Math.min(window.devicePixelRatio || 1, TOUCH ? 1.5 : 2);
@@ -56,7 +95,9 @@ async function main() {
   const cfgUrls = (q.get('cfg') || '').split(',').map((u) => u.trim()).filter(Boolean).slice(0, 4);
   const tCfg = performance.now();
   const layersP = fetchLayers({ layers: cfgUrls.map((u, i) => ({ name: 'cfg' + i, url: new URL(u, location.href).href })) }).then((l) => { state.cfgFetchMs = Math.round(performance.now() - tCfg); return l; });
+  const tScript = Math.round(performance.now());
   try { module = await WebAssembly.compileStreaming(fetch(new URL('./d37_web_bg.wasm', import.meta.url))); } catch (e) { module = null; }
+  const tCompiled = Math.round(performance.now());
   // ep38 A2: a page script of one build never runs the wasm / glue of another (a stale cache): refetch and reload once
   if (PAGE_BUILD) {
     const wb = module ? wasmBuildOf(module) : '', gb = api.D37_GLUE_BUILD || '';
@@ -65,6 +106,15 @@ async function main() {
     try { sessionStorage.removeItem('d37.buildreload.' + PAGE_BUILD); } catch (e) { /* storage off */ }
   }
   await init({ module_or_path: module || new URL('./d37_web_bg.wasm', import.meta.url) });
+  // R-LATE-1212-04 timing split (milliseconds from navigation): wasm ready, renderer made, world in, first frame
+  state.marks = { wasm: Math.round(performance.now()), script: tScript, compiled: tCompiled };
+  // where a slow start goes before the page script runs: the previous document's unload, the response, the parse
+  try {
+    const nav = performance.getEntriesByType('navigation')[0];
+    if (nav) Object.assign(state.marks, { unloadEnd: Math.round(nav.unloadEventEnd), fetchStart: Math.round(nav.fetchStart), responseEnd: Math.round(nav.responseEnd), domInteractive: Math.round(nav.domInteractive) });
+    const w = performance.getEntriesByType('resource').find((e) => e.name.endsWith('d37_web_bg.wasm'));
+    if (w) Object.assign(state.marks, { wasmFetchStart: Math.round(w.fetchStart), wasmResponseStart: Math.round(w.responseStart), wasmResponseEnd: Math.round(w.responseEnd) });
+  } catch (e) { /* timing entries off */ }
   const cfgJson = layersJson(await layersP);
   if (typeof api.config_apply === 'function') { try { state.config = JSON.parse(api.config_apply(cfgJson, true)); } catch (e) { console.warn('d37 config', e); } }
   const workshop = q.get('workshop') === 'trees';
@@ -73,8 +123,11 @@ async function main() {
   if (!res.ok) throw new Error('сцена ' + sceneUrl + ': HTTP ' + res.status);
   const sceneText = await res.text();
   fitCanvas();
+  // train-1212 (debug): ?gl_defer=0 = WebGL2 programs linked at once (not deferred)
+  if (q.get('gl_defer') === '0' && typeof api.debug_gl_deferred === 'function') api.debug_gl_deferred(false);
   const app = await D37Web.create(canvas, q.get('gl') === '1');
   state.backend = app.backend();
+  state.marks.renderer = Math.round(performance.now());
   if (q.get('gpu_cull') === '1' && typeof app.set_gpu_culling === 'function') {
     state.gpuCullingEnabled = await app.set_gpu_culling(true);
   }
@@ -175,7 +228,7 @@ async function main() {
             firstFrame ??= m.bytes;
             markHydroReady();
             res();
-          } else if (m.type === 'hydro') { graph = m.bytes; basins = m.basins; markHydroReady(); }
+          } else if (m.type === 'hydro') { graph = m.bytes; basins = m.basins; state.hydro = { ms: Math.round(m.ms), fromDisk: !!m.fromDisk, at: Math.round(performance.now()) }; markHydroReady(); }
           else if (m.type === 'spawn-basins') preparedBasins = m.bytes;
           else if (m.type === 'config') state.workerConfig = m.report;
           else if (m.type === 'error') { clearTimeout(to); rej(new Error(m.error)); }
@@ -214,8 +267,10 @@ async function main() {
         try { w.postMessage({ type: 'quiet', on: hidden }); if (!hidden && typeof app.world_resync === 'function') app.world_resync(); } catch (e) { /* gone */ }
       });
       ww = w;
+      state.stopWorld = () => { try { w.terminate(); } catch (e) { /* gone */ } };
     } catch (e) {
       console.warn('d37: world Worker off —', String(e && e.message || e).slice(0, 200));
+      state.worldFallback = { why: String(e && e.message || e).slice(0, 200), at: Math.round(performance.now()) };
       try { w && w.terminate(); } catch (er) { /* gone */ }
       for (const slot of pool) {
         slot.hydroPort?.close();
@@ -230,9 +285,12 @@ async function main() {
   state.worldStats = () => JSON.parse(app.world_stats());
   state.memBytes = () => wasm_memory_bytes();
   if (!ww) {
+    const tl = performance.now();
     app.load_scene(sceneText, pool.length > 0);
+    state.marks.mainLoadSceneMs = Math.round(performance.now() - tl);
     initTerrain();
   }
+  state.marks.worldIn = Math.round(performance.now());
   state.app = app;   // tests read the character's state through stats() and drive admin()
   const planet = app.is_planet();
   state.isPlanet = planet;
@@ -242,7 +300,8 @@ async function main() {
   let fly = false, third = true;
   const stick = { id: -1, x0: 0, y0: 0, sx: 0, sy: 0 }, look = { id: -1, x: 0, y: 0 };
   let touchJump = false, touchCrouch = false, orbitHeld = false;
-  const BTN = { run: 1, jump: 2, crouch: 4, fly: 8, orbit: 16, act: 32, use: 64, guard: 128 };
+  // interact (E) = the second button byte's first bit (d37_mover::BTN2_INTERACT), sent as bit 8 of set_move
+  const BTN = { run: 1, jump: 2, crouch: 4, fly: 8, orbit: 16, act: 32, use: 64, guard: 128, interact: 256, throw: 512 };
   // EP7 the game layer (a scene with a `game` block): the HUD is drawn and hit tested by the engine; the page forwards
   // keys / pointers and keeps the world's save in this browser (local storage; the site's host may use save() instead)
   const game = app.game_on();
@@ -273,7 +332,9 @@ async function main() {
     if (touchCrouch || k('ControlLeft') || k('ControlRight') || k('KeyC')) b |= BTN.crouch;
     if (fly) b |= BTN.fly;
     if (planet && (orbitHeld || k('KeyO'))) b |= BTN.orbit;
-    if (game && (mouse.act || k('KeyE'))) b |= BTN.act;
+    if (game && (mouse.act || k('Mouse0'))) b |= BTN.act; // (the act action's canonical code is Mouse0 since E became interact)
+    if (game && k('KeyE')) b |= BTN.interact;
+    if (game && k('KeyG')) b |= BTN.throw; // R-LATE-1217-06 c: G tap = drop, hold = aim, release = throw
     if (game && mouse.use) b |= BTN.use;
     if (game && k('KeyQ')) b |= BTN.guard; // combat v1: hold = block, tap = dodge
     if (game && app.game_paused()) { app.set_move(0, 0, 0); return; }
@@ -709,6 +770,10 @@ async function main() {
         idle[i].w.postMessage({ type: 'job', cx: jobs[i * 4], cz: jobs[i * 4 + 1], lo: jobs[i * 4 + 2] >>> 0, hi: jobs[i * 4 + 3] >>> 0 });
       }
     }
+    // train-1212: a lost WebGPU device (wgpu's device-lost callback) stops the page with the message
+    // (its own counter: after a device loss the frames stop counting, `state.frames` may never reach a multiple of 16)
+    state.lostPoll = (state.lostPoll || 0) + 1;
+    if ((state.lostPoll & 15) === 0 && typeof app.device_lost === 'function') { const why = app.device_lost(); if (why) { fail('graphics device lost: ' + why, 'context-lost'); return; } }
     try {
       app.frame(now);
       state.frames++;
@@ -723,11 +788,14 @@ async function main() {
       }
       if (state.shotWanted) { state.shotWanted = false; const w = canvas.width, h = canvas.height; canvas.toBlob((b) => { if (b) { state.shots.push({ w, h, size: b.size, blob: b }); if (state.shots.length > 8) state.shots.shift(); hint.textContent = '📸 Снимок сделан (F2)'; } }, 'image/png'); }
       if (game && n === 0) { try { app.game_set_fps(state.fps); } catch (e) { /* numbers only */ } cellSync(); }
-      if (state.firstFrameMs === null) { state.firstFrameMs = performance.now(); state.ready = true; }
-      if (!state.loaded && app.loaded()) { state.loaded = true; state.loadedMs = performance.now(); if (q.get('auto') === '1') publish(); }
+      // gl2fast 14.12: the first frame / 'loaded' are the first DRAWN picture (WebGL2 shows nothing while its
+      // first-picture programs compile; the world was 'loaded' seconds before anything was on the screen)
+      const drawn = typeof app.drawn !== 'function' || app.drawn();
+      if (state.firstFrameMs === null && drawn) { state.firstFrameMs = performance.now(); state.ready = true; }
+      if (!state.loaded && drawn && app.loaded()) { state.loaded = true; state.loadedMs = performance.now(); if (q.get('auto') === '1') publish(); }
     } catch (e) {
       // a surface that had to be configured again is not an error; anything else stops the page
-      if (!String(e).includes('reconfigured')) { fail(e); return; }
+      if (!String(e).includes('reconfigured')) { let why = ''; try { why = app.device_lost ? app.device_lost() : ''; } catch (er) { /* gone */ } fail(why ? 'graphics device lost: ' + why + ' (' + e + ')' : e, why ? 'context-lost' : undefined); return; }
     }
     // the game's autosave: keep the newest text in this browser
     if (game) { const t = app.game_save(); if (t) { try { localStorage.setItem(saveKey, t); state.gameSaves++; } catch (e) { /* storage full / blocked */ } } }
