@@ -19,7 +19,9 @@
   if (root.D37JoinP2P) return;
   // localhost: тест комнат на сервере игр (t174-e2e) выключает этот путь сам — d37_join_p2p = '0'
   const ON = () => { try { if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname) && localStorage.getItem('d37_join_p2p') === '0') return false; } catch (e) {} try { return typeof JOIN_P2P === 'undefined' ? true : !!JOIN_P2P; } catch (e) { return true; } };
-  const GAMES = { klet2: 1, hole2: 1, umode: 1, board: 1, world: 1 };   // world — общий мир планеты (lane N4: хозяин-авторитет)   // umode: любая арена — файл арены раздаёт движок (ep39)
+  const GAMES = { klet2: 1, hole2: 1, umode: 1, board: 1, world: 1, kolesoboy: 1 };   // kolesoboy (19.12): co-op «Колесобоя»
+  const NET_GAME = { kolesoboy: 'arena' };   // игра сайта → имя сессии движка (game arena session …)
+  const netGame = g => NET_GAME[g] || g;   // world — общий мир планеты (lane N4: хозяин-авторитет)   // umode: любая арена — файл арены раздаёт движок (ep39)
   const gameOk = g => Object.prototype.hasOwnProperty.call(GAMES, g);
   const CODE_RE = /^[A-HJKMNP-Z2-9]{6}$/;
   const TAG_RE = /^[a-z0-9]{8,16}$/;
@@ -378,8 +380,8 @@
     const hostNow = () => {
       if (o.world) {
         if (!(h.net.worldOk && h.net.worldOk())) { r.failed = 'engine'; setCause(r, 'engine'); room = null; return false; }
-        h.net.hostWorld(t.game, t.code, '', tag);
-      } else h.net.host(t.game, t.code, '', tag);
+        h.net.hostWorld(netGame(t.game), t.code, '', tag);
+      } else h.net.host(netGame(t.game), t.code, '', tag);
       lob.mine = myEntry(r, Object.assign({ n: 1 }, o.world ? { vis: 'code', max: 4 } : {}, r.meta || {}));
       if (lob.ok) lobTrack(true);
       return true;
@@ -408,7 +410,7 @@
       return false;
     }
     if (e.n >= e.max) { r.failed = 'full'; setCause(r, 'full'); return false; }
-    h.net.join(t.game, t.code, '', tag, e.host);
+    h.net.join(netGame(t.game), t.code, '', tag, e.host);
     await connect(r, e.host, false);
     return true;
   }

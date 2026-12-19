@@ -178,9 +178,9 @@ Vercel rewrites (vercel.json, in file order — order matters):
 | 94 | /tools/3d | /index.html |
 | 95 | /tools/3d/:path+ | /index.html |
 | 96 | /shop/:path+ | /index.html |
-| 97 | /:lang(en) | /index.html |
-| 98 | /:lang(en)/:sec(play\|chat\|profile\|phone\|shorts\|invite\|adv\|donate\|poll\|soundboard\|clicker\|lfg\|ads\|app\|photo\|hub\|forum\|ideas\|shop) | /index.html |
-| 99 | /:lang(en)/:sec(play\|chat\|profile\|phone\|shorts\|invite\|adv\|donate\|poll\|soundboard\|clicker\|lfg\|ads\|app\|photo\|hub\|forum\|ideas\|shop)/:path+ | /index.html |
+| 97 | /:lang(en\|uk\|kk) | /index.html |
+| 98 | /:lang(en\|uk\|kk)/:sec(play\|chat\|profile\|phone\|shorts\|invite\|adv\|donate\|poll\|soundboard\|clicker\|lfg\|ads\|app\|photo\|hub\|forum\|ideas\|shop) | /index.html |
+| 99 | /:lang(en\|uk\|kk)/:sec(play\|chat\|profile\|phone\|shorts\|invite\|adv\|donate\|poll\|soundboard\|clicker\|lfg\|ads\|app\|photo\|hub\|forum\|ideas\|shop)/:path+ | /index.html |
 
 Serverless functions (api/*.js outside _lib; Vercel Hobby limit 12): 10 — api/auth.js, api/donations.js, api/game.js, api/pages.js, api/pay.js, api/push-check.js, api/sitemap.js, api/socket-token.js, api/video.js, api/vip-sync.js.
 
@@ -1492,4 +1492,4 @@ scripts/ci-run.cjs runs 170 entries (= GitHub Actions on push; `--e2e` adds the 
 | t145-e2e.cjs | args pc terra, e2e, t 900 s |
 | t145-e2e.cjs | args pc kubomir, e2e, t 900 s |
 
-Test / e2e / perf scripts NOT in the CI list (37; run by hand when their area changes): ailod-bench.cjs, ailod-e2e.cjs, anim-e2e.cjs, arcade-e2e.cjs, board-e2e.cjs, climate-e2e.cjs, economy-sim.cjs, hub2-e2e.cjs, hub2-live-e2e.cjs, hud2-e2e.cjs, i18n-test.mjs, iogames-e2e.cjs, iogames-online-e2e.cjs, kubomir-coop-e2e.cjs, kubomir-e2e.cjs, kubomir-look-e2e.cjs, kubomir-qol-e2e.cjs, make-raid-sim.mjs, n-e2e.cjs, n4-e2e.cjs, planet-perf.cjs, podzem-fire-e2e.cjs, podzem-sim.cjs, podzem-support-e2e.cjs, raid-e2e.cjs, room-net-e2e.cjs, studio-d37-e2e.cjs, studio-d37-host-test.cjs, studio-fire-e2e.cjs, t141-e2e.cjs, t160-e2e.cjs, t165-e2e.cjs, t167-e2e.cjs, t174-e2e.cjs, t175-e2e.cjs, world-perf.cjs, ytcomments-test.cjs.
+Test / e2e / perf scripts NOT in the CI list (39; run by hand when their area changes): ailod-bench.cjs, ailod-e2e.cjs, anim-e2e.cjs, arcade-e2e.cjs, board-e2e.cjs, build-reload-test.cjs, climate-e2e.cjs, economy-sim.cjs, hub2-e2e.cjs, hub2-live-e2e.cjs, hud2-e2e.cjs, i18n-test.mjs, iogames-e2e.cjs, iogames-online-e2e.cjs, kubomir-coop-e2e.cjs, kubomir-e2e.cjs, kubomir-look-e2e.cjs, kubomir-qol-e2e.cjs, make-raid-sim.mjs, n-e2e.cjs, n4-e2e.cjs, planet-perf.cjs, podzem-fire-e2e.cjs, podzem-sim.cjs, podzem-support-e2e.cjs, raid-e2e.cjs, room-net-e2e.cjs, studio-d37-e2e.cjs, studio-d37-host-test.cjs, studio-fire-e2e.cjs, sw-game-test.cjs, t141-e2e.cjs, t160-e2e.cjs, t165-e2e.cjs, t167-e2e.cjs, t174-e2e.cjs, t175-e2e.cjs, world-perf.cjs, ytcomments-test.cjs.

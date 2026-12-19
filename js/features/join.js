@@ -35,7 +35,8 @@
   const P2P = () => { try { return !server() && root.D37JoinP2P && root.D37JoinP2P.on() ? root.D37JoinP2P : null; } catch (e) { return null; } };
   const avail = () => !!server() || !!P2P();
   // игры с комнатами (сейчас одна): иконка, название, сколько людей можно
-  const GAMES = { klet2: { title: 'Клеточки', icon: '🟢', max: 16 }, hole2: { title: 'Чёрная дыра 2', icon: '🕳️', max: 8 }, umode: { title: 'Арена', icon: '🏟️', max: 8 }, board: { title: 'Крестики-нолики', icon: '❌', max: 8 } };   // board: 2 места за столом + 6 зрителей (движок sys/board: SEATS + MAX_WAIT)   // umode: любая арена (режим из файла) — та же комната, файл арены движок раздаёт входящим сам (ep39 MODE_DATA_V1); max — MAX_PLAYERS движка   // hole2: max — MAXO движка (sys/hole2/rules.rs)
+  const GAMES = { klet2: { title: 'Клеточки', icon: '🟢', max: 16 }, hole2: { title: 'Чёрная дыра 2', icon: '🕳️', max: 8 }, umode: { title: 'Арена', icon: '🏟️', max: 8 }, board: { title: 'Крестики-нолики', icon: '❌', max: 8 }, kolesoboy: { title: 'Колесобой — пре-демо', icon: '🚗', max: 8 } };   // board: 2 места за столом + 6 зрителей (движок sys/board: SEATS + MAX_WAIT)   // umode: любая арена (режим из файла) — та же комната, файл арены движок раздаёт входящим сам (ep39 MODE_DATA_V1); max — MAX_PLAYERS движка   // hole2: max — MAXO движка (sys/hole2/rules.rs)
+  const FROM_ENGINE = { arena: 'kolesoboy' };   // имя игры движка → игра сайта (19.12: co-op «Колесобоя» — game arena)
   const gameOk = g => Object.prototype.hasOwnProperty.call(GAMES, g);
   const CODE_RE = /^[A-HJKMNP-Z2-9]{6}$/;          // как CODE_ALPHABET сервера: без I, L, O, 0, 1
   const ID_RE = /^[A-Za-z0-9_-]{1,32}$/;
@@ -132,7 +133,7 @@
     return c.vis === 'friends' || w === 'friends' ? 'f' : 'o';
   }
   function onPresence(d){
-    const g = String(d.game || '');
+    const g = FROM_ENGINE[String(d.game || '')] || String(d.game || '');   // «Колесобой»: движок зовёт комнату «arena»
     if (!g || !gameOk(g)) { if (st.cur) { st.cur = null; actChanged(true); partyTrack(); } return; }
     const code = String(d.session || '').toUpperCase();
     const max = num(d.max, 64) || GAMES[g].max;
