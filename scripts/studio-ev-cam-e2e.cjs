@@ -41,7 +41,7 @@ const key = (code, mods = {}) => `(() => { window.dispatchEvent(new KeyboardEven
     // колесо и двойной щелчок — мышь ПК; на телефоне свои правила камеры (палец, щипок, двойной тап — следующий шаг DESIGN b.2)
     if (VIEWN === 'phone') {
       // телефон (DESIGN b.2): палец крутит вокруг точки, щипок приближает, два пальца двигают, двойной тап — к детали; всё камерой движка
-      const T = `E => D37E.s3touch._test.on(E)`;
+      ok(await B.until(`${ST}?.camTouch === true`, 3000), `${tag}: движок ведёт и пальцы (orbit / pan / pinch)`, await B.ev(ST));
       const piv = await B.ev(`D37E.s3touch._test.pivot()`);
       const dP = c => Math.hypot(c.x - piv[0], c.y - piv[1], c.z - piv[2]);
       const evn = async () => (await B.ev(ST)).evlog.filter(e => e === 'cam').length;
