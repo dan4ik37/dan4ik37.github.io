@@ -1,20 +1,20 @@
 {
- "id": "097aed3f10",
+ "id": "3799fd8111",
  "bridge": 1,
  "config_build": 1,
- "wasm_raw": 25700957,
- "made": "2026-12-19T13:46:57.361Z",
+ "wasm_raw": 25758484,
+ "made": "2026-12-19T20:12:09.443Z",
  "files": {
   "blocks.json": 43322,
   "build-id.txt": 11,
-  "built-from.json": 302,
+  "built-from.json": 370,
   "d37-page.js": 59358,
   "d37-terrain-worker.js": 13510,
   "d37-warm-worker.js": 1028,
   "d37-world-worker.js": 10247,
-  "d37_web.js": 309619,
-  "d37_web_bg.wasm": 25700957,
-  "engine-host.js": 124074,
+  "d37_web.js": 310489,
+  "d37_web_bg.wasm": 25758484,
+  "engine-host.js": 125077,
   "index.html": 9521,
   "LICENSES.txt": 224,
   "planet-cache.js": 2734,
@@ -97,7 +97,7 @@
   "modes/dino.scene.json": 782,
   "modes/hole2.scene.json": 956,
   "modes/klet2.scene.json": 945,
-  "modes/kolesoboy.scene.json": 727,
+  "modes/kolesoboy.scene.json": 737,
   "modes/planet.scene.json": 325,
   "modes/pzh.scene.json": 839,
   "modes/studio.scene.json": 684,
@@ -228,6 +228,7 @@
   "scenes/world_random.ron": 668,
   "scenes/world_random_s1001.ron": 1608,
   "scenes/world_random_s777777.ron": 1615,
-  "scenes/yard.ron": 896
+  "scenes/yard.ron": 896,
+  "d37_web_bg.wasm.br": 7351349
  }
 }

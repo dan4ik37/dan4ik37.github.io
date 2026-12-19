@@ -97,7 +97,7 @@ function collectDevices(list) {
 }
 // ep38 A2: the build this page script belongs to — stamped by scripts/pack.mjs into this file, d37-page.js, d37_web.js
 // (D37_GLUE_BUILD) and the wasm (custom section «d37_build»); '' = an unpacked page (the repo's web/): no check.
-export const PAGE_BUILD = 'be94ece627';
+export const PAGE_BUILD = '4848085006';
 export function wasmBuildOf(module) {
   try { const s = WebAssembly.Module.customSections(module, 'd37_build'); return s.length ? new TextDecoder().decode(s[0]) : ''; } catch (e) { return ''; }
 }
@@ -1416,6 +1416,7 @@ export async function start(o) {
     // comes from the bridge session: an adult arena only for a verified adult)
     if (o.arena === 'klet2') cmds.push('game klet2 play');
     if (o.arena === 'hole2') cmds.push('game hole2 play');
+    if (o.arena === 'kolesoboy') cmds.push('game arena coop'); // «Колесобой» co-op: the lockstep room (a joinSession {game: 'arena'} goes online)
     if (o.arena === 'umode') cmds.push('game umode play'); // ep35: a mode made only of data (assets/modes)
     if (typeof o.modeText === 'string' && CHECK(o.modeText).ok) cmds.push(MODE_CMD(o.modeText)); // ep36: a person's own file
     if (o.arena === 'klet') cmds.push(o.session && o.session.realm === 'adult' && o.session.band === 'adult' ? 'game klet play adult' : 'game klet play');
