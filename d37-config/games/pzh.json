@@ -2,7 +2,7 @@
   "format": 1,
   "id": "pzh",
   "title": "Пж Зарегай 2 — пре-демо",
-  "scene": "pzh",
+  "scene": "pzh_s1a",
   "engine": {
     "channel": "stable"
   },

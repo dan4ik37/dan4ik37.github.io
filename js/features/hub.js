@@ -43,9 +43,9 @@
     { id: 'studio', icon: '🧱', title: 'Студия', sub: STUDIO_ONE_ON ? 'Создай свой режим, игру или 3D-мир' : 'Построй свой 3D-мир со скриптами', href: STUDIO_ONE_ON ? '/play/studio' : '/play/studio3d', cls: 'hub-t-studio' },
     { id: 'klet', icon: '🟢', title: 'Клеточки', sub: 'Ешь, расти, делись — теперь на движке D37: с ботами, а в комнате — с друзьями', href: '/hub/play/klet2', cls: 'hub-t-mini' },
     ...(typeof ENGINE_BOARD !== 'undefined' && ENGINE_BOARD ? [{ id: 'board', icon: '❌', title: 'Крестики-нолики', sub: 'На движке D37: один, с ботами — или с людьми на сервере, вдвоём на одном экране', href: '/hub/play/board', cls: 'hub-t-mini' }] : []),   // R-LATE-1204-01 тип 1 (sys/board), откат — ENGINE_BOARD
-    { id: 'hole2', icon: '🕳️', title: 'Чёрная дыра 2', sub: 'Глотай всё вокруг и расти — на движке D37: с ботами, а в комнате — с друзьями', href: '/hub/play/hole2', cls: 'hub-t-mini' },
+    { id: 'hole2', icon: '🕳️', title: 'Чёрная дыра 2', sub: 'Глотай всё вокруг и расти — на движке D37: с ботами, а в комнате — с друзьями', href: '/hub/play/hole2', cls: 'hub-t-mini' },   // T-176 S3: движок game hole2 play, комнаты — как у klet2
     { id: 'kolesoboy', icon: '🚗', title: 'Колесобой — пре-демо', sub: 'Пре-демо: машины и мяч на настоящей планете — один против ботов', href: '/hub/play/kolesoboy', cls: 'hub-t-mini' },   // 19.12 владелец: «выложить, но написать пре-демо»
-    { id: 'pzh', icon: '💣', title: 'Пж Зарегай 2 — пре-демо', sub: 'Пре-демо: раунды «заложи / обезвредь» с оружием — один против ботов', href: '/hub/play/pzh', cls: 'hub-t-mini' },   // T-176 S3: движок game hole2 play, комнаты — как у klet2
+    { id: 'pzh', icon: '💣', title: 'Пж Зарегай 2 — пре-демо', sub: 'Пре-демо: раунды «заложи / обезвредь» с оружием — один против ботов', href: '/hub/play/pzh', cls: 'hub-t-mini' },
     { id: 'mini', icon: '🎲', title: 'Мини-игры', sub: 'Шахматы, «5 букв», дурак, клеточки и ещё 50 игр', href: '/play', cls: 'hub-t-mini' },
     { id: 'invite', icon: '📍', title: 'Позвать друга', sub: 'Скинь ссылку — играйте на одной планете (скоро вместе)', act: 'invite', cls: 'hub-t-invite' },
     { id: 'howto', icon: '🎓', title: 'Как играть', sub: 'Кнопки на телефоне и на ПК', act: 'howto', cls: 'hub-t-howto' },
@@ -337,7 +337,7 @@
     if (CAT) { CAT.me(wrap); CAT.row(wrap); } else account(wrap);   // строка игр — сразу под плашкой, её видно без прокрутки на ПК
     const grid = el('div', 'hub-grid');
     // T-171: «ⓘ» на плитке режима — его страница (описание, кто играет, комнаты); js/features/modepage.js, откат — MODE_PAGE = false
-    const MODE_OF = { creative: 'e-creative', world: 'world', studio: 'studio3d', klet: 'e-klet', hole2: 'e-hole2', board: 'e-board' }, MD = root.D37Mode && root.D37Mode.on() ? root.D37Mode : null;
+    const MODE_OF = { creative: 'e-creative', world: 'world', studio: 'studio3d', klet: 'e-klet', hole2: 'e-hole2', board: 'e-board', kolesoboy: 'e-kolesoboy', pzh: 'e-pzh' }, MD = root.D37Mode && root.D37Mode.on() ? root.D37Mode : null;
     for (const t of TILES) {
       if (t.id === 'play') { const pc = playCard(t); if (MD) pc.appendChild(MD.dot('e-play')); grid.appendChild(pc); continue; }
       const a = el(t.href ? 'a' : 'button', 'hub-tile ' + t.cls + (t.big ? ' hub-big' : ''));
