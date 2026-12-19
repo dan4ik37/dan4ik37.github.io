@@ -2366,7 +2366,7 @@ Players.PlayerAdded.Connect(player => {
       dragPart: (ray, st) => ED.dragPart(ray, st),
       dragEnd(st){ if (st?.started) { ext('dragEnd'); renderProps(); updateGizmo(); } },
       fly: (dx, dy, dz) => flyMove(dx, dy, dz),
-      focus: () => focusSel(),
+      focus: () => { if (!extAny('focus')) focusSel(); },   // studio-eng S3: двойной тап и «Показать» — камерой движка, если она есть
       tool: t => { if (t) setTool(t); return ED.tool; },
       undo: redo => undo(!!redo),
       duplicate: () => duplicate(), remove: () => remove(), group: () => groupSel(), ungroup: () => ungroupSel(),

@@ -36,7 +36,10 @@
     const c = e.cam, f = fwd(c); return [c.x + f[0] * 15, c.y + f[1] * 15, c.z + f[2] * 15];
   }
   // повернуть камеру вокруг точки: a — вокруг вертикали, b — вверх/вниз; точка остаётся на том же месте экрана
+  // studio-eng S3: камера движка ведёт пальцы, если она есть (те же правила; studio3d-d37.js touchCam)
+  const ENG = () => { const t = E.studioD37?.touchCam; return t && t.on() ? t : null; };
   function orbit(P, a, b){
+    const eng = ENG(); if (eng && eng.orbit(P, a, b)) return;
     const c = ed().cam;
     const pitch = Math.max(-1.45, Math.min(1.45, c.pitch + b)); b = pitch - c.pitch;
     let v = [c.x - P[0], c.y - P[1], c.z - P[2]];
@@ -48,6 +51,7 @@
     c.x = P[0] + v[0]; c.y = P[1] + v[1]; c.z = P[2] + v[2]; c.yaw = yaw; c.pitch = pitch;
   }
   function pan(P, dx, dy){
+    const eng = ENG(); if (eng && eng.pan(P, dx, dy)) return;
     const e = ed(), c = e.cam, f = fwd(c), r = [Math.cos(c.yaw), 0, -Math.sin(c.yaw)];
     const u = [r[1] * f[2] - r[2] * f[1], r[2] * f[0] - r[0] * f[2], r[0] * f[1] - r[1] * f[0]];
     const d = Math.max(2, Math.hypot(c.x - P[0], c.y - P[1], c.z - P[2])), h = e.q('.s3-view').clientHeight || 600;
@@ -56,6 +60,7 @@
     P[0] += -r[0] * dx * k + u[0] * dy * k; P[1] += -r[1] * dx * k + u[1] * dy * k; P[2] += -r[2] * dx * k + u[2] * dy * k;
   }
   function dolly(P, s){
+    const eng = ENG(); if (eng && eng.pinch(P, s)) return;
     const c = ed().cam, v = [c.x - P[0], c.y - P[1], c.z - P[2]], d = Math.hypot(...v) || 1;
     const nd = Math.max(1.5, Math.min(400, d / Math.max(.2, Math.min(5, s))));
     c.x = P[0] + v[0] / d * nd; c.y = P[1] + v[1] / d * nd; c.z = P[2] + v[2] / d * nd;
@@ -70,7 +75,7 @@
       if (e.G.target && e.G.mode && e.G.handleAt(ray) && C.gizmoDown(ray)) { drag = { kind: 'gizmo' }; return; }
       const hit = C.pick(ray, false);
       if (hit && hit.obj === e.sel && e.selSet.size <= 1 && e.tool === 'move' && e.sel.cls !== 'Model' && e.sel.pos) { drag = { kind: 'part', st: {} }; return; }
-      drag = { kind: 'orbit', P: pivotPoint() };
+      drag = { kind: 'orbit', P: pivotPoint() }; ENG()?.begin();
     } else if (ev.type === 'drag') {
       if (!drag) return;
       if (drag.kind === 'gizmo') C.gizmoDrag(C.rayAt(ev.x, ev.y));
@@ -90,7 +95,7 @@
       try { navigator.vibrate?.(18); } catch (er) {}
       if (hit) { if (!e.selSet.has(hit.obj)) api.select(hit.obj, multi); openCtx(ev.x, ev.y, true); }
       else openCtx(ev.x, ev.y, false);
-    } else if (ev.type === 'twostart') { if (drag?.kind === 'gizmo') C.gizmoUp(); drag = null; two = { P: pivotPoint() }; }
+    } else if (ev.type === 'twostart') { if (drag?.kind === 'gizmo') C.gizmoUp(); drag = null; two = { P: pivotPoint() }; ENG()?.begin(); }
     else if (ev.type === 'two' && two && S3X.ortho?.on) { S3X.ortho.pan(ev.dx, ev.dy); if (ev.scale !== 1) S3X.ortho.zoom(1 / ev.scale); }
     else if (ev.type === 'two' && two) {
       pan(two.P, ev.dx, ev.dy);
@@ -354,5 +359,5 @@
     // studio-eng (удобный редактор): на ПК правый клик без поворота камеры — то же меню у мыши, что долгое нажатие на телефоне
     ctxMenu(x, y, onObj){ if (!ed()?.SC || ed().playing) return false; openCtx(x, y, onObj); return true; },
   });
-  E.s3touch = { _test: { orbit, fwd } };
+  E.s3touch = { _test: { orbit, fwd, on: ev => on(ev), pivot: () => pivotPoint() } };   // on — распознанный жест (для проверок)
 })();

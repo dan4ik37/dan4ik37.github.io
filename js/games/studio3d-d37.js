@@ -313,6 +313,7 @@
   }
   function camEv(d){
     S.camOk = true;
+    if (d.why === 'pan' && Array.isArray(d.pivot) && S.panP) for (let i = 0; i < 3; i++) S.panP[i] = +d.pivot[i];   // точка вращения едет с пальцами
     if (d.why === 'set' || d.why === 'mark') return;
     const c = api?.ed?.cam; if (!c || S.play) return;
     for (const k of ['x', 'y', 'z', 'yaw', 'pitch']) if (Number.isFinite(+d[k])) c[k] = +d[k];   // кадр страницы шлёт её же движку (pushCam)
@@ -867,5 +868,13 @@
   // для проверок (scripts/studio-d37-e2e.cjs): состояние без внутренностей
   // для проверки в node (scripts/studio-d37-host-test.cjs): игра без движка — api, окно и движок подставные
   const _test = { boot(a, stageEl, h){ api = a; S.stage = stageEl; H = h; const pl = S.play = mkPl('Игрок'); return pl; }, startMode, cmd, studioEv, frame, end(){ try { S.play?.mod?.stop(); } catch (e) {} S.play = null; H = null; api = null; S.stage = null; } };
-  E.studioD37 = { _test, wantView, state: () => ({ evlog: (S.evlog || []).slice(), ev: S.ev, histOk: !!S.histOk, camOk: !!S.camOk, lastGz: S.lastGz || null, hist: S.hist || null, brushing: !!S.brushing, gzBoxes: (() => { try { return (JSON.parse(S.gzSig || '{}').boxes || []).length; } catch (e) { return 0; } })(), egz: !!S.egz, ptr: S.ptr ? S.ptr.state : null, dirty: S.dirty.size, engHash: S.engHash || '', engN: S.engN || 0, objsOk: S.objsOk, cam7: S.cam7, on: on(), r1: r1(), near: S.play?.near || null, mode: S.play?.mod ? (v => v ? { m: v.m, ph: v.ph, r: v.r, me: (v.ps || []).find(p => p.id === 'me') || null } : null)(E.s3play?._test?.state?.().st?.view) : null, gate: S.gate, side: S.side, playing: !!S.play, engine: !!H, me: S.play?.me || null, hp: S.play ? S.play.health : null, stats: S.play ? { ...S.play.stats } : null, labels: S.play ? { ...S.play.labels } : null }), handle: () => H };
+  // S3 (DESIGN b.2): пальцы на телефоне — камерой движка (те же правила, что studio3d-touch.js); P — точка вращения
+  const touchCam = {
+    on: () => engCam(),
+    begin(){ camSet(); },
+    orbit(P, a, b){ return !/^отказ/.test(admin(`game studio camin orbit ${(+a).toFixed(5)} ${(+b).toFixed(5)} ${P.map(v => (+v).toFixed(4)).join(' ')}`)); },
+    pinch(P, s){ return !/^отказ/.test(admin(`game studio camin pinch ${(+s).toFixed(5)} ${P.map(v => (+v).toFixed(4)).join(' ')}`)); },
+    pan(P, dx, dy){ S.panP = P; const h = api?.ed?.q('.s3-view')?.clientHeight || 600; return !/^отказ/.test(admin(`game studio camin pan ${(+dx).toFixed(2)} ${(+dy).toFixed(2)} ${h} ${P.map(v => (+v).toFixed(4)).join(' ')}`)); },
+  };
+  E.studioD37 = { _test, wantView, touchCam, state: () => ({ evlog: (S.evlog || []).slice(), ev: S.ev, histOk: !!S.histOk, camOk: !!S.camOk, lastGz: S.lastGz || null, hist: S.hist || null, brushing: !!S.brushing, gzBoxes: (() => { try { return (JSON.parse(S.gzSig || '{}').boxes || []).length; } catch (e) { return 0; } })(), egz: !!S.egz, ptr: S.ptr ? S.ptr.state : null, dirty: S.dirty.size, engHash: S.engHash || '', engN: S.engN || 0, objsOk: S.objsOk, cam7: S.cam7, on: on(), r1: r1(), near: S.play?.near || null, mode: S.play?.mod ? (v => v ? { m: v.m, ph: v.ph, r: v.r, me: (v.ps || []).find(p => p.id === 'me') || null } : null)(E.s3play?._test?.state?.().st?.view) : null, gate: S.gate, side: S.side, playing: !!S.play, engine: !!H, me: S.play?.me || null, hp: S.play ? S.play.health : null, stats: S.play ? { ...S.play.stats } : null, labels: S.play ? { ...S.play.labels } : null }), handle: () => H };
 })();
