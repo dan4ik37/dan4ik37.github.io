@@ -1,0 +1,10 @@
+{
+  "format": 1,
+  "id": "pzh",
+  "title": "Пж Зарегай 2 — пре-демо",
+  "scene": "pzh",
+  "engine": {
+    "channel": "stable"
+  },
+  "values": {}
+}

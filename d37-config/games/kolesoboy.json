@@ -1,0 +1,10 @@
+{
+  "format": 1,
+  "id": "kolesoboy",
+  "title": "Колесобой — пре-демо",
+  "scene": "kolesoboy",
+  "engine": {
+    "channel": "stable"
+  },
+  "values": {}
+}
