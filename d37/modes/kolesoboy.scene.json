@@ -1,0 +1,13 @@
+{
+  "format": 1,
+  "kind": "scene",
+  "id": "kolesoboy",
+  "title": "Колесобой",
+  "note": "kolesoboy S1a (R-LATE-1217-05, spec/modes/kolesoboy.md): a car-ball match in a real planet valley — the planet's ground, sky and nature ring (the field itself is cleared ground: game/cleared.rs), the arena car and the ball. No survival: no needs, tribe, era badge, compass, hotbar, hints or messages; the arena draws its own strip (score, clock, the moment's word: game/hud.rs draw_arena).",
+  "world": { "src": "planet" },
+  "systems": ["progress", "dig", "build", "vehicles", "arena"],
+  "controls": ["move", "look", "jump", "act", "use", "pointer"],
+  "hud": ["pause"],
+  "nature": true,
+  "start": ["game arena play"]
+}

@@ -44,6 +44,8 @@
     { id: 'klet', icon: '🟢', title: 'Клеточки', sub: 'Ешь, расти, делись — теперь на движке D37: с ботами, а в комнате — с друзьями', href: '/hub/play/klet2', cls: 'hub-t-mini' },
     ...(typeof ENGINE_BOARD !== 'undefined' && ENGINE_BOARD ? [{ id: 'board', icon: '❌', title: 'Крестики-нолики', sub: 'На движке D37: один, с ботами — или с людьми на сервере, вдвоём на одном экране', href: '/hub/play/board', cls: 'hub-t-mini' }] : []),   // R-LATE-1204-01 тип 1 (sys/board), откат — ENGINE_BOARD
     { id: 'hole2', icon: '🕳️', title: 'Чёрная дыра 2', sub: 'Глотай всё вокруг и расти — на движке D37: с ботами, а в комнате — с друзьями', href: '/hub/play/hole2', cls: 'hub-t-mini' },   // T-176 S3: движок game hole2 play, комнаты — как у klet2
+    { id: 'kolesoboy', icon: '🚗', title: 'Колесобой — пре-демо', sub: 'Пре-демо: машины и мяч на настоящей планете — один против ботов', href: '/hub/play/kolesoboy', cls: 'hub-t-mini' },   // 19.12 владелец: «выложить, но написать пре-демо»
+    { id: 'pzh', icon: '💣', title: 'Пж Зарегай 2 — пре-демо', sub: 'Пре-демо: раунды «заложи / обезвредь» с оружием — один против ботов', href: '/hub/play/pzh', cls: 'hub-t-mini' },
     { id: 'mini', icon: '🎲', title: 'Мини-игры', sub: 'Шахматы, «5 букв», дурак, клеточки и ещё 50 игр', href: '/play', cls: 'hub-t-mini' },
     { id: 'invite', icon: '📍', title: 'Позвать друга', sub: 'Скинь ссылку — играйте на одной планете (скоро вместе)', act: 'invite', cls: 'hub-t-invite' },
     { id: 'howto', icon: '🎓', title: 'Как играть', sub: 'Кнопки на телефоне и на ПК', act: 'howto', cls: 'hub-t-howto' },
@@ -104,9 +106,11 @@
   // на подставке, без планеты — сцена wardrobe; в игре гардероб по-прежнему B / 👕)
   const MODES = { play: 'valley', creative: 'creative', planet: 'creative', wardrobe: 'wardrobe' };
   const SLOT = { play: WORLD, creative: 'creative', planet: 'creative' };   // у творческого мира своё сохранение (и в облаке — мир 'creative')
-  const SAVES = (m, opt) => !!SLOT[m] && !Object.hasOwn(ROOMS, opt);
+  // 19.12 пре-демо: режимы движка на своей сцене — один против ботов (не комнаты); мир игрока не читают и не сохраняют
+  const SOLO = { kolesoboy: { title: '🚗 Колесобой — пре-демо', lt: 'Открываем «Колесобой» (пре-демо)' }, pzh: { title: '💣 Пж Зарегай 2 — пре-демо', lt: 'Открываем «Пж Зарегай 2» (пре-демо)' } };
+  const SAVES = (m, opt) => !!SLOT[m] && !Object.hasOwn(ROOMS, opt) && !Object.hasOwn(SOLO, opt);
   const slot = () => (st.mode === 'play' && EXTRA_WORLDS[st.opt]?.slot) || SLOT[st.mode] || WORLD;
-  const SPAWNS = { home: 1, orbit: 1, new: 1, tribe: 1, large: 1, random: 1, klet: 1, klet2: 1, hole2: 1, umode: 1, board: 1 };   // board — настольные игры движка (R-LATE-1204-01, первая — крестики-нолики; ENGINE_BOARD)   // hole2 — «Чёрная дыра 2» движка с комнатами, как klet2 (T-176 S3)
+  const SPAWNS = { home: 1, orbit: 1, new: 1, tribe: 1, large: 1, random: 1, klet: 1, klet2: 1, hole2: 1, umode: 1, board: 1, kolesoboy: 1, pzh: 1 };   // board — настольные игры движка (R-LATE-1204-01, первая — крестики-нолики; ENGINE_BOARD)   // hole2 — «Чёрная дыра 2» движка с комнатами, как klet2 (T-176 S3)
   // ep39: файл арены, который страница арены положила перед переходом в комнату (эта вкладка, не старше 30 минут)
   const arenaText = () => { try { const a = JSON.parse(sessionStorage.getItem('d37_umode_file') || 'null'); return a && typeof a.text === 'string' && a.text.length <= 65536 && Date.now() - (+a.t || 0) < 1800000 ? a.text : undefined; } catch (e) { return undefined; } };
   const ROOMS = { klet2: 1, hole2: 1, umode: 1, board: 1 };   // umode — арены игроков (ep39: та же комната, файл арены движок раздаёт сам)   // режимы с комнатами (js/features/join.js GAMES)   // klet — «Клеточки» в движке (w11), мир игрока не меняется; klet2 — они же с комнатами (T-174)
@@ -119,7 +123,7 @@
   // /d37-preview/; engine.build — закреплённая сборка (ищется в stable, preview, /d37-builds/<id>/; нет — stable и отчёт).
   const CFG_DIR = '/d37-config/';
   const CHANNELS = { stable: () => BASE(), preview: () => '/d37-preview/' };
-  const gameId = (mode, opt) => EXTRA_WORLDS[opt]?.scene || (opt === 'klet' ? 'klet' : ROOMS[opt] ? opt : mode === 'play' ? 'valley' : mode === 'planet' ? 'creative' : mode);
+  const gameId = (mode, opt) => EXTRA_WORLDS[opt]?.scene || (opt === 'klet' ? 'klet' : ROOMS[opt] || SOLO[opt] ? opt : mode === 'play' ? 'valley' : mode === 'planet' ? 'creative' : mode);
   const cfgLive = () => { try { return typeof HUB_CONFIG_LIVE !== 'undefined' && !!HUB_CONFIG_LIVE; } catch (e) { return false; } };
   async function getText(url, ms){
     const ctl = typeof AbortController === 'function' ? new AbortController() : null;
@@ -333,7 +337,7 @@
     if (CAT) { CAT.me(wrap); CAT.row(wrap); } else account(wrap);   // строка игр — сразу под плашкой, её видно без прокрутки на ПК
     const grid = el('div', 'hub-grid');
     // T-171: «ⓘ» на плитке режима — его страница (описание, кто играет, комнаты); js/features/modepage.js, откат — MODE_PAGE = false
-    const MODE_OF = { creative: 'e-creative', world: 'world', studio: 'studio3d', klet: 'e-klet', hole2: 'e-hole2', board: 'e-board' }, MD = root.D37Mode && root.D37Mode.on() ? root.D37Mode : null;
+    const MODE_OF = { creative: 'e-creative', world: 'world', studio: 'studio3d', klet: 'e-klet', hole2: 'e-hole2', board: 'e-board', kolesoboy: 'e-kolesoboy', pzh: 'e-pzh' }, MD = root.D37Mode && root.D37Mode.on() ? root.D37Mode : null;
     for (const t of TILES) {
       if (t.id === 'play') { const pc = playCard(t); if (MD) pc.appendChild(MD.dot('e-play')); grid.appendChild(pc); continue; }
       const a = el(t.href ? 'a' : 'button', 'hub-tile ' + t.cls + (t.big ? ' hub-big' : ''));
@@ -581,7 +585,7 @@
     const bar = el('div', 'hub-bar');
     const back = el('button', 'hub-back', '← На сайт'); back.type = 'button';
     back.addEventListener('click', () => leave(mode));
-    const title = el('b', 'hub-title', mode === 'wardrobe' ? '👕 Гардероб' : cre ? '🪐 Творческий режим' : st.opt === 'klet2' ? '🟢 Клеточки' : st.opt === 'hole2' ? '🕳️ Чёрная дыра 2' : st.opt === 'umode' ? '🏟️ Арена' : st.opt === 'board' ? '❌ Крестики-нолики' : '🌍 ' + (EXTRA_WORLDS[st.opt]?.title || 'Мой мир D37'));
+    const title = el('b', 'hub-title', mode === 'wardrobe' ? '👕 Гардероб' : cre ? '🪐 Творческий режим' : st.opt === 'klet2' ? '🟢 Клеточки' : st.opt === 'hole2' ? '🕳️ Чёрная дыра 2' : st.opt === 'umode' ? '🏟️ Арена' : st.opt === 'board' ? '❌ Крестики-нолики' : SOLO[st.opt] ? SOLO[st.opt].title : '🌍 ' + (EXTRA_WORLDS[st.opt]?.title || 'Мой мир D37'));
     const stat = el('span', 'hub-stat', '');
     const full = el('button', 'hub-full', '⛶'); full.type = 'button'; full.title = 'На весь экран'; full.setAttribute('aria-label', 'На весь экран');
     full.addEventListener('click', () => toggleFull(box));
@@ -631,7 +635,7 @@
     const room = st.sub && !st.sub.startsWith('v-');
     // cellexit: выход из клетки ведёт на новую планету — экран загрузки про неё и про существо (не про племя: рубить и крафт — потом)
     const trip = mode === 'play' && st.tripNew;
-    const lt = el('div', 'hub-lt', mode === 'wardrobe' ? 'Открываем гардероб' : cre ? 'Летим в творческий мир' : cells || hole ? (room ? 'Идём в комнату' : cells ? 'Открываем «Клеточки»' : 'Открываем «Чёрную дыру 2»') : st.opt === 'board' ? (room ? 'Садимся за стол' : 'Открываем «Крестики-нолики»') : st.opt === 'umode' ? (room ? 'Идём в комнату' : 'Открываем арену') : trip ? 'Твой род на новой планете' + (st.tripKind ? ' — ' + st.tripKind : '') : st.opt === 'new' ? 'Рождается новый мир' : st.opt === 'orbit' ? 'Летим к твоему миру' : 'Идём в твой мир');
+    const lt = el('div', 'hub-lt', mode === 'wardrobe' ? 'Открываем гардероб' : SOLO[st.opt] ? SOLO[st.opt].lt : cre ? 'Летим в творческий мир' : cells || hole ? (room ? 'Идём в комнату' : cells ? 'Открываем «Клеточки»' : 'Открываем «Чёрную дыру 2»') : st.opt === 'board' ? (room ? 'Садимся за стол' : 'Открываем «Крестики-нолики»') : st.opt === 'umode' ? (room ? 'Идём в комнату' : 'Открываем арену') : trip ? 'Твой род на новой планете' + (st.tripKind ? ' — ' + st.tripKind : '') : st.opt === 'new' ? 'Рождается новый мир' : st.opt === 'orbit' ? 'Летим к твоему миру' : 'Идём в твой мир');
     const ph = el('div', 'hub-ph', 'Загружаем движок');
     const barO = el('div', 'hub-pb'), barI = el('i', '');
     barO.appendChild(barI);
@@ -682,7 +686,7 @@
     const v = p.phase === 'wasm' ? k * 60 : p.phase === 'gpu' ? 60 + k * 10 : 70 + k * 29;
     ui.barI.style.width = v.toFixed(1) + '%';
     ui.pct.textContent = Math.round(v) + '%' + (p.phase === 'wasm' && p.total > 0 ? ' · ' + (p.done / 1048576).toFixed(1) + ' из ' + (p.total / 1048576).toFixed(1) + ' МБ' : '');
-    ui.ph.textContent = p.phase === 'world' && (st.opt === 'klet2' || st.opt === 'hole2' || st.opt === 'umode') ? 'Готовим арену' : p.phase === 'world' && st.opt === 'board' ? 'Готовим стол' : PHASES[p.phase] || '…';
+    ui.ph.textContent = p.phase === 'world' && (st.opt === 'klet2' || st.opt === 'hole2' || st.opt === 'umode' || SOLO[st.opt]) ? 'Готовим арену' : p.phase === 'world' && st.opt === 'board' ? 'Готовим стол' : PHASES[p.phase] || '…';
   }
   function showError(code, msg){
     if (!ui) return;
@@ -728,7 +732,7 @@
     }
     st.opt = opt; st.sub = sub;
     // cellexit: выход из клетки попросил новую планету (travelTo) — этот запуск открывает её как новый мир
-    const trip = mode === 'play' && !Object.hasOwn(ROOMS, opt) ? st.trip || '' : '';
+    const trip = mode === 'play' && !Object.hasOwn(ROOMS, opt) && !Object.hasOwn(SOLO, opt) ? st.trip || '' : '';
     st.trip = ''; st.tripNew = !!trip;
     const isolated = Object.hasOwn(ROOMS, opt);
     const variantId = isolated && sub.startsWith('v-') ? sub.slice(2) : '';
@@ -889,7 +893,7 @@
   async function travelTo(to){
     to = String(to || '');
     const m = /^planet\|world_random_v3_([a-z]+)@-?\d+\|\d+\|\d+\|/.exec(to);
-    if (!m || to.length > 4096 || st.mode !== 'play' || Object.hasOwn(ROOMS, st.opt) || st.join || st.tripBusy || !st.h) return;
+    if (!m || to.length > 4096 || st.mode !== 'play' || Object.hasOwn(ROOMS, st.opt) || Object.hasOwn(SOLO, st.opt) || st.join || st.tripBusy || !st.h) return;
     st.tripBusy = true;
     try {
       const bytes = st.h.save();

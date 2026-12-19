@@ -79,9 +79,12 @@ function wake(pauseAfterFrame = false) {
 onmessage = async (ev) => {
   const m = ev.data;
   if (m.type === 'init') {
+    // R-LATE-1213 startup split (PROFILE.md): the Worker's own steps, ms since its init message
+    const boot = { t0: performance.now() }, step = (k) => { boot[k] = Math.round(performance.now() - boot.t0); };
     try {
       // the page passes the module it compiled already: no second download or compile
       await init({ module_or_path: m.module || new URL('./d37_web_bg.wasm', import.meta.url) });
+      step('wasm');
       if (typeof m.config === 'string' && typeof api.config_apply === 'function') {
         let r = {};
         try { r = JSON.parse(api.config_apply(m.config, true)); } catch (e) { /* the defaults */ }
@@ -98,6 +101,10 @@ onmessage = async (ev) => {
             if (cache.record && api.valid_spawn_hydro(m.scene, cache.record.graph)) {
               ({ graph, basins } = cache.record);
               fromDisk = true;
+            } else if (m.sceneHydro?.length && api.valid_spawn_hydro(m.scene, m.sceneHydro)) {
+              // R-LATE-1213: the drainage the scene's start search built (the scene Worker): not built a second time
+              graph = m.sceneHydro;
+              boot.hydroFromScene = true;
             } else {
               graph = api.build_spawn_hydro(m.scene);
             }
@@ -105,30 +112,50 @@ onmessage = async (ev) => {
         } catch (e) {
           console.warn('d37 shared drainage:', e);
         }
-        for (const port of m.hydroPorts) {
+        // R-LATE-1213 startup: the spawn chunks are planned HERE with the drainage just built (the page planned them
+        // on its own thread, building the whole drainage again: 2.3-2.7 s, job26). The plan goes to the page first
+        // (same Worker, so it lands before the 'hydro' message the page waits for), then each terrain Worker gets its
+        // share with the graph.
+        const parts = m.hydroPorts.map(() => []);
+        if (m.planSpawn > 0 && graph?.length && typeof api.plan_spawn_chunks_hydro === 'function') {
+          try {
+            const jobs = api.plan_spawn_chunks_hydro(m.scene, m.planSpawn, graph);
+            for (let at = 0; at + 1 < jobs.length; at += 2) parts[(at / 2) % parts.length].push(jobs[at], jobs[at + 1]);
+          } catch (e) { console.warn('d37 spawn plan:', e); }
+          step('plan');
+        }
+        const keys = parts.map((p) => Uint32Array.from(p));
+        if (m.planSpawn > 0) postMessage({ type: 'spawn-plan', parts: keys.map((k) => k.slice()) });
+        m.hydroPorts.forEach((port, i) => {
           if (graph?.length) {
             const workerGraph = graph.slice();
             const workerBasins = basins?.slice();
-            const transfer = [workerGraph.buffer];
+            const transfer = [workerGraph.buffer, keys[i].buffer];
             if (workerBasins) transfer.push(workerBasins.buffer);
-            port.postMessage({ graph: workerGraph, basins: workerBasins }, transfer);
+            port.postMessage({ graph: workerGraph, basins: workerBasins, bootstrap: keys[i] }, transfer);
           } else {
             port.postMessage(null);
           }
           port.close();
-        }
+        });
         const bytes = graph?.length ? graph.slice().buffer : null;
         const lakeBytes = basins?.length ? basins.slice().buffer : null;
         postMessage({ type: 'hydro', bytes, basins: lakeBytes, fromDisk, ms: performance.now() - started },
           [bytes, lakeBytes].filter(Boolean));
+        boot.hydroFromDisk = fromDisk;
       }
+      step('hydro');
       world = new WorldWorker(m.scene, m.save && m.save.length ? m.save : new Uint8Array(0), graph, basins);
+      step('world_new');
 
       if (m.profile) world.set_profile(true);
       if (m.slow > 1) world.set_slow(m.slow);   // tests: a phone emulation's CPU factor (DevTools cannot throttle Workers)
       // optim lane r2 (worker.rs WARM_START_TICKS): the world's first ticks — the weather's spin-up, the first forest
       // list — run now, while the page still shows its loading state, not as a frozen third of a second after it
       if (typeof world.warm_start === 'function') world.warm_start();
+      step('warm_start');
+      delete boot.t0;
+      postMessage({ type: 'boot', ms: boot });
       const prepared = cache && graph?.length ? world.basin_snapshot() : null;
       if (prepared?.length && !basins?.length) {
         const bytes = prepared.slice().buffer;

@@ -220,6 +220,7 @@ onmessage = async (ev) => {
   try {
     if (m.type === 'init') {
       // a host page that compiled the module already passes it (engine-host.js): no second download or compile
+      const tInit = performance.now();
       const graph = m.hydroPort ? new Promise((resolve) => {
         const finish = (value) => {
           clearTimeout(deadline);
@@ -233,10 +234,12 @@ onmessage = async (ev) => {
       }) : null;
       await init({ module_or_path: m.module || new URL('./d37_web_bg.wasm', import.meta.url) });
       sceneText = m.scene;
+      let water = null, hydroWaitMs = 0;
       if (m.planet) {
         const next = new PlanetWorker(m.scene);
         if (m.cacheChunks !== false) chunkCache = chunkStore(m.scene);
-        const water = await graph;
+        water = await graph;
+        hydroWaitMs = performance.now() - tInit;
         if (water) {
           try {
             next.install_spawn_hydro(water.graph);
@@ -247,13 +250,17 @@ onmessage = async (ev) => {
       } else {
         mesher = new ColumnWorker(m.scene);
       }
-      postMessage({ type: 'ready' });
-      if (m.bootstrap?.length) {
-        for (let i = 0; i < m.bootstrap.length; i += 2) {
-          await run({ type: 'chunk', lo: m.bootstrap[i], hi: m.bootstrap[i + 1], bootstrap: true });
+      postMessage({ type: 'ready', hydro: !!water, hydroWaitMs });
+      // R-LATE-1213: the spawn plan comes with the drainage from the world Worker (m.bootFromWorld) or, as before,
+      // with this init message; a Worker told to wait for the world's plan always answers bootstrap-done (an empty
+      // plan, no drainage, a timeout) so the page frees it
+      const bootstrap = m.bootstrap?.length ? m.bootstrap : (m.bootFromWorld ? water?.bootstrap : null);
+      if (bootstrap?.length) {
+        for (let i = 0; i < bootstrap.length; i += 2) {
+          await run({ type: 'chunk', lo: bootstrap[i], hi: bootstrap[i + 1], bootstrap: true });
         }
-        postMessage({ type: 'bootstrap-done' });
       }
+      if (bootstrap?.length || m.bootFromWorld) postMessage({ type: 'bootstrap-done' });
       while (pending.length) await run(pending.shift());
     } else if (m.type === 'bake-chars') {
       // freeze-fix: a one-shot Worker of the host page (engine-host.js bakeCharacters): the page's thread stays free
@@ -261,6 +268,14 @@ onmessage = async (ev) => {
       const t0 = performance.now();
       const bytes = typeof api.bake_characters === 'function' ? api.bake_characters() : null;
       postMessage({ type: 'chars', bytes: bytes ? bytes.buffer : null, ms: performance.now() - t0 }, bytes ? [bytes.buffer] : []);
+    } else if (m.type === 'gen-scene') {
+      // R-LATE-1213 startup: a new generated world's scene (seed, start search: 2.1 s that froze the page's thread) and
+      // the drainage the start search built, for the world Worker (engine-host.js sceneInWorker)
+      await init({ module_or_path: m.module || new URL('./d37_web_bg.wasm', import.meta.url) });
+      const t0 = performance.now();
+      const scene = api.generated_planet_scene(m.template, m.save || new Uint8Array(0), m.seed);
+      const hydro = typeof api.take_scene_hydro === 'function' ? api.take_scene_hydro() : null;
+      postMessage({ type: 'scene', scene, hydro: hydro?.length ? hydro.buffer : null, ms: performance.now() - t0 }, hydro?.length ? [hydro.buffer] : []);
     } else if (m.type === 'bake-icons') {
       // freeze-fix: the game's icon atlas (~600 ray-cast pictures) for the page's `set_baked_icons`
       await init({ module_or_path: m.module || new URL('./d37_web_bg.wasm', import.meta.url) });
