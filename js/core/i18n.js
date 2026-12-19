@@ -96,7 +96,8 @@
   function doText(n) {
     var v = n.nodeValue; if (!v) return;
     if (/[Ѐ-ӿ]/.test(v)) { var t = I.tr(v); if (t !== v) n.nodeValue = t; }
-    if (TURKIC) brand(n);
+    // later, never during the walk: replacing the node the TreeWalker stands on ends the walk (scan 19.12: az pages stayed Russian)
+    if (TURKIC && BRAND.test(n.nodeValue)) (W.queueMicrotask || setTimeout)(function () { if (n.isConnected) brand(n); });
   }
   function doEl(el) {
     for (var i = 0; i < ATTRS.length; i++) {
