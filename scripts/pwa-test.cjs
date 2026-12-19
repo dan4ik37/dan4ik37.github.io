@@ -399,22 +399,23 @@ async function testSW(){
   ok(list.filter(u => /^\/js\//.test(u)).length === idxScripts, 'все свои скрипты index.html — в оболочке', [list.filter(u => /^\/js\//.test(u)).length, idxScripts]);
   ok(X.shellAssets('<script src="js/../api/x.js"></script><script src="https://evil.example/x.js"></script>').length === 0, 'чужое и «..» в оболочку не попадает');
 
-  // 11.3 установка: офлайн-страница, оболочка; без старого sw.js — ждём кнопки (skipWaiting не зовём)
+  // 11.3 установка: офлайн-страница, оболочка; v11 (19.12) — встаёт сразу, skipWaiting всегда
   await fire('install', {});
   const shell = CS.get(X.SHELL);
   ok(!!shell && !!(await shell.match('/offline.html')) && !!(await shell.match('/')), 'установка: офлайн-страница и главная в кэше');
   ok(!!(await shell.match('/js/features/app.js')) && !!(await shell.match('/css/premium.css')), 'установка: скрипты и стили из index.html в кэше');
   ok(!!(await caches.match('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.2/dist/umd/supabase.js')), 'установка: supabase-js (непрозрачный ответ — через put)');
-  ok(skipped === 0, 'обновление не встаёт само — ждёт «Обновить»');
+  ok(skipped === 1, 'v11: новая версия встаёт сама (skipWaiting при установке)');
   // переход со старого sw.js (кэш dan4ik37-shell-v2): сразу
-  await caches.open('dan4ik37-shell-v2'); await caches.open('d37-shell-v2'); await caches.open('d37-rust-0.2.1');
+  // и застрявший v9 (19.12: его кэш d37-shell-v9 — при включении удаляется)
+  await caches.open('dan4ik37-shell-v2'); await caches.open('d37-shell-v2'); await caches.open('d37-shell-v9'); await caches.open('d37-shell-v10'); await caches.open('d37-rust-0.2.1');
   await fire('install', {});
-  ok(skipped === 1, 'был старый sw.js — новая версия встаёт сразу');
+  ok(skipped === 2, 'был старый sw.js — новая версия встаёт сразу');
 
   // 11.4 включение: чистим только свои старые кэши
   await fire('activate', {});
   const names = await caches.keys();
-  ok(!names.includes('dan4ik37-shell-v2') && !names.includes('d37-shell-v2'), 'старые кэши sw.js удалены');
+  ok(!names.includes('dan4ik37-shell-v2') && !names.includes('d37-shell-v2') && !names.includes('d37-shell-v9') && !names.includes('d37-shell-v10'), 'старые кэши sw.js удалены (и v9, v10)');
   ok(names.includes('d37-rust-0.2.1') && names.includes(X.SHELL), 'чужой кэш (сборка Rust) и текущий — на месте');
   ok(claimed === 1 && preloadOn === 1, 'clients.claim и navigation preload');
 

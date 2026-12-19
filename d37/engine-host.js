@@ -108,6 +108,11 @@ export async function reloadForBuild(here, files, why) {
   let done = false;
   try { done = sessionStorage.getItem(key) === '1'; sessionStorage.setItem(key, '1'); } catch (e) { done = true; }
   if (done) throw new Error('build mismatch (' + why + ') after a reload: the page is ' + PAGE_BUILD);
+  // 19.12 (owner and coordinator browsers): an old service worker (sw v9 sent the wasm to another host) kept serving the
+  // other build: unregister this site's service workers and drop its d37 caches before the one reload (sw.js comes back
+  // by itself on the next page and takes over at once)
+  try { const nav = typeof navigator !== 'undefined' ? navigator : null; if (nav && nav.serviceWorker && nav.serviceWorker.getRegistrations) { const rs = await nav.serviceWorker.getRegistrations(); await Promise.all(rs.map((r) => r.unregister().catch(() => false))); } } catch (e) { /* no service workers here */ }
+  try { if (typeof caches !== 'undefined') { const ks = await caches.keys(); await Promise.all(ks.filter((k) => /^(d37-shell-|d37-rt-|dan4ik37-shell-)/.test(k)).map((k) => caches.delete(k))); } } catch (e) { /* no caches here */ }
   await Promise.all(files.map((f) => fetch(here(f), { cache: 'reload' }).catch(() => null)));
   location.reload();
   await new Promise(() => {}); // the reload takes the page away
