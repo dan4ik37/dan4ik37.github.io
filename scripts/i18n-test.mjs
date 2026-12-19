@@ -277,6 +277,12 @@ for (const pg of sitePages()) for (const [c, u] of Object.entries(pg.alts)) ok(!
 {
   const css = fs.readFileSync(path.join(ROOT, 'css/i18n-fonts.css'), 'utf8');
   for (const fam of ['Montserrat', 'Oswald', 'Bebas Neue']) ok(css.includes("font-family:'" + fam + "'"), 'i18n-fonts.css covers ' + fam);
+  // Chrome picks one weight group per family: the Noto faces must exist at every weight index.html loads from Google (19.12)
+  const gf = (fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8').match(/fonts\.googleapis\.com\/css2\?([^"]+)"/) || [])[1] || '';
+  for (const m of gf.matchAll(/family=([^&:]+)(?::wght@([\d;]+))?/g)) {
+    const fam = m[1].replace(/\+/g, ' '), ws = (m[2] || '400').split(';');
+    for (const w of ws) for (const f of ['noto-armenian', 'noto-georgian']) ok(new RegExp(`font-family:'${fam}';font-style:normal;font-weight:${w};[^}]*${f}`).test(css), 'i18n-fonts.css: Noto face at the Google weight', [fam, w, f]);
+  }
   for (const fn of ['noto-armenian', 'noto-georgian']) { const p = path.join(ROOT, 'fonts', fn + '.woff2'); ok(fs.existsSync(p) && fs.statSync(p).size < 60000, 'font file present and < 60 KB', fn); }
   const hy = await run(gameH, { lang: 'hy' }), ka = await run(gameH, { lang: 'ka', id: 'chess' }), en = await run(gameH, { lang: 'en' }), ru = await run(gameH, {});
   ok(hy.body.includes('/css/i18n-fonts.css') && ka.body.includes('/css/i18n-fonts.css') && !en.body.includes('/css/i18n-fonts.css') && !ru.body.includes('/css/i18n-fonts.css'), 'Armenian / Georgian fonts load only on hy / ka pages');
