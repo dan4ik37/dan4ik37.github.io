@@ -1,0 +1,38 @@
+/* ═══ СТРАНИЦЫ ДЛЯ ЧТЕНИЯ: новости, статьи, гайды. Подключает страница: page({ styles: ['/css/site/read.css'] }) ═══ */
+.rd-top{margin-bottom:16px}
+.rd-list{padding-bottom:var(--n-16s)}
+
+/* запись: одна колонка 720 px, картинки чуть шире текста */
+.rd{position:relative;padding-bottom:var(--n-6)}
+.rd .n-phead{padding-bottom:var(--n-5)}
+.rd .n-lead{color:var(--n-text);font-size:calc(var(--n-16)*1.09)}
+.rd .n-crumbs li:last-child{display:none}   /* название и так под дорожкой */
+.rd-shot{margin:var(--n-6) 0}
+.rd-shot img{display:block;width:100%;height:auto;border-radius:var(--n-r3);background:var(--n-s2)}
+.rd-shot figcaption{margin-top:8px;font:500 var(--n-14)/1.5 var(--n-font);color:var(--n-muted)}
+@media (min-width:900px){.rd>.rd-shot,.rd>.rd-shots{margin-inline:-72px}.rd>.rd-shot figcaption{padding-inline:72px}}
+.rd-shots{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));margin-top:var(--n-6)}
+.rd-shots .rd-shot{margin:0}
+
+.rd-toc{margin:var(--n-6) 0;padding:16px 20px;border-left:4px solid var(--n-edge);background:var(--n-s1);border-radius:0 var(--n-r2) var(--n-r2) 0;font:500 var(--n-14)/1.5 var(--n-font);color:var(--n-text)}
+.rd-toc ol{margin:8px 0 0;padding-left:20px}
+.rd-toc li+li{margin-top:4px}
+.rd-toc a{color:var(--n-link);text-decoration:none}
+.rd-toc a:hover{text-decoration:underline}
+
+.rd-body{font:400 var(--n-16)/1.7 var(--n-font);color:var(--n-text);overflow-wrap:break-word}
+.rd-body>*{margin:0}
+.rd-body>*+*{margin-top:var(--n-4)}
+.rd-body>h2{margin-top:var(--n-10);scroll-margin-top:calc(var(--n-top-h) + 16px)}
+.rd-body ul{display:grid;gap:10px;padding-left:22px}
+.rd-body li::marker{color:var(--n-edge)}
+.rd-body a{color:var(--n-link);text-underline-offset:.18em}
+.rd-links{margin-top:var(--n-8)}
+
+.rd-steps{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));margin-top:var(--n-4)}
+.rd-step{gap:6px;padding:16px 18px}
+.rd-more{margin-top:var(--n-12s)}
+
+/* сколько прочитано: тонкая полоска под шапкой (js/site/read.js) */
+.rd-bar{position:fixed;left:0;right:0;top:var(--n-top-h);z-index:calc(var(--n-z-top) - 1);height:3px;pointer-events:none}
+.rd-bar i{display:block;width:100%;height:100%;background:var(--n-link);transform:scaleX(0);transform-origin:0 0}

@@ -73,6 +73,6 @@ export const ICONS = Object.keys(I);
 
 export function icon(name, { size, label } = {}) {
   const body = I[name];
-  if (!body) throw new Error('icon(): нет значка «' + name + '»');
+  if (!body) { console.error('icon(): нет значка «' + name + '»'); return html``; }   // страница важнее значка; опечатки ловит scripts/site-next-test.mjs
   return html`<svg class="n-i" viewBox="0 0 24 24"${size ? html`${attr('width', size)}${attr('height', size)}` : ''}${label ? html` role="img"${attr('aria-label', label)}` : html` aria-hidden="true" focusable="false"`}>${body}</svg>`;
 }

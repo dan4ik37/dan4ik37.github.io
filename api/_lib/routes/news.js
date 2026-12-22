@@ -2,17 +2,22 @@
 // Данные — api/_lib/news-posts.js (новая запись — scripts/news-add.py). Всё на сервере: роботу без JS видно всё.
 // Реклама (правила 05.11, docs/areas/seo-ads.md): на списке — нет (там только анонсы); на записи — одно место под текстом и только
 // если своего текста ≥ ADS_MIN_WORDS слов (как у /v/<id>: тонкая страница — без рекламы). Вернуть «без рекламы везде» — NEWS_ADS = false.
+// Вид — образец внутренней страницы нового сайта (docs/SITE_NEXT.md): разметка — js/site/ui.js и html`…` (экранирует сам),
+// стили — css/site/read.css, кнопка «Поделиться» и полоска чтения — js/site/read.js (без него страница целая).
 import { SITE, esc } from '../yt.js';
 import { page } from '../page.js';
 import { POSTS, TAGS } from '../news-posts.js';
+import { ARTICLES } from '../articles.js';
+import { langOf } from '../i18n/langs.js';
+import { html, url as href } from '../../../js/site/html.js';
+import { pageHead, newsCard, row, more, btn, chip, date } from '../../../js/site/ui.js';
 
 export const NEWS_ADS = true;
 export const ADS_MIN_WORDS = 300;   // 18.12 (adscontent2): 150 → 300 — запись короче 300 своих слов без рекламы (AdSense «малоценный контент»)
 const AD = '<div data-ad="forum_article" hidden></div>';   // блок «статья» (ads-core.js forum_article): такое же место под своим текстом
 const RSS = `<link rel="alternate" type="application/rss+xml" title="dan4ik37 — что нового" href="${SITE}/news/rss.xml">`;
 
-const MONTHS = ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'];
-const ruDate = d => { const [y, m, dd] = String(d).split('-').map(Number); return `${dd} ${MONTHS[m - 1]} ${y}`; };
+const ruDate = d => date(iso(d));
 const iso = d => `${d}T12:00:00+03:00`;   // дата записи — день по МСК
 const sorted = () => POSTS.map((p, i) => ({ p, i })).sort((a, b) => (a.p.date < b.p.date ? 1 : a.p.date > b.p.date ? -1 : a.i - b.i)).map(x => x.p);
 const textOf = p => [p.lead, ...(p.body || []).flatMap(b => b.p ? [b.p] : b.h ? [b.h] : b.ul ? b.ul : [])].join(' ');
@@ -21,36 +26,54 @@ const adsOn = p => NEWS_ADS && wordCount(p) >= ADS_MIN_WORDS;
 const abs = src => (/^https?:\/\//.test(src) ? src : SITE + src);
 const safeHref = h => (/^\/[\w\-/]*$/.test(h) || /^https:\/\/[\w.-]+\/[\w\-./?=&%#]*$/.test(h) ? h : '/');
 
-function bodyHtml(blocks){
-  return (blocks || []).map(b => b.h ? `<h2>${esc(b.h)}</h2>`
-    : b.ul ? `<ul>${b.ul.map(x => `<li>${esc(x)}</li>`).join('')}</ul>`
-    : b.p ? `<p>${esc(b.p)}</p>` : '').join('\n');
+const READ_CSS = ['/css/site/read.css'];
+const READ_JS = '<script type="module" src="/js/site/read.js"></script>';
+const minutes = p => Math.max(1, Math.round(wordCount(p) / 180));
+const minText = n => n + ' ' + (n % 10 === 1 && n % 100 !== 11 ? 'минута' : n % 10 > 1 && n % 10 < 5 && (n % 100 < 10 || n % 100 > 20) ? 'минуты' : 'минут') + ' чтения';
+// обложка 640×360 (scripts/make-covers.py): первая картинка записи; картинки нет — значок
+const cover = p => (p.shots?.[0] ? { art: `/img/cover/${p.slug}.webp` } : { icon: p.tag === 'site' ? 'chat' : 'planet' });
+const card = (p, o) => newsCard({ href: '/news/' + p.slug, title: p.title, text: p.lead, date: p.date, tag: TAGS[p.tag], ...cover(p) }, o);
+// свежие статьи — рядом с новостями: их пишут чаще
+const RU = langOf('ru').pack.articles;
+const fresh = (n, tag) => ARTICLES.filter(a => RU[a.slug] && (!tag || a.tag === tag)).map((a, i) => ({ a, i }))
+  .sort((x, y) => (x.a.date < y.a.date ? 1 : x.a.date > y.a.date ? -1 : x.i - y.i)).slice(0, n)
+  .map(({ a }) => newsCard({ href: '/articles/' + a.slug, title: RU[a.slug].title, text: RU[a.slug].lead || RU[a.slug].description, date: a.date, tag: 'Статья', ...cover(a) }));
+
+const slugOf = i => 'chast-' + (i + 1);
+function bodyHtml(blocks) {
+  let h = 0;
+  return html`${(blocks || []).map(b => (b.h ? html`<h2 class="n-h2" id="${slugOf(h++)}">${b.h}</h2>
+    ` : b.ul ? html`<ul>${b.ul.map(x => html`<li>${x}</li>`)}</ul>
+    ` : b.p ? html`<p>${b.p}</p>
+    ` : ''))}`;
 }
-const shotHtml = (s, first) => `<figure class="nw-shot"><img src="${esc(s.src)}" width="${+s.w || 1280}" height="${+s.h || 720}" alt="${esc(s.alt || '')}"${first ? ' fetchpriority="high"' : ' loading="lazy"'} decoding="async">${s.cap ? `<figcaption>${esc(s.cap)}</figcaption>` : ''}</figure>`;
-const tagHtml = t => TAGS[t] ? `<span class="nw-tag nw-${esc(t)}">${esc(TAGS[t])}</span>` : '';
+const shotHtml = (s, first) => html`<figure class="rd-shot"><img src="${href(s.src)}" width="${+s.w || 1280}" height="${+s.h || 720}" alt="${s.alt || ''}"${first ? html` fetchpriority="high"` : html` loading="lazy"`} decoding="async">${s.cap ? html`<figcaption>${s.cap}</figcaption>` : ''}</figure>
+    `;
 
 function listPage(res){
-  const url = `${SITE}/news`, list = sorted();
+  const url = `${SITE}/news`, list = sorted(), [top, ...rest] = list;
   const ld = { '@context': 'https://schema.org', '@type': 'Blog', name: 'Что нового на dan4ik37', url, inLanguage: 'ru',
     blogPost: list.map(p => ({ '@type': 'BlogPosting', headline: p.title, url: `${url}/${p.slug}`, datePublished: iso(p.date) })) };
-  const body = `
-<main class="wrap">
-  <nav class="crumbs"><a href="/">Главная</a> › <span>Что нового</span></nav>
-  <h1>Что нового на сайте и в движке D37</h1>
-  <p class="nw-intro">Здесь — записи о том, что изменилось: новые выпуски нашего движка D37 (на нём сделана игра в разделе «Играть»), форум, чат и другие разделы сайта. В каждой записи — что сделано, снимки из игры и что пока работает слабо. Новые записи — сверху. Есть <a href="/news/rss.xml">RSS</a>.</p>
-  <ul class="nw-list">${list.map(p => `
-    <li><a class="nw-card" href="/news/${esc(p.slug)}">
-      ${p.shots?.[0] ? `<img src="${esc(p.shots[0].src)}" width="320" height="180" alt="" loading="lazy" decoding="async">` : '<span class="nw-noimg" aria-hidden="true">📰</span>'}
-      <span class="nw-meta"><time datetime="${esc(p.date)}">${esc(ruDate(p.date))}</time>${tagHtml(p.tag)}</span>
-      <b>${esc(p.title)}</b><span class="nw-lead">${esc(p.lead)}</span></a></li>`).join('')}
-  </ul>
-</main>`;
+  const body = String(html`
+<main class="n-main">
+<div class="n-wrap">
+  ${pageHead({ crumbs: [['/', 'Главная'], [null, 'Что нового']], title: 'Что нового на сайте и в движке D37',
+    lead: 'Здесь — записи о том, что изменилось: новые выпуски нашего движка D37 (на нём сделана игра в разделе «Играть»), форум, чат и другие разделы сайта. В каждой записи — что сделано, снимки из игры и что пока работает слабо. Новые записи — сверху.',
+    actions: [chip({ text: 'RSS', href: '/news/rss.xml', icon: 'news' }), chip({ text: 'Играть', href: '/hub', icon: 'gamepad' }), chip({ text: 'Рассказать об идее', href: '/ideas', icon: 'bulb' })] })}
+  ${top ? html`<div class="rd-top">${card(top, { big: true, eager: true })}</div>` : ''}
+  <ul class="n-grid rd-list">${rest.map(p => html`<li>${card(p)}</li>
+  `)}</ul>
+</div>
+<section class="n-layer" data-l="1"><div class="n-wrap n-sec">
+  ${row({ title: 'Свежие статьи', lead: 'Длиннее и подробнее: как устроен движок и как играть в наши игры.', more: { text: 'Все статьи', href: '/articles' }, cols: 3, items: fresh(3) })}
+</div></section>
+</main>`);
   res.setHeader('Content-Type', 'text/html; charset=utf-8');
   res.setHeader('Cache-Control', 'public, s-maxage=3600, stale-while-revalidate=86400');
   res.status(200).send(page({
     title: 'Что нового — выпуски движка D37 и обновления сайта | dan4ik37',
     description: 'Записи об обновлениях сайта dan4ik37: выпуски собственного движка D37 со снимками из игры, форум, чат и другие разделы — что сделано и что пока слабо.',
-    url, image: abs(list.find(p => p.shots?.length)?.shots[0].src || '/og-image.jpg'), ld, body, css: CSS, noAds: true, head: RSS,
+    url, image: abs(list.find(p => p.shots?.length)?.shots[0].src || '/og-image.jpg'), ld, body, styles: READ_CSS, noAds: true, head: RSS,
   }));
 }
 
@@ -61,28 +84,37 @@ function postPage(res, p){
     datePublished: iso(p.date), dateModified: iso(p.date), inLanguage: 'ru',
     ...(p.shots?.length ? { image: p.shots.map(s => abs(s.src)) } : {}),
     author: { '@type': 'Person', name: 'dan4ik37', url: SITE + '/about' }, publisher: { '@type': 'Organization', name: 'dan4ik37', url: SITE + '/', logo: { '@type': 'ImageObject', url: SITE + '/icon-512.png' } } };
-  const shots = p.shots || [];
-  const body = `
-<main class="wrap nw-post">
-  <nav class="crumbs"><a href="/">Главная</a> › <a href="/news">Что нового</a> › <span>${esc(p.title)}</span></nav>
-  <article>
-    <p class="nw-meta"><time datetime="${esc(p.date)}">${esc(ruDate(p.date))}</time>${tagHtml(p.tag)}</p>
-    <h1>${esc(p.title)}</h1>
-    <p class="nw-leadp">${esc(p.lead)}</p>
-    ${shots[0] ? shotHtml(shots[0], true) : ''}
-    <div class="nw-body">${bodyHtml(p.body)}</div>
-    ${shots.slice(1).map(s => shotHtml(s, false)).join('')}
-    ${(p.links || []).length ? `<p class="nw-links">${p.links.map(([h, t]) => `<a href="${esc(safeHref(h))}">${esc(t)} →</a>`).join('')}</p>` : ''}
-  </article>
-  ${ads ? AD : ''}
-  <nav class="nw-nav">${older ? `<a href="/news/${esc(older.slug)}"><small>← Раньше</small>${esc(older.title)}</a>` : '<span></span>'}${newer ? `<a class="r" href="/news/${esc(newer.slug)}"><small>Позже →</small>${esc(newer.title)}</a>` : '<span></span>'}</nav>
-  <p class="nw-all"><a href="/news">Все записи «Что нового»</a></p>
-</main>`;
+  const shots = p.shots || [], parts = (p.body || []).filter(b => b.h).map(b => b.h);
+  const step = (q, word, cls) => (q ? html`<a class="n-card rd-step${cls}" href="/news/${q.slug}"><span class="n-cm">${word}</span><span class="n-ct">${q.title}</span></a>` : '');
+  const top = html`
+<main class="n-main">
+<article class="n-read rd">
+  <div class="rd-bar" id="rdBar" aria-hidden="true"><i></i></div>
+  ${pageHead({ crumbs: [['/', 'Главная'], ['/news', 'Что нового'], [null, p.title]],
+    over: html`<time datetime="${p.date}">${ruDate(p.date)}</time>${TAGS[p.tag] ? html`<span>${TAGS[p.tag]}</span>` : ''}<span>${minText(minutes(p))}</span>`,
+    title: p.title, lead: p.lead })}
+  ${shots[0] ? shotHtml(shots[0], true) : ''}
+  ${parts.length > 2 ? html`<nav class="rd-toc" aria-label="Содержание"><b>В этой записи</b><ol>${parts.map((h, i) => html`<li><a href="#${slugOf(i)}">${h}</a></li>`)}</ol></nav>` : ''}
+  <div class="rd-body">
+    ${bodyHtml(p.body)}</div>
+  ${shots.length > 1 ? html`<div class="rd-shots">${shots.slice(1).map(s => shotHtml(s, false))}</div>` : ''}
+  <div class="n-btns rd-links">${(p.links || []).map(([h, t]) => btn({ text: t, href: safeHref(h) }))}${btn({ text: 'Поделиться', action: 'share', kind: 'quiet', icon: 'share', attrs: { hidden: true } })}</div>
+</article>`;
+  const end = html`
+<div class="n-read"><nav class="rd-steps" aria-label="Соседние записи">${step(newer, 'Позже', '')}${step(older, 'Раньше', '')}</nav>
+  ${more({ text: 'Все записи «Что нового»', href: '/news' })}</div>
+<section class="n-layer rd-more" data-l="1"><div class="n-wrap n-sec">
+  ${row({ title: p.tag === 'engine' ? 'Подробнее о движке' : 'Ещё почитать', more: { text: 'Все статьи', href: '/articles' }, cols: 3, items: fresh(3, p.tag === 'engine' ? 'engine' : 'community') })}
+</div></section>
+</main>
+`;
+  // место рекламы — то же, что было: одно, сразу под текстом записи
+  const body = String(top) + (ads ? `<div class="n-read">${AD}</div>` : '') + String(end) + READ_JS;
   res.setHeader('Content-Type', 'text/html; charset=utf-8');
   res.setHeader('Cache-Control', 'public, s-maxage=3600, stale-while-revalidate=86400');
   res.status(200).send(page({
     title: `${p.title} | dan4ik37`, description: p.lead, url, image: abs(shots[0]?.src || '/og-image.jpg'),
-    ld, body, css: CSS, ogType: 'article', noAds: !ads, head: RSS,
+    ld, body, styles: READ_CSS, ogType: 'article', noAds: !ads, head: RSS,
   }));
 }
 
@@ -108,8 +140,9 @@ ${items}
 function notFound(res){
   res.setHeader('Content-Type', 'text/html; charset=utf-8');
   res.setHeader('Cache-Control', 'public, s-maxage=600');
-  res.status(404).send(page({ title: 'Запись не найдена | dan4ik37', url: '', noindex: true, css: CSS,
-    body: '<main class="wrap"><h1>Такой записи нет</h1><p class="nw-intro">Возможно, адрес изменился. <a href="/news">Все записи «Что нового» →</a></p></main>' }));
+  res.status(404).send(page({ title: 'Запись не найдена | dan4ik37', url: '', noindex: true, styles: READ_CSS,
+    body: String(html`<main class="n-main"><div class="n-read">${pageHead({ crumbs: [['/', 'Главная'], ['/news', 'Что нового'], [null, 'Записи нет']], title: 'Такой записи нет',
+      lead: 'Возможно, адрес изменился. Загляни в общий список: новые записи сверху.', actions: [btn({ text: 'Все записи «Что нового»', href: '/news', kind: 'main' })] })}</div></main>`) }));
 }
 
 // Для карты сайта (api/sitemap.js)
@@ -122,37 +155,3 @@ export default function handler(req, res){
   const p = POSTS.find(x => x.slug === slug);
   return p ? postPage(res, p) : notFound(res);
 }
-
-const CSS = `
-.crumbs{font-size:.78rem;color:var(--muted);margin-bottom:1rem}
-.crumbs a{text-decoration:none}
-.nw-intro{margin-top:.8rem;max-width:820px;color:rgba(var(--text-rgb),.88);font-size:.95rem}
-.nw-intro a,.nw-body a,.nw-links a,.nw-all a{color:var(--link)}
-.nw-list{list-style:none;padding:0;margin-top:1.4rem;display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:.9rem}
-.nw-card{display:flex;flex-direction:column;gap:.45rem;height:100%;padding:.8rem;border-radius:16px;background:var(--card);border:1px solid var(--line);color:var(--text);text-decoration:none}
-.nw-card img{width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;border-radius:10px;background:rgba(var(--fg-rgb),.05)}
-.nw-noimg{display:flex;align-items:center;justify-content:center;aspect-ratio:16/9;border-radius:10px;background:rgba(var(--fg-rgb),.05);font-size:2.4rem}
-.nw-card b{font-size:1rem;line-height:1.3}
-.nw-lead{font-size:.84rem;color:rgba(var(--text-rgb),.78)}
-.nw-meta{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;font-size:.75rem;color:var(--muted)}
-.nw-tag{padding:.1rem .5rem;border-radius:999px;border:1px solid var(--line);font-weight:700}
-.nw-engine{color:#7cc4ff}
-.nw-site{color:#ffb86b}
-.nw-post article{max-width:820px}
-.nw-post h1{margin-top:.4rem}
-.nw-leadp{margin-top:.7rem;font-size:1.02rem;color:rgba(var(--text-rgb),.92)}
-.nw-shot{margin:1.2rem 0}
-.nw-shot img{display:block;width:100%;height:auto;border-radius:14px;border:1px solid var(--line)}
-.nw-shot figcaption{margin-top:.4rem;font-size:.8rem;color:var(--muted)}
-.nw-body h2{margin-top:1.4rem;font-size:1.15rem}
-.nw-body p{margin-top:.7rem;font-size:.95rem;line-height:1.6;color:rgba(var(--text-rgb),.9)}
-.nw-body ul{margin-top:.6rem;padding-left:1.2rem;display:flex;flex-direction:column;gap:.4rem;font-size:.93rem;line-height:1.5;color:rgba(var(--text-rgb),.9)}
-.nw-links{display:flex;flex-wrap:wrap;gap:.6rem;margin-top:1.2rem}
-.nw-links a{display:inline-flex;align-items:center;min-height:40px;padding:.45rem .9rem;border-radius:10px;border:1px solid var(--line);background:rgba(var(--fg-rgb),.04);text-decoration:none;font-weight:700;font-size:.85rem}
-.nw-nav{display:grid;grid-template-columns:1fr 1fr;gap:.7rem;margin-top:1.6rem;max-width:820px}
-.nw-nav a{display:flex;flex-direction:column;gap:.2rem;padding:.7rem .9rem;border-radius:12px;background:var(--card);border:1px solid var(--line);color:var(--text);text-decoration:none;font-size:.85rem}
-.nw-nav a.r{text-align:right}
-.nw-nav small{color:var(--muted)}
-.nw-all{margin-top:1rem;font-size:.85rem}
-@media (max-width:560px){.nw-nav{grid-template-columns:1fr}.nw-nav a.r{text-align:left}}
-`;

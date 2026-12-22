@@ -42,7 +42,7 @@ for (const p of POSTS) {
 
 // ── список ──
 const L = await call({});
-ok(L.code === 200 && /<h1>Что нового/.test(L.body), 'index 200');
+ok(L.code === 200 && /<h1[^>]*>Что нового/.test(L.body), 'index 200');
 ok(!/adsbygoogle\.js/.test(L.body) && !/data-ad=/.test(L.body), 'index has no ads');
 ok(POSTS.every(p => L.body.includes(`href="/news/${p.slug}"`)), 'index links every post');
 ok(/rel="canonical" href="https:\/\/[^"]+\/news"/.test(L.body), 'index canonical');
