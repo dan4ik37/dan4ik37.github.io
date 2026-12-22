@@ -84,7 +84,8 @@
   ];
   // Кейсы / промокоды на депозит — как GAMBLING_RE в api/_lib/yt.js (тест сверяет)
   const GAMBLING_RE = /ggdrop|ггдроп|case\s*battle|casebattle|кейс\s*батл|кейсбатл|казино|casino|промокод на деп|(?:^|[^а-яёa-z0-9_])деп(?![а-яёa-z0-9_])|депозит|рулетк|ставк[аиу]/i;
-  const isGambling = (...t) => t.some(x => GAMBLING_RE.test(String(x || '')));
+  const ROB_RUN = /rob\s*run|роб\s*ран/i;   // казино там — здание, которое грабят (владелец 22.12); как в api/_lib/yt.js, тест сверяет
+  const isGambling = (...t) => t.some(x => { const s = String(x || ''); return GAMBLING_RE.test(ROB_RUN.test(s) ? s.replace(/казино|casino/gi, ' ') : s); });
   function video(title, desc){
     if (isGambling(title, desc)) return { age: 18, why: WHY18 };
     let a = -1, why = '';
