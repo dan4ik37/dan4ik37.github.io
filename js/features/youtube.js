@@ -99,7 +99,16 @@ function getVisibleVids(){
 }
 // В режиме «Новые» самый свежий ролик уже крупно показан в первом экране — не дублируем его в ленте
 function feedVids(){
-  return (vidSort==='new' && featuredVid) ? allVids.filter(v => v.id !== featuredVid.id) : allVids;
+  const list = noTwins(allVids);
+  return (vidSort==='new' && featuredVid) ? list.filter(v => v.id !== featuredVid.id) : list;
+}
+// Стрим идёт сразу в двух видах: обычном и вертикальном («… #shorts»). В ленте — один, обычный; вертикальный остаётся в поиске и в архиве.
+// То же правило у запечённых карточек: scripts/make-home.mjs
+const vidKey = t => String(t || '').toLowerCase().replace(/#\S+/g, ' ').replace(/[^\p{L}\p{N}]+/gu, '');
+function noTwins(list){
+  const plain = new Map();
+  list.forEach(v => { if (!/#shorts/i.test(v.title)) plain.set(vidKey(v.title), (plain.get(vidKey(v.title)) || []).concat(+new Date(v.ts) || 0)); });
+  return list.filter(v => !/#shorts/i.test(v.title) || !(plain.get(vidKey(v.title)) || []).some(t => Math.abs(t - (+new Date(v.ts) || 0)) < 36 * 36e5));
 }
 
 // ═══════════════════════════════════════

@@ -26,10 +26,13 @@ function videos(n) {
   for (const line of SNAPSHOT.split('\n')) {
     const [id, at, title] = line.split('\t'), [duration = '', views = 0, , maxres = 0] = D[id] || [];
     if (!id || hiddenVideo(id, title) || isShortVideo(title, at, duration) || +videoAge(title) >= 16) continue;
-    out.push({ id, at, title, duration, views, maxres }); if (out.length === n) break;
+    out.push({ id, at, title, duration, views, maxres }); if (out.length === n * 3) break;
   }
-  return out;
+  return noTwins(out).slice(0, n);
 }
+// Вертикальная копия стрима («… #shorts») рядом с обычной — один и тот же эфир: оставляем обычный (как js/features/youtube.js noTwins)
+const key = t => t.toLowerCase().replace(/#\S+/g, ' ').replace(/[^\p{L}\p{N}]+/gu, '');
+const noTwins = list => list.filter(v => !/#shorts/i.test(v.title) || !list.some(x => x !== v && !/#shorts/i.test(x.title) && key(x.title) === key(v.title) && Math.abs(new Date(x.at) - new Date(v.at)) < 36 * 36e5));
 const thumb = (id, q) => `https://i.ytimg.com/vi/${id}/${q}.jpg`;
 // та же разметка, что рисует js/features/youtube.js renderFeatured() и renderVids(): карточки не прыгают, когда придут свежие
 const feature = v => html`<a class="nh-card" id="heroFeature" href="/v/${v.id}" data-action="feature" data-id="${v.id}">
