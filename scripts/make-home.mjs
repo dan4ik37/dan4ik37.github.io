@@ -33,12 +33,16 @@ function videos(n) {
 const thumb = (id, q) => `https://i.ytimg.com/vi/${id}/${q}.jpg`;
 // та же разметка, что рисует js/features/youtube.js renderFeatured() и renderVids(): карточки не прыгают, когда придут свежие
 const feature = v => html`<a class="nh-card" id="heroFeature" href="/v/${v.id}" data-action="feature" data-id="${v.id}">
-        <span class="nh-thumb"><img id="heroFeatureImg" src="${thumb(v.id, 'hqdefault')}"${v.maxres ? html` srcset="${thumb(v.id, 'hqdefault')} 480w, ${thumb(v.id, 'maxresdefault')} 1280w" sizes="(min-width:1000px) 560px, 160px"` : ''} width="480" height="270" alt="" fetchpriority="high" decoding="async"><span class="nh-play">${icon('play')}</span><span class="n-dur" id="heroFeatureDur"${clock(v.duration) ? '' : raw(' hidden')}>${clock(v.duration)}</span></span>
-        <span class="nh-info"><span class="nh-over" id="heroFeatureLabel">Свежее видео</span><span class="nh-title" id="heroFeatureTitle" translate="no">${v.title}</span><span class="nh-meta" id="heroFeatureMeta">${date(v.at)}</span></span>
+        <span class="nh-thumb"><img id="heroFeatureImg" src="${thumb(v.id, 'hqdefault')}"${v.maxres ? html` srcset="${thumb(v.id, 'hqdefault')} 480w, ${thumb(v.id, 'maxresdefault')} 1280w" sizes="(min-width:1000px) 560px, 160px"` : ''} width="480" height="270" alt="" fetchpriority="high" decoding="async"><span class="nh-play">${icon('play')}</span><span class="n-dur" id="heroFeatureDur"${clock(v.duration) ? '' : html` hidden`}>${clock(v.duration)}</span></span>
+        <span class="nh-info"><span class="nh-over" id="heroFeatureLabel">Свежее видео</span><span class="nh-title" id="heroFeatureTitle" translate="no">${v.title}</span><span class="nh-meta" id="heroFeatureMeta">${when(v.at)}</span></span>
       </a>`;
+// дата — <time> (на другом языке её перепишет js/site/home/index.js), просмотры — целым числом: «тыс.» есть только в русском
+const when = d => html`<time datetime="${new Date(d).toISOString().slice(0, 10)}">${date(d)}</time>`;
+const views = n => (n ? html`<span><span>${Number(n).toLocaleString('ru')}</span> <span>${plural(+n, 'просмотр', 'просмотра', 'просмотров')}</span></span>` : '');
+const plural = (n, a, b, c) => (n % 100 > 10 && n % 100 < 20 ? c : n % 10 === 1 ? a : n % 10 > 1 && n % 10 < 5 ? b : c);
 const vcard = v => html`
       <div class="vcard" data-id="${v.id}"><div class="vthumb"><img src="${thumb(v.id, 'mqdefault')}" alt="" loading="lazy" decoding="async" width="320" height="180">${clock(v.duration) ? html`<div class="vduration">${clock(v.duration)}</div>` : ''}</div>
-      <div class="vinfo"><a class="vtitle" href="/v/${v.id}" translate="no">${v.title}</a><div class="vmeta"><span>${date(v.at)}</span>${v.views ? html`<span>${short(v.views)} просмотров</span>` : ''}</div></div></div>`;
+      <div class="vinfo"><a class="vtitle" href="/v/${v.id}" translate="no">${v.title}</a><div class="vmeta">${when(v.at)}${views(v.views)}</div></div></div>`;
 
 const cover = slug => ({ art: `/img/cover/${slug}.webp`, w: 640, h: 360 });
 const article = slug => { const a = ARTICLES.find(x => x.slug === slug), x = T[slug]; if (!a || !x) throw new Error('home-picks.js: нет статьи ' + slug); return newsCard({ href: '/articles/' + slug, title: x.title, text: x.lead || x.description, date: a.date, tag: 'Статья', ...cover(slug) }); };
@@ -55,7 +59,7 @@ export function parts() {
       `)}<li data-ru>${newsCard({ href: '/news/' + post.slug, title: post.title, text: post.lead, date: post.date, tag: 'Дневник', ...cover(post.slug) })}</li>
       ${HOME_CARDS.slice(2).map(s => html`<li data-other data-a="${s}">${article(s)}</li>`)}`,
     reads: HOME_READS.map(s => html`
-      <li><a href="/articles/${s}" data-server data-tr>${T[s].title}${icon('right')}</a></li>`),
+      <li data-a="${s}"><a href="/articles/${s}" data-server>${T[s].title}${icon('right')}</a></li>`),
   };
 }
 export function fill(src, list = parts()) {

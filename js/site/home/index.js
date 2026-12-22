@@ -39,6 +39,7 @@ if (hero && 'IntersectionObserver' in W) new IntersectionObserver(l => hero.clas
 const lang = (D.documentElement.lang || 'ru').slice(0, 2);
 if (lang !== 'ru') safe(() => {
   const day = d => new Date(d + 'T12:00:00Z').toLocaleDateString(lang, { day: 'numeric', month: 'long', year: 'numeric' });
+  D.querySelectorAll('.n-main time[datetime]').forEach(t => { t.textContent = day(t.dateTime); });
   D.querySelectorAll('[data-a]').forEach(el => {
     const a = articleIn(el.dataset.a, lang), link = el.matches('a') ? el : el.querySelector('a');
     if (!a) { el.hidden = true; return; }
