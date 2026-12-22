@@ -15,7 +15,7 @@ export const HOME_GAMES = [
   { id: 'kletochki', title: 'Клеточки', color: '#3fae5a', text: 'Ешь точки и тех, кто меньше. Не попадись тем, кто больше.' },
   { id: 'kubomir', title: 'Кубомир', color: '#4a9bd6', text: 'Свой мир из кубиков: руда, дом и первая ночь.' },
 ];
-// Чтение: три карточки и список. Названия на других языках берутся из переводов статей (api/_lib/i18n/next.js)
+// Чтение: три карточки и список. Названия и день выхода на других языках — из переводов статей (scripts/make-updates.mjs → js/site/updates.js)
 // третья статья видна на других языках вместо дневника разработки (он только по-русски)
 export const HOME_CARDS = ['razrusheniya', 'derevo-ot-semechka', 'zhurnal-sobytiy'];
 export const HOME_READS = ['svoy-dvizhok-na-rust', 'ot-unity-k-rust', 'kubomir-gaid', 'shahmaty-gaid', 'igry-dlya-strima', 'svoy-rezhim-v-studii'];

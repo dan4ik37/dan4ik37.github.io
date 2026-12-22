@@ -11,7 +11,7 @@
 // and setAttribute — never as HTML.
 (function () {
   var W = window, D = document;
-  var LANGS = ['ru', 'en', 'uk', 'kk'];   // languages that have js/i18n/<code>.js (ru = the source, nothing to load)
+  var LANGS = ['ru', 'en', 'uk', 'kk', 'be', 'uz', 'ky', 'tg', 'az', 'hy', 'ka'];   // languages that have js/i18n/<code>.js (ru = the source, nothing to load)
   var DEF = 'ru';
   var BOT = /bot|crawl|spider|slurp|lighthouse|preview|headless/i;
   function get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
@@ -30,7 +30,7 @@
 
   // address: /en/…, /uk/…, /kk/… for other languages, no prefix for Russian (the router keeps it on every move: js/ui/router.js)
   function strip(p) { return p.replace(/^\/[a-z]{2}(?=\/|$)/, function (m) { return pathLang(m) ? '' : m; }) || '/'; }
-  function withLang(p, c) { p = strip(p); return c === DEF ? p : '/' + c + (p === '/' ? '/' : p); }
+  function withLang(p, c) { p = strip(p); return c === DEF ? p : '/' + c + (p === '/' ? '' : p); }   // home: /<code>, no slash (no 308)
   if (SPA) try {
     var want = withLang(location.pathname, code);
     if (want !== location.pathname) history.replaceState(history.state, '', want + location.search + location.hash);
@@ -59,6 +59,9 @@
     apply: function (root) { if (exact) walk(root || D.body); },
   };
   if (code === DEF) return;
+  // Armenian / Georgian letters: the site fonts have none — Noto faces under the same family names (css/i18n-fonts.css; the font
+  // files, ~27 / ~42 KB, are fetched only when such letters are on the page: unicode-range). Only on /hy/ and /ka/.
+  if (/^(hy|ka)$/.test(code)) try { var fl = D.createElement('link'); fl.rel = 'stylesheet'; fl.href = '/css/i18n-fonts.css'; (D.head || D.documentElement).appendChild(fl); } catch (e) {}
   D.documentElement.lang = code;
   D.documentElement.setAttribute('translate', 'no');   // no browser auto-translate on top of ours
   // Google Translate cookie from the old menu would translate a second time — drop it for our own languages
@@ -77,9 +80,24 @@
   }
   var ATTRS = ['placeholder', 'title', 'aria-label', 'alt', 'data-tip'];
   function skip(el) { try { return !!(el && el.closest && el.closest(skipSel)); } catch (e) { return false; } }
+  // Turkic casing (critic 19.12): under <html lang="az"> CSS uppercase turns the Latin «i» of a brand into «İ» (DAN4İK37, TWİTCH).
+  // Brand names in a text node are wrapped in <span lang="en" translate="no">, so they stay DAN4IK37 / TWITCH; Azerbaijani words keep İ.
+  var TURKIC = code === 'az', BRAND = /(dan4ik37|denchik37|twitch|discord|tiktok|minecraft|wordle)/i;
+  function brand(n) {
+    var v = n.nodeValue, p = n.parentNode; if (!p || !BRAND.test(v) || (p.closest && p.closest('[lang="en"]'))) return;
+    var parts = v.split(new RegExp(BRAND.source, 'ig')), f = D.createDocumentFragment();
+    for (var i = 0; i < parts.length; i++) {
+      if (!parts[i]) continue;
+      if (i % 2) { var s = D.createElement('span'); s.lang = 'en'; s.translate = false; s.setAttribute('translate', 'no'); s.textContent = parts[i]; f.appendChild(s); }
+      else f.appendChild(D.createTextNode(parts[i]));
+    }
+    p.replaceChild(f, n);
+  }
   function doText(n) {
-    var v = n.nodeValue; if (!v || !/[Ѐ-ӿ]/.test(v)) return;
-    var t = I.tr(v); if (t !== v) n.nodeValue = t;
+    var v = n.nodeValue; if (!v) return;
+    if (/[Ѐ-ӿ]/.test(v)) { var t = I.tr(v); if (t !== v) n.nodeValue = t; }
+    // later, never during the walk: replacing the node the TreeWalker stands on ends the walk (scan 19.12: az pages stayed Russian)
+    if (TURKIC && BRAND.test(n.nodeValue)) (W.queueMicrotask || setTimeout)(function () { if (n.isConnected) brand(n); });
   }
   function doEl(el) {
     for (var i = 0; i < ATTRS.length; i++) {
@@ -96,10 +114,16 @@
     var tw = D.createTreeWalker(root, 5, { acceptNode: function (n) { return n.nodeType === 1 && n.matches(skipSel) ? 2 : 1; } });
     for (var n = tw.nextNode(); n; n = tw.nextNode()) n.nodeType === 3 ? doText(n) : doEl(n);
   }
-  var queue = [], pend = false;
+  var queue = [], pend = false, metaPend = false;
   function flush() {
     pend = false; var q = queue; queue = [];
     for (var i = 0; i < q.length; i++) { var n = q[i]; if (n.isConnected) walk(n); }
+  }
+  // page description for search / sharing (critic 19.12): the router may set it before the dictionary arrives — translate it here too,
+  // and again whenever <title> changes (the router sets the title and the meta tags together)
+  function metas() {
+    var m = D.querySelectorAll('meta[name="description"],meta[property="og:title"],meta[property="og:description"],meta[name="twitter:title"],meta[name="twitter:description"]');
+    for (var i = 0; i < m.length; i++) { var c = m[i].getAttribute('content'); if (c && /[Ѐ-ӿ]/.test(c)) { var t = I.tr(c); if (t !== c) m[i].setAttribute('content', t); } }
   }
   function notes() {   // shown only on other languages (e.g. «legal pages are in Russian» under the footer links): data-i18n-note
     var n = D.querySelectorAll('[data-i18n-note]'); for (var k = 0; k < n.length; k++) n[k].hidden = false;
@@ -109,14 +133,16 @@
   function start() {
     walk(D.body);
     if (D.title) D.title = I.tr(D.title);
+    metas();
     notes(); if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', notes);
     new MutationObserver(function (list) {
       for (var i = 0; i < list.length; i++) {
         var r = list[i];
-        if (r.type === 'childList') { for (var j = 0; j < r.addedNodes.length; j++) queue.push(r.addedNodes[j]); }
+        if (r.type === 'childList') { for (var j = 0; j < r.addedNodes.length; j++) queue.push(r.addedNodes[j]); if (r.target.nodeName === 'TITLE') metaPend = true; }
         else if (r.type === 'characterData') queue.push(r.target);
         else if (r.type === 'attributes') queue.push(r.target);
       }
+      if (metaPend) { metaPend = false; (W.queueMicrotask || setTimeout)(metas); }
       if (queue.length && !pend) { pend = true; (W.queueMicrotask || setTimeout)(flush); }
     }).observe(D.documentElement, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ATTRS });
     show();

@@ -72,7 +72,7 @@ export function header({ path = '/', lang = 'ru', langs = [], app = false, t = s
     <a class="n-tool n-burger" href="/sitemap" data-action="menu" role="button" aria-label="${t('Меню')}" aria-expanded="false" aria-controls="navLinks">${icon('menu')}</a>`;
   return html`<header class="n-top${app ? ' is-app' : ''}" id="nav">
   <div class="n-top-in">
-    <a class="n-logo nav-logo" href="${url(home.href)}"${attr('hreflang', home.hreflang)} aria-label="${t('dan4ik37 — на главную')}">${mark()}<b>dan4ik<i>37</i></b></a>
+    <a class="n-logo nav-logo" href="${url(home.href)}"${attr('hreflang', home.hreflang)} aria-label="${t('dan4ik37 — на главную')}">${mark()}<b lang="en" translate="no">dan4ik<i>37</i></b></a>
     <a class="n-live" href="${YT_LIVE_URL}" target="_blank" rel="noopener" data-live-link><i aria-hidden="true"></i>${t('В эфире')}</a>
     <nav class="n-nav nav-links" id="navLinks" aria-label="${t('Разделы сайта')}">
     <div class="n-nav-h"><b>${t('Меню')}</b><button type="button" class="n-tool" data-action="menu-close" aria-label="${t('Закрыть меню')}">${icon('close')}</button></div>
@@ -114,9 +114,9 @@ export function footer({ lang = 'ru', app = false, t = same, link = plain, year 
   <div class="n-wrap">
     <div class="n-foot-top">
       <div class="n-foot-brand">
-        <a class="n-logo" href="/">${mark()}<b>dan4ik<i>37</i></b></a>
+        <a class="n-logo" href="/">${mark()}<b lang="en" translate="no">dan4ik<i>37</i></b></a>
         <p>${t('Сайт стримера Денчика: видео, стримы, игры с друзьями и свой игровой движок.')}</p>
-        <nav class="n-social" aria-label="${t('Соцсети')}">${FOLLOW.map(s => html`<a href="${s.href}" target="_blank" rel="noopener">${icon(s.icon)}<span>${t(s.name)}</span></a>`)}</nav>
+        <nav class="n-social" aria-label="${t('Соцсети')}">${FOLLOW.map(s => html`<a href="${s.href}" target="_blank" rel="noopener">${icon(s.icon)}<span${/^[A-Za-z]+$/.test(s.name) ? html` lang="en" translate="no"` : ''}>${t(s.name)}</span></a>`)}</nav>
       </div>
       <div class="n-foot-cols">${cols.map(c => html`
         <nav aria-label="${t(c.name)}"><h2>${t(c.name)}</h2>${c.list}</nav>`)}

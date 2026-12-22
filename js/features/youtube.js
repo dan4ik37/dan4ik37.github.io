@@ -173,7 +173,7 @@ function renderFeatured(v){
 }
 function openFeaturedVid(){
   if(featuredVid) openVid(featuredVid.id,featuredVid.title,featuredVid.date,featuredVid.views);
-  else window.open('https://www.youtube.com/@Dan4ik37/videos','_blank','noopener');
+  else window.open('https://www.youtube.com/channel/UCztYAfPrieiG6kI93yE-Hdg/videos','_blank','noopener');
 }
 function filterVids(query){
   videoSearchQuery = query.trim().toLowerCase();
@@ -310,7 +310,7 @@ function showLoader(){ const g=vidGrid(); if(g&&!g.querySelector('.vcard')) g.in
 function showFallback(){
   const g=vidGrid(); if(!g||g.querySelector('.vcard')) return;
   g.className='video-grid';
-  g.innerHTML='<div class="n-empty vid-none"><b class="n-h3">Свежие ролики не загрузились</b><p class="n-small">Похоже, связь подвела. Весь архив открывается отдельной страницей, а новые видео всегда есть на YouTube.</p><div class="n-btns"><a class="n-btn is-main" href="/videos">Открыть архив</a><a class="n-btn" href="https://www.youtube.com/@Dan4ik37/videos" target="_blank" rel="noopener">Открыть YouTube</a></div></div>';
+  g.innerHTML='<div class="n-empty vid-none"><b class="n-h3">Свежие ролики не загрузились</b><p class="n-small">Похоже, связь подвела. Весь архив открывается отдельной страницей, а новые видео всегда есть на YouTube.</p><div class="n-btns"><a class="n-btn is-main" href="/videos">Открыть архив</a><a class="n-btn" href="https://www.youtube.com/channel/UCztYAfPrieiG6kI93yE-Hdg/videos" target="_blank" rel="noopener">Открыть YouTube</a></div></div>';
 }
 
 // ═══════════════════════════════════════

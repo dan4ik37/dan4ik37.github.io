@@ -85,6 +85,10 @@ function hubPage(res, code){
   const ld = { '@context': 'https://schema.org', '@type': 'CollectionPage', name: t(code, 'articles.title'), url, inLanguage: L.hreflang,
     hasPart: list.map(m => ({ '@type': 'Article', headline: textFor(code, m.slug).title, url: SITE + pathOf(code, m.slug), datePublished: isoDay(pubDate(m, code)) })) };
   const groups = ARTICLE_TAGS.map(tag => [tag, list.filter(m => m.tag === tag)]).filter(([, l]) => l.length);
+  // статьи, которых на этом языке нет (18.12, координатор): видны только отдельным блоком «пока только на русском» и с пометкой
+  // «на русском» на языке страницы на каждой карточке; ссылка — на русский оригинал (lang="ru", hreflang="ru"). Без пометки — никогда.
+  const ruOnly = code === DEFAULT_LANG ? [] : listFor(DEFAULT_LANG).filter(m => !textFor(code, m.slug));
+  const ruBadge = `<span class="ar-ru" lang="${esc(L.hreflang)}">${esc(t(code, 'lang.ruBadge'))}</span>`;
   const body = `
 <main class="wrap ar-hub" lang="${esc(L.hreflang)}">
   ${crumbs(code, '')}
@@ -96,11 +100,15 @@ function hubPage(res, code){
       ${m.shots?.[0] ? `<img src="${esc(m.shots[0].src)}" width="320" height="180" alt="" loading="lazy" decoding="async">` : ''}
       <span class="ar-meta"><time datetime="${esc(pubDate(m, code))}">${esc(dateText(code, pubDate(m, code)))}</time> · ${esc(t(code, 'read.min').replace('{n}', readMin(a)))}</span>
       <b>${esc(a.title)}</b><span class="ar-lead">${esc(a.lead)}</span></a></li>`; }).join('')}</ul></section>`).join('')}
+  ${ruOnly.length ? `<section class="ar-group ar-ruonly"><h2>${esc(t(code, 'articles.ruOnly'))}</h2><ul class="ar-list">${ruOnly.map(m => { const a = textFor(DEFAULT_LANG, m.slug); return `
+    <li><a class="ar-card" href="${esc(pathOf(DEFAULT_LANG, m.slug))}" hreflang="ru">
+      <span class="ar-meta">${ruBadge}<time datetime="${esc(pubDate(m, DEFAULT_LANG))}">${esc(dateText(code, pubDate(m, DEFAULT_LANG)))}</time></span>
+      <b lang="ru">${esc(a.title)}</b></a></li>`; }).join('')}</ul></section>` : ''}
   <p class="ar-note">${esc(t(code, 'articles.note'))}</p>
 </main>`;
-  send(res, 200, page({ lang: code, head: hreflangLinks('', codes),
+  send(res, 200, page({ lang: code, head: list.length ? hreflangLinks('', codes) : '', noindex: !list.length,
     title: t(code, 'articles.metaTitle'), description: t(code, 'articles.metaDesc'), url,
-    image: abs(list[0]?.shots?.[0]?.src || '/og-image.jpg'), ld, body, css: CSS, noAds: true }));
+    image: abs((list[0] || ruOnly[0])?.shots?.[0]?.src || '/og-image.jpg'), ld, body, css: CSS, noAds: true }));
 }
 
 function articlePage(res, code, meta){
@@ -160,7 +168,7 @@ export default function handler(req, res){
   // /ru/articles… — у языка по умолчанию нет приставки: 404 (тот же текст живёт по адресу без /ru)
   if (!langOf(code) || (req.query.lang && code === DEFAULT_LANG)) return notFound(res, DEFAULT_LANG);
   const slug = String(req.query.slug || '');
-  if (!slug) return listFor(code).length ? hubPage(res, code) : notFound(res, code);
+  if (!slug) return listFor(code).length || listFor(DEFAULT_LANG).length ? hubPage(res, code) : notFound(res, code);   // язык без своих статей — список «на русском» (noindex), не 404: на него ведут шапка и подвал
   const meta = ARTICLES.find(m => m.slug === slug);
   return meta && textFor(code, slug) ? articlePage(res, code, meta) : notFound(res, code);
 }
@@ -181,6 +189,7 @@ const CSS = `
 .ar-card b{font-size:1rem;line-height:1.3}
 .ar-lead{font-size:.84rem;color:rgba(var(--text-rgb),.78)}
 .ar-meta{display:flex;flex-wrap:wrap;gap:.35rem .8rem;align-items:center;font-size:.75rem;color:var(--muted)}
+.ar-ru{padding:.1rem .5rem;border-radius:999px;background:rgba(var(--fg-rgb),.1);font-weight:700;color:var(--text)}
 .ar-tag{padding:.1rem .5rem;border-radius:999px;border:1px solid var(--line);font-weight:700}
 .ar-engine{color:#3d9be0}.ar-guide{color:#2ea36b}.ar-studio{color:#c77a1f}.ar-community{color:#b35bd6}
 .ar-post article{max-width:820px}

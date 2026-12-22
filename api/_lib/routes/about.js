@@ -33,7 +33,7 @@ export default async function handler(req, res) {
     .filter(x => x.views && !isGambling(x.v.title)).sort((a, b) => b.views - a.views).slice(0, 5);
   const subs = ch ? num(ch.subscriberCount) : '', views = ch ? fmtCount(ch.viewCount) : '', count = ch ? num(ch.videoCount) : num(vids.length);
 
-  if (code !== DEFAULT_LANG) return foreignAbout(res, code, { ch, vids, games, since: ch?.publishedAt || '', count, subs, views });
+  if (code !== DEFAULT_LANG) return foreignAbout(res, code, { ch, vids, games, since: ch?.publishedAt || '', count, subs, views: ch ? num(ch.viewCount) : '' });   // the whole number: «млн» of fmtCount is Russian
   const lead = `dan4ik37 (читается «Денчик37») — русскоязычный ютубер и стример, автор игрового YouTube-канала ${ch?.title || 'Dan4ik37'} (${ch?.handle || '@dan4ik37'}).`
     + (since ? ` Канал ведётся с ${since}: ${count} видео, ${subs} подписчиков и ${views} просмотров (данные YouTube на ${today}).` : '');
   const faq = [
@@ -143,9 +143,7 @@ function foreignAbout(res, code, { ch, vids, games, since, count, subs, views })
   const n = v => Number(v || 0).toLocaleString(loc);
   const short = v => new Intl.NumberFormat(loc, { notation: 'compact', maximumFractionDigits: 1 }).format(+v || 0);
   const fill = (str, o) => String(str).replace(/\{(\w+)\}/g, (m, k) => o[k] != null ? String(o[k]) : m);
-  const V = { title: ch?.title || 'Dan4ik37', handle: ch?.handle || '@dan4ik37', since: since ? dt(since) : '', today: dt(Date.now()),
-    // числа — по правилам языка страницы (раньше на /en/about стояло «8,1 млн views»)
-    count: ch ? n(ch.videoCount) : n(vids.length), subs: ch ? n(ch.subscriberCount) : '', views: ch ? short(ch.viewCount) : '',
+  const V = { title: ch?.title || 'Dan4ik37', handle: ch?.handle || '@dan4ik37', since: since ? dt(since) : '', count, subs, views, today: dt(Date.now()),
     games: GAME_PAGES.length, quizzes: QUIZZES.length, tools: TOOLS.length };
   const lead = fill(A.lead, V) + (since ? ' ' + fill(A.leadStats, V) : '');
   const latin = games.map(x => x.t.name.replace(/\s*\([^)]*[\u0400-\u04FF][^)]*\)/g, '')).filter(x => !/[\u0400-\u04FF]/.test(x)).slice(0, 8);

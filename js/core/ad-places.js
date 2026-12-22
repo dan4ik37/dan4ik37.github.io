@@ -187,7 +187,7 @@
   // ── Номера блоков ──
   // Язык страницы, который AdSense не поддерживает (support.google.com/adsense/answer/9727) — Google там нет совсем: ни блоков,
   // ни «автоматической», ни H5; РСЯ и прямая реклама остаются. Список = языки с ads:false в api/_lib/i18n/langs.js (ads-test сверяет).
-  const NO_GOOGLE_LANGS = ['kk'];
+  const NO_GOOGLE_LANGS = ['kk', 'be', 'uz', 'ky', 'tg', 'az', 'hy', 'ka'];
   function gLangOff(){
     try { const c = (window.D37I18n && window.D37I18n.code) || document.documentElement.lang || ''; return NO_GOOGLE_LANGS.includes(String(c).slice(0, 2).toLowerCase()); }
     catch (e) { return false; }

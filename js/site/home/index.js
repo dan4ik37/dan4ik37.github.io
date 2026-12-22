@@ -5,6 +5,7 @@ import { onAction } from '../kit.js';
 import { initToday } from './today.js';
 import { initBack } from './back.js';
 import { initRooms } from './rooms.js';
+import { articleIn } from '../updates.js';
 
 const W = window, D = document;
 const safe = fn => { try { fn(); } catch (e) { console.warn('[home]', e); } };
@@ -33,8 +34,22 @@ D.addEventListener('input', e => { if (e.target.dataset?.input === 'vid-search')
 const hero = D.getElementById('hero');
 if (hero && 'IntersectionObserver' in W) new IntersectionObserver(l => hero.classList.toggle('is-seen', l[0].isIntersecting)).observe(hero);
 
-// даты запечены по-русски (scripts/make-home.mjs) — на другом языке пишем их на нём
+// Другой язык: карточки статей запечены по-русски (scripts/make-home.mjs). Есть перевод и он уже вышел — показываем его,
+// нет — карточки нет; не осталось ни одной — раздела нет (лента новостей ведётся только по-русски).
 const lang = (D.documentElement.lang || 'ru').slice(0, 2);
-if (lang !== 'ru') D.querySelectorAll('#home-read time[datetime]').forEach(t => { t.textContent = new Date(t.dateTime + 'T12:00:00Z').toLocaleDateString(lang, { day: 'numeric', month: 'long', year: 'numeric' }); });
+if (lang !== 'ru') safe(() => {
+  const day = d => new Date(d + 'T12:00:00Z').toLocaleDateString(lang, { day: 'numeric', month: 'long', year: 'numeric' });
+  D.querySelectorAll('[data-a]').forEach(el => {
+    const a = articleIn(el.dataset.a, lang), link = el.matches('a') ? el : el.querySelector('a');
+    if (!a) { el.hidden = true; return; }
+    link.setAttribute('href', a.href);
+    const t = el.querySelector('.n-ct') || (el.matches('li') && link.firstChild), x = el.querySelector('.n-cx'), d = el.querySelector('time');
+    if (t) t.textContent = a.title;
+    if (x) x.textContent = a.text;
+    if (d) { d.dateTime = a.date; d.textContent = day(a.date); }
+  });
+  const sec = D.getElementById('home-read');
+  if (sec && !sec.querySelector('[data-a]:not([hidden])')) sec.hidden = true;
+});
 
 safe(initToday); safe(initBack); safe(initRooms);

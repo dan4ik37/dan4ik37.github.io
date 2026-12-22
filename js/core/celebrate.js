@@ -97,6 +97,7 @@
 .cel-adv{position:fixed;left:10px;top:var(--cel-top,70px);z-index:100100;max-width:min(330px,calc(100vw - 20px));padding:8px 10px;border-radius:14px;background:rgba(16,24,48,.9);border:1px solid rgba(147,197,253,.4);color:#e8f0ff;font:12.5px/1.35 Montserrat,system-ui,sans-serif;box-shadow:0 10px 26px rgba(0,0,0,.35);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);cursor:default}
 html.gs-full .cel-adv{--cel-top:8px}
 @media (max-width:768px){html:not(.gs-full) .cel-adv.col{top:auto;bottom:calc(66px + env(safe-area-inset-bottom,0px))}}
+@media (min-width:769px){html:not(.gs-full) .cel-adv{top:auto;bottom:24px;left:24px}}
 .cel-adv.col{padding:0;background:none;border:0;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
 .cel-adv-pill{border:1px solid rgba(147,197,253,.5);background:rgba(16,24,48,.88);color:#fff;border-radius:999px;padding:5px 11px;font:700 12px Montserrat,system-ui,sans-serif;cursor:pointer;font-variant-numeric:tabular-nums}
 .cel-adv-h{display:flex;align-items:center;gap:6px}.cel-adv-h b{flex:1}.cel-adv-h span{font-variant-numeric:tabular-nums;color:#ffd23f;font-weight:800}

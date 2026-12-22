@@ -5,7 +5,7 @@ import { ERR_HEAD } from './errlog.js';
 import { header, tabbar, footer, skipLink } from '../../js/site/shell.js';   // шапка, нижняя панель, подвал — одни на весь сайт (docs/SITE_NEXT.md)
 import { langOf, t, trText, DEFAULT_LANG, prefix, altLinks } from './i18n/langs.js';   // языки серверных страниц (статьи /<lang>/articles): шапка, подвал, lang, og:locale   // мониторинг ошибок сайта, этап 1 (docs/OPS.md): ~1 КБ в <head>, ничего не делает, пока нет ошибок
 
-export const YT_CHANNEL = 'https://www.youtube.com/@Dan4ik37';
+export const YT_CHANNEL = 'https://www.youtube.com/channel/UCztYAfPrieiG6kI93yE-Hdg';
 // Возраст (js/core/age.js): несовершеннолетнему ролики 18+ спрятаны с первого кадра (d37-h18), возраст не указан — 18+ под
 // обложкой «Мне есть 18» (d37-c18). Год — только в браузере посетителя, сервер его не видит. Тот же код — в <head> index.html
 export const AGE_HEAD = `<script>(function(){try{var a=JSON.parse(localStorage.getItem('d37_age')||'null')||{},Y=new Date(Date.now()+108e5).getUTCFullYear(),g=a.y>=Y-100&&a.y<=Y-3?Y-a.y-(a.bd==Y?0:1):null,M={child:12,teen:15,teen16:17}[a.fg];if(M&&a.fu>Date.now()&&(g==null||g>M))g=M;var c=g==null?(a.c18?'':'d37-c18'):g<18?'d37-h18':'';if(c)document.documentElement.classList.add(c)}catch(e){}})()</script>`;
@@ -81,7 +81,7 @@ export const SHARE_ADS = true;
 // Страница с другими языками (alt) получает hreflang и этот скрипт: выбран другой язык и у страницы он есть — сразу туда; ничего
 // не выбрано, страница русская без префикса, а браузер не на языке СНГ — английская версия. Роботов (Googlebot и др.) не уводим.
 // Тот же код — в <head> index.html (scripts/i18n-test.mjs сверяет). Выбор языка в шапке — ссылки data-setlang.
-export const LANG_HEAD = `<script>(function(){try{var A={},l=document.querySelectorAll('link[rel=alternate][hreflang]'),i,s=null;for(i=0;i<l.length;i++)A[l[i].hreflang]=l[i].href;var c=document.documentElement.lang||'ru',w;try{s=localStorage.getItem('d37_lang')}catch(e){}w=s;if(!w){if(c!=='ru'||/bot|crawl|spider|slurp|lighthouse|preview|headless/i.test(navigator.userAgent))return;var b=String(navigator.languages&&navigator.languages[0]||navigator.language||'').slice(0,2).toLowerCase();if(!b||/^(ru|be|ky|uz|tg|hy|az|ka)$/.test(b))return;w=/^(uk|kk)$/.test(b)?b:'en'}if(w!==c&&A[w])location.replace(A[w]+location.search+location.hash)}catch(e){}})()</script>`;
+export const LANG_HEAD = `<script>(function(){try{var A={},l=document.querySelectorAll('link[rel=alternate][hreflang]'),i,s=null;for(i=0;i<l.length;i++)A[l[i].hreflang]=l[i].href;var c=document.documentElement.lang||'ru',w;try{s=localStorage.getItem('d37_lang')}catch(e){}w=s;if(!w){if(c!=='ru'||/bot|crawl|spider|slurp|lighthouse|preview|headless/i.test(navigator.userAgent))return;var b=String(navigator.languages&&navigator.languages[0]||navigator.language||'').slice(0,2).toLowerCase();if(!b||b==='ru')return;w=/^(uk|kk|be|uz|ky|tg|az|hy|ka)$/.test(b)?b:'en'}if(w!==c&&A[w])location.replace(A[w]+location.search+location.hash)}catch(e){}})()</script>`;
 const SETLANG_JS = `<script>document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[data-setlang]');if(a)try{localStorage.setItem('d37_lang',a.getAttribute('data-setlang'))}catch(er){}});</script>`;
 // Другие версии страницы — для переключателя языка в шапке (js/site/shell.js): [{ code, short, name, href, hreflang }]
 const langLinks = (cur, alt) => Object.keys(alt || {}).filter(c => c !== cur && langOf(c))
@@ -145,7 +145,7 @@ ${ld ? `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800&family=Oswald:wght@500;600&display=swap" rel="stylesheet">
-${AGE_HEAD}
+${/^(hy|ka)$/.test(L.code) ? '<link rel="stylesheet" href="/css/i18n-fonts.css">\n' : ''}${AGE_HEAD}
 ${THEME_HEAD}
 ${REF_HEAD}
 ${ERR_HEAD}

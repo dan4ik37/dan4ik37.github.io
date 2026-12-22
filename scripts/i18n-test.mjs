@@ -81,7 +81,18 @@ for (const L of LANGS) {
   const q = L.code === DEFAULT_LANG ? {} : { lang: L.code };
   const own = Object.keys(L.pack.articles);
   const H = await call(q);
-  if (!own.length) { ok(H.code === 404, 'empty language: hub 404', L.code); continue; }
+  // Russian-only articles on another language's hub (coordinator 18.12): only in the «only in Russian» block, every card a link to the
+  // Russian original marked hreflang="ru", its title lang="ru", and a «in Russian» badge in the page's language. Never unlabelled.
+  if (L.code !== DEFAULT_LANG) {
+    const main = H.body.slice(H.body.indexOf('<main'), H.body.indexOf('</main>'));
+    const ruCards = main.match(/<a class="ar-card" href="\/articles\/[^"]+"[\s\S]*?<\/a>/g) || [];
+    const ruCount = ARTICLES.filter(m => LANGS[0].pack.articles[m.slug] && !own.includes(m.slug)).length;
+    ok(ruCards.length > 0 === ruCount > 0, 'hub lists Russian-only articles in their own block', [L.code, ruCards.length, ruCount]);
+    ok(ruCards.every(c => /hreflang="ru"/.test(c) && /<b lang="ru">/.test(c) && c.includes(`class="ar-ru" lang="${L.hreflang}">${t(L.code, 'lang.ruBadge')}<`)), 'every Russian card is labelled in the page language', L.code);
+    ok(!ruCards.length || main.includes(`<h2>${t(L.code, 'articles.ruOnly')}</h2>`), 'Russian-only block heading', L.code);
+    ok(L.pack.ui['lang.ruBadge'] && L.pack.ui['articles.ruOnly'], 'own «in Russian» strings (no English fallback)', L.code);
+  }
+  if (!own.length) { ok(H.code === 200 && /noindex/.test(H.body) && !/rel="alternate" hreflang/.test(H.body), 'language without own articles: hub 200, noindex, no hreflang', L.code); continue; }
   ok(H.code === 200, 'hub 200', L.code);
   ok(H.body.includes(`<html lang="${L.hreflang}"`), 'hub html lang', L.code);
   ok(H.body.includes(`og:locale" content="${L.locale}"`), 'hub og:locale', L.code);
@@ -172,8 +183,9 @@ for (const L of LANGS.filter(l => l.pack.games)) {
 // pages render (node, no network): every English game page, the hub, about, Studio — 200, <html lang>, hreflang both ways, no Russian left
 const gameH = (await imp('api/game.js')).default, pagesH = (await imp('api/pages.js')).default;
 const run = (h, query) => new Promise(r => { const out = { code: 200, body: '' }; const res = { setHeader() { return res; }, status(c) { out.code = c; return res; }, send(b) { out.body = String(b); r(out); return res; }, end(b) { out.body = String(b || ''); r(out); } }; Promise.resolve(h({ query, headers: {} }, res)).catch(e => { out.code = 500; out.body = String(e && e.stack); r(out); }); });
-const visibleText = html => html.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/g, '').replace(/<div lang="ru">[\s\S]*?<\/section><\/div>/g, '').replace(/Русский|Қазақша|Українська/g, '').split(/<[^>]*>/).map(x => x.trim()).filter(Boolean);
-const visibleCyr = html => (html.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/g, '').replace(/<div lang="ru">[\s\S]*?<\/section><\/div>/g, '').replace(/Русский|Қазақша|Українська/g, '').match(/[^<>"]{0,20}[\u0400-\u04FF][^<>"]{0,30}/g) || []);
+const LANG_NAMES_RE = new RegExp(LANGS.map(l => l.name).join('|'), 'g');   // the switch names every language in its own script
+const visibleText = html => html.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/g, '').replace(/<div lang="ru">[\s\S]*?<\/section><\/div>/g, '').replace(LANG_NAMES_RE, '').split(/<[^>]*>/).map(x => x.trim()).filter(Boolean);
+const visibleCyr = html => (html.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/g, '').replace(/<div lang="ru">[\s\S]*?<\/section><\/div>/g, '').replace(LANG_NAMES_RE, '').match(/[^<>"]{0,20}[\u0400-\u04FF][^<>"]{0,30}/g) || []);
 // every whole-site language covers every game, every app string and pattern the English one does (uk, kk: 18.12)
 const EN = LANGS.find(l => l.code === 'en').pack;
 for (const L of SITE_LANGS) {
@@ -215,14 +227,15 @@ for (const L of LANGS.filter(l => l.pack.spa)) {
 }
 const idx = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
 ok(idx.indexOf('src="/js/core/i18n.js"') > 0 && idx.indexOf('src="/js/core/i18n.js"') < idx.indexOf('</head>'), 'index.html loads js/core/i18n.js in <head>');
-for (const L of SITE_LANGS) ok(idx.includes(`hreflang="${L.hreflang}" href="https://www.dan4ik37.com/${L.code}/"`), 'index.html: hreflang → /<code>/', L.code);
+for (const L of SITE_LANGS) ok(idx.includes(`hreflang="${L.hreflang}" href="https://www.dan4ik37.com/${L.code}"`) && !idx.includes(`href="https://www.dan4ik37.com/${L.code}/"`), 'index.html: hreflang → /<code> (no trailing slash: Vercel would 308)', L.code);
 ok(idx.includes('hreflang="x-default" href="https://www.dan4ik37.com/"'), 'index.html: x-default');
 const I18NJS = fs.readFileSync(path.join(ROOT, 'js/core/i18n.js'), 'utf8');
 for (const L of SITE_LANGS) ok(new RegExp(`var LANGS = \\[[^\\]]*'${L.code}'`).test(I18NJS), 'js/core/i18n.js knows the language', L.code);
-for (const s of ['/:lang([a-z]{2})/games', '/:lang([a-z]{2})/games/:id', '/:lang([a-z]{2})/about', '/:lang([a-z]{2})/studio', '/:lang(en|uk|kk)']) ok(!!rw(s), 'rewrite ' + s);
-ok(SITE_LANGS.every(l => /^(en|uk|kk)$/.test(l.code)), 'every whole-site language has the app rewrites /:lang(en|uk|kk) (vercel.json) — add a new one there', SITE_LANGS.map(l => l.code).join());
+for (const s of ['/:lang([a-z]{2})/games', '/:lang([a-z]{2})/games/:id', '/:lang([a-z]{2})/about', '/:lang([a-z]{2})/studio', '/:lang(en|uk|kk|be|uz|ky|tg|az|hy|ka)']) ok(!!rw(s), 'rewrite ' + s);
+ok(SITE_LANGS.every(l => /^(en|uk|kk|be|uz|ky|tg|az|hy|ka)$/.test(l.code)), 'every whole-site language has the app rewrites /:lang(en|uk|kk|be|uz|ky|tg|az|hy|ka) (vercel.json) — add a new one there', SITE_LANGS.map(l => l.code).join());
 const { sitePages } = await imp('api/_lib/i18n/pages.js');
-ok(sitePages().every(p => p.alts.ru) && sitePages().some(p => p.alts.en === '/en/games/chess') && sitePages()[0].alts.en === '/en/', 'sitemap: multi-language pages (home, games, about, Studio)');
+ok(sitePages().every(p => p.alts.ru) && sitePages().some(p => p.alts.en === '/en/games/chess') && sitePages()[0].alts.en === '/en', 'sitemap: multi-language pages (home, games, about, Studio)');
+for (const pg of sitePages()) for (const [c, u] of Object.entries(pg.alts)) ok(!/^\/[a-z]{2}\/$/.test(u) && !/\/$/.test(u.length > 1 ? u : ''), 'sitemap alternates: no trailing slash (Vercel would 308)', [c, u]);
 
 
 // ── staged release by language (pub: { <lang>: day }, critic 18.12) ──
@@ -260,5 +273,72 @@ ok(sitePages().every(p => p.alts.ru) && sitePages().some(p => p.alts.en === '/en
   ok(!other.length, 'no other Discord invite is linked', other);
 }
 
+// Armenian / Georgian fonts (18.12): only on /hy/ and /ka/, files small, families the site uses
+{
+  const css = fs.readFileSync(path.join(ROOT, 'css/i18n-fonts.css'), 'utf8');
+  for (const fam of ['Montserrat', 'Oswald', 'Bebas Neue']) ok(css.includes("font-family:'" + fam + "'"), 'i18n-fonts.css covers ' + fam);
+  // Chrome picks one weight group per family: the Noto faces must exist at every weight index.html loads from Google (19.12)
+  const gf = (fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8').match(/fonts\.googleapis\.com\/css2\?([^"]+)"/) || [])[1] || '';
+  for (const m of gf.matchAll(/family=([^&:]+)(?::wght@([\d;]+))?/g)) {
+    const fam = m[1].replace(/\+/g, ' '), ws = (m[2] || '400').split(';');
+    for (const w of ws) for (const f of ['noto-armenian', 'noto-georgian']) ok(new RegExp(`font-family:'${fam}';font-style:normal;font-weight:${w};[^}]*${f}`).test(css), 'i18n-fonts.css: Noto face at the Google weight', [fam, w, f]);
+  }
+  for (const fn of ['noto-armenian', 'noto-georgian']) { const p = path.join(ROOT, 'fonts', fn + '.woff2'); ok(fs.existsSync(p) && fs.statSync(p).size < 60000, 'font file present and < 60 KB', fn); }
+  const hy = await run(gameH, { lang: 'hy' }), ka = await run(gameH, { lang: 'ka', id: 'chess' }), en = await run(gameH, { lang: 'en' }), ru = await run(gameH, {});
+  ok(hy.body.includes('/css/i18n-fonts.css') && ka.body.includes('/css/i18n-fonts.css') && !en.body.includes('/css/i18n-fonts.css') && !ru.body.includes('/css/i18n-fonts.css'), 'Armenian / Georgian fonts load only on hy / ka pages');
+  ok(/(hy|ka)/.test(fs.readFileSync(path.join(ROOT, 'js/core/i18n.js'), 'utf8')) , 'the app adds the fonts for hy / ka');
+}
+// whole-pack static check (18.12): every translated language has the same strings (ui, games, about, Studio, app) as every other,
+// and no value has Russian left (Russian words of Russian word games go in «…»); spa.patterns[i][0] is the Russian source, skipped
+{
+  const leaves = (o, pre, out = new Map()) => { if (typeof o === 'string') out.set(pre, o); else if (o && typeof o === 'object') for (const k of Object.keys(o)) leaves(o[k], pre + '.' + k, out); return out; };
+  const packOf = L => { const m = new Map(); for (const part of ['ui', 'games', 'about', 'studio', 'spa']) leaves(L.pack[part], part, m); return m; };
+  const others = LANGS.filter(L => L.code !== DEFAULT_LANG), packs = new Map(others.map(L => [L.code, packOf(L)]));
+  const all = new Set([...packs.values()].flatMap(m => [...m.keys()]));
+  for (const L of others) {
+    const m = packs.get(L.code), miss = [...all].filter(k => !m.get(k));
+    ok(!miss.length, 'pack has every string the other languages have', [L.code, miss.slice(0, 5)]);
+    const left = [...m].filter(([k, v]) => !/^spa\.patterns\.\d+\.0$/.test(k) && ruLeft(v, L.code));
+    ok(!left.length, 'pack: no Russian left in any string', [L.code, left.slice(0, 3).map(([k]) => k)]);
+  }
+}
+// SEO meta (critic 19.12): page titles / descriptions of every non-Russian, non-English language have no Russian at all — the «…»
+// exemption of ruLeft does not apply here (a search snippet shows «5 букв» as Russian whatever the quotes); same for the router titles
+{
+  // + Russian game names that read as Russian in a Cyrillic language too («5 букв» was left in tg)
+  const RU_GAME = /(^|[^\p{L}])(букв|буквы|морской бой|клеточки|слово дня)(?=[^\p{L}]|$)/iu;
+  const strict = (v, c) => ruLeft(String(v).replace(/«/g, ' ').replace(/»/g, ' '), c) || (c !== 'uk' && RU_GAME.test(v));   // uk keeps the game's own name «5 букв» (site rule)
+  const leaves = (o, pre, out = []) => { if (typeof o === 'string') out.push([pre, o]); else if (o && typeof o === 'object') for (const k of Object.keys(o)) leaves(o[k], pre + '.' + k, out); return out; };
+  const isMeta = k => /(^|\.)(title|description|metaTitle|metaDesc|seoTitle|seoDesc)$/.test(k) || /^ui\.[^.]*meta/i.test(k);
+  const routerSrc = fs.readFileSync(path.join(ROOT, 'js/ui/router.js'), 'utf8'), ra = routerSrc.indexOf('const ROUTE_META');
+  const ROUTE = Object.values((0, eval)('(' + routerSrc.slice(routerSrc.indexOf('{', ra), routerSrc.indexOf('};', ra) + 1) + ')')).flat();
+  for (const L of LANGS.filter(l => l.code !== DEFAULT_LANG && l.code !== 'en')) {
+    const bad = ['ui', 'games', 'about', 'studio'].flatMap(p => leaves(L.pack[p], p)).filter(([k, v]) => (isMeta(k) || k.startsWith('ui.articles.meta')) && strict(v, L.code));
+    ok(!bad.length, 'SEO meta: no Russian (quotes do not excuse it)', [L.code, bad.slice(0, 3).map(([k, v]) => k + '=' + v.slice(0, 60))]);
+    const tx = L.pack.spa.texts || {}, missing = ROUTE.filter(r => !tx[r]), ru = ROUTE.filter(r => tx[r] && strict(tx[r], L.code));
+    ok(!missing.length && !ru.length, 'router page titles / descriptions translated, no Russian', [L.code, missing.length, ru.slice(0, 2)]);
+  }
+  for (const r of ROUTE) ok(langOf('en').pack.spa.texts[r] && !/[Ѐ-ӿ]/.test(langOf('en').pack.spa.texts[r]), 'en router title / description translated, no Cyrillic', r.slice(0, 40));
+  ok(/metas\(\)/.test(fs.readFileSync(path.join(ROOT, 'js/core/i18n.js'), 'utf8')), 'the app translates the meta description / og tags too');
+}
+// brand names under Turkic casing (critic 19.12, az): logo, footer logo and the Twitch button are lang="en" translate="no";
+// the app wraps brand names in text on az pages (DAN4IK37, not DAN4İK37)
+{
+  const idx = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+  ok(/<a class="n-logo nav-logo"[^>]*>[\s\S]{0,900}?<b lang="en" translate="no">dan4ik<i>37<\/i><\/b>/.test(idx), 'nav logo lang="en" translate="no"');
+  ok(/<footer class="n-foot[\s\S]*?<b lang="en" translate="no">dan4ik<i>37<\/i><\/b>/.test(idx), 'footer logo lang="en" translate="no"');
+  ok(/<span lang="en" translate="no">Twitch<\/span>/.test(idx), 'Twitch button text lang="en"');
+  // the coloured layers of the home title are drawn by CSS from data-text in the page's own language: a small i would become İ in az
+  ok(/<h1 class="nh-word"><span lang="en" translate="no">dan4ik<i>37<\/i><\/span>/.test(idx), 'home title: the name is lang="en" (no DAN4İK37)');
+  const i18nSrc = fs.readFileSync(path.join(ROOT, 'js/core/i18n.js'), 'utf8');
+  ok(/if \(TURKIC && BRAND\.test\(n\.nodeValue\)\) \(W\.queueMicrotask \|\| setTimeout\)\(function \(\) \{ if \(n\.isConnected\) brand\(n\)/.test(i18nSrc), 'az brand wrap runs after the walk (replacing the walked node stopped translation)');
+  ok(/TURKIC = code === 'az'/.test(i18nSrc) && /dan4ik37\|denchik37\|twitch\|discord\|tiktok/.test(i18nSrc), 'az: brand names wrapped in lang="en"');
+}
+// the YouTube channel is addressed by its permanent number: the @name changed on 22.12, every «Подписаться» led to 404 and the feed was empty
+{
+  const rd = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
+  for (const f of ['index.html', 'api/_lib/yt.js', 'api/_lib/page.js', 'api/_lib/articles.js', 'js/core/config.js', 'js/core/ytlike.js', 'js/features/youtube.js', 'js/features/hero-live.js', 'js/features/shorts.js', 'js/ui/modal.js'])
+    ok(!/youtube\.com\/@|forHandle|listType=user_uploads/.test(rd(f)), 'YouTube by channel number, not by @name', f);
+}
 console.log(`i18n-test: ${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

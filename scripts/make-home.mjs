@@ -14,13 +14,11 @@ import { videoAge } from '../api/_lib/age.js';
 import { GAME_PAGES } from '../api/_lib/games-seo.js';
 import { POSTS } from '../api/_lib/news-posts.js';
 import { ARTICLES } from '../api/_lib/articles.js';
-import { LANGS, langOf } from '../api/_lib/i18n/langs.js';
+import { langOf } from '../api/_lib/i18n/langs.js';
 import { HOME_MODES, HOME_GAMES, HOME_CARDS, HOME_READS } from '../api/_lib/home-picks.js';
 
 const FILE = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'index.html');
 const T = langOf('ru').pack.articles;
-// главная — на всех языках: у каждой статьи из home-picks.js должен быть перевод, иначе ссылка с /uk/ увела бы на русскую
-for (const s of [...HOME_CARDS, ...HOME_READS]) for (const L of LANGS) if (!L.pack?.articles?.[s]) throw new Error('home-picks.js: у статьи ' + s + ' нет перевода ' + L.code);
 
 // Ролики: обычные (не Shorts), без кейсов и промокодов, без 16+ — карточки видят все, и дети тоже
 function videos(n) {
@@ -53,9 +51,9 @@ export function parts() {
       <li>${c}</li>`)}`,
     count: html`Все ${GAME_PAGES.length} игр`,
     cards: html`
-      ${HOME_CARDS.slice(0, 2).map(s => html`<li>${article(s)}</li>
+      ${HOME_CARDS.slice(0, 2).map(s => html`<li data-a="${s}">${article(s)}</li>
       `)}<li data-ru>${newsCard({ href: '/news/' + post.slug, title: post.title, text: post.lead, date: post.date, tag: 'Дневник', ...cover(post.slug) })}</li>
-      ${HOME_CARDS.slice(2).map(s => html`<li data-other>${article(s)}</li>`)}`,
+      ${HOME_CARDS.slice(2).map(s => html`<li data-other data-a="${s}">${article(s)}</li>`)}`,
     reads: HOME_READS.map(s => html`
       <li><a href="/articles/${s}" data-server data-tr>${T[s].title}${icon('right')}</a></li>`),
   };

@@ -1,0 +1,42 @@
+// Oʻzbekcha (Uzbek, Latin) texts of /uz/studio (api/_lib/routes/ugc.js studioPage). A key left out falls back to the Russian
+// text in ugc.js. Game titles and nicknames of players are their own content and stay as written.
+export default {
+  home: 'Bosh sahifa',
+  games: 'Oʻyinlar',
+  crumb: 'Oʻyinlar Studiyasi',
+  ldName: 'Oʻyinlar Studiyasi — onlayn oʻyin yaratuvchi',
+  title: 'Onlayn oʻyin yaratuvchi — oʻz oʻyiningni bepul yarat | Oʻyinlar Studiyasi',
+  desc: 'Oʻz oʻyiningni kodsiz onlayn yarat: yuguruvchi, tutuvchi, uchuvchi, viktorina, kosmik otishma. Oʻz qahramoning, ranglaring va qoidalaring — doʻstlar uchun havola ham. Yoki sunʼiy intellekt bilan yoz. Bepul.',
+  h1: 'Onlayn oʻyin yaratuvchi: oʻz oʻyiningni bepul yarat',
+  lead: 'Denchik saytidagi Oʻyinlar Studiyasi: shablon tanla, oʻz qahramoningni, buyumlar va ranglarni sozla — oʻyin tayyor. Kodsiz va hech narsa yuklab olmasdan, toʻgʻridan-toʻgʻri brauzerda, telefonda yoki kompyuterda. Kod yoʻlidan ham borish mumkin: gʻoyangni tasvirlab ber, sunʼiy intellekt oʻyinni yozadi, Studiya esa uni ishga tushiradi.',
+  open: '🛠️ Studiyani ochish',
+  howH: 'Bu qanday ishlaydi',
+  steps: [
+    ['Shablon tanla', ' — yoki «Oʻz kodim + SI» rejimini.'],
+    ['Oʻyinni sozla', ': qahramon, dushmanlar, bonuslar, ranglar, tezlik, jonlar, viktorina uchun oʻz savollaring.'],
+    ['Doʻstlarni chaqir', ' havola orqali va rekord uchun bellash. Eng yaxshi oʻyinlar katalogga tushadi.'],
+  ],
+  tplH: 'Oʻyin shablonlari',
+  templates: [
+    ['🏃', 'Yuguruvchi', 'yugur, toʻsiqlardan sakra va tangalar yigʻ — brauzerdagi dinozavr kabi'],
+    ['🧺', 'Tutuvchi', 'tushayotgan buyumlarni tut va bombalardan qoch'],
+    ['🐤', 'Uchuvchi', 'ustunlar orasidan uchib oʻt, xuddi Flappy Birddagidek'],
+    ['🐹', 'Urib qol', 'teshiklardan chiqqanini bos — vaqtga qarshi oʻyin'],
+    ['❓', 'Viktorina', 'oʻz savol va javoblaring: oʻyinlar, doʻstlar, strim haqida'],
+    ['🚀', 'Kosmik otishma', 'kema oʻzi otadi — uni dushmanlardan olib qoch'],
+  ],
+  topH: 'Oʻyinchilarning mashhur oʻyinlari',
+  newH: 'Yangi oʻyinlar',
+  faqH: 'Koʻp beriladigan savollar',
+  faq: [
+    ['Dasturlashni bilish kerakmi?', 'Yoʻq. Shablon tanla — yuguruvchi, tutuvchi, uchuvchi, urib qol, viktorina yoki kosmik otishma — va qahramon, buyumlar, ranglar, tezlik va yozuvlarni oʻzgartir. Oʻyin oʻzi yigʻiladi, har bir oʻzgarishni darhol koʻrasan.'],
+    ['Bu bepulmi?', 'Ha, butunlay. Oʻyinni saqlash va doʻstlarga havola yuborish uchun faqat saytda akkaunt kerak. Kirmasang, oʻyin brauzeringda saqlanadi.'],
+    ['Sunʼiy intellekt bilan oʻyinni qanday yarataman?', '«Oʻz kodim + SI» rejimida oʻyin gʻoyangni tasvirlab ber va «SI uchun vazifani nusxalash» tugmasini bos. Uni DeepSeek, GigaChat, Alisa yoki ChatGPTga qoʻy, javobdagi kodni nusxalab, Studiyaga qoʻy — oʻyin ishga tushadi. Xato boʻlsa, Studiya SIga nimani qaytarib yuborishni aytadi.'],
+    ['Doʻstlarni oʻynashga qanday chaqiraman?', '«🔗 Doʻstlar uchun havola» tugmasini bos — havola nusxalanadi. U oʻyinni darhol ochadi, rekordlar va «Doʻstni chaqir» esa bellashishga imkon beradi.'],
+    ['Oʻyin katalogga qanday tushadi?', '«🌍 Katalogga» tugmasini bos. Moderator oʻyinni tekshiradi (haqorat, kattalar uchun kontent va qimor boʻlmasligi kerak), shundan keyin uni saytdagi barcha oʻyinchilar koʻradi.'],
+    ['Muallif nima oladi?', 'Sayt tangalari 🪙: boshqa oʻyinchilar oʻyiningni har 10 marta oʻynasa, senga bitta tanga beriladi (kuniga 100 tagacha). Tangalar qahramonlar, kiyimlar va personajing uchun aksessuarlarga sarflanadi.'],
+  ],
+  joinH: 'Tayyor oʻyinlarni oʻyna',
+  joinT: 'Oʻrda, Arena, Shaxmat, Durak, «5 harf» va saytdagi yana 30 dan ortiq oʻyin — botlarga qarshi yoki doʻstlar bilan onlayn.',
+  allGames: '🎮 Barcha oʻyinlar',
+};

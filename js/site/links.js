@@ -1,10 +1,10 @@
 // js/site/links.js — адреса канала и соцсетей в ОДНОМ месте (Node и браузер). Сменилось имя канала — правим здесь.
-// Канал ищем по постоянному id: имя @… владелец может сменить (22.12.2026 так и вышло), id остаётся навсегда.
+// Канал — только по постоянному id, никогда по имени @…: имя владелец может сменить (22.12.2026 так и вышло), id остаётся навсегда.
 export const SITE = 'https://www.dan4ik37.com';
 export const CHANNEL_ID = 'UCztYAfPrieiG6kI93yE-Hdg';
 export const UPLOADS_ID = 'UU' + CHANNEL_ID.slice(2);
-export const YT_HANDLE = '@Dan4ik37';
-export const YT_URL = 'https://www.youtube.com/' + YT_HANDLE;
+export const YT_HANDLE = '@dan4ik37';   // только показать
+export const YT_URL = 'https://www.youtube.com/channel/' + CHANNEL_ID;
 export const YT_SUB_URL = YT_URL + '?sub_confirmation=1';
 export const YT_LIVE_URL = YT_URL + '/streams';
 export const RSS_URL = 'https://www.youtube.com/feeds/videos.xml?channel_id=' + CHANNEL_ID;

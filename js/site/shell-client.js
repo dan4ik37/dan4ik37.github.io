@@ -84,7 +84,7 @@ if (app) {
 }
 
 // Приложение на другом языке: пункты, у которых есть страница на нём (data-tr), ведут на неё, а не на русскую
-if (app) { const c = W.D37I18n?.code; if (c && c !== 'ru') D.querySelectorAll('a[data-tr],#home-read a[href^="/articles/"]').forEach(a => { const p = a.getAttribute('href'); if (p[0] === '/' && !p.startsWith('/' + c + '/')) a.setAttribute('href', '/' + c + p); }); }
+if (app) { const c = W.D37I18n?.code; if (c && c !== 'ru') D.querySelectorAll('a[data-tr]').forEach(a => { const p = a.getAttribute('href'); if (p[0] === '/' && !p.startsWith('/' + c + '/')) a.setAttribute('href', '/' + c + p); }); }
 
 // ── маяк: красный, только когда /api/live подтвердил эфир. В приложении на главной это же делает hero-live.js ──
 const KEY = 'd37_live2', TTL = 180e3;

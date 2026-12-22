@@ -16,11 +16,18 @@
      js/core/i18n.js по словарю api/_lib/i18n/<код>/spa.js → js/i18n/<код>.js, грузится только для своего языка). Выбор языка:
      переключатель → префикс адреса → язык браузера (не роботам). -->
 <link rel="alternate" hreflang="ru" href="https://www.dan4ik37.com/">
-<link rel="alternate" hreflang="en" href="https://www.dan4ik37.com/en/">
-<link rel="alternate" hreflang="uk" href="https://www.dan4ik37.com/uk/">
-<link rel="alternate" hreflang="kk" href="https://www.dan4ik37.com/kk/">
+<link rel="alternate" hreflang="en" href="https://www.dan4ik37.com/en">
+<link rel="alternate" hreflang="uk" href="https://www.dan4ik37.com/uk">
+<link rel="alternate" hreflang="kk" href="https://www.dan4ik37.com/kk">
+<link rel="alternate" hreflang="be" href="https://www.dan4ik37.com/be">
+<link rel="alternate" hreflang="uz" href="https://www.dan4ik37.com/uz">
+<link rel="alternate" hreflang="ky" href="https://www.dan4ik37.com/ky">
+<link rel="alternate" hreflang="tg" href="https://www.dan4ik37.com/tg">
+<link rel="alternate" hreflang="az" href="https://www.dan4ik37.com/az">
+<link rel="alternate" hreflang="hy" href="https://www.dan4ik37.com/hy">
+<link rel="alternate" hreflang="ka" href="https://www.dan4ik37.com/ka">
 <link rel="alternate" hreflang="x-default" href="https://www.dan4ik37.com/">
-<script>window.D37_SPA=1;window.D37_I18N_VER='2';</script>
+<script>window.D37_SPA=1;window.D37_I18N_VER='6';</script>
 <script src="/js/core/i18n.js"></script>
 <!-- canonical, og:url, заголовок, описание и noindex — у каждого раздела свои: ставит js/ui/router.js (D37Route.meta) -->
 <!-- Главный адрес — www.dan4ik37.com (старый dan4ik37.vercel.app тоже открывается). Копия на GitHub Pages (тот же репозиторий)
@@ -29,7 +36,7 @@
 <!-- 05.11.2026: первый кадр — сразу нужный раздел (карта = PAGES в js/ui/router.js, routes-test сверяет). Раньше до routerStart()
      (в самом конце страницы, после ~70 скриптов) на экране были ВСЕ разделы подряд, потом лишние пропадали — вёрстка прыгала (CLS: /chat 1,0,
      /play 0,26). Стиль d37Boot убирает роутер (showPage), JS не загрузился — остаётся только свой раздел. -->
-<script>(function(){try{var P={home:'hero,home-back,content,ad-mid,home-play,today,home-rooms,community,home-read,home-about,ad-top',about:'about,schedule,socials',donate:'donate,goalbar,leaderboard',poll:'poll',soundboard:'soundboard',clicker:'clicker',chat:'chat',profile:'profile-page',shorts:'shorts-page',ideas:'ideas-page',forum:'forum-page',lfg:'lfg-page',games:'games-page',shop:'shop-page',invite:'invite-page',ads:'ad-bottom,ads',adv:'adv-page',phone:'phone-page',photo:'photo-page',ai3d:'ai3d-page',hub:'hub-page'},p=location.pathname.split('/').filter(Boolean);if(/^(en|uk|kk)$/.test(p[0]))p.shift();var r=p[0]||'home',h=location.hash||'';if(h.indexOf('#/')===0&&h.length>2)r=h.slice(2).split(/[\/?]/)[0]||r;r=r==='play'?'games':r==='c'?'chat':r==='tools'&&p[1]==='3d'?'ai3d':r;if(!P.hasOwnProperty(r))r='home';document.documentElement.setAttribute('data-boot',r);var on=','+P[r]+',',css=[],k,a,i;for(k in P){a=P[k].split(',');for(i=0;i<a.length;i++)if(on.indexOf(','+a[i]+',')<0&&css.indexOf('#'+a[i])<0)css.push('#'+a[i]);}if(css.length){var s=document.createElement('style');s.id='d37Boot';s.textContent=css.join(',')+'{display:none!important}';document.head.appendChild(s);}}catch(e){}})();</script>
+<script>(function(){try{var P={home:'hero,home-back,content,ad-mid,home-play,today,home-rooms,community,home-read,home-about,ad-top',about:'about,schedule,socials',donate:'donate,goalbar,leaderboard',poll:'poll',soundboard:'soundboard',clicker:'clicker',chat:'chat',profile:'profile-page',shorts:'shorts-page',ideas:'ideas-page',forum:'forum-page',lfg:'lfg-page',games:'games-page',shop:'shop-page',invite:'invite-page',ads:'ad-bottom,ads',adv:'adv-page',phone:'phone-page',photo:'photo-page',ai3d:'ai3d-page',hub:'hub-page'},p=location.pathname.split('/').filter(Boolean);if(/^(en|uk|kk|be|uz|ky|tg|az|hy|ka)$/.test(p[0]))p.shift();var r=p[0]||'home',h=location.hash||'';if(h.indexOf('#/')===0&&h.length>2)r=h.slice(2).split(/[\/?]/)[0]||r;r=r==='play'?'games':r==='c'?'chat':r==='tools'&&p[1]==='3d'?'ai3d':r;if(!P.hasOwnProperty(r))r='home';document.documentElement.setAttribute('data-boot',r);var on=','+P[r]+',',css=[],k,a,i;for(k in P){a=P[k].split(',');for(i=0;i<a.length;i++)if(on.indexOf(','+a[i]+',')<0&&css.indexOf('#'+a[i])<0)css.push('#'+a[i]);}if(css.length){var s=document.createElement('style');s.id='d37Boot';s.textContent=css.join(',')+'{display:none!important}';document.head.appendChild(s);}}catch(e){}})();</script>
 <!-- Вход по ссылке: токены во фрагменте (#access_token… — письма Supabase и Google/Discord/Twitch/GitHub; #d37auth… — VK/Яндекс/Telegram),
      метку своего входа ?oa=… и ошибки входа в адресе забрать и СРАЗУ стереть из адреса — до Метрики (url: location.href) и рекламы.
      Разбирают js/features/auth-guard.js и social-login.js. Ответ Google на разрешение «👍 Лайк на YouTube» (state=ytl.…) — отдельно,
@@ -131,7 +138,7 @@ try { put({ t: 'x', m: String(where).slice(0, 60) + (er && er.message ? ': ' + e
   "image": "https://www.dan4ik37.com/icon-512.png",
   "description": "Стример и видеоблогер dan4ik37 — видео, стримы и живое общение.",
   "sameAs": [
-    "https://www.youtube.com/@Dan4ik37",
+    "https://www.youtube.com/channel/UCztYAfPrieiG6kI93yE-Hdg",
     "https://www.twitch.tv/dan4ik37",
     "https://www.tiktok.com/@.dan4ik37",
     "https://vk.com/dan4ik37",
@@ -165,7 +172,7 @@ try { put({ t: 'x', m: String(where).slice(0, 60) + (er && er.message ? ': ' + e
       "email": "dan4ik37k@gmail.com",
       "founder": { "@id": "https://www.dan4ik37.com/#person" },
       "sameAs": [
-        "https://www.youtube.com/@Dan4ik37",
+        "https://www.youtube.com/channel/UCztYAfPrieiG6kI93yE-Hdg",
         "https://www.twitch.tv/dan4ik37",
         "https://www.tiktok.com/@.dan4ik37",
         "https://vk.com/dan4ik37",
@@ -847,8 +854,8 @@ body.low .donation-alert-icon{animation:none}
 <!-- shell:header -->
 <header class="n-top is-app" id="nav">
   <div class="n-top-in">
-    <a class="n-logo nav-logo" href="/" aria-label="dan4ik37 — на главную"><svg class="n-mark" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><path class="n-mark-p" d="M1 25.500C6 20.400 11 18 16 18s10 2.400 15 7.500V32H1z"/><path class="n-mark-m" d="M16 9v9.500"/><circle class="n-mark-g" cx="16" cy="7" r="5.500"/><circle class="n-mark-l" cx="16" cy="7" r="3"/></svg><b>dan4ik<i>37</i></b></a>
-    <a class="n-live" href="https://www.youtube.com/@Dan4ik37/streams" target="_blank" rel="noopener" data-live-link><i aria-hidden="true"></i>В эфире</a>
+    <a class="n-logo nav-logo" href="/" aria-label="dan4ik37 — на главную"><svg class="n-mark" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><path class="n-mark-p" d="M1 25.500C6 20.400 11 18 16 18s10 2.400 15 7.500V32H1z"/><path class="n-mark-m" d="M16 9v9.500"/><circle class="n-mark-g" cx="16" cy="7" r="5.500"/><circle class="n-mark-l" cx="16" cy="7" r="3"/></svg><b lang="en" translate="no">dan4ik<i>37</i></b></a>
+    <a class="n-live" href="https://www.youtube.com/channel/UCztYAfPrieiG6kI93yE-Hdg/streams" target="_blank" rel="noopener" data-live-link><i aria-hidden="true"></i>В эфире</a>
     <nav class="n-nav nav-links" id="navLinks" aria-label="Разделы сайта">
     <div class="n-nav-h"><b>Меню</b><button type="button" class="n-tool" data-action="menu-close" aria-label="Закрыть меню"><svg class="n-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
     <div class="n-group" data-group="play">
@@ -981,25 +988,25 @@ body.low .donation-alert-icon{animation:none}
 <g class="nh-4"><path d="M-40 320V322Q-40 322 -10 314Q20 306 50 301Q80 295 110 293Q140 290 170 289Q200 288 230 285Q260 283 290 280Q320 278 350 276Q380 275 410 276Q440 277 470 279Q500 281 530 281Q560 281 590 278Q620 275 650 271Q680 267 710 265Q740 263 770 263Q800 264 830 265Q860 267 890 267Q920 268 950 268Q980 268 1010 269Q1040 271 1070 276Q1100 280 1130 286Q1160 292 1190 296Q1220 300 1250 301Q1280 302 1310 302Q1340 302 1370 303Q1400 305 1430 308Q1460 312 1490 316V320z"/><path d="M36 263.9l4.1 14.2h-1.8l4.3 14.2h-2.3l5.1 14.2H26.7l5.1 -14.2h-2.3l4.3 -14.2h-1.8zM186 247.7l4.1 14.5h-1.9l4.4 14.5h-2.4l5.2 14.5H176.5l5.2 -14.5h-2.4l4.4 -14.5h-1.9zM256 240.7l4.4 15.3h-2l4.7 15.3h-2.5l5.5 15.3H246l5.5 -15.3h-2.5l4.7 -15.3h-2zM300 233.8l4.6 16.2h-2.1l5 16.2h-2.6l5.8 16.2H289.4l5.8 -16.2h-2.6l5 -16.2h-2.1zM370 231.8l4.4 15.4h-2l4.7 15.4h-2.5l5.5 15.4H359.9l5.5 -15.4h-2.5l4.7 -15.4h-2zM440 226.7l5 17.7h-2.3l5.4 17.7h-2.9l6.3 17.7H428.4l6.3 -17.7h-2.9l5.4 -17.7h-2.3zM1026 225.9l4.5 15.8h-2l4.8 15.8h-2.6l5.6 15.8H1015.7l5.6 -15.8h-2.6l4.8 -15.8h-2zM1096 238.3l4.2 14.7h-1.9l4.5 14.7h-2.4l5.3 14.7H1086.3l5.3 -14.7h-2.4l4.5 -14.7h-1.9zM1126 242.2l4.4 15.3h-2l4.7 15.3h-2.5l5.5 15.3H1115.9l5.5 -15.3h-2.5l4.7 -15.3h-2zM1170 241.4l5.2 18.2h-2.3l5.6 18.2h-3l6.5 18.2H1158l6.5 -18.2h-3l5.6 -18.2h-2.3zM1214 259.5l4.1 14.2h-1.8l4.4 14.2h-2.3l5.1 14.2H1204.7l5.1 -14.2h-2.3l4.4 -14.2h-1.8zM1244 258.9l4.3 15h-1.9l4.6 15h-2.4l5.4 15H1234.1l5.4 -15h-2.4l4.6 -15h-1.9zM1274 254.6l4.8 16.8h-2.2l5.2 16.8h-2.7l6 16.8H1262.9l6 -16.8h-2.7l5.2 -16.8h-2.2zM1318 255.5l4.7 16.6h-2.1l5.1 16.6h-2.7l5.9 16.6H1307.1l5.9 -16.6h-2.7l5.1 -16.6h-2.1zM1362 255.3l4.8 16.9h-2.2l5.2 16.9h-2.8l6 16.9H1350.9l6 -16.9h-2.8l5.2 -16.9h-2.2zM1392 266.4l3.9 13.7h-1.8l4.2 13.7h-2.2l4.9 13.7H1383l4.9 -13.7h-2.2l4.2 -13.7h-1.8zM1436 266.1l4.4 15.3h-2l4.7 15.3h-2.5l5.5 15.3H1425.9l5.5 -15.3h-2.5l4.7 -15.3h-2zM1460 257.6l5.5 19.1h-2.5l5.9 19.1h-3.1l6.8 19.1H1447.4l6.8 -19.1h-3.1l5.9 -19.1h-2.5z"/></g>
 </svg>
       </div>
-      <h1 class="nh-word">dan4ik<i>37</i><span class="sr-only"> (Денчик37) — сайт стримера: видео, онлайн-игры с друзьями и чат</span></h1>
+      <h1 class="nh-word"><span lang="en" translate="no">dan4ik<i>37</i></span><span class="sr-only"> (Денчик37) — сайт стримера: видео, онлайн-игры с друзьями и чат</span></h1>
       <p class="nh-lead">Привет, я Денчик. Снимаю игровые видео, стримлю и делаю игры на своём движке. Выбирай: посмотреть или сыграть.</p>
-      <a class="nh-status" id="nhStatus" href="https://www.youtube.com/@Dan4ik37/streams" target="_blank" rel="noopener"><svg class="n-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="6.500" r="2.200"/><path d="M12 8.700V13M9.500 20.500 11 13h2l1.500 7.500M6.800 3.500a5 5 0 0 0 0 6M17.200 3.500a5 5 0 0 1 0 6M4 20.500h16"/></svg><span id="nhStatusText">Маяк загорится красным, когда начнётся эфир</span></a>
+      <a class="nh-status" id="nhStatus" href="https://www.youtube.com/channel/UCztYAfPrieiG6kI93yE-Hdg/streams" target="_blank" rel="noopener"><svg class="n-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="6.500" r="2.200"/><path d="M12 8.700V13M9.500 20.500 11 13h2l1.500 7.500M6.800 3.500a5 5 0 0 0 0 6M17.200 3.500a5 5 0 0 1 0 6M4 20.500h16"/></svg><span id="nhStatusText">Маяк загорится красным, когда начнётся эфир</span></a>
       <div class="n-btns">
         <a class="n-btn is-main is-big nh-go" href="/hub" data-hub-nav><svg class="n-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7.500 8h9a4.500 4.500 0 0 1 4.400 5.400l-.6 2.900a2.300 2.300 0 0 1-4.100.8L14.800 15H9.200l-1.400 2.100a2.300 2.300 0 0 1-4.100-.8l-.6-2.900A4.500 4.500 0 0 1 7.500 8z"/><path d="M8 10.300v2.700M6.650 11.650h2.700M15 11.700h.01M17.300 11.700h.01"/></svg><span>Играть</span></a>
         <a class="n-btn is-main is-big nh-go" href="/play" data-hub-alt hidden><svg class="n-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7.500 8h9a4.500 4.500 0 0 1 4.400 5.400l-.6 2.900a2.300 2.300 0 0 1-4.100.8L14.800 15H9.200l-1.400 2.100a2.300 2.300 0 0 1-4.100-.8l-.6-2.900A4.500 4.500 0 0 1 7.500 8z"/><path d="M8 10.300v2.700M6.650 11.650h2.700M15 11.700h.01M17.300 11.700h.01"/></svg><span>Играть</span></a>
         <a class="n-btn is-big" href="#content" id="nhWatch"><svg class="n-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 5.500v13l10.500-6.500z"/></svg><span>Смотреть</span></a>
-        <a class="n-btn is-main is-big" id="heroLiveBtn" href="https://www.youtube.com/@Dan4ik37/streams" target="_blank" rel="noopener" hidden><svg class="n-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 5.500v13l10.500-6.500z"/></svg><span id="heroLiveBtnText">Смотреть эфир</span></a>
+        <a class="n-btn is-main is-big" id="heroLiveBtn" href="https://www.youtube.com/channel/UCztYAfPrieiG6kI93yE-Hdg/streams" target="_blank" rel="noopener" hidden><svg class="n-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 5.500v13l10.500-6.500z"/></svg><span id="heroLiveBtnText">Смотреть эфир</span></a>
       </div>
     </div>
     <aside class="nh-feat" aria-label="Эфир и новое видео на канале">
       <!-- Эфир: идёт или запланирован на YouTube (js/features/hero-live.js по /api/live). Нет эфира — карточка свежего видео -->
       <div class="nh-live" id="heroLive" hidden>
-        <a class="nh-card" id="heroLiveCard" href="https://www.youtube.com/@Dan4ik37/streams" target="_blank" rel="noopener">
+        <a class="nh-card" id="heroLiveCard" href="https://www.youtube.com/channel/UCztYAfPrieiG6kI93yE-Hdg/streams" target="_blank" rel="noopener">
           <span class="nh-thumb"><img id="heroLiveImg" alt="" hidden><span class="nh-badge" id="heroLiveBadge"></span></span>
           <span class="nh-info"><span class="nh-over" id="heroLiveLabel">В эфире</span><span class="nh-title" id="heroLiveTitle"></span><span class="nh-meta" id="heroLiveWhen"></span></span>
         </a>
         <div class="n-btns">
-          <a class="n-btn" id="heroLiveGo" href="https://www.youtube.com/@Dan4ik37/streams" target="_blank" rel="noopener">Смотреть</a>
+          <a class="n-btn" id="heroLiveGo" href="https://www.youtube.com/channel/UCztYAfPrieiG6kI93yE-Hdg/streams" target="_blank" rel="noopener">Смотреть</a>
           <a class="n-btn" id="heroLiveAlt" href="https://www.twitch.tv/dan4ik37" target="_blank" rel="noopener" hidden>Twitch</a>
         </div>
       </div>
@@ -1065,15 +1072,15 @@ body.low .donation-alert-icon{animation:none}
       <div class="vinfo"><a class="vtitle" href="/v/_3cZG0IUA1c" translate="no">🔴 Эндгейм Path of Exile 2: первые карты атласа за дуэлянта ⚔️🗺️</a><div class="vmeta"><span>22 декабря 2026</span><span>243 просмотров</span></div></div></div><!-- /home:videos --></div>
   <div class="nh-more vid-more-wrap">
     <button type="button" class="n-btn" id="vidMore" data-action="vid-more" hidden>Показать ещё</button>
-    <a class="n-btn" href="https://www.youtube.com/@Dan4ik37/streams" target="_blank" rel="noopener">Стримы и записи</a>
-    <a data-ytsub class="n-btn" href="https://www.youtube.com/@Dan4ik37?sub_confirmation=1" target="_blank" rel="noopener"><svg class="n-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="2.800" y="5.500" width="18.400" height="13" rx="4"/><path d="M10.200 9.300v5.400l4.600-2.700z"/></svg>Подписаться на YouTube</a>
+    <a class="n-btn" href="https://www.youtube.com/channel/UCztYAfPrieiG6kI93yE-Hdg/streams" target="_blank" rel="noopener">Стримы и записи</a>
+    <a data-ytsub class="n-btn" href="https://www.youtube.com/channel/UCztYAfPrieiG6kI93yE-Hdg?sub_confirmation=1" target="_blank" rel="noopener"><svg class="n-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="2.800" y="5.500" width="18.400" height="13" rx="4"/><path d="M10.200 9.300v5.400l4.600-2.700z"/></svg>Подписаться на YouTube</a>
   </div>
   <div id="multiPlayer" style="display:none;margin-top:2rem"></div>
   <!-- Появляется после просмотра видео (js/ui/modal.js) -->
   <div class="sub-banner" id="subBanner">
     <div><h3 class="n-h3">Понравилось видео?</h3><p class="n-small">Подпишись, чтобы не пропустить новый выпуск и стрим.</p></div>
     <div class="n-btns">
-      <a data-ytsub class="n-btn is-main" href="https://www.youtube.com/@Dan4ik37?sub_confirmation=1" target="_blank" rel="noopener"><svg class="n-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="2.800" y="5.500" width="18.400" height="13" rx="4"/><path d="M10.200 9.300v5.400l4.600-2.700z"/></svg>Подписаться на YouTube</a>
+      <a data-ytsub class="n-btn is-main" href="https://www.youtube.com/channel/UCztYAfPrieiG6kI93yE-Hdg?sub_confirmation=1" target="_blank" rel="noopener"><svg class="n-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="2.800" y="5.500" width="18.400" height="13" rx="4"/><path d="M10.200 9.300v5.400l4.600-2.700z"/></svg>Подписаться на YouTube</a>
       <a class="n-btn" href="https://t.me/+LE25p4pQojkyYjli" target="_blank" rel="noopener"><svg class="n-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20.500 4.500 3.500 11.300l5.300 2 2 6 3.300-4 4.400 3.200zM8.800 13.300l7-5.300"/></svg>Telegram</a>
     </div>
   </div>
@@ -1169,16 +1176,16 @@ body.low .donation-alert-icon{animation:none}
 <section class="n-main n-layer" id="home-read" data-l="3" data-flat><div class="n-wrap n-sec">
   <div class="n-rowh"><div><h2 class="n-h2">Как это сделано</h2><p class="n-small">Пишем, как устроены наш движок и игры: с картинками, цифрами и тем, что пока не получилось.</p></div><a class="n-more" href="/articles" data-server data-tr>Все статьи<svg class="n-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>
   <ul class="n-row is-c3"><!-- home:cards -->
-      <li><a class="n-card is-news" href="/articles/razrusheniya">
+      <li data-a="razrusheniya"><a class="n-card is-news" href="/articles/razrusheniya">
 <span class="n-pic"><img src="/img/cover/razrusheniya.webp" width="640" height="360" alt="" loading="lazy" decoding="async"></span>
 <span class="n-cbody"><span class="n-cm"><time datetime="2026-12-18">18 декабря 2026</time><span>Статья</span></span><span class="n-ct">Разрушения в D37: как осыпаются ямы, срываются камни и рушатся постройки</span><span class="n-cx">В D37 ломается почти всё: земля, камни, стены, мосты. Рассказываем, как движок решает, устоит ли стенка ямы, когда рухнет свод и что остаётся от сломанной стены, — с числами из тестов и честным списком того, что пока выглядит плохо.</span></span></a></li>
-      <li><a class="n-card is-news" href="/articles/derevo-ot-semechka">
+      <li data-a="derevo-ot-semechka"><a class="n-card is-news" href="/articles/derevo-ot-semechka">
 <span class="n-pic"><img src="/img/cover/derevo-ot-semechka.webp" width="640" height="360" alt="" loading="lazy" decoding="async"></span>
 <span class="n-cbody"><span class="n-cm"><time datetime="2026-12-18">18 декабря 2026</time><span>Статья</span></span><span class="n-ct">Дерево от семечка: как движок D37 учится выращивать деревья, а не собирать их</span><span class="n-cx">Готовое дерево из веток-трубок владельца сайта не устроило. Теперь дерево в D37 растёт из семечка по законам из ботаники: почки, свет, сезоны. Рассказываем, что уже растёт, сколько это стоит по времени и что пока выглядит плохо.</span></span></a></li>
       <li data-ru><a class="n-card is-news" href="/news/ep10-magiya-luna-more">
 <span class="n-pic"><img src="/img/cover/ep10-magiya-luna-more.webp" width="640" height="360" alt="" loading="lazy" decoding="async"></span>
 <span class="n-cbody"><span class="n-cm"><time datetime="2026-11-14">14 ноября 2026</time><span>Дневник</span></span><span class="n-ct">EP10 на проверке: школы магии, Луна без воздуха и морские жители</span><span class="n-cx">Десятый выпуск движка D37 собран и проходит проверку: огонь, вода, земля и молнии работают по правилам мира, на Луне нет погоды, у берега живут морские народы. На сайт выйдет после правок.</span></span></a></li>
-      <li data-other><a class="n-card is-news" href="/articles/zhurnal-sobytiy">
+      <li data-other data-a="zhurnal-sobytiy"><a class="n-card is-news" href="/articles/zhurnal-sobytiy">
 <span class="n-pic"><img src="/img/cover/zhurnal-sobytiy.webp" width="640" height="360" alt="" loading="lazy" decoding="async"></span>
 <span class="n-cbody"><span class="n-cm"><time datetime="2026-12-18">18 декабря 2026</time><span>Статья</span></span><span class="n-ct">Журнал событий игры: почему мы больше не гадаем, кто укусил игрока</span><span class="n-cx">Ночью в проверке игрок вдруг оказался в 7 км от места, где стоял. Вместо догадок мы встроили в движок D37 журнал событий: кто сдвинул, кто ударил, кто был рядом. Рассказываем, как он устроен и какие ошибки он уже нашёл.</span></span></a></li><!-- /home:cards -->
   </ul>
@@ -1199,13 +1206,13 @@ body.low .donation-alert-icon{animation:none}
     <p class="n-p">На YouTube я dan4ik37, а читается это «Денчик37». Канал веду с 2016 года: игровые видео, долгие стримы с чатом, а лучшие моменты уходят в Shorts и TikTok.</p>
     <p class="n-p">Этот сайт вырос вокруг канала. Здесь весь архив роликов, чат и форум, браузерные игры, тесты, фоторедактор и Студия, где можно собрать свою игру без программирования.</p>
     <p class="n-p">Большие игры мы делаем на своём движке, он написан на Rust. Зачем свой? Чтобы мир был настоящим: земля копается, вода течёт вниз, постройки рушатся, если выбить опору. И чтобы одна и та же игра шла в браузере и на компьютере.</p>
-    <div class="nh-extra"><a class="n-chip" href="/about" data-server data-tr><svg class="n-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="8.300" r="3.800"/><path d="M4.800 20c.5-4 3.100-6.200 7.200-6.200s6.700 2.200 7.200 6.200"/></svg>Подробнее обо мне</a><a class="n-chip" href="/news" data-server><svg class="n-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 5.500h12.500V18a1.500 1.500 0 0 0 1.500 1.500H5.500A1.500 1.500 0 0 1 4 18zM16.500 9H20v9a1.500 1.500 0 0 1-3 0M7 9h6.500M7 12.300h6.500M7 15.600h4"/></svg>Дневник разработки</a><a class="n-chip" href="/articles/svoy-dvizhok-na-rust" data-server data-tr><svg class="n-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="3"/><path d="M12 3.500v2.700M12 17.800v2.700M3.500 12h2.700M17.800 12h2.700M6 6l1.900 1.900M16.100 16.100 18 18M18 6l-1.900 1.900M7.900 16.100 6 18"/></svg>Как устроен движок</a></div>
+    <div class="nh-extra"><a class="n-chip" href="/about" data-server data-tr><svg class="n-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="8.300" r="3.800"/><path d="M4.800 20c.5-4 3.100-6.200 7.200-6.200s6.700 2.200 7.200 6.200"/></svg>Подробнее обо мне</a><a class="n-chip" href="/news" data-server><svg class="n-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 5.500h12.500V18a1.500 1.500 0 0 0 1.500 1.500H5.500A1.500 1.500 0 0 1 4 18zM16.500 9H20v9a1.500 1.500 0 0 1-3 0M7 9h6.500M7 12.300h6.500M7 15.600h4"/></svg>Дневник разработки</a><a class="n-chip" href="/articles/svoy-dvizhok-na-rust" data-server data-a="svoy-dvizhok-na-rust"><svg class="n-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="3"/><path d="M12 3.500v2.700M12 17.800v2.700M3.500 12h2.700M17.800 12h2.700M6 6l1.900 1.900M16.100 16.100 18 18M18 6l-1.900 1.900M7.900 16.100 6 18"/></svg>Как устроен движок</a></div>
   </div>
   <div class="n-panel">
     <ul class="nh-nums" id="nhNums" hidden><li><b id="s-subs"></b><span>подписчиков</span></li><li><b id="s-views"></b><span>просмотров</span></li><li><b id="s-vids"></b><span>видео</span></li></ul>
     <h3 class="n-h3" style="margin-bottom:12px">Где меня найти</h3>
     <ul class="nh-find">
-      <li><a class="n-chip" href="https://www.youtube.com/@Dan4ik37" target="_blank" rel="noopener"><svg class="n-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="2.800" y="5.500" width="18.400" height="13" rx="4"/><path d="M10.200 9.300v5.400l4.600-2.700z"/></svg>YouTube</a></li>
+      <li><a class="n-chip" href="https://www.youtube.com/channel/UCztYAfPrieiG6kI93yE-Hdg" target="_blank" rel="noopener"><svg class="n-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="2.800" y="5.500" width="18.400" height="13" rx="4"/><path d="M10.200 9.300v5.400l4.600-2.700z"/></svg>YouTube</a></li>
       <li><a class="n-chip" href="https://www.twitch.tv/dan4ik37" target="_blank" rel="noopener"><svg class="n-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 4h15v10l-4 4h-4l-3 3v-3H5zM11 8.500v4M15.500 8.500v4"/></svg>Twitch</a></li>
       <li><a class="n-chip" href="https://t.me/+LE25p4pQojkyYjli" target="_blank" rel="noopener"><svg class="n-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20.500 4.500 3.500 11.300l5.300 2 2 6 3.300-4 4.400 3.200zM8.800 13.300l7-5.300"/></svg>Telegram</a></li>
       <li><a class="n-chip" href="https://discord.gg/Z2Thp46WvR" target="_blank" rel="noopener"><svg class="n-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8.300 6.500C10.700 5.700 13.300 5.700 15.700 6.500l.8-1c1.700.4 2.900 1 3.700 1.700 1.200 3.300 1.700 6.200 1.500 9-1.400 1.300-2.900 2-4.700 2.300l-1-2c-2.700.9-5.300.9-8 0l-1 2c-1.800-.3-3.300-1-4.700-2.300-.2-2.800.3-5.700 1.500-9 .8-.7 2-1.300 3.700-1.700zM9 12.300h.01M15 12.300h.01"/></svg>Discord</a></li>
@@ -1260,7 +1267,7 @@ body.low .donation-alert-icon{animation:none}
   <div class="divider"></div>
   <h2 class="sec-title">Я везде 🔥</h2>
   <div class="hub-grid">
-    <a class="hub-card hc-yt"  href="https://www.youtube.com/@Dan4ik37" target="_blank"><span class="hub-icon">▶</span><div class="hub-name">YouTube</div><div class="hub-handle">@Dan4ik37</div><div class="hub-desc">Видео, нарезки, Shorts</div></a>
+    <a class="hub-card hc-yt"  href="https://www.youtube.com/channel/UCztYAfPrieiG6kI93yE-Hdg" target="_blank"><span class="hub-icon">▶</span><div class="hub-name">YouTube</div><div class="hub-handle">@Dan4ik37</div><div class="hub-desc">Видео, нарезки, Shorts</div></a>
     <a class="hub-card hc-tt"  href="https://www.tiktok.com/@.dan4ik37"   target="_blank"><span class="hub-icon">♪</span><div class="hub-name">TikTok</div><div class="hub-handle">@.dan4ik37</div><div class="hub-desc">Короткие видео и тренды</div></a>
     <a class="hub-card hc-tw"  href="https://www.twitch.tv/dan4ik37"       target="_blank"><span class="hub-icon">◉</span><div class="hub-name">Twitch</div><div class="hub-handle">dan4ik37</div><div class="hub-desc">Прямые трансляции</div></a>
     <a class="hub-card hc-vk"  href="https://vk.com/dan4ik37"             target="_blank"><span class="hub-icon">В</span><div class="hub-name">ВКонтакте</div><div class="hub-handle">vk.com/dan4ik37</div><div class="hub-desc">Группа — новости</div></a>
@@ -2087,7 +2094,7 @@ body.low .donation-alert-icon{animation:none}
   <div class="sh-empty" id="shEmpty" hidden>
     <div class="sh-empty-ic">⚡</div>
     <b id="shEmptyTitle">Загружаем Shorts…</b>
-    <a class="yt-sub" href="https://www.youtube.com/@Dan4ik37/shorts" target="_blank" rel="noopener">Shorts на YouTube</a>
+    <a class="yt-sub" href="https://www.youtube.com/channel/UCztYAfPrieiG6kI93yE-Hdg/shorts" target="_blank" rel="noopener">Shorts на YouTube</a>
   </div>
 </div>
 
@@ -2098,9 +2105,9 @@ body.low .donation-alert-icon{animation:none}
   <div class="n-wrap">
     <div class="n-foot-top">
       <div class="n-foot-brand">
-        <a class="n-logo" href="/"><svg class="n-mark" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><path class="n-mark-p" d="M1 25.500C6 20.400 11 18 16 18s10 2.400 15 7.500V32H1z"/><path class="n-mark-m" d="M16 9v9.500"/><circle class="n-mark-g" cx="16" cy="7" r="5.500"/><circle class="n-mark-l" cx="16" cy="7" r="3"/></svg><b>dan4ik<i>37</i></b></a>
+        <a class="n-logo" href="/"><svg class="n-mark" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><path class="n-mark-p" d="M1 25.500C6 20.400 11 18 16 18s10 2.400 15 7.500V32H1z"/><path class="n-mark-m" d="M16 9v9.500"/><circle class="n-mark-g" cx="16" cy="7" r="5.500"/><circle class="n-mark-l" cx="16" cy="7" r="3"/></svg><b lang="en" translate="no">dan4ik<i>37</i></b></a>
         <p>Сайт стримера Денчика: видео, стримы, игры с друзьями и свой игровой движок.</p>
-        <nav class="n-social" aria-label="Соцсети"><a href="https://www.youtube.com/@Dan4ik37" target="_blank" rel="noopener"><svg class="n-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="2.800" y="5.500" width="18.400" height="13" rx="4"/><path d="M10.200 9.300v5.400l4.600-2.700z"/></svg><span>YouTube</span></a><a href="https://www.twitch.tv/dan4ik37" target="_blank" rel="noopener"><svg class="n-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 4h15v10l-4 4h-4l-3 3v-3H5zM11 8.500v4M15.500 8.500v4"/></svg><span>Twitch</span></a><a href="https://t.me/+LE25p4pQojkyYjli" target="_blank" rel="noopener"><svg class="n-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20.500 4.500 3.500 11.300l5.300 2 2 6 3.300-4 4.400 3.200zM8.800 13.300l7-5.300"/></svg><span>Telegram</span></a><a href="https://discord.gg/Z2Thp46WvR" target="_blank" rel="noopener"><svg class="n-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8.300 6.500C10.700 5.700 13.300 5.700 15.700 6.500l.8-1c1.700.4 2.900 1 3.700 1.700 1.200 3.300 1.700 6.200 1.500 9-1.400 1.300-2.900 2-4.700 2.300l-1-2c-2.700.9-5.300.9-8 0l-1 2c-1.800-.3-3.300-1-4.700-2.300-.2-2.800.3-5.700 1.500-9 .8-.7 2-1.300 3.700-1.700zM9 12.300h.01M15 12.300h.01"/></svg><span>Discord</span></a><a href="https://vk.com/dan4ik37" target="_blank" rel="noopener"><svg class="n-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3.500 7.500c.4 5.800 3.500 9.300 9 9.300V7.500M12.500 12c2.700 0 4.600-1.700 5.600-4.500M12.500 12c3 0 5.200 1.800 6.200 4.800"/></svg><span>ВКонтакте</span></a><a href="https://www.tiktok.com/@.dan4ik37" target="_blank" rel="noopener"><svg class="n-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M13.500 4v10.800a3.600 3.600 0 1 1-3.600-3.600M13.500 4c.4 2.900 2.300 4.700 5.300 5"/></svg><span>TikTok</span></a><a href="https://m.vkvideo.ru/@dan4ik37" target="_blank" rel="noopener"><svg class="n-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9.200v5.600l4.800-2.800z"/></svg><span>VK Видео</span></a><a href="https://www.donationalerts.com/r/dan4ik37" target="_blank" rel="noopener"><svg class="n-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 19.500C7 16 4 13 4 9.300A4.200 4.200 0 0 1 12 7.500a4.200 4.200 0 0 1 8 1.800c0 3.700-3 6.700-8 10.200z"/></svg><span>Донат</span></a></nav>
+        <nav class="n-social" aria-label="Соцсети"><a href="https://www.youtube.com/channel/UCztYAfPrieiG6kI93yE-Hdg" target="_blank" rel="noopener"><svg class="n-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="2.800" y="5.500" width="18.400" height="13" rx="4"/><path d="M10.200 9.300v5.400l4.600-2.700z"/></svg><span lang="en" translate="no">YouTube</span></a><a href="https://www.twitch.tv/dan4ik37" target="_blank" rel="noopener"><svg class="n-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 4h15v10l-4 4h-4l-3 3v-3H5zM11 8.500v4M15.500 8.500v4"/></svg><span lang="en" translate="no">Twitch</span></a><a href="https://t.me/+LE25p4pQojkyYjli" target="_blank" rel="noopener"><svg class="n-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20.500 4.500 3.500 11.300l5.300 2 2 6 3.300-4 4.400 3.200zM8.800 13.300l7-5.300"/></svg><span lang="en" translate="no">Telegram</span></a><a href="https://discord.gg/Z2Thp46WvR" target="_blank" rel="noopener"><svg class="n-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8.300 6.500C10.700 5.700 13.300 5.700 15.700 6.500l.8-1c1.700.4 2.900 1 3.700 1.700 1.200 3.300 1.700 6.200 1.500 9-1.400 1.300-2.900 2-4.700 2.300l-1-2c-2.700.9-5.300.9-8 0l-1 2c-1.800-.3-3.300-1-4.700-2.300-.2-2.800.3-5.700 1.500-9 .8-.7 2-1.300 3.700-1.700zM9 12.300h.01M15 12.300h.01"/></svg><span lang="en" translate="no">Discord</span></a><a href="https://vk.com/dan4ik37" target="_blank" rel="noopener"><svg class="n-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3.500 7.500c.4 5.800 3.500 9.300 9 9.300V7.500M12.500 12c2.700 0 4.600-1.700 5.600-4.500M12.500 12c3 0 5.200 1.800 6.200 4.800"/></svg><span>ВКонтакте</span></a><a href="https://www.tiktok.com/@.dan4ik37" target="_blank" rel="noopener"><svg class="n-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M13.500 4v10.800a3.600 3.600 0 1 1-3.600-3.600M13.500 4c.4 2.900 2.300 4.700 5.300 5"/></svg><span lang="en" translate="no">TikTok</span></a><a href="https://m.vkvideo.ru/@dan4ik37" target="_blank" rel="noopener"><svg class="n-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9.200v5.600l4.800-2.800z"/></svg><span>VK Видео</span></a><a href="https://www.donationalerts.com/r/dan4ik37" target="_blank" rel="noopener"><svg class="n-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 19.500C7 16 4 13 4 9.300A4.200 4.200 0 0 1 12 7.500a4.200 4.200 0 0 1 8 1.800c0 3.700-3 6.700-8 10.200z"/></svg><span>Донат</span></a></nav>
       </div>
       <div class="n-foot-cols">
         <nav aria-label="Играть"><h2>Играть</h2><a href="/hub">Большие режимы</a><a href="/play">Мини-игры</a><a href="/games" data-tr>Игры онлайн</a><a href="/play/words">Слово дня</a><a href="/quiz">Тесты</a><a href="/studio" data-tr>Студия игр</a></nav>
@@ -2282,8 +2289,8 @@ body.low .donation-alert-icon{animation:none}
       <div class="modal-title" id="mTitle"></div>
       <div class="modal-meta" id="mMeta"></div>
       <div class="modal-actions">
-        <a data-ytsub class="modal-act modal-act-yt" href="https://www.youtube.com/@Dan4ik37?sub_confirmation=1" target="_blank" rel="noopener">▶ Подписаться на YouTube</a>
-        <a class="modal-act" id="mLike" data-vlike="" href="https://www.youtube.com/@Dan4ik37" target="_blank" rel="noopener">👍 Лайк на YouTube<span class="vl-mark"></span></a>
+        <a data-ytsub class="modal-act modal-act-yt" href="https://www.youtube.com/channel/UCztYAfPrieiG6kI93yE-Hdg?sub_confirmation=1" target="_blank" rel="noopener">▶ Подписаться на YouTube</a>
+        <a class="modal-act" id="mLike" data-vlike="" href="https://www.youtube.com/channel/UCztYAfPrieiG6kI93yE-Hdg" target="_blank" rel="noopener">👍 Лайк на YouTube<span class="vl-mark"></span></a>
         <!-- 💬 комментарии с YouTube — только 13+ (js/features/ytcomments.js показывает) -->
         <button type="button" class="modal-act ytc-btn" id="mCmt" data-ytc="" hidden style="display:none" aria-label="Комментарии с YouTube">💬 Комментарии</button>
         <button type="button" class="modal-act" id="mShare" onclick="shareCurrentVid()">🔗 Поделиться</button>

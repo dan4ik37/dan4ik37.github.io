@@ -1,0 +1,29 @@
+/* css/i18n-fonts.css — Armenian and Georgian letters for the site fonts (R-LATE-1215-04, 18.12.2026). Montserrat, Oswald and
+   Bebas Neue have no Armenian / Georgian glyphs, so on /hy/ and /ka/ pages (only there: js/core/i18n.js, api/_lib/page.js) these faces
+   are added under the SAME family names, limited by unicode-range: the browser downloads a file only if the page has such letters.
+   Files: Noto Sans Armenian / Noto Sans Georgian (variable 100–900, SIL Open Font License 1.1, Google Fonts subsets):
+   fonts/noto-armenian.woff2 26.8 KB, fonts/noto-georgian.woff2 41.6 KB. */
+/* 19.12 (real-font scan, CSS.getPlatformFontsForNode): Chrome groups faces of one family by their weight descriptor and picks ONE
+   group per weight — a 100–900 range face lost to Google's fixed-weight faces, so Armenian/Georgian in Montserrat fell back to
+   Segoe UI / Sylfaen / Times. The same files are now declared at exactly the weights index.html loads from Google (one download
+   per file: the browser caches it), plus the 100–900 range for any other weight. */
+@font-face{font-family:'Montserrat';font-style:normal;font-weight:400;font-display:swap;src:url(/fonts/noto-armenian.woff2) format("woff2");unicode-range:U+0530-058F, U+FB13-FB17}
+@font-face{font-family:'Montserrat';font-style:normal;font-weight:400;font-display:swap;src:url(/fonts/noto-georgian.woff2) format("woff2");unicode-range:U+10A0-10FF, U+1C90-1CBA, U+1CBD-1CBF, U+2D00-2D2F}
+@font-face{font-family:'Montserrat';font-style:normal;font-weight:600;font-display:swap;src:url(/fonts/noto-armenian.woff2) format("woff2");unicode-range:U+0530-058F, U+FB13-FB17}
+@font-face{font-family:'Montserrat';font-style:normal;font-weight:600;font-display:swap;src:url(/fonts/noto-georgian.woff2) format("woff2");unicode-range:U+10A0-10FF, U+1C90-1CBA, U+1CBD-1CBF, U+2D00-2D2F}
+@font-face{font-family:'Montserrat';font-style:normal;font-weight:700;font-display:swap;src:url(/fonts/noto-armenian.woff2) format("woff2");unicode-range:U+0530-058F, U+FB13-FB17}
+@font-face{font-family:'Montserrat';font-style:normal;font-weight:700;font-display:swap;src:url(/fonts/noto-georgian.woff2) format("woff2");unicode-range:U+10A0-10FF, U+1C90-1CBA, U+1CBD-1CBF, U+2D00-2D2F}
+@font-face{font-family:'Montserrat';font-style:normal;font-weight:800;font-display:swap;src:url(/fonts/noto-armenian.woff2) format("woff2");unicode-range:U+0530-058F, U+FB13-FB17}
+@font-face{font-family:'Montserrat';font-style:normal;font-weight:800;font-display:swap;src:url(/fonts/noto-georgian.woff2) format("woff2");unicode-range:U+10A0-10FF, U+1C90-1CBA, U+1CBD-1CBF, U+2D00-2D2F}
+@font-face{font-family:'Montserrat';font-style:normal;font-weight:100 900;font-display:swap;src:url(/fonts/noto-armenian.woff2) format("woff2");unicode-range:U+0530-058F, U+FB13-FB17}
+@font-face{font-family:'Montserrat';font-style:normal;font-weight:100 900;font-display:swap;src:url(/fonts/noto-georgian.woff2) format("woff2");unicode-range:U+10A0-10FF, U+1C90-1CBA, U+1CBD-1CBF, U+2D00-2D2F}
+@font-face{font-family:'Oswald';font-style:normal;font-weight:500;font-display:swap;src:url(/fonts/noto-armenian.woff2) format("woff2");unicode-range:U+0530-058F, U+FB13-FB17}
+@font-face{font-family:'Oswald';font-style:normal;font-weight:500;font-display:swap;src:url(/fonts/noto-georgian.woff2) format("woff2");unicode-range:U+10A0-10FF, U+1C90-1CBA, U+1CBD-1CBF, U+2D00-2D2F}
+@font-face{font-family:'Oswald';font-style:normal;font-weight:600;font-display:swap;src:url(/fonts/noto-armenian.woff2) format("woff2");unicode-range:U+0530-058F, U+FB13-FB17}
+@font-face{font-family:'Oswald';font-style:normal;font-weight:600;font-display:swap;src:url(/fonts/noto-georgian.woff2) format("woff2");unicode-range:U+10A0-10FF, U+1C90-1CBA, U+1CBD-1CBF, U+2D00-2D2F}
+@font-face{font-family:'Oswald';font-style:normal;font-weight:100 900;font-display:swap;src:url(/fonts/noto-armenian.woff2) format("woff2");unicode-range:U+0530-058F, U+FB13-FB17}
+@font-face{font-family:'Oswald';font-style:normal;font-weight:100 900;font-display:swap;src:url(/fonts/noto-georgian.woff2) format("woff2");unicode-range:U+10A0-10FF, U+1C90-1CBA, U+1CBD-1CBF, U+2D00-2D2F}
+@font-face{font-family:'Bebas Neue';font-style:normal;font-weight:400;font-display:swap;src:url(/fonts/noto-armenian.woff2) format("woff2");unicode-range:U+0530-058F, U+FB13-FB17}
+@font-face{font-family:'Bebas Neue';font-style:normal;font-weight:400;font-display:swap;src:url(/fonts/noto-georgian.woff2) format("woff2");unicode-range:U+10A0-10FF, U+1C90-1CBA, U+1CBD-1CBF, U+2D00-2D2F}
+@font-face{font-family:'Bebas Neue';font-style:normal;font-weight:100 900;font-display:swap;src:url(/fonts/noto-armenian.woff2) format("woff2");unicode-range:U+0530-058F, U+FB13-FB17}
+@font-face{font-family:'Bebas Neue';font-style:normal;font-weight:100 900;font-display:swap;src:url(/fonts/noto-georgian.woff2) format("woff2");unicode-range:U+10A0-10FF, U+1C90-1CBA, U+1CBD-1CBF, U+2D00-2D2F}
