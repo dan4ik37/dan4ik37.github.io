@@ -5,19 +5,9 @@ function countUp(id,t){
   let c=0,s=t/80;
   const tm=setInterval(()=>{c=Math.min(c+s,t);el.textContent=fmt(Math.round(c));if(c>=t){clearInterval(tm)}},18);
 }
-function statsLoaded(){
-  const note=document.getElementById('statsNote');
-  if(note) note.hidden=true;
-}
-function statsError(){
-  const note=document.getElementById('statsNote');
-  if(note){ note.hidden=false; note.innerHTML='Цифры канала сейчас недоступны · <a href="https://www.youtube.com/@Dan4ik37" target="_blank" rel="noopener">открыть канал →</a>'; }
-  // Иначе skeleton-шиммер крутился бы бесконечно, раз countUp() так и не вызовется
-  ['s-subs','s-views','s-vids'].forEach(id=>{
-    const el=document.getElementById(id);
-    if(el){ el.classList.remove('skeleton'); el.textContent='—'; }
-  });
-}
+// Цифры канала (главная, «Кто такой Денчик»): пока YouTube их не отдал — блока нет, вместо «—» и крутилки
+function statsLoaded(){ const b=document.getElementById('nhNums'); if(b) b.hidden=false; }
+function statsError(){ const b=document.getElementById('nhNums'); if(b) b.hidden=true; }
 
 // ═══════════════════════════════════════
 //  CACHE
@@ -146,7 +136,7 @@ function sortedVids(mode){
 }
 function setVidSort(mode){
   vidSort=mode;
-  document.querySelectorAll('.vs-opt').forEach(b=>b.classList.toggle('active', b.dataset.sort===mode));
+  document.querySelectorAll('[data-sort]').forEach(b=>b.setAttribute('aria-pressed', String(b.dataset.sort===mode)));
   if(!newestVids.length) return;
   allVids=sortedVids(mode);
   vidCountLimit=12;
@@ -172,19 +162,14 @@ let featuredVid = null;
 function renderFeatured(v){
   if(!v || !v.id) return;
   featuredVid=v;
-  const img=document.getElementById('heroFeatureImg');
-  if(img){
-    img.alt=v.title||'';
-    img.onload=()=>{img.hidden=false;document.getElementById('heroFeaturePh')?.remove();};
-    img.src=v.thumb||`https://i.ytimg.com/vi/${v.id}/hqdefault.jpg`;
-  }
-  const t=document.getElementById('heroFeatureTitle'); if(t) t.textContent=v.title||'';
-  const m=document.getElementById('heroFeatureMeta');
-  if(m) m.textContent=[v.views?'👁 '+v.views:'', v.date?'📅 '+v.date:''].filter(Boolean).join('   ');
-  const d=document.getElementById('heroFeatureDur');
-  if(d){ d.textContent=v.duration||''; d.hidden=!v.duration; }
-  const lbl=document.getElementById('heroFeatureLabel');
-  if(lbl) lbl.textContent=watchedIds.has(v.id)?'Последнее видео':'Новое видео';
+  const $=id=>document.getElementById(id), card=$('heroFeature'), img=$('heroFeatureImg');
+  if(card){ card.href='/v/'+v.id; card.dataset.id=v.id; }
+  // та же картинка, что уже запечена в странице (scripts/make-home.mjs), — не перерисовываем
+  if(img&&!String(img.currentSrc||img.src).includes('/'+v.id+'/')){ img.removeAttribute('srcset'); img.src=v.thumb||`https://i.ytimg.com/vi/${v.id}/hqdefault.jpg`; }
+  if($('heroFeatureTitle')) $('heroFeatureTitle').textContent=v.title||'';
+  if($('heroFeatureMeta')) $('heroFeatureMeta').innerHTML=[v.ts?`<span>${esc(vidDate(v.ts))}</span>`:'', viewsHtml(v)].filter(Boolean).join(' · ');
+  const d=$('heroFeatureDur'); if(d){ d.textContent=v.duration||''; d.hidden=!v.duration; }
+  if($('heroFeatureLabel')) $('heroFeatureLabel').textContent=isNewVid(v)?'Новое видео':'Свежее видео';
 }
 function openFeaturedVid(){
   if(featuredVid) openVid(featuredVid.id,featuredVid.title,featuredVid.date,featuredVid.views);
@@ -193,12 +178,12 @@ function openFeaturedVid(){
 function filterVids(query){
   videoSearchQuery = query.trim().toLowerCase();
   const clearBtn = document.getElementById('videoSearchClear');
-  if (clearBtn) clearBtn.style.display = videoSearchQuery ? 'flex' : 'none';
+  if (clearBtn) clearBtn.hidden = !videoSearchQuery;
   updateMoreBtn();
   if (!allVids.length) return;
   const vids = getVisibleVids();
   if (videoSearchQuery && !vids.length) {
-    document.getElementById('yt-grid').innerHTML = `<div class="empty-state"><span class="empty-state-icon">🔍</span><div class="empty-state-title">Ничего не найдено</div><div class="empty-state-text">По запросу «${esc(query.trim())}» видео не нашлось — попробуй другое слово</div></div>`;
+    document.getElementById('yt-grid').innerHTML = `<div class="n-empty vid-none"><b class="n-h3">Ничего не нашлось</b><p class="n-small"><span>Среди свежих роликов такого нет. Загляни в архив: там все видео канала по порядку.</span></p><a class="n-btn" href="/videos">Открыть архив</a></div>`;
     return;
   }
   renderVids(vids);
@@ -318,34 +303,15 @@ async function loadYT(){
   }
 }
 
-function showLoader(){document.getElementById('yt-grid').innerHTML=`<div class="loader-cell"><div class="spinner"></div>Загрузка…</div>`}
+// Пока ролики едут: запечённые в странице карточки остаются на месте, а если их нет — тихие заготовки той же высоты
+const vidGrid=()=>document.getElementById('yt-grid');
+function showLoader(){ const g=vidGrid(); if(g&&!g.querySelector('.vcard')) g.innerHTML='<div aria-hidden="true"><span class="n-skel is-pic"></span><span class="n-skel is-line"></span></div>'.repeat(8); }
+// Свежий список не пришёл: карточки из страницы остаются (они настоящие, только без новых цифр); совсем пусто — архив и YouTube
 function showFallback(){
-  const grid = document.getElementById('yt-grid');
-  grid.className = 'video-grid';
-  // Получаем channelId из кеша (если он уже был определён ранее) или используем общую ссылку
-  const chId = channelId || '';
-  const playlistSrc = chId
-    ? `https://www.youtube.com/embed/videoseries?list=UU${chId.slice(2)}&rel=0&modestbranding=1`
-    : `https://www.youtube.com/embed?listType=user_uploads&list=Dan4ik37&rel=0&modestbranding=1`;
-  grid.innerHTML = `
-    <div class="err-box" style="grid-column:1/-1">
-      <strong>📡 Список видео сейчас не загрузился</strong>
-      Ниже — плеер со всеми роликами канала прямо с YouTube.
-      <br><a href="https://www.youtube.com/@Dan4ik37/videos" target="_blank" style="color:var(--yt)">Все видео на YouTube →</a>
-    </div>
-    <div style="grid-column:1/-1;border-radius:var(--r);overflow:hidden;background:var(--card);border:1px solid var(--border)">
-      <div style="position:relative;padding-bottom:56.25%">
-        <iframe src="${playlistSrc}"
-          style="position:absolute;inset:0;width:100%;height:100%;border:none" allowfullscreen
-          allow="accelerometer;autoplay;clipboard-write;encrypted-media;gyroscope;picture-in-picture"></iframe>
-      </div>
-      <div style="padding:.8rem 1rem;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.5rem">
-        <span style="font-size:.74rem;color:var(--muted)">Последние видео @Dan4ik37</span>
-        <a href="https://www.youtube.com/@Dan4ik37" target="_blank" class="yt-sub" style="font-size:.72rem;padding:.45rem 1rem">▶ Открыть канал</a>
-      </div>
-    </div>`;
+  const g=vidGrid(); if(!g||g.querySelector('.vcard')) return;
+  g.className='video-grid';
+  g.innerHTML='<div class="n-empty vid-none"><b class="n-h3">Свежие ролики не загрузились</b><p class="n-small">Похоже, связь подвела. Весь архив открывается отдельной страницей, а новые видео всегда есть на YouTube.</p><div class="n-btns"><a class="n-btn is-main" href="/videos">Открыть архив</a><a class="n-btn" href="https://www.youtube.com/@Dan4ik37/videos" target="_blank" rel="noopener">Открыть YouTube</a></div></div>';
 }
-
 
 // ═══════════════════════════════════════
 //  RENDER VIDEOS
@@ -355,47 +321,53 @@ function renderVids(vids){
   grid.innerHTML='';
   grid.className='video-grid'+(viewMode==='list'?' list-view':'');
   updateMoreBtn();
-  if(!vids.length){grid.innerHTML=`<div class="empty-state"><span class="empty-state-icon">🎬</span><div class="empty-state-title">Видео не найдены</div><div class="empty-state-text">Пока ничего не загрузилось — возможно, YouTube временно недоступен. Попробуй обновить страницу.</div></div>`;return}
-  vids.forEach((v,i)=>{
+  if(!vids.length){showFallback();return}
+  vids.forEach(v=>{
     if(!v.id)return;
     const liked=vlMarked(v.id),sel=selectedIds.has(v.id),watched=watchedIds.has(v.id);
     const va=window.D37Age?D37Age.video(v.title).age:0;   // возрастная метка: на карточке — от 16+ (иначе шумно)
     const card=document.createElement('div');
     card.className='vcard'+(selMode?' selectable':'')+(sel?' selected':'');
-    card.dataset.id=v.id;card.style.animationDelay=(i*.04)+'s';
+    card.dataset.id=v.id;
     if(va>=12) card.dataset.age=va;
     card.innerHTML=`
       <div class="sel-check">${sel?'✓':''}</div>
-      ${v.rec?'<div class="rec-badge">🔥 Рекомендация</div>':''}
       <div class="vthumb">
-        ${v.thumb?`<img src="${esc(cardThumb(v.thumb))}" alt="${esc(v.title)}" loading="lazy" decoding="async" width="320" height="180">`:'<div class="vthumb-ph">▶</div>'}
-        <div class="pdot pd-yt">YT</div>
+        ${v.thumb?`<img src="${esc(cardThumb(v.thumb))}" alt="" loading="lazy" decoding="async" width="320" height="180">`:''}
         ${va>=16?D37Age.badge(va):''}
-        ${isNewVid(v)&&!watched?'<div class="vnew">NEW</div>':''}
+        ${isNewVid(v)&&!watched?'<div class="vnew">Новое</div>':''}
         ${v.duration?`<div class="vduration">${v.duration}</div>`:''}
         ${watched?`<div class="vwatched" title="${WATCHED_TITLE}">✓ Просмотрено</div>`:''}
-        <div class="play-ov"><div class="play-circle">▶</div></div>
         <a class="vlike${liked?' vl-on':''}" data-vlike="${v.id}" href="https://www.youtube.com/watch?v=${v.id}" target="_blank" rel="noopener" title="${liked?VL_T_ON:VL_T_OFF}"><span class="vl-yt" aria-hidden="true">▶</span>Лайк на YouTube<span class="vl-mark">${liked?' ✓':''}</span></a>
       </div>
       <div class="vinfo">
-        <a class="vtitle" href="/v/${v.id}">${esc(v.title)}</a>
-        <div class="vmeta">${v.views?`<span data-vs="views" title="Просмотры на YouTube">👁 ${v.views}</span>`:''}${v.likes?`<span data-vs="likes" title="Лайки на YouTube">👍 ${v.likes}</span>`:''}${v.date?`<span>📅 ${v.date}</span>`:''}</div>
+        <a class="vtitle" href="/v/${v.id}" translate="no">${esc(v.title)}</a>
+        <div class="vmeta">${v.ts?`<span>${esc(vidDate(v.ts))}</span>`:''}${viewsHtml(v)}${v.likes?`<span data-vs="likes" title="Лайки на YouTube">👍 ${v.likes}</span>`:''}</div>
       </div>`;
-    card.addEventListener('click',e=>{
-      if(e.target.closest('.vlike'))return;
-      // Название — настоящая ссылка на /v/<id> (для поисковиков и «открыть в новой вкладке»);
-      // обычный клик по-прежнему открывает видео в окне на месте
-      const a=e.target.closest('a.vtitle');
-      if(a&&(e.ctrlKey||e.metaKey||e.shiftKey||e.button===1))return;
-      e.preventDefault();
-      if(selMode){toggleSel2(card,v.id)}else openVid(v.id,v.title,v.date,v.views)
-    });
     grid.appendChild(card);
   });
   // «Показать ещё»: после 16-й и каждой 12-й — своя подсказка (игры сайта); рекламы между роликами нет — карточки только из данных
   // YouTube (ad-places.js RULES.videoFeed = false; true — карточка «Реклама», как до 05.11); есть ролики про кейсы/депозиты — без неё
   window.D37AdPlaces?.feed(grid, { place: 'feed_videos', every: 12, start: 16, max: 3, titles: vids.map(v => v.title) });
   renderDataNote(grid);
+}
+// Нажатие на карточку — и на запечённую в странице, и на нарисованную здесь: ролик в окне на месте. Название — настоящая ссылка
+// на /v/<id> (для поисковиков и «открыть в новой вкладке»)
+vidGrid()?.addEventListener('click',e=>{
+  const card=e.target.closest('.vcard[data-id]');
+  if(!card||e.target.closest('.vlike')||e.ctrlKey||e.metaKey||e.shiftKey) return;
+  e.preventDefault();
+  const id=card.dataset.id, v=allVids.find(x=>x.id===id)||newestVids.find(x=>x.id===id);
+  if(selMode) toggleSel2(card,id); else openVid(id, v?v.title:card.querySelector('.vtitle')?.textContent||'', v?v.date:'', v?v.views:'');
+});
+// Дата и просмотры на языке сайта: «20 декабря 2026», «12 тыс. просмотров»
+const vidLang=()=>(document.documentElement.lang||'ru').slice(0,2);
+const vidDate=ts=>new Date(ts).toLocaleDateString(vidLang(),{day:'numeric',month:'long',year:'numeric'}).replace(/ г\.$/,'');
+const vidNum=n=>new Intl.NumberFormat(vidLang(),{notation:'compact',maximumFractionDigits:1}).format(n);
+function viewsHtml(v){
+  const n=v.viewsN||0; if(!n) return '';
+  const w=n>=1000||typeof plural!=='function'?'просмотров':plural(n,'просмотр','просмотра','просмотров');
+  return `<span data-vs="views" title="Просмотры на YouTube"><span>${esc(vidNum(n))}</span> <span>${w}</span></span>`;
 }
 // Под сеткой: откуда и на когда цифры (правила YouTube API III.E.4.f — старые данные только с указанием времени)
 function renderDataNote(grid){
@@ -404,7 +376,7 @@ function renderDataNote(grid){
   const at=ytDataAt?new Date(ytDataAt):null;
   const when=at&&!isNaN(at)&&window.D37VLike?D37VLike.when({at:at.toISOString(),src:'live'}):'';
   const snap=ytDataSnap&&window.D37VLike?D37VLike.when({at:ytDataSnap,src:'snapshot'}):'';
-  n.textContent='👁 просмотры и 👍 лайки — данные YouTube'+(when?', '+when:'')+(snap?' (у части роликов — '+snap+')':'')+'. Лайк ставится на YouTube: кнопка «Лайк на YouTube» открывает ролик там.';
+  n.textContent='Просмотры и лайки — данные YouTube'+(when?', '+when:'')+(snap?' (у части роликов — '+snap+')':'')+'. Лайк ставится на YouTube: кнопка «Лайк на YouTube» открывает ролик там.';
 }
 
 // ═══════════════════════════════════════
@@ -412,8 +384,8 @@ function renderDataNote(grid){
 // ═══════════════════════════════════════
 function setView(mode){
   viewMode=mode;
-  const btn=document.getElementById('viewToggleBtn');
-  if(btn) btn.innerHTML = mode==='grid' ? '⊞ Сетка' : '≡ Список';
+  document.getElementById('viewToggleBtn')?.setAttribute('aria-pressed',String(mode==='list'));
+  vidGrid()?.classList.toggle('list-view',mode==='list');
   if (allVids.length) renderVids(getVisibleVids());
 }
 function toggleViewMode(){ setView(viewMode==='grid' ? 'list' : 'grid'); }
@@ -441,8 +413,8 @@ window.addEventListener('d37:vstats', e => {
   const when = window.D37VLike ? D37VLike.when(s) : '';
   const card = document.querySelector(`.vcard[data-id="${CSS.escape(s.id)}"]`), meta = card?.querySelector('.vmeta');
   if (meta) {
-    const put = (k, ic, n, t) => { let el = meta.querySelector(`[data-vs="${k}"]`); if (!el) { el = document.createElement('span'); el.dataset.vs = k; el.title = t; meta.prepend(el); } el.textContent = ic + ' ' + fmt(n); };
-    put('likes', '👍', s.likes, 'Лайки на YouTube'); put('views', '👁', s.views, 'Просмотры на YouTube');
+    const put = (k, html) => { const old = meta.querySelector(`[data-vs="${k}"]`); if (old) old.outerHTML = html; else meta.insertAdjacentHTML('beforeend', html); };
+    put('views', viewsHtml({ viewsN: s.views })); if (s.likes) put('likes', `<span data-vs="likes" title="Лайки на YouTube">👍 ${fmt(s.likes)}</span>`);
     let at = meta.querySelector('[data-vs="at"]');
     if (!at) { at = document.createElement('span'); at.dataset.vs = 'at'; at.className = 'vs-at'; meta.append(at); }
     at.textContent = when;

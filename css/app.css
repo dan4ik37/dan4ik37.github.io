@@ -3,18 +3,6 @@
    ═══════════════════════════════════════════════════════════════════ */
 [data-app-install][hidden]{display:none!important}
 
-/* ── Пункт меню «📲 Установить приложение» / «⟳ Обновить» (в «Ещё ▾»; на телефоне — плитка в ☰) ── */
-.nav-app{font:inherit;cursor:pointer;border:0;background:none;text-align:left;width:100%;
-  display:block;padding:.7rem .95rem;border-radius:12px;white-space:nowrap;
-  font-size:.7rem;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--accent)}
-.nav-app:hover{background:rgba(var(--fg-rgb),.06);color:var(--text)}
-@media(max-width:1180px){
-  /* плитка в сетке ☰ (2 колонки): длинная подпись переносится, а не распирает колонку за край экрана */
-  .nav-links .nav-app{display:flex!important;align-items:center;gap:.3rem;min-height:44px;padding:.55rem .85rem!important;
-    border-radius:12px!important;background:var(--ac-10,rgba(255,45,85,.1))!important;color:var(--text);font-size:.78rem;letter-spacing:.05em;width:auto;
-    min-width:0;white-space:normal;line-height:1.25}
-}
-
 /* ── Разовая карточка «Приложение dan4ik37» ── */
 .apc{position:fixed;left:50%;bottom:1rem;z-index:9200;display:flex;align-items:center;gap:.8rem;width:min(430px,calc(100vw - 1.5rem));
   padding:.8rem .8rem .8rem .9rem;border-radius:18px;background:#15131f;border:1px solid rgba(var(--fg-rgb),.12);color:#f0f0f8;
@@ -96,13 +84,9 @@ html.app-standalone{-webkit-tap-highlight-color:transparent}
 /* На ПК (window-controls-overlay): шапка сайта — заголовок окна. Кнопки окна (свернуть/развернуть/закрыть; на Mac — слева)
    не закрывают меню — отступы из getTitlebarAreaRect (app.js: --app-tb-l / --app-tb-r); окно тянется за пустое место шапки */
 /* (боковые отступы — без плавного перехода: app.js сразу меряет, влезает ли шапка) */
-html.app-wco #nav{padding-left:calc(2rem + var(--app-tb-l,0px));padding-right:calc(1rem + var(--app-tb-r,0px));-webkit-app-region:drag;app-region:drag;
+html.app-wco #nav{padding-left:var(--app-tb-l,0px);padding-right:var(--app-tb-r,0px);-webkit-app-region:drag;app-region:drag;
   transition:padding-top .35s var(--ease-out,ease),padding-bottom .35s var(--ease-out,ease),box-shadow .35s,background .35s}
-html.app-wco #nav a,html.app-wco #nav button,html.app-wco #nav input,html.app-wco #nav select,html.app-wco #nav label,html.app-wco #nav summary,
-html.app-wco #nav [role="dialog"],html.app-wco #nav .nav-more-panel,html.app-wco #nav .lang-dropdown,html.app-wco #nav .notif-panel,
-html.app-wco #nav .nav-links.open,html.app-wco #nav .notif-wrap,html.app-wco #nav .lang-wrap{-webkit-app-region:no-drag;app-region:no-drag}
-/* в узком окне шапка теснее: меньше отступы у пунктов */
-@media(min-width:1181px) and (max-width:1500px){html.app-wco .nav-links a,html.app-wco .nav-more-btn{padding:.55rem .6rem}}
+html.app-wco #nav a,html.app-wco #nav button,html.app-wco #nav input,html.app-wco #nav select,html.app-wco #nav label,html.app-wco #nav summary,html.app-wco #nav [role="dialog"],html.app-wco #nav .lang-dropdown,html.app-wco #nav .notif-panel,html.app-wco #nav .notif-wrap,html.app-wco #nav .lang-wrap{-webkit-app-region:no-drag;app-region:no-drag}
 
 /* ═══ Сборка для Google Play (?app=play): покупки цифровых товаров — только через Google Play Billing, поэтому их не видно ═══ */
-html.app-play .nav-shop,html.app-play #navGems,html.app-play .nav-donate,html.app-play #donateFab,html.app-play .nav-vip{display:none!important}
+html.app-play :is(.nav-shop,#navGems,.nav-donate,.nav-vip){display:none!important}

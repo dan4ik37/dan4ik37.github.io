@@ -6,7 +6,8 @@
 //   1) идёт эфир на YouTube  → карточка «Сейчас в эфире», главная кнопка «Смотреть эфир» (плеер на сайте);
 //   2) идёт эфир на Twitch   → то же, плеер Twitch ниже на странице;
 //   3) запланирован эфир YouTube → «Скоро эфир»: дата и время по часам зрителя, обратный отсчёт, «🔔 Напомнить на YouTube»;
-//   4) ничего            → карточка «Новое видео», как раньше.
+//   4) ничего            → карточка свежего видео.
+// Ответ сервера уходит событием d37:live: маяк в шапке и в герое (js/site/shell-client.js) краснеет только по нему.
 // /api/live не ответил — смотрим статус Twitch из twitch.js (window.__twLive), иначе — «Новое видео». Откат: HERO_LIVE = false.
 (function(){
   const HERO_LIVE = true;
@@ -23,6 +24,7 @@
       const r = await fetch('/api/live');
       data = r.ok ? await r.json() : null;
     } catch (e) { data = null; }
+    if (data) window.dispatchEvent(new CustomEvent('d37:live', { detail: data }));
     render();
   }
 
@@ -104,7 +106,11 @@
     if (video) video.hidden = !!s;
     box.classList.toggle('is-next', !!s && s.kind === 'next');
     box.classList.toggle('is-tw', !!s && s.kind === 'tw');
-    if (btn) { btn.hidden = !s; btn.classList.toggle('is-next', !!s && s.kind === 'next'); }
+    const on = !!s && s.kind !== 'next', st = $('nhStatusText'), stA = $('nhStatus');
+    if (btn) { btn.hidden = !s; btn.classList.toggle('is-main', on); }
+    document.querySelectorAll('.nh-go').forEach(b => b.classList.toggle('is-main', !on));   // красная кнопка одна: в эфире — «Смотреть эфир»
+    if (st && !s) st.textContent = 'Маяк загорится красным, когда начнётся эфир';
+    if (stA) stA.href = YT_STREAMS;
     clearInterval(tick);
     if (!s) return;
 
@@ -113,31 +119,35 @@
     if (s.kind === 'yt') {
       const url = 'https://www.youtube.com/watch?v=' + encodeURIComponent(s.v.id);
       label.textContent = 'Сейчас в эфире · YouTube';
-      badge.textContent = '● LIVE';
+      badge.textContent = 'В эфире';
       title.textContent = s.v.title || 'dan4ik37 в эфире';
-      const st = Date.parse(s.v.started);
+      if (st) st.textContent = 'Маяк горит: я в эфире на YouTube';
+      if (stA) stA.href = url;
+      const t0 = Date.parse(s.v.started);
       const parts = [];
-      if (st) { const m = Math.max(0, Math.round((Date.now() - st) / 60000)); parts.push(m < 1 ? 'только начался' : 'идёт ' + (m < 60 ? m + ' мин' : Math.floor(m / 60) + ' ч ' + pad(m % 60) + ' мин')); }
-      if (s.v.viewers) parts.push('👁 ' + fmtN(s.v.viewers) + ' смотрят');
+      if (t0) { const m = Math.max(0, Math.round((Date.now() - t0) / 60000)); parts.push(m < 1 ? 'только начался' : 'идёт ' + (m < 60 ? m + ' мин' : Math.floor(m / 60) + ' ч ' + pad(m % 60) + ' мин')); }
+      if (s.v.viewers) parts.push(fmtN(s.v.viewers) + ' смотрят');
       when.textContent = parts.join(' · ');
       setImg('https://i.ytimg.com/vi/' + encodeURIComponent(s.v.id) + '/hqdefault_live.jpg');
       setLink(card, url, true); setLink(go, url, true);
-      go.textContent = '▶ Смотреть эфир';
+      go.textContent = 'Смотреть эфир';
       card.setAttribute('aria-label', 'Смотреть эфир: ' + (s.v.title || ''));
       alt.hidden = !s.twToo;
-      if (s.twToo) { setLink(alt, TW, true); alt.textContent = 'Twitch тоже в эфире ↗'; }
+      if (s.twToo) { setLink(alt, TW, true); alt.textContent = 'Twitch тоже в эфире'; }
       if (btn) { setLink(btn, url, true); $('heroLiveBtnText').textContent = 'Смотреть эфир'; }
     } else if (s.kind === 'tw') {
       label.textContent = 'Сейчас в эфире · Twitch';
-      badge.textContent = '● LIVE';
+      badge.textContent = 'В эфире';
+      if (st) st.textContent = 'Маяк горит: я в эфире на Twitch';
+      if (stA) stA.href = TW;
       title.textContent = s.title || 'dan4ik37 стримит на Twitch';
       when.textContent = 'Смотри прямо на сайте или на Twitch';
       // Превью эфира Twitch — публичная картинка, обновляется раз в 5 минут
       setImg('https://static-cdn.jtvnw.net/previews-ttv/live_user_dan4ik37-640x360.jpg?t=' + Math.floor(Date.now() / 300e3));
       setLink(card, TW, true); setLink(go, TW, true);
-      go.textContent = '▶ Смотреть здесь';
+      go.textContent = 'Смотреть здесь';
       card.setAttribute('aria-label', 'Смотреть эфир на Twitch');
-      alt.hidden = false; setLink(alt, TW, true); alt.textContent = 'Открыть Twitch ↗';
+      alt.hidden = false; setLink(alt, TW, true); alt.textContent = 'Открыть Twitch';
       if (btn) { setLink(btn, TW, true); $('heroLiveBtnText').textContent = 'Смотреть эфир'; }
     } else {
       const url = 'https://www.youtube.com/watch?v=' + encodeURIComponent(s.v.id);
@@ -146,16 +156,17 @@
       title.textContent = s.v.title || 'Запланированный эфир';
       const upd = () => {
         badge.textContent = left(t - Date.now());
-        when.textContent = '📅 ' + dayWord(t) + ' в ' + hm(t) + ' (по твоему времени)';
+        when.textContent = dayWord(t) + ' в ' + hm(t) + ' (по твоему времени)';
+        if (st) st.textContent = 'Следующий эфир ' + dayWord(t) + ' в ' + hm(t);
         if (btn) $('heroLiveBtnText').textContent = 'Эфир ' + dayWord(t) + ' в ' + hm(t);
       };
       upd();
       tick = setInterval(upd, 30000);
       setImg('https://i.ytimg.com/vi/' + encodeURIComponent(s.v.id) + '/hqdefault.jpg');
       setLink(card, url, true); setLink(go, url, true);
-      go.textContent = '🔔 Напомнить на YouTube';
+      go.textContent = 'Напомнить на YouTube';
       card.setAttribute('aria-label', 'Запланированный эфир на YouTube: ' + (s.v.title || ''));
-      alt.hidden = false; setLink(alt, YT_STREAMS, true); alt.textContent = 'Все стримы ↗';
+      alt.hidden = false; setLink(alt, YT_STREAMS, true); alt.textContent = 'Все стримы';
       if (btn) setLink(btn, '#heroLive', false);
     }
   }

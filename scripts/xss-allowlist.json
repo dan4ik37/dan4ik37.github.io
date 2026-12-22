@@ -97,6 +97,17 @@
    ]
   },
   {
+   "f": "api/_lib/i18n/langs.js",
+   "fn": "altLinks",
+   "k": "markup:url",
+   "c": "self-made",
+   "n": "адреса версий страницы строит код (prefix + путь из своих списков), экранированы e()",
+   "xs": [
+    "e(site + alt[c])",
+    "e(site + alt[DEFAULT_LANG])"
+   ]
+  },
+  {
    "f": "api/_lib/page.js",
    "fn": "page",
    "k": "markup:raw",
@@ -137,6 +148,26 @@
    ]
   },
   {
+   "f": "api/_lib/routes/about.js",
+   "fn": "li",
+   "k": "markup:url",
+   "c": "const",
+   "n": "href из списка siteList в i18n/<lang>/about.js (адреса разработчика, {P} — префикс языка), экранирован esc()",
+   "xs": [
+    "esc(href)"
+   ]
+  },
+  {
+   "f": "api/_lib/routes/articles.js",
+   "fn": "articlePage",
+   "k": "markup:url",
+   "c": "url-checked",
+   "n": "meta.links из своего списка статей: safeHref (свой путь или https по регулярке), localHref меняет только /articles/<slug>, плюс esc",
+   "xs": [
+    "esc(localHref(code, safeHref(h)))"
+   ]
+  },
+  {
    "f": "api/_lib/routes/fonts.js",
    "fn": "rowHtml",
    "k": "markup:attr",
@@ -163,16 +194,6 @@
    "n": "forum_threads/forum_posts/ideas.id — bigint identity",
    "xs": [
     "i.id"
-   ]
-  },
-  {
-   "f": "api/_lib/routes/forum.js",
-   "fn": "forumPage",
-   "k": "markup:url",
-   "c": "id-db",
-   "n": "forum_threads/forum_posts/ideas.id — bigint identity",
-   "xs": [
-    "t.id"
    ]
   },
   {
@@ -218,31 +239,11 @@
   {
    "f": "api/_lib/routes/forum.js",
    "fn": "threadPage",
-   "k": "markup:attr",
-   "c": "id-db",
-   "n": "forum_threads/forum_posts/ideas.id — bigint identity",
-   "xs": [
-    "first.id"
-   ]
-  },
-  {
-   "f": "api/_lib/routes/forum.js",
-   "fn": "threadPage",
    "k": "markup:text",
    "c": "html-helper",
    "n": "bodyHtml = FB.toHtml(блоки): сама экранирует текст (её тело разбирает этот же тест)",
    "xs": [
     "bodyHtml || '<p class=\"muted\">(пусто)</p>'"
-   ]
-  },
-  {
-   "f": "api/_lib/routes/forum.js",
-   "fn": "threadPage",
-   "k": "markup:url",
-   "c": "id-db",
-   "n": "forum_threads/forum_posts/ideas.id — bigint identity",
-   "xs": [
-    "t.id"
    ]
   },
   {
@@ -316,19 +317,6 @@
    ]
   },
   {
-   "f": "api/_lib/routes/photo.js",
-   "fn": "handler",
-   "k": "markup:text",
-   "c": "const",
-   "n": "тексты страницы — константы файла (FEATURES, STEPS, FAQ), ещё и через esc",
-   "xs": [
-    "esc(t)",
-    "esc(d)",
-    "esc(q)",
-    "esc(a)"
-   ]
-  },
-  {
    "f": "api/_lib/routes/quiz.js",
    "fn": "handler",
    "k": "markup:url",
@@ -375,6 +363,16 @@
    "n": "id игры проверен /^[0-9a-f]{8}$/ в начале gamePage",
    "xs": [
     "playUrl"
+   ]
+  },
+  {
+   "f": "api/_lib/routes/ugc.js",
+   "fn": "studioPage",
+   "k": "markup:text",
+   "c": "const",
+   "n": "i — значок шаблона из TEMPLATES / i18n/<lang>/studio.js templates (константа)",
+   "xs": [
+    "i"
    ]
   },
   {
@@ -426,6 +424,46 @@
    "n": "годы и номера страниц архива",
    "xs": [
     "y"
+   ]
+  },
+  {
+   "f": "api/game.js",
+   "fn": "card",
+   "k": "markup:text",
+   "c": "const",
+   "n": "g.icon — значок игры из games-seo.js (константа); textOf() берёт icon всегда из русского списка",
+   "xs": [
+    "g.icon"
+   ]
+  },
+  {
+   "f": "api/game.js",
+   "fn": "gamePage",
+   "k": "markup:text",
+   "c": "const",
+   "n": "g.icon — значок игры из games-seo.js (константа)",
+   "xs": [
+    "g.icon"
+   ]
+  },
+  {
+   "f": "api/game.js",
+   "fn": "hubPage",
+   "k": "markup:text",
+   "c": "const",
+   "n": "ic — значок из списка MORE (константа)",
+   "xs": [
+    "ic"
+   ]
+  },
+  {
+   "f": "api/game.js",
+   "fn": "hubPage",
+   "k": "markup:url",
+   "c": "const",
+   "n": "href из списка MORE (games.js / i18n/<lang>/games.js) — адреса разработчика",
+   "xs": [
+    "href"
    ]
   },
   {
@@ -905,6 +943,16 @@
    ]
   },
   {
+   "f": "js/core/i18n.js",
+   "fn": "set",
+   "k": "sink:href [location]",
+   "c": "self-made",
+   "n": "свой адрес: путь текущей страницы с префиксом языка из списка LANGS (withLang снимает/ставит /<code>), тот же origin",
+   "xs": [
+    "withLang(location.pathname, c) + location.search + location.hash"
+   ]
+  },
+  {
    "f": "js/core/premium.js",
    "fn": "loadScript",
    "k": "sink:src [s]",
@@ -941,8 +989,6 @@
    "c": "html-arg",
    "n": "D37Settings.menu зовут kubomir/mir/podzem-ui: константы и esc()",
    "xs": [
-    "it.icon || ''",
-    "it.text",
     "o.sub",
     "o.title || 'Меню'"
    ]
@@ -1182,16 +1228,6 @@
    "n": "CDN-адрес сборщика и своя страница studio/rust.html",
    "xs": [
     "ROOT + RUST_PAGE"
-   ]
-  },
-  {
-   "f": "js/engine/planet-view.js",
-   "fn": "planetView",
-   "k": "sink:new Worker [Worker]",
-   "c": "const",
-   "n": "адрес своего файла Worker (js/engine/planet-worker.js?v=VER; o.url задаёт только код движка/игры)",
-   "xs": [
-    "url"
    ]
   },
   {
@@ -1690,8 +1726,7 @@
    "c": "id-db",
    "n": "ссылки #/chat/… из номеров сообществ, каналов и событий",
    "xs": [
-    "special(mode, 'find')",
-    "special(mode, 'new')"
+    "special(mode, 'find')"
    ]
   },
   {
@@ -1985,16 +2020,6 @@
   },
   {
    "f": "js/features/community2.js",
-   "fn": "load",
-   "k": "sink:innerHTML",
-   "c": "html-helper",
-   "n": "X.ccard() — карточки через e()",
-   "xs": [
-    "html || `<div class=\"ds-dim\">Ничего не нашли${st.q || st.cat ? '' : '"
-   ]
-  },
-  {
-   "f": "js/features/community2.js",
    "fn": "officialMore",
    "k": "markup:text",
    "c": "html-helper",
@@ -2094,16 +2119,6 @@
    "fn": "setHtml",
    "k": "markup:text",
    "c": "html-helper",
-   "n": "T-162: X.chanExtraHtml — сама экранирует (e()) значок канала; возраст — число из списка AGES",
-   "xs": [
-    "X.chanExtraHtml ? X.chanExtraHtml(c, S) : ''"
-   ]
-  },
-  {
-   "f": "js/features/community2.js",
-   "fn": "setHtml",
-   "k": "markup:text",
-   "c": "html-helper",
    "n": "T-169: X.chanExtraHtml собирает поля канала через e() (как раньше, теперь с условием для голосовых сайта)",
    "xs": [
     "sv || !X.chanExtraHtml ? '' : X.chanExtraHtml(c, S)"
@@ -2190,6 +2205,16 @@
    "n": "ник из @-упоминания вырезан регулярным выражением [a-zA-Zа-яА-Я0-9_]{1,24}",
    "xs": [
     "nick"
+   ]
+  },
+  {
+   "f": "js/features/d37-warmup.js",
+   "fn": "run",
+   "k": "sink:import() [import(base + 'engine-host.js?v=' + buil]",
+   "c": "const",
+   "n": "startup2 шаг 6 (SITE_WARMUP, выкл.): тот же адрес, что импортирует хаб (hub.js open) — base из D37Hub.resolveGame проверен регуляркой /^/[a-z0-9/_-]*/$/i (своя папка сайта), build — регуляркой hex 6–16; чужого текста нет",
+   "xs": [
+    "base + 'engine-host.js?v=' + build + '&k=3'"
    ]
   },
   {
@@ -2796,17 +2821,6 @@
    ]
   },
   {
-   "f": "js/features/fx.js",
-   "fn": "render",
-   "k": "markup:text",
-   "c": "num-db",
-   "n": "время эфира из расписания админа",
-   "xs": [
-    "pad(s.h)",
-    "pad(s.m)"
-   ]
-  },
-  {
    "f": "js/features/games.js",
    "fn": "gamesLoadScript",
    "k": "sink:src [s]",
@@ -2978,13 +2992,13 @@
    ]
   },
   {
-   "f": "js/features/games.js",
-   "fn": "whatsNewHtml",
-   "k": "markup:url",
-   "c": "const",
-   "n": "таблицы игр, сезонов и наград в коде",
+   "f": "js/features/google-translate.js",
+   "fn": "selectLang",
+   "k": "sink:href [location]",
+   "c": "self-made",
+   "n": "свой адрес: текущий путь без префикса языка (D37I18n.withLang), тот же origin",
    "xs": [
-    "D37Route.href(h)"
+    "D37I18n.withLang(location.pathname,'ru')+location.search+location.hash"
    ]
   },
   {
@@ -3038,16 +3052,6 @@
    ]
   },
   {
-   "f": "js/features/d37-warmup.js",
-   "fn": "run",
-   "k": "sink:import() [import(base + 'engine-host.js?v=' + buil]",
-   "c": "const",
-   "n": "startup2 шаг 6 (SITE_WARMUP, выкл.): тот же адрес, что импортирует хаб (hub.js open) — base из D37Hub.resolveGame проверен регуляркой /^/[a-z0-9/_-]*/$/i (своя папка сайта), build — регуляркой hex 6–16; чужого текста нет",
-   "xs": [
-    "base + 'engine-host.js?v=' + build + '&k=3'"
-   ]
-  },
-  {
    "f": "js/features/hub2.js",
    "fn": "card",
    "k": "sink:href [a]",
@@ -3075,16 +3079,6 @@
    "n": "R-LATE-1203-09 (HUB_V2): адреса и картинки карточек меню — из таблиц кода: id из ROWS / ENGINE / GAMES (недавние из localStorage проходят ID_RE и должны найтись в этих таблицах), адрес страницы — /hub/mode/ + encodeURIComponent(id), «▶» — свой путь игры (проверен шаблоном), картинка — img/games/<id>.png или кадр из ENGINE",
    "xs": [
     "playHref"
-   ]
-  },
-  {
-   "f": "js/features/hub2.js",
-   "fn": "cover",
-   "k": "sink:src [im]",
-   "c": "const",
-   "n": "R-LATE-1203-09 (HUB_V2): адреса и картинки карточек меню — из таблиц кода: id из ROWS / ENGINE / GAMES (недавние из localStorage проходят ID_RE и должны найтись в этих таблицах), адрес страницы — /hub/mode/ + encodeURIComponent(id), «▶» — свой путь игры (проверен шаблоном), картинка — img/games/<id>.png или кадр из ENGINE",
-   "xs": [
-    "src"
    ]
   },
   {
@@ -3484,26 +3478,6 @@
    "n": "картинка персонажа: D37Char.img → canvas.toDataURL; кэш IMG хранит только его результаты",
    "xs": [
     "src"
-   ]
-  },
-  {
-   "f": "js/features/minicard.js",
-   "fn": "paintHead",
-   "k": "sink:innerHTML",
-   "c": "enum",
-   "n": "T-177 actions(): класс кнопки — pri/ok/warn/пусто; href — только '#/profile/' + uid (uid проверен UUID в openCard)",
-   "xs": [
-    "p?.role && typeof ROLE_BADGE_HTML !== 'undefined' ? (ROLE_BADGE_HTML[p"
-   ]
-  },
-  {
-   "f": "js/features/modepage.js",
-   "fn": "dotHtml",
-   "k": "markup:attr",
-   "c": "url-checked",
-   "n": "HUB_V2: адрес «Один, с ботами» — свой путь режима + /v-practice через safeHref (только /… или #/… без схем)",
-   "xs": [
-    "String(id)"
    ]
   },
   {
@@ -4387,15 +4361,6 @@
   {
    "f": "js/features/shorts.js",
    "fn": "renderShortsRow",
-   "k": "markup:text",
-   "c": "yt-data",
-   "xs": [
-    "v.views"
-   ]
-  },
-  {
-   "f": "js/features/shorts.js",
-   "fn": "renderShortsRow",
    "k": "markup:url",
    "c": "id-yt",
    "xs": [
@@ -5206,16 +5171,6 @@
   },
   {
    "f": "js/games/horde.js",
-   "fn": "build",
-   "k": "markup:text",
-   "c": "html-arg",
-   "n": "кнопка D37Full: постоянный селектор",
-   "xs": [
-    "window.D37Full ? window.D37Full.btn('#gamesStage', { cls: 'hd-btn' })"
-   ]
-  },
-  {
-   "f": "js/games/horde.js",
    "fn": "buildHtml",
    "k": "markup:text",
    "c": "const",
@@ -5538,16 +5493,6 @@
     "s.mesh",
     "s.pend",
     "st.WX.biome"
-   ]
-  },
-  {
-   "f": "js/games/kubomir.js",
-   "fn": "mount",
-   "k": "markup:text",
-   "c": "html-arg",
-   "n": "кнопки D37Full и таблица клавиш",
-   "xs": [
-    "FS ? FS.rotBtn('#gamesStage') + FS.btn('#gamesStage', { esc: false, cl"
    ]
   },
   {
@@ -5958,38 +5903,6 @@
   },
   {
    "f": "js/games/mir-city.js",
-   "fn": "bankPanel",
-   "k": "markup:text",
-   "c": "num-local",
-   "n": "файл агента мира: деньги города и цены — числа",
-   "xs": [
-    "s.bank",
-    "s.cash"
-   ]
-  },
-  {
-   "f": "js/games/mir-city.js",
-   "fn": "drawTask",
-   "k": "markup:text",
-   "c": "esc-up",
-   "n": "файл агента мира: названия — esc()",
-   "xs": [
-    "esc(R0.name)",
-    "esc(st.text)"
-   ]
-  },
-  {
-   "f": "js/games/mir-city.js",
-   "fn": "drawWallet",
-   "k": "markup:text",
-   "c": "esc-up",
-   "n": "файл агента мира: названия — esc()",
-   "xs": [
-    "esc(ROLES[rt.zx.r].name)"
-   ]
-  },
-  {
-   "f": "js/games/mir-city.js",
    "fn": "familyBoard",
    "k": "markup:attr",
    "c": "const",
@@ -6006,16 +5919,6 @@
    "n": "файл агента мира: значки и ключи из таблиц ROLES/PETS/SHOP; случайный вердикт суда — из списка в коде",
    "xs": [
     "f[0]"
-   ]
-  },
-  {
-   "f": "js/games/mir-city.js",
-   "fn": "familyBoard",
-   "k": "markup:text",
-   "c": "esc-up",
-   "n": "файл агента мира: названия — esc()",
-   "xs": [
-    "esc(f[1])"
    ]
   },
   {
@@ -6042,33 +5945,11 @@
    "f": "js/games/mir-city.js",
    "fn": "jobBoard",
    "k": "markup:text",
-   "c": "esc-up",
-   "n": "файл агента мира: названия — esc()",
-   "xs": [
-    "esc(Z.name)",
-    "esc(r.desc)",
-    "esc(r.name)"
-   ]
-  },
-  {
-   "f": "js/games/mir-city.js",
-   "fn": "jobBoard",
-   "k": "markup:text",
    "c": "num-local",
    "n": "файл агента мира: деньги города и цены — числа",
    "xs": [
     "MZ.PAY.day",
     "MZ.payState().got"
-   ]
-  },
-  {
-   "f": "js/games/mir-city.js",
-   "fn": "jobBoard",
-   "k": "markup:text",
-   "c": "num-local",
-   "n": "файл агента мира: деньги города и цены — числа",
-   "xs": [
-    "r.pay ? ` · ${W0.icon}${r.pay} за задание + немного 🪙` : ''"
    ]
   },
   {
@@ -6079,69 +5960,6 @@
    "n": "файл агента мира: значки и ключи из таблиц ROLES/PETS/SHOP; случайный вердикт суда — из списка в коде",
    "xs": [
     "p[0]"
-   ]
-  },
-  {
-   "f": "js/games/mir-city.js",
-   "fn": "petShop",
-   "k": "markup:text",
-   "c": "esc-up",
-   "n": "файл агента мира: названия — esc()",
-   "xs": [
-    "esc(p[1])"
-   ]
-  },
-  {
-   "f": "js/games/mir-city.js",
-   "fn": "petShop",
-   "k": "markup:text",
-   "c": "num-local",
-   "n": "файл агента мира: деньги города и цены — числа",
-   "xs": [
-    "s.cash"
-   ]
-  },
-  {
-   "f": "js/games/mir-city.js",
-   "fn": "quiz",
-   "k": "markup:text",
-   "c": "esc-up",
-   "n": "файл агента мира: названия — esc()",
-   "xs": [
-    "esc(opts[i])",
-    "esc(qn)"
-   ]
-  },
-  {
-   "f": "js/games/mir-city.js",
-   "fn": "shop",
-   "k": "markup:attr",
-   "c": "const",
-   "n": "файл агента мира: значки и ключи из таблиц ROLES/PETS/SHOP; случайный вердикт суда — из списка в коде",
-   "xs": [
-    "id"
-   ]
-  },
-  {
-   "f": "js/games/mir-city.js",
-   "fn": "shop",
-   "k": "markup:attr",
-   "c": "num-local",
-   "n": "файл агента мира: деньги города и цены — числа",
-   "xs": [
-    "p"
-   ]
-  },
-  {
-   "f": "js/games/mir-city.js",
-   "fn": "shop",
-   "k": "markup:text",
-   "c": "num-local",
-   "n": "файл агента мира: деньги города и цены — числа",
-   "xs": [
-    "n",
-    "p",
-    "s.cash"
    ]
   },
   {
@@ -6384,16 +6202,6 @@
   },
   {
    "f": "js/games/mir.js",
-   "fn": "mount",
-   "k": "markup:text",
-   "c": "html-arg",
-   "n": "panel(head, body): все вызовы в mir*.js проверены — константы, числа и esc(); кнопки D37Full",
-   "xs": [
-    "FS ? FS.rotBtn('#gamesStage') + FS.btn('#gamesStage', { esc: false, cl"
-   ]
-  },
-  {
-   "f": "js/games/mir.js",
    "fn": "openCard",
    "k": "markup:attr",
    "c": "id-db",
@@ -6575,17 +6383,6 @@
    "n": "цели, подписи кнопки (useLabel), достижения ACH — константы; title группы рецептов: станции мода проверены белым списком workbench/furnace/anvil (podzem-mods.js)",
    "xs": [
     "gl.icon"
-   ]
-  },
-  {
-   "f": "js/games/podzem-ui.js",
-   "fn": "hud",
-   "k": "markup:text",
-   "c": "const",
-   "n": "цели, подписи кнопки (useLabel), достижения ACH — константы; title группы рецептов: станции мода проверены белым списком workbench/furnace/anvil (podzem-mods.js)",
-   "xs": [
-    "ul[0]",
-    "ul[1]"
    ]
   },
   {
@@ -8420,6 +8217,16 @@
    ]
   },
   {
+   "f": "js/site/ui.js",
+   "fn": "gameCard",
+   "k": "markup:style",
+   "c": "regex",
+   "n": "цвет плитки игры: проверен регулярным выражением строкой выше (только #hex)",
+   "xs": [
+    "color"
+   ]
+  },
+  {
    "f": "js/ui/hotkeys.js",
    "fn": "itemHtml",
    "k": "markup:attr",
@@ -8447,16 +8254,6 @@
    "n": "пункты поиска: страницы сайта (SITE_PAGES), игры (GAMES), ролики /v/<id> — адреса «#/…», «/…»; заголовки групп — константы",
    "xs": [
     "title"
-   ]
-  },
-  {
-   "f": "js/ui/modal.js",
-   "fn": "openVid",
-   "k": "markup:url",
-   "c": "dom-rt",
-   "n": "id ролика YouTube из data-vid, который сайт сам записал (или из регулярного выражения)",
-   "xs": [
-    "id"
    ]
   },
   {
@@ -8506,148 +8303,6 @@
    "n": "адреса библиотек jsDelivr и Worker-ы, которые выдаёт сама библиотека потоков",
    "xs": [
     "t.workerUrl"
-   ]
-  },
-  {
-   "f": "api/_lib/page.js",
-   "fn": "foreignHeader",
-   "k": "markup:url",
-   "c": "enum",
-   "n": "A = prefix(L.code) + \"/articles\": код языка из таблицы LANGS (i18n/langs.js), не из запроса",
-   "xs": [
-    "A"
-   ]
-  },
-  {
-   "f": "api/_lib/page.js",
-   "fn": "foreignFooter",
-   "k": "markup:url",
-   "c": "enum",
-   "n": "A = prefix(L.code) + \"/articles\": код языка из таблицы LANGS (i18n/langs.js), не из запроса",
-   "xs": [
-    "A"
-   ]
-  },
-  {
-   "f": "api/_lib/routes/articles.js",
-   "fn": "articlePage",
-   "k": "markup:url",
-   "c": "url-checked",
-   "n": "meta.links из своего списка статей: safeHref (свой путь или https по регулярке), localHref меняет только /articles/<slug>, плюс esc",
-   "xs": [
-    "esc(localHref(code, safeHref(h)))"
-   ]
-  },
-  {
-   "f": "api/game.js",
-   "fn": "card",
-   "k": "markup:text",
-   "c": "const",
-   "n": "g.icon — значок игры из games-seo.js (константа); textOf() берёт icon всегда из русского списка",
-   "xs": [
-    "g.icon"
-   ]
-  },
-  {
-   "f": "api/game.js",
-   "fn": "hubPage",
-   "k": "markup:url",
-   "c": "const",
-   "n": "href из списка MORE (games.js / i18n/<lang>/games.js) — адреса разработчика",
-   "xs": [
-    "href"
-   ]
-  },
-  {
-   "f": "api/game.js",
-   "fn": "hubPage",
-   "k": "markup:text",
-   "c": "const",
-   "n": "ic — значок из списка MORE (константа)",
-   "xs": [
-    "ic"
-   ]
-  },
-  {
-   "f": "api/game.js",
-   "fn": "gamePage",
-   "k": "markup:text",
-   "c": "const",
-   "n": "g.icon — значок игры из games-seo.js (константа)",
-   "xs": [
-    "g.icon"
-   ]
-  },
-  {
-   "f": "api/_lib/i18n/langs.js",
-   "fn": "altLinks",
-   "k": "markup:url",
-   "c": "self-made",
-   "n": "адреса версий страницы строит код (prefix + путь из своих списков), экранированы e()",
-   "xs": [
-    "e(site + alt[c])",
-    "e(site + alt[DEFAULT_LANG])"
-   ]
-  },
-  {
-   "f": "api/_lib/page.js",
-   "fn": "langSwitch",
-   "k": "markup:url",
-   "c": "self-made",
-   "n": "alt — адреса версий страницы, построенные кодом маршрута (gUrl / altsOf), экранированы esc()",
-   "xs": [
-    "esc(alt[c])"
-   ]
-  },
-  {
-   "f": "api/_lib/routes/about.js",
-   "fn": "li",
-   "k": "markup:url",
-   "c": "const",
-   "n": "href из списка siteList в i18n/<lang>/about.js (адреса разработчика, {P} — префикс языка), экранирован esc()",
-   "xs": [
-    "esc(href)"
-   ]
-  },
-  {
-   "f": "api/_lib/routes/ugc.js",
-   "fn": "studioPage",
-   "k": "markup:text",
-   "c": "const",
-   "n": "i — значок шаблона из TEMPLATES / i18n/<lang>/studio.js templates (константа)",
-   "xs": [
-    "i"
-   ]
-  },
-  {
-   "f": "js/core/i18n.js",
-   "fn": "set",
-   "k": "sink:href [location]",
-   "c": "self-made",
-   "n": "свой адрес: путь текущей страницы с префиксом языка из списка LANGS (withLang снимает/ставит /<code>), тот же origin",
-   "xs": [
-    "withLang(location.pathname, c) + location.search + location.hash"
-   ]
-  },
-  {
-   "f": "js/core/i18n.js",
-   "fn": "<top>",
-   "k": "markup:url",
-   "c": "const",
-   "n": "code — только из списка LANGS (проверка indexOf), версия — константа index.html",
-   "xs": [
-    "code",
-    "W.D37_I18N_VER || '1'"
-   ]
-  },
-  {
-   "f": "js/features/google-translate.js",
-   "fn": "selectLang",
-   "k": "sink:href [location]",
-   "c": "self-made",
-   "n": "свой адрес: текущий путь без префикса языка (D37I18n.withLang), тот же origin",
-   "xs": [
-    "D37I18n.withLang(location.pathname,'ru')+location.search+location.hash"
    ]
   }
  ]

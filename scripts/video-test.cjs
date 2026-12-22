@@ -25,6 +25,7 @@ const tick = (ms = 5) => new Promise(r => setTimeout(r, ms));
   const realFetch = globalThis.fetch;
   try {
     fs.cpSync(path.join(SITE, 'api'), path.join(tmp, 'api'), { recursive: true });
+    fs.cpSync(path.join(SITE, 'js/site'), path.join(tmp, 'js/site'), { recursive: true });   // серверные страницы берут шапку и подвал из js/site
     fs.writeFileSync(path.join(tmp, 'package.json'), '{"type":"module"}');
     const imp = f => import(pathToFileURL(path.join(tmp, f)).href);
     const yt = await imp('api/_lib/yt.js');
@@ -220,7 +221,7 @@ const tick = (ms = 5) => new Promise(r => setTimeout(r, ms));
   ok(/\.ds-plframe\{[^}]*min-height:200px/.test(ds) && /\.ds-player\.mini \.ds-plframe\{[^}]*min-height:200px/.test(ds) && /\.ds-player\.mini\{[^}]*width:min\(360px/.test(ds), 'плеер в чате: окно не меньше 200×200 (и в «окошке» тоже)');
   ok(!/Math\.max\(140,/.test(src('js/features/chatplayer.js')), 'плеер в чате: тянуть ниже 200 px нельзя');
   ok(/\.sh-item\.is-active \.sh-info\{display:none\}/.test(pc) && !/\.sh-item\.is-active \.sh-frame:hover \.sh-info/.test(pc), 'Shorts: пока играет — подписи поверх плеера нет');
-  const phone = (pc.match(/\/\* Телефон: ролик на всю ширину[\s\S]*?\.sh-row-track/) || [''])[0];
+  const phone = (pc.match(/\/\* Телефон: ролик на всю ширину[\s\S]*?\n\}/) || [''])[0];
   ok(/\.sh-player\{bottom:58px\}/.test(phone) && /\.sh-side\{[^}]*bottom:8px/.test(phone), 'Shorts на телефоне: кнопки — полосой под плеером, не поверх', phone.slice(0, 200));
   // снимок YouTube не старше 30 дней (III.E.4.b/c) — пересобрать: node scripts/snapshot-uploads.mjs
   const at = (src('api/_lib/uploads-snapshot.js').match(/SNAPSHOT_AT = '([\d-]+)'/) || [])[1];

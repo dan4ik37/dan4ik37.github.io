@@ -1065,6 +1065,7 @@ ok(typeof A.render === 'function' && typeof M.why === 'function' && typeof M.loa
   const os = require('os'), { pathToFileURL } = require('url');
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'd37-ads-'));
   fs.cpSync(path.join(SITE, 'api'), path.join(tmp, 'api'), { recursive: true });
+  fs.cpSync(path.join(SITE, 'js/site'), path.join(tmp, 'js/site'), { recursive: true });   // серверные страницы берут шапку и подвал из js/site
   fs.writeFileSync(path.join(tmp, 'package.json'), '{"type":"module"}');
   globalThis.fetch = async () => { throw new Error('нет сети'); };   // свежих роликов нет — только снимок
   try {
@@ -1161,9 +1162,12 @@ ok(typeof A.render === 'function' && typeof M.why === 'function' && typeof M.loa
     const nf = await call(video, { id: 'AAAAAAAAAAA' });
     ok([404, 503].includes(nf.code) && !/adsbygoogle\.js/.test(nf.html), '/v/<нет в снимке, YouTube API недоступен>: 503 без AdSense', nf.code);
     const ads200 = shown.slice(0, 400).filter(r => r.id).length;
-    let withAds = 0;
-    for (const r of shown.slice(0, 400)) { const x = await call(video, { id: r.id }); if (adsOn(x.html)) withAds++; }
-    ok(withAds === 0, `/v/<id>: 400 первых роликов — с рекламой ${withAds} (своего текста ≥ ${Y.VIDEO_OWN_WORDS} слов нет ни у одного)`, { withAds, ads200 });
+    let withAds = 0; const wrong = [];   // правило не менялось: реклама — только там, где у ролика есть свой текст (в декабре 2026 такие появились)
+    for (const r of shown.slice(0, 400)) {
+      const x = await call(video, { id: r.id }), own = Y.ownWords(videoFromSnapshot(r.id)?.snippet?.description || '') >= Y.VIDEO_OWN_WORDS;
+      if (adsOn(x.html)) { withAds++; if (!own) wrong.push(r.id); }
+    }
+    ok(!wrong.length && withAds < 20, `/v/<id>: 400 первых роликов — с рекламой ${withAds}, и у каждого своего текста ≥ ${Y.VIDEO_OWN_WORDS} слов`, { withAds, ads200, wrong });
     // списки роликов: только данные YouTube — без рекламы (page.js VIDEO_LIST_ADS)
     const { default: videos } = await imp('api/_lib/routes/videos.js');
     const run = async p => call(videos, { p: String(p) });

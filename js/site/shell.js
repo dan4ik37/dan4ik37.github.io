@@ -3,7 +3,7 @@
 //   приложение (index.html): те же строки кладёт scripts/make-shell.mjs между метками <!-- shell:… --> (--check ловит устаревшее).
 // Поведение (меню, тема, «в эфире») — js/site/shell-client.js; вид — css/site/shell.css. id и классы старых скриптов — §3.3 плана.
 // t(текст) — перевод строки, link(пункт) → { href, hreflang } | null — адрес на языке страницы (null — пункта на этом языке нет).
-import { html, attr, join } from './html.js';
+import { html, attr, join, url } from './html.js';
 import { icon } from './icons.js';
 import { GROUPS, EXTRA, MORE, TABS, FOOTER, LAW, DOCS, FOLLOW } from './menu.js';
 import { YT_SUB_URL, YT_LIVE_URL } from './links.js';
@@ -20,10 +20,15 @@ const badge = (it, app) => (app && it.badge ? (it.badge === 'navNewCount' ? html
 function item(it, o, cls = '') {
   const to = o.link(it); if (!to) return '';
   const here = !o.app && !it.ext && isHere(o.path, it.href);
-  return html`<a href="${to.href}"${attr('class', [cls, it.cls].filter(Boolean).join(' ') || null)}${attr('hreflang', to.hreflang)}${o.app ? attr('data-route', it.app) : ''}${o.app ? attr('data-server', it.server) : ''}${
+  return html`<a href="${url(to.href)}"${attr('class', [cls, it.cls].filter(Boolean).join(' ') || null)}${attr('hreflang', to.hreflang)}${o.app ? attr('data-route', it.app) : ''}${o.app ? attr('data-server', it.server) : ''}${o.app ? attr('data-tr', !!it.langs && it.langs !== 'spa') : ''}${
     o.app && it.hub === 'on' ? attr('data-hub-nav', true) : ''}${o.app && it.hub === 'alt' ? html` data-hub-alt hidden` : ''}${it.ext ? html` target="_blank" rel="noopener"` : ''}${here ? html` aria-current="page"` : ''}>${
     icon(it.icon)}<span class="n-in"><b>${o.t(it.name)}</b>${it.note ? html`<small>${o.t(it.note)}</small>` : ''}</span>${badge(it, o.app)}</a>`;
 }
+
+// «Ещё» в приложении: настройки (js/core/settings.js) и установка (js/features/app.js: установлено — станет «Обновить страницу»)
+const APP_MORE = html`
+        <button type="button" class="gs-navset">${icon('gear')}<span class="n-in"><b>Настройки</b></span></button>
+        <button type="button" class="nav-app" id="navApp" data-app-act="install" data-from="menu" data-app-install hidden>${icon('down')}<span class="n-in"><b>Установить приложение</b></span></button>`;
 
 function group(g, items, o, attrs = '') {
   const list = items.map(it => item(it, o)).filter(String); if (!list.length) return '';
@@ -31,7 +36,7 @@ function group(g, items, o, attrs = '') {
   return html`<div class="n-group${on ? ' is-on' : ''}${attrs ? ' nav-more' : ''}" data-group="${g.id}">
       <button type="button" class="n-group-b" data-action="nav-group" aria-expanded="false" aria-controls="${attrs || 'n-pop-' + g.id}">${icon(g.icon)}<span>${o.t(g.name)}</span>${icon('down')}</button>
       <div class="n-pop" id="${attrs || 'n-pop-' + g.id}">${join(list, html`
-        `)}</div>
+        `)}${attrs && o.app ? APP_MORE : ''}</div>
     </div>`;
 }
 
@@ -61,13 +66,13 @@ export function header({ path = '/', lang = 'ru', langs = [], app = false, t = s
     <button type="button" id="globalAuthBtn" class="n-me global-auth-btn" data-action="auth" title="Войти"><span id="globalAuthIcon">${icon('user')}</span><span id="globalAuthLabel">Войти</span></button>
     <button type="button" class="n-tool n-burger" id="burger" data-action="menu" aria-label="Открыть меню" aria-expanded="false" aria-controls="navLinks">${icon('menu')}</button>`
     : html`
-    ${langs.length ? html`<span class="n-langs">${langs.map(l => html`<a class="lang-sw" href="${l.href}" hreflang="${l.hreflang}" lang="${l.code}" data-setlang="${l.code}" title="${l.name}">${l.short}</a>`)}</span>` : ''}
+    ${langs.length ? html`<span class="n-langs">${langs.map(l => html`<a class="lang-sw" href="${url(l.href)}" hreflang="${l.hreflang}" lang="${l.code}" data-setlang="${l.code}" title="${l.name}">${l.short}</a>`)}</span>` : ''}
     <a class="n-btn is-main n-sub" href="${YT_SUB_URL}" target="_blank" rel="noopener" title="${t('Подписаться на канал — на YouTube')}">${icon('youtube')}<span>${t('Подписаться')}</span></a>
-    ${(l => l && html`<a class="n-me" href="${l.href}" data-me>${icon('user')}<span>${t('Войти')}</span></a>`)(link({ href: '/profile', langs: 'spa' }))}
+    ${(l => l && html`<a class="n-me" href="${url(l.href)}" data-me>${icon('user')}<span>${t('Войти')}</span></a>`)(link({ href: '/profile', langs: 'spa' }))}
     <a class="n-tool n-burger" href="/sitemap" data-action="menu" role="button" aria-label="${t('Меню')}" aria-expanded="false" aria-controls="navLinks">${icon('menu')}</a>`;
-  return html`<header class="n-top" id="nav">
+  return html`<header class="n-top${app ? ' is-app' : ''}" id="nav">
   <div class="n-top-in">
-    <a class="n-logo nav-logo" href="${home.href}"${attr('hreflang', home.hreflang)} aria-label="${t('dan4ik37 — на главную')}">${mark()}<b>dan4ik<i>37</i></b></a>
+    <a class="n-logo nav-logo" href="${url(home.href)}"${attr('hreflang', home.hreflang)} aria-label="${t('dan4ik37 — на главную')}">${mark()}<b>dan4ik<i>37</i></b></a>
     <a class="n-live" href="${YT_LIVE_URL}" target="_blank" rel="noopener" data-live-link><i aria-hidden="true"></i>${t('В эфире')}</a>
     <nav class="n-nav nav-links" id="navLinks" aria-label="${t('Разделы сайта')}">
     <div class="n-nav-h"><b>${t('Меню')}</b><button type="button" class="n-tool" data-action="menu-close" aria-label="${t('Закрыть меню')}">${icon('close')}</button></div>
@@ -88,7 +93,7 @@ export function tabbar({ path = '/', app = false, t = same, link = plain } = {})
     if (!app && it.hub === 'alt') return '';
     const to = link(it); if (!to) return '';
     const here = !app && (isHere(path, it.href) || (it.icon === 'gamepad' && /^\/(games|quiz|play)(\/|$)/.test(path)) || (it.icon === 'video' && /^\/(v|topics?|top|history)(\/|$)/.test(path)));
-    return html`<a href="${to.href}" class="n-tab${app ? ' bt-item' : ''}"${attr('hreflang', to.hreflang)}${app ? attr('data-route', it.app) : ''}${app ? attr('data-also', it.also) : ''}${
+    return html`<a href="${url(to.href)}" class="n-tab${app ? ' bt-item' : ''}"${attr('hreflang', to.hreflang)}${app ? attr('data-route', it.app) : ''}${app ? attr('data-also', it.also) : ''}${
       app && it.hub === 'on' ? attr('data-hub-nav', true) : ''}${app && it.hub === 'alt' ? html` data-hub-alt hidden` : ''}${here ? html` aria-current="page"` : ''}><span class="n-tab-i">${icon(it.icon)}${
       app && it.dot ? html`<span class="new-dot" id="${it.dot}" hidden></span>` : ''}${app && it.badge ? html`<span class="chat-badge" id="${it.badge}"></span>` : ''}</span><span class="bt-label">${t(it.name)}</span></a>`;
   };
@@ -101,8 +106,8 @@ export function tabbar({ path = '/', app = false, t = same, link = plain } = {})
 }
 
 export function footer({ lang = 'ru', app = false, t = same, link = plain, year = 2026 } = {}) {
-  const a = it => { const to = link(it); return to ? html`<a href="${to.href}"${attr('hreflang', to.hreflang)}${app ? attr('data-server', it.server) : ''}>${t(it.name)}</a>` : ''; };
-  const law = it => a(it) || html`<a href="${it.href}" hreflang="ru">${t(it.name)}</a>`;   // «кто мы и где данные» — на каждой странице, хоть и по-русски
+  const a = it => { const to = link(it); return to ? html`<a href="${url(to.href)}"${attr('hreflang', to.hreflang)}${app ? attr('data-server', it.server) : ''}${app ? attr('data-tr', !!it.langs && it.langs !== 'spa') : ''}>${t(it.name)}</a>` : ''; };
+  const law = it => a(it) || html`<a href="${url(it.href)}" hreflang="ru">${t(it.name)}</a>`;   // «кто мы и где данные» — на каждой странице, хоть и по-русски
   const cols = FOOTER.map(c => ({ name: c.name, list: c.items.map(a).filter(String) })).filter(c => c.list.length);
   const foreign = lang !== 'ru';
   return html`<footer class="n-foot n-layer" data-l="4">

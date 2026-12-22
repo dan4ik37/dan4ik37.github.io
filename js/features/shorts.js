@@ -53,16 +53,12 @@ function renderShortsRow(){
   if (!row || !track) return;
   if (!shortsList.length) { row.hidden = true; return; }
   row.hidden = false;
-  const sub = document.getElementById('shortsRowSub');
-  if (sub) sub.textContent = `${shortsList.length} ${plural(shortsList.length, 'ролик', 'ролика', 'роликов')} · листай подряд, как в TikTok`;
   track.innerHTML = shortsList.slice(0, 16).map(v => `
     <a class="sh-card" href="#/shorts/${v.id}">
-      <span class="sh-card-play" aria-hidden="true">▶</span>
-      ${typeof isNewVid === 'function' && isNewVid(v) ? '<span class="vnew">NEW</span>' : ''}
-      <img src="https://i.ytimg.com/vi/${v.id}/oardefault.jpg" alt="${esc(v.title)}" loading="lazy"
+      ${typeof isNewVid === 'function' && isNewVid(v) ? '<span class="vnew">Новое</span>' : ''}
+      <img src="https://i.ytimg.com/vi/${v.id}/oardefault.jpg" alt="" loading="lazy"
            onload="shThumbCheck(this,'${v.id}')" onerror="shThumbFallback(this,'${v.id}')">
       <span class="sh-card-title">${esc(v.title.replace(/#\S+/g, '').trim() || v.title)}</span>
-      ${v.views ? `<span class="sh-card-views">👁 ${v.views}</span>` : ''}
     </a>`).join('');
 }
 

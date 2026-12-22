@@ -253,6 +253,7 @@ const J = o => JSON.stringify(o);
   if (fs.existsSync(routeFile)) {
     const tmp = fs.mkdtempSync(path.join(require('os').tmpdir(), 'd37raid-'));
     fs.cpSync(path.join(SITE, 'api'), path.join(tmp, 'api'), { recursive: true });
+    fs.cpSync(path.join(SITE, 'js/site'), path.join(tmp, 'js/site'), { recursive: true });   // серверные страницы берут шапку и подвал из js/site
     fs.writeFileSync(path.join(tmp, 'package.json'), '{"type":"module"}');
     const mod = await import(pathToFileURL(path.join(tmp, 'api/_lib/routes/raid.js')).href);
     const T = mod._test;

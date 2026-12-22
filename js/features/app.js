@@ -270,16 +270,10 @@
   }
   pub.sync = sync;
 
-  // ── Пункт в меню «Ещё» (на телефоне — плитка в ☰); в приложении — «⟳ Обновить» ──
+  // ── Пункт в меню «Ещё» (разметка — js/site/shell.js); в приложении он обновляет страницу ──
   function placeMenu(){
-    const links = doc.getElementById('navLinks');
-    if (!links || doc.getElementById('navApp')) return;
-    const panel = doc.getElementById('navMorePanel') || links;
-    const b = doc.createElement('button');
-    b.type = 'button'; b.id = 'navApp'; b.className = 'nav-app';
-    if (SA) { b.dataset.appAct = 'reload'; b.textContent = '⟳ Обновить страницу'; }
-    else { b.dataset.appAct = 'install'; b.dataset.from = 'menu'; b.setAttribute('data-app-install', ''); b.textContent = '📲 Установить приложение'; }
-    panel.appendChild(b);
+    const b = doc.getElementById('navApp');
+    if (b && SA) { b.dataset.appAct = 'reload'; b.removeAttribute('data-app-install'); b.hidden = false; b.querySelector('b').textContent = 'Обновить страницу'; }
     sync();
   }
 
@@ -304,7 +298,7 @@
   function cardEnv(){
     const b = doc.body;
     const busy = !b || b.classList.contains('game-on') || html.classList.contains('gs-full') || html.classList.contains('gs-set-open') || html.classList.contains('ph-open')
-      || !!doc.querySelector('.age-sheet, #appSheet, #appShare, #globalAuthModal.open, #modal.open, #confirmModal.open, #privacyModal.open, #cmdPalette.open, #perfPopup.show, .s3, .wld-edit')
+      || !!doc.querySelector('.age-sheet, #appSheet, #appShare, #globalAuthModal.open, #modal.open, #confirmModal.open, #privacyModal.open, #cmdPalette.open, .s3, .wld-edit')
       || !!root.D37Calls?.inCall?.();
     return { standalone: SA, installed: !!st.inst, can: !!bip || easyHow(ENV.how), ageSession: !!ssGet('d37_age_seen'), busy, hidden: doc.visibilityState === 'hidden', sinceLoad: now() - t0, touched };
   }

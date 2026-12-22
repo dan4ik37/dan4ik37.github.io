@@ -3,8 +3,7 @@
 // ═══════════════════════════════════════
 // Статус эфира: публичный decapi.me (без ключей и серверной функции).
 // Отвечает текстом: «dan4ik37 is offline» или аптайм вида «1 hour, 5 minutes».
-// Любая ошибка = «статус неизвестен» — показываем компактную плашку с кнопкой
-// «Показать плеер», ничего не выдумывая.
+// Ошибка или эфира нет — блока на главной нет вовсе (css/site/home.css .tw-block): пустой плеер никому не нужен.
 //
 // Раньше плеер (тяжёлый iframe) грузился всегда и почти всегда показывал
 // офлайн-заглушку во весь экран. Теперь он создаётся только если эфир реально
@@ -60,12 +59,11 @@ async function checkTwitchLive(){
 function applyTwitchStatus(live){
   const wasLive = twLive;
   twLive = live;
-  window.__twLive = live === true; // читает fx.js → плашка «ближайший эфир» в герое
+  window.__twLive = live === true;   // читает hero-live.js, если /api/live молчит
   window.__twOffline = live === false;
   const box = document.getElementById('autoStreamWrap');
   const txt = document.getElementById('twStatusText');
   const next = document.getElementById('twNext');
-  if (typeof window.__renderHeroPill === 'function') window.__renderHeroPill();
   if (typeof window.__heroLiveRender === 'function') window.__heroLiveRender(); // эфир в герое (hero-live.js)
   if (!box || !txt) return;
   box.classList.toggle('is-live', live === true);
@@ -77,10 +75,7 @@ function applyTwitchStatus(live){
     if (wasLive !== true) setTwitchOpen(true);
   } else {
     txt.textContent = live === false ? 'Сейчас не в эфире' : 'Twitch';
-    // Ближайший эфир уже посчитан fx.js из блока «Когда стримим?» — берём оттуда
-    const pill = document.getElementById('heroPill');
-    const pillTxt = document.getElementById('heroPillText');
-    if (next) next.innerHTML = (pill && !pill.hidden && !pill.classList.contains('is-live') && pillTxt) ? pillTxt.innerHTML : '';
+    if (next) next.textContent = '';
     if (wasLive === true) setTwitchOpen(false);
   }
 }

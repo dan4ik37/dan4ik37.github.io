@@ -537,6 +537,7 @@ ok(R.hostOf('https://www.YouTube.com/@x') === 'youtube.com', 'домен для 
 {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'd37-adgo-'));
   fs.cpSync(path.join(SITE, 'api'), path.join(tmp, 'api'), { recursive: true });
+  fs.cpSync(path.join(SITE, 'js/site'), path.join(tmp, 'js/site'), { recursive: true });   // серверные страницы берут шапку и подвал из js/site
   fs.writeFileSync(path.join(tmp, 'package.json'), '{"type":"module"}');
   try {
     const S = await import(pathToFileURL(path.join(tmp, 'api/_lib/ad-rules.js')).href);

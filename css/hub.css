@@ -2,7 +2,7 @@
    🎮 ПЛАТФОРМА D37 (/hub, js/features/hub.js): меню-плитки и игра нового движка поверх сайта. Телефон — первым: одна колонка,
    большая «Играть»; ПК — сетка. Цвета поверхностей — токенами темы (тёмная и светлая); игра (.hub-play) — «тёмный остров».
    ═══════════════════════════════════════════════════════════════════ */
-.bt-item[hidden],.nav-links a[hidden]{display:none!important}
+
 #hub-page{padding:84px 0 40px;min-height:70vh}
 .hub.wrap{max-width:1120px;margin:0 auto;padding:0 16px}
 .hub-head{margin:6px 0 18px}
@@ -109,7 +109,7 @@
 
 /* ── игра поверх сайта: всегда тёмная, на весь экран, шапка «← На сайт · название · ⛶» ── */
 body.hub-on{overflow:hidden}
-body.hub-on .bottom-tabbar,body.hub-on #donateFab,body.hub-on #scrollTop,body.hub-on footer{display:none!important}
+body.hub-on :is(#bottomTabbar,footer){display:none!important}
 .hub-play{position:fixed;inset:0;z-index:9000;background:#05070b;color:#eef2f8;color-scheme:dark;font-family:system-ui,sans-serif;overscroll-behavior:contain}
 .hub-stage{position:absolute;inset:0}
 .hub-bar{position:absolute;left:0;right:0;top:0;z-index:6;display:flex;align-items:center;gap:8px;padding:calc(8px + env(safe-area-inset-top)) 10px 18px;
@@ -627,10 +627,7 @@ img.hv-art-sc{border-radius:8px}
 }
 /* плавающие кнопки сайта не должны лежать на карточках: телефон — «режим производительности» уезжает в полосу под шапкой
    (справа от плашки-счётчика); средний экран — меню не доходит до левого края, где висит кнопка цели */
-@media (max-width:899px){
-  body[data-route="hub"]:not(.hub-on) #perfToggle{top:88px;transform:none;flex-direction:row;padding:.28rem .5rem;border-radius:10px 0 0 10px}
-  body[data-route="hub"]:not(.hub-on) #perfToggle .pt-lbl{display:none}
-}
+
 @media (min-width:1321px) and (max-width:1560px){.hub.wrap.hv{max-width:calc(100vw - 210px)}}
 /* настройки мира в светлой теме: светлая зелёная плашка, тёмный текст (в тёмной — «тёмный остров», как было) */
 :root[data-theme="light"] .md-opts{color:#14532d;background:linear-gradient(135deg,#ecfdf3,#c9f2d6);border:1px solid rgba(21,128,61,.25)}

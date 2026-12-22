@@ -1,0 +1,21 @@
+// api/_lib/home-picks.js — что стоит на главной: игры и чтение. Выбирает человек, а не счётчик.
+// Поменял — node scripts/make-home.mjs (карточки) и node scripts/make-i18n.mjs (названия статей на других языках).
+export const HOME_MODES = [
+  { href: '/hub/mode/e-play', title: 'Планета D37', art: '/img/hub/world.webp', w: 880, h: 495, alt: 'Герой игры стоит в лесу на планете D37',
+    text: 'Круглый мир, который можно обойти пешком: копай, руби лес, мастерь и строй, спускайся под землю и выходи к морю. Один или вместе с друзьями.', meta: ['На нашем движке'] },
+  { href: '/hub/mode/e-kolesoboy', title: 'Колесобой', art: '/img/hub/kolesoboy.webp', w: 880, h: 495, alt: 'Синий пикап летит с берега через реку', tag: 'Пре-демо',
+    text: 'Машины, мяч и ворота: с ботами или с друзьями в комнате.' },
+  { href: '/hub/mode/e-pzh', title: 'Пж Зарегай 2', ico: 'bomb', color: '#d1892b', tag: 'Пре-демо',
+    text: 'Раунды «заложи или обезвредь» с оружием. Пока один против ботов.' },
+];
+// Игры сайта: рисунок — img/hub/art/<id>.webp, color — его тон
+export const HOME_GAMES = [
+  { id: 'words', title: '5 букв', color: '#3fae5a', text: 'Одно слово на всех каждый день, шесть попыток.' },
+  { id: 'chess', title: 'Шахматы', color: '#7a6fd6', text: 'С компьютером, вдвоём за одним экраном или с другом по ссылке.' },
+  { id: 'kletochki', title: 'Клеточки', color: '#3fae5a', text: 'Ешь точки и тех, кто меньше. Не попадись тем, кто больше.' },
+  { id: 'kubomir', title: 'Кубомир', color: '#4a9bd6', text: 'Свой мир из кубиков: руда, дом и первая ночь.' },
+];
+// Чтение: три карточки и список. Названия на других языках берутся из переводов статей (api/_lib/i18n/next.js)
+// третья статья видна на других языках вместо дневника разработки (он только по-русски)
+export const HOME_CARDS = ['razrusheniya', 'derevo-ot-semechka', 'zhurnal-sobytiy'];
+export const HOME_READS = ['svoy-dvizhok-na-rust', 'ot-unity-k-rust', 'kubomir-gaid', 'shahmaty-gaid', 'igry-dlya-strima', 'svoy-rezhim-v-studii'];

@@ -5,7 +5,7 @@ import { icon } from './icons.js';
 
 const same = s => s;
 const cls = (...a) => a.filter(Boolean).join(' ');
-export const date = (d, lang = 'ru', o = { day: 'numeric', month: 'long', year: 'numeric' }) => { const t = new Date(d); return isNaN(t) ? '' : t.toLocaleDateString(lang, { timeZone: 'Europe/Moscow', ...o }); };
+export const date = (d, lang = 'ru', o = { day: 'numeric', month: 'long', year: 'numeric' }) => { const t = new Date(d); return isNaN(t) ? '' : t.toLocaleDateString(lang, { timeZone: 'Europe/Moscow', ...o }).replace(/ г\.$/, ''); };
 export const short = (n, lang = 'ru') => new Intl.NumberFormat(lang, { notation: 'compact', maximumFractionDigits: 1 }).format(+n || 0);
 // ISO 8601 от YouTube (PT1H2M3S) → «1:02:03»
 export function clock(iso) {
@@ -68,11 +68,12 @@ export function videoCard(v, { lang = 'ru', size = '', watched = 0, t = same, ea
 <span class="n-pic">${img(ytPic(v.id) + (big ? 'hqdefault.jpg' : 'mqdefault.jpg'), { w: big ? 480 : 320, h: big ? 360 : 180, eager })}${v.tag ? tag(v.tag) : ''}${len ? html`<span class="n-dur">${len}</span>` : ''}${watched ? html`<span class="n-seen"><i style="width:${Math.round(Math.min(1, watched) * 100)}%"></i></span>` : ''}</span>
 <span class="n-cbody"><span class="n-ct" translate="no">${v.title}</span><span class="n-cm">${when ? html`<time datetime="${new Date(v.ts || v.date).toISOString().slice(0, 10)}">${when}</time>` : ''}${v.views ? html`<span>${short(v.views, lang)} ${t('просмотров')}</span>` : ''}</span></span></a>`;
 }
-// Игра или режим: { id, title, text, art, icon, color, href, tag, meta[] }. record — свой рекорд строкой
+// Игра или режим: { id, title, text, href, tag, meta[], … } и картинка: art — кадр 16:9; cut — рисунок без фона на своём цвете color;
+// ico — значок из icons.js; icon — эмодзи игры. record — свой рекорд строкой
 export function gameCard(g, { size = '', record, t = same, eager = false } = {}) {
   const big = size === 'big', color = /^#[0-9a-f]{3,8}$/i.test(g.color || '') ? g.color : '';
   return html`<a class="${cls('n-card is-game', big ? 'is-big' : size === 's' && 'is-game-s')}" href="${url(g.href || '/play/' + g.id)}"${g.age >= 16 ? attr('data-age', g.age) : ''}>
-<span class="${cls('n-pic', !g.art && 'is-icon')}"${!g.art && color ? html` style="--n-c:${color}"` : ''}>${g.art ? img(g.art, { w: 480, h: 270, alt: g.alt || '', eager }) : html`<span aria-hidden="true">${g.icon || ''}</span>`}${g.tag ? tag(t(g.tag)) : ''}</span>
+<span class="${cls('n-pic', !g.art && 'is-icon', !g.art && g.cut && 'is-art')}"${!g.art && color ? html` style="--n-c:${color}"` : ''}>${g.art ? img(g.art, { w: g.w || 480, h: g.h || 270, alt: g.alt || '', eager }) : g.cut ? img(g.cut, { w: 220, h: 220, eager }) : g.ico ? icon(g.ico) : html`<span aria-hidden="true">${g.icon || ''}</span>`}${g.tag ? tag(t(g.tag)) : ''}</span>
 <span class="n-cbody"><span class="n-ct">${t(g.title)}</span>${g.text ? html`<span class="n-cx">${t(g.text)}</span>` : ''}${g.meta?.length || record ? html`<span class="n-cm">${record ? html`<b>${record}</b>` : ''}${(g.meta || []).map(m => html`<span>${t(m)}</span>`)}</span>` : ''}</span></a>`;
 }
 // Новость или статья: { href, title, text, date, art, w, h, tag, alt }

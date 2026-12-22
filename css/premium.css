@@ -16,16 +16,7 @@
 
 /* ────────────────────────── 0. ТОКЕНЫ ────────────────────────── */
 :root{
-  /* У Bebas Neue НЕТ кириллицы → раньше русские заголовки рисовались
-     случайным системным шрифтом. Oswald — узкий гротеск с кириллицей.
-     Если смешать в одной строке Bebas (латиница) и Oswald (кириллица),
-     размеры глифов не совпадают — поэтому весь display-текст набран
-     Oswald, а Bebas оставлен только для брендовых знаков (--font-brand). */
-  --font-display:'Oswald','Bebas Neue','Arial Narrow',sans-serif;
-  --font-brand:'Bebas Neue','Oswald','Arial Narrow',sans-serif;
-  /* --line, --line-hi и цвета поверхностей — токены тем в <style> index.html (T-086: тёмная / светлая) */
-  --ease-out:cubic-bezier(.16,1,.3,1);
-  --ease-spring:cubic-bezier(.34,1.56,.64,1);
+  /* шрифты, кривые и цвета — css/site/tokens.css; здесь только оттенки акцента (VIP-тема меняет --accent) */
   --ac-10:color-mix(in srgb,var(--accent) 10%,transparent);
   --ac-18:color-mix(in srgb,var(--accent) 18%,transparent);
   --ac-30:color-mix(in srgb,var(--accent) 30%,transparent);
@@ -43,139 +34,15 @@ html{scroll-padding-top:5rem}
 
 /* Единый вид всех display-заголовков: Bebas для латиницы, Oswald для
    кириллицы + верхний регистр, чтобы гарнитуры не «прыгали» */
-.sec-title,.about-title,.hub-name,.dc-title,.stat-val,.poll-question,.lb-head-title,
-.chat-title,.empty-state-title,.footer-logo,.pp-title,.pp-card-name,.stream-title,
-.goal-bar-amount,.lb-rank,.lb-amount,.sub-banner-title,.gauth-head h3,.privacy-head h2,
-.clicker-score,.donation-alert-title,.nav-logo,.avatar-inner{
+.sec-title,.about-title,.hub-name,.dc-title,.poll-question,.lb-head-title,.empty-state-title,.goal-bar-amount,.lb-rank,.lb-amount,.gauth-head h3,.clicker-score,.donation-alert-title{
   text-transform:uppercase;font-weight:600;
 }
-.nav-logo,.footer-logo,.avatar-inner{font-family:var(--font-brand);font-weight:400}
-
-/* ─────────────────── 1. ФОНОВЫЙ «ВОЗДУХ» СТРАНИЦЫ ─────────────────── */
-#ambient{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;--sp:0}
-.amb{position:absolute;border-radius:50%;will-change:transform}
-.amb.a1{width:72vmax;height:72vmax;left:-30vmax;top:-26vmax;
-  background:radial-gradient(closest-side,var(--ac-18),transparent);
-  transform:translate3d(calc(var(--sp)*6vmax),calc(var(--sp)*46vmax),0)}
-.amb.a2{width:62vmax;height:62vmax;right:-28vmax;top:6vmax;
-  background:radial-gradient(closest-side,var(--tw-18),transparent);
-  transform:translate3d(calc(var(--sp)*-5vmax),calc(var(--sp)*34vmax),0)}
-.amb.a3{width:58vmax;height:58vmax;left:14vmax;bottom:-34vmax;
-  background:radial-gradient(closest-side,var(--tg-18),transparent);
-  transform:translate3d(calc(var(--sp)*-8vmax),calc(var(--sp)*-28vmax),0)}
-body.low .amb{will-change:auto}
 
 /* ───────────────────────────── 2. NAV ───────────────────────────── */
-#nav{
-  padding:.7rem 2rem;
-  background:linear-gradient(180deg,rgba(var(--bg-rgb),.9),rgba(var(--bg-rgb),.74));
-  border-bottom:none;
-  box-shadow:0 1px 0 var(--line);
-  transition:padding .35s var(--ease-out),box-shadow .35s,background .35s;
-}
-#nav::after{
-  content:'';position:absolute;left:0;right:0;bottom:-1px;height:1px;pointer-events:none;
-  background:linear-gradient(90deg,transparent,var(--ac-55),var(--tw-30),transparent);
-  opacity:0;transition:opacity .4s;
-}
-#nav.scrolled{padding:.5rem 2rem;background:rgba(var(--bg-rgb),.88);box-shadow:0 1px 0 var(--line),0 12px 44px rgba(0,0,0,.6)}
-#nav.scrolled::after{opacity:1}
-
-.nav-logo{
-  font-size:1.75rem;letter-spacing:.14em;line-height:1;
-  background:linear-gradient(110deg,var(--text-hi) 0%,var(--text-hi) 35%,var(--accent) 70%,var(--accent2) 100%);
-  background-size:200% 100%;background-position:0 0;
-  -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
-  transition:background-position .7s var(--ease-out);
-}
-.nav-logo:hover{background-position:100% 0}
-
-/* только десктоп: в мобильном меню .nav-links — absolute-панель под шапкой, её position/gap не трогаем */
-@media(min-width:1181px){.nav-links{position:relative;gap:.15rem}}
-.nav-links a,.nav-more-btn{
-  position:relative;z-index:1;padding:.55rem .82rem;border-radius:999px;
-  font-size:.7rem;font-weight:700;letter-spacing:.09em;text-transform:uppercase;
-  color:var(--muted);transition:color .25s;
-}
-.nav-links a:hover,.nav-more-btn:hover,.nav-more.open .nav-more-btn{color:var(--text)}
-.nav-links a.active-route{color:var(--text-hi)}
-/* 1181–1599 px: пункты шапки плотнее — иначе «Войти» уезжал за правый край (16.10.2026) */
-@media(min-width:1181px) and (max-width:1599px){.nav-links a,.nav-more-btn{padding:.5rem .58rem;letter-spacing:.06em}}
-.nav-links a.nav-donate{
-  margin-left:.5rem;padding:.55rem 1.15rem;color:#fff!important;
-  background:linear-gradient(135deg,var(--accent),var(--accent2));
-  box-shadow:0 8px 24px -8px var(--ac-55),inset 0 1px 0 rgba(255,255,255,.35);
-  transition:transform .3s var(--ease-spring),box-shadow .3s;
-}
-.nav-links a.nav-donate:hover{transform:translateY(-2px) scale(1.04);box-shadow:0 12px 30px -8px var(--ac-55),inset 0 1px 0 rgba(255,255,255,.4)}
-
-/* Скользящая «пилюля» активного раздела */
-.nav-ind{
-  position:absolute;top:50%;left:0;height:34px;margin-top:-17px;width:0;border-radius:999px;
-  background:linear-gradient(180deg,var(--ac-18),var(--ac-10));
-  box-shadow:inset 0 0 0 1px var(--ac-30),0 0 26px -6px var(--ac-55);
-  transition:transform .5s var(--ease-out),width .5s var(--ease-out),opacity .3s;
-  opacity:0;pointer-events:none;z-index:0;
-}
-.nav-ind.on{opacity:1}
 
 /* «Ещё ▾» — редкие разделы убраны с глаз */
-.nav-more{position:relative;display:inline-flex}
-.nav-more-btn{font-family:inherit;background:none;border:none;cursor:pointer;display:inline-flex;align-items:center;gap:.4rem}
+
 .nm-caret{width:6px;height:6px;border-right:1.7px solid currentColor;border-bottom:1.7px solid currentColor;transform:rotate(45deg) translate(-1px,-2px);transition:transform .35s var(--ease-out)}
-.nav-more.open .nm-caret{transform:rotate(225deg) translate(-1px,-2px)}
-.nav-more.has-active .nav-more-btn{color:var(--text-hi)}
-.nav-more-panel{
-  position:absolute;top:calc(100% + 14px);left:50%;min-width:200px;padding:.45rem;border-radius:18px;
-  background:rgba(var(--panel-rgb),.95);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);
-  border:1px solid var(--line-hi);box-shadow:var(--sh-2),0 0 0 1px rgba(0,0,0,.04);
-  opacity:0;visibility:hidden;transform:translate(-50%,-8px) scale(.97);transform-origin:top center;
-  transition:opacity .2s,transform .35s var(--ease-out),visibility .2s;
-}
-.nav-more.open .nav-more-panel{opacity:1;visibility:visible;transform:translate(-50%,0)}
-.nav-more-panel a{display:block;padding:.7rem .95rem;border-radius:12px;white-space:nowrap}
-.nav-more-panel a:hover{background:rgba(var(--fg-rgb),.06)}
-.nav-more-panel a.active-route{color:var(--accent);background:var(--ac-10)}
-
-.lang-btn,.global-auth-btn{background:rgba(var(--fg-rgb),.035);border-color:var(--line-hi);transition:border-color .25s,background .25s,color .25s,transform .3s var(--ease-spring)}
-.lang-btn:hover,.global-auth-btn:hover{background:rgba(var(--fg-rgb),.07);transform:translateY(-1px)}
-
-@media(max-width:1180px){
-  .nav-ind{display:none}
-  .nav-more{display:contents}
-  .nav-more-btn{display:none}
-  .nav-more-panel{
-    position:static;display:contents;opacity:1;visibility:visible;transform:none!important;
-    background:none;border:none;box-shadow:none;padding:0;backdrop-filter:none;
-  }
-  .nav-more-panel a{display:inline;padding:0;border-radius:0;background:none!important}
-  .nav-links a{padding:.15rem 0;font-size:.78rem}
-  .nav-links a.nav-donate{margin-left:0;align-self:center;padding:.6rem 1.3rem}
-}
-
-/* ───────────────────── 3. HERO — «прямой эфир» ───────────────────── */
-.hero{
-  padding:5.4rem 1.5rem 7.8rem;isolation:isolate;
-  --px:0;--py:0;--cx:0;
-}
-.hero-bg{
-  background:
-    /* свечение за словом (статичное — дешевле, чем drop-shadow на анимируемом тексте) */
-    radial-gradient(34% 17% at 50% 47%,var(--ac-30),transparent 72%),
-    radial-gradient(46% 24% at 50% 50%,var(--tw-18),transparent 74%),
-    radial-gradient(58% 48% at 50% 34%,color-mix(in srgb,var(--accent) 15%,transparent),transparent 72%),
-    radial-gradient(ellipse 70% 60% at 10% 58%,color-mix(in srgb,var(--accent) 19%,transparent),transparent 62%),
-    radial-gradient(ellipse 60% 70% at 90% 44%,color-mix(in srgb,var(--tw) 20%,transparent),transparent 62%),
-    radial-gradient(ellipse 55% 42% at 50% -8%,color-mix(in srgb,var(--tg) 15%,transparent),transparent 62%);
-}
-.hero-grid{display:none}
-/* Орбы авроры и так радиальные градиенты с плавным затуханием — filter:blur(80px)
-   на трёх анимируемых слоях ничего не давал, но был самым дорогим эффектом героя */
-.aurora-orb{filter:none}
-.hero-bg,.hero-aurora,.hero-canvas{
-  -webkit-mask-image:linear-gradient(to bottom,#000 72%,transparent 100%);
-          mask-image:linear-gradient(to bottom,#000 72%,transparent 100%);
-}
 
 /* Курсор-прожектор (HIGH, десктоп) */
 .hero-spot{
@@ -183,171 +50,25 @@ body.low .amb{will-change:auto}
   pointer-events:none;z-index:0;opacity:0;transition:opacity .7s;will-change:transform;
   background:radial-gradient(closest-side,color-mix(in srgb,var(--accent) 24%,transparent),color-mix(in srgb,var(--tw) 9%,transparent) 55%,transparent);
 }
-body.high .hero.pointer .hero-spot{opacity:1}
-
-/* Созвездие (canvas, рисуется из fx.js) */
-.hero-canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0;opacity:0;transition:opacity 1.4s}
-body.high .hero-canvas{opacity:.95}
 
 /* Неоновый пол в перспективе — уходит к горизонту */
-.hero-floor{
-  position:absolute;left:-25%;right:-25%;bottom:0;height:46%;pointer-events:none;z-index:0;
-  perspective:460px;perspective-origin:50% 0;overflow:hidden;
-  -webkit-mask-image:linear-gradient(to top,transparent 0%,#000 24%,rgba(0,0,0,.6) 52%,transparent 94%);
-          mask-image:linear-gradient(to top,transparent 0%,#000 24%,rgba(0,0,0,.6) 52%,transparent 94%);
-}
-.hero-floor-plane{position:absolute;left:0;right:0;bottom:0;height:260%;transform-origin:50% 100%;transform:rotateX(72deg)}
-.hero-floor-grid{
-  position:absolute;left:0;right:0;top:-72px;bottom:0;
-  background-image:
-    linear-gradient(90deg,color-mix(in srgb,var(--accent) 42%,transparent) 1.5px,transparent 1.5px),
-    linear-gradient(0deg,color-mix(in srgb,var(--tw) 42%,transparent) 1.5px,transparent 1.5px);
-  background-size:72px 72px;
-  box-shadow:0 0 90px 30px color-mix(in srgb,var(--accent) 12%,transparent) inset;
-}
-body.high .hero-floor-grid{animation:floorScroll 2.2s linear infinite;will-change:transform}
-@keyframes floorScroll{to{transform:translateY(72px)}}
 
 /* Вход элементов героя — единственная «оркестровая» анимация загрузки */
-.hero .hx{animation:hxIn 1s var(--ease-out) backwards;animation-delay:var(--d,0s)}
-@keyframes hxIn{from{opacity:0;transform:translateY(24px)}}
-.hero.seen .hx{animation:none}
 
 /* Плашка «ближайший эфир» */
-.hero-pill{
-  position:relative;z-index:3;display:inline-flex;align-items:center;gap:.7rem;
-  padding:.55rem 1.1rem .55rem .85rem;margin-bottom:2.8rem;border-radius:999px;
-  font-size:.76rem;font-weight:600;color:rgba(var(--text-rgb),.82);
-  background:rgba(var(--panel-rgb),.62);border:1px solid var(--line-hi);
-  transition:border-color .3s,background .3s,transform .4s var(--ease-spring);
-}
-.hero-pill[hidden]{display:none}
-.hero-pill:hover{border-color:var(--ac-55);background:var(--ac-10);transform:translateY(-2px)}
-.hero-pill b{font-weight:800;color:var(--text-hi)}
-.hero-pill em{font-style:normal;color:var(--muted)}
-.pill-dot{width:9px;height:9px;flex:none;border-radius:50%;background:var(--tw);box-shadow:0 0 0 0 var(--tw-30)}
-.hero-pill.is-live{border-color:var(--ac-55);background:var(--ac-10)}
-.hero-pill.is-live .pill-dot{background:var(--accent);box-shadow:0 0 0 0 var(--ac-55)}
-body.high .pill-dot{animation:pillPulse 2s ease-out infinite}
+
 @keyframes pillPulse{0%{box-shadow:0 0 0 0 currentColor}70%{box-shadow:0 0 0 10px transparent}100%{box-shadow:0 0 0 0 transparent}}
-.hero-pill .pill-dot{color:var(--tw-30)}
-.hero-pill.is-live .pill-dot{color:var(--ac-55)}
 
 /* Аватар + орбита платформ */
-.avatar{
-  width:132px;height:132px;margin-bottom:2.85rem;z-index:3;
-  translate:calc(var(--px)*-14px) calc(var(--py)*-10px);
-  animation:none;
-}
-body.high .avatar{animation:avatarIn 1.2s var(--ease-out) .05s backwards,float 6s ease-in-out 1.3s infinite}
-@keyframes avatarIn{from{opacity:0;transform:scale(.55) rotate(-25deg)}}
-.hero.seen .avatar{animation:float 6s ease-in-out infinite}
-body:not(.high) .avatar,body:not(.high) .hero.seen .avatar{animation:none}
-.avatar-inner{font-size:2.9rem;letter-spacing:.06em}
-.orbit{position:absolute;inset:-34px;border-radius:50%;z-index:4;pointer-events:none}
-.orbit::before{content:'';position:absolute;inset:0;border-radius:50%;border:1px dashed rgba(var(--fg-rgb),.15)}
-body.high .orbit{animation:spin 28s linear infinite}
-.sat{
-  position:absolute;left:50%;top:50%;width:30px;height:30px;margin:-15px 0 0 -15px;pointer-events:auto;
-  transform:rotate(var(--a)) translateX(100px) rotate(calc(var(--a)*-1));
-}
-.sat-i{
-  display:grid;place-items:center;width:100%;height:100%;border-radius:50%;
-  font-size:.78rem;font-weight:800;line-height:1;color:var(--sc);
-  background:rgba(var(--panel-rgb),.9);border:1.5px solid var(--sc);
-  box-shadow:0 0 20px -2px color-mix(in srgb,var(--sc) 75%,transparent),inset 0 0 10px color-mix(in srgb,var(--sc) 28%,transparent);
-  transition:transform .35s var(--ease-spring);
-}
-body.high .sat-i{animation:spin 28s linear infinite reverse}
-.sat:hover .sat-i,.sat:focus-visible .sat-i{transform:scale(1.4)}
-.avatar:hover .orbit,.avatar:hover .sat-i{animation-play-state:paused}
-@media(hover:none){.sat{width:34px;height:34px;margin:-17px 0 0 -17px}}
 
 /* Логотип-слово: глянцевый градиент, блик, RGB-сплит, глитч */
-.wordmark{
-  position:relative;z-index:3;margin:0;
-  font-family:var(--font-brand);font-weight:400;
-  font-size:clamp(4.4rem,min(15.5vw,24vh),11.5rem);line-height:.86;letter-spacing:.035em;
-  translate:calc(var(--px)*8px) calc(var(--py)*5px);
-}
-.wordmark .wm{
-  position:relative;z-index:2;display:inline-block;padding:0 .04em;
-  background:
-    linear-gradient(180deg,var(--wm-hi,rgba(255,255,255,.95)) 0%,var(--wm-mid,rgba(255,255,255,.4)) 36%,rgba(255,255,255,0) 64%),
-    linear-gradient(105deg,transparent 42%,rgba(255,255,255,.9) 50%,transparent 58%),
-    linear-gradient(90deg,var(--accent) 0%,var(--accent) 34%,var(--accent2) 100%);
-  background-size:100% 100%,260% 100%,100% 100%;
-  background-position:0 0,160% 0,0 0;
-  background-repeat:no-repeat;
-  -webkit-background-clip:text;background-clip:text;
-  -webkit-text-fill-color:transparent;color:transparent;
-}
-body.high .wordmark .wm{animation:wmSheen 7s 3s var(--ease-out) infinite}
-@keyframes wmSheen{0%{background-position:0 0,160% 0,0 0}42%,100%{background-position:0 0,-60% 0,0 0}}
-.wordmark::before,.wordmark::after{
-  content:attr(data-text);position:absolute;left:0;right:0;top:0;z-index:1;
-  text-align:center;padding:0 .04em;pointer-events:none;opacity:.9;
-}
-.wordmark::before{color:var(--tg);translate:calc(var(--cx)*-1px - 3px) 0}
-.wordmark::after{color:var(--tw);translate:calc(var(--cx)*1px + 3px) 0}
-body.high .wordmark{animation:wmLock 1.35s .3s var(--ease-out) backwards}
-@keyframes wmLock{
-  from{opacity:0;transform:scale(1.07);clip-path:inset(-30% 100% -30% -10%)}
-  60%{opacity:1}
-  to{clip-path:inset(-30% -10% -30% -10%)}
-}
-body.high .wordmark::before{animation:chromaL 1.3s .35s var(--ease-out) backwards,glitchL 9s 3.5s infinite}
-body.high .wordmark::after{animation:chromaR 1.3s .35s var(--ease-out) backwards,glitchR 9s 3.5s infinite}
-@keyframes chromaL{from{transform:translateX(-56px)}}
-@keyframes chromaR{from{transform:translateX(56px)}}
-@keyframes glitchL{
-  0%,90%,100%{transform:none;clip-path:none}
-  91%{transform:translate(-9px,2px);clip-path:inset(8% 0 58% 0)}
-  92%{transform:translate(7px,-2px);clip-path:inset(58% 0 10% 0)}
-  93%{transform:translate(-5px,0);clip-path:inset(30% 0 38% 0)}
-  94%{transform:none;clip-path:none}
-}
-@keyframes glitchR{
-  0%,90%,100%{transform:none;clip-path:none}
-  91%{transform:translate(9px,-2px);clip-path:inset(52% 0 14% 0)}
-  92%{transform:translate(-7px,2px);clip-path:inset(12% 0 56% 0)}
-  93%{transform:translate(5px,0);clip-path:inset(36% 0 30% 0)}
-  94%{transform:none;clip-path:none}
-}
 
 /* Подзаголовок: эквалайзер + сменяющиеся фразы */
-.hero-sub{
-  position:relative;z-index:3;display:flex;align-items:center;justify-content:center;gap:.85rem;
-  margin-top:1.3rem;font-family:var(--font-display);font-weight:500;
-  font-size:clamp(1.15rem,2.5vw,1.65rem);letter-spacing:.16em;text-transform:uppercase;color:rgba(var(--text-rgb),.93);
-}
-.eq{display:inline-flex;align-items:flex-end;gap:3px;height:18px}
-.eq i{width:3px;height:100%;border-radius:2px;background:linear-gradient(var(--accent),var(--accent2));transform-origin:bottom;transform:scaleY(.4)}
-body.high .eq i{animation:eq 1s ease-in-out infinite}
-.eq i:nth-child(2){animation-delay:-.35s!important}
-.eq i:nth-child(3){animation-delay:-.7s!important}
-@keyframes eq{0%,100%{transform:scaleY(.3)}50%{transform:scaleY(1)}}
-.role-rot{display:inline-grid;justify-items:start;text-align:left}
-.role-rot span{
-  grid-area:1/1;white-space:nowrap;opacity:0;transform:translateY(70%);filter:blur(5px);
-  transition:opacity .5s,transform .7s var(--ease-out),filter .5s;
-}
-.role-rot span:first-child{opacity:1;transform:none;filter:none}
-.role-rot.js span{opacity:0;transform:translateY(70%);filter:blur(5px)}
-.role-rot.js span.on{opacity:1;transform:none;filter:none}
-.role-rot.js span.off{opacity:0;transform:translateY(-70%);filter:blur(5px)}
-/* Без движения (Low / reduce-motion) показываем одну фразу, без пустого места под остальные */
-body:not(.high) .role-rot span{display:none}
-body:not(.high) .role-rot span.on,body:not(.high) .role-rot:not(.js) span:first-child{display:inline;opacity:1;transform:none;filter:none}
-@media (prefers-reduced-motion:reduce){.role-rot span:not(:first-child){display:none}}
 
-.hero-desc{
-  position:relative;z-index:3;max-width:530px;margin-top:1rem;font-size:.96rem;line-height:1.75;
-  color:rgba(var(--text-rgb),.7);
-}
+@keyframes eq{0%,100%{transform:scaleY(.3)}50%{transform:scaleY(1)}}
 
 /* Кнопки: одна главная, две вторичные, остальные соцсети — компактные чипы */
-.hero-cta{position:relative;z-index:3;display:flex;flex-wrap:wrap;justify-content:center;gap:.8rem;margin-top:2rem}
+
 .hero-btn{
   position:relative;display:inline-flex;align-items:center;gap:.65rem;height:52px;padding:0 1.55rem 0 1.15rem;
   border-radius:16px;font-size:.8rem;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:#fff;
@@ -361,10 +82,7 @@ body:not(.high) .role-rot span.on,body:not(.high) .role-rot:not(.js) span:first-
   transform:translateX(-130%);transition:transform .8s var(--ease-out);
 }
 .hero-btn:hover::after{transform:translateX(130%)}
-.hero-btn .hb-ic{
-  display:grid;place-items:center;width:30px;height:30px;border-radius:10px;font-size:.85rem;line-height:1;
-  background:rgba(255,255,255,.18);
-}
+
 .hero-btn.is-yt{
   background:linear-gradient(135deg,#ff4040,#d90429);
   box-shadow:0 14px 34px -10px rgba(255,64,64,.75),inset 0 1px 0 rgba(255,255,255,.4);
@@ -377,7 +95,7 @@ body:not(.high) .role-rot span.on,body:not(.high) .role-rot:not(.js) span:first-
   box-shadow:0 10px 30px -12px rgba(145,71,255,.7);
 }
 .hero-btn.is-tw:hover{border-color:#b18cff;box-shadow:0 16px 40px -10px rgba(145,71,255,.9)}
-.hero-btn.is-tw .hb-ic{background:rgba(145,71,255,.35)}
+
 .hero-btn.is-don{
   background:linear-gradient(135deg,var(--accent),var(--accent2));
   box-shadow:0 12px 32px -10px var(--ac-55),inset 0 1px 0 rgba(255,255,255,.4);
@@ -385,7 +103,6 @@ body:not(.high) .role-rot span.on,body:not(.high) .role-rot:not(.js) span:first-
 .hero-btn.is-don:hover{box-shadow:0 18px 44px -8px var(--ac-55),inset 0 1px 0 rgba(255,255,255,.5)}
 .hero-btn:active{scale:.97}
 
-.hero-chips{position:relative;z-index:3;display:flex;flex-wrap:wrap;justify-content:center;gap:.55rem;margin-top:1rem}
 .chip{
   --cc:var(--accent);
   display:inline-flex;align-items:center;gap:.55rem;padding:.4rem 1rem .4rem .42rem;border-radius:999px;
@@ -405,76 +122,22 @@ body:not(.high) .role-rot span.on,body:not(.high) .role-rot:not(.js) span:first-
 }
 
 /* Бегущая строка-навигация внизу героя */
-.hero-marquee{
-  position:absolute;left:-4%;right:-4%;bottom:1.2rem;z-index:2;overflow:hidden;
-  transform:rotate(-1.3deg);
-  border-block:1px solid var(--line);
-  background:linear-gradient(90deg,var(--ac-10),var(--tw-18),var(--tg-18));
-}
-.mq-track{display:flex;width:max-content;will-change:transform}
-body.high .mq-track{animation:mq var(--mq-dur,46s) linear infinite}
-.hero-marquee:hover .mq-track{animation-play-state:paused}
+
 @keyframes mq{to{transform:translateX(-50%)}}
 .mq-group{display:flex;align-items:center;flex:none}
-.mq-item{
-  font-family:var(--font-display);font-weight:500;text-transform:uppercase;
-  font-size:clamp(1.55rem,3.3vw,2.55rem);letter-spacing:.12em;line-height:1;padding:.62rem 1.5rem;
-  color:transparent;-webkit-text-stroke:1px rgba(var(--fg-rgb),.38);
-  transition:color .3s,-webkit-text-stroke-color .3s,text-shadow .3s;white-space:nowrap;
-}
-.mq-item:hover,.mq-item:focus-visible{color:var(--text-hi);-webkit-text-stroke-color:var(--accent);text-shadow:0 0 26px var(--accent)}
-.mq-sep{
-  flex:none;width:15px;height:15px;background:linear-gradient(135deg,var(--accent),var(--accent2));
-  clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%);
-}
-body.high .mq-sep{animation:spin 9s linear infinite}
 
 /* Подсказка «вниз» */
-.scroll-hint{
-  display:none;position:absolute;left:50%;bottom:7.4rem;z-index:3;transform:translateX(-50%);
-  flex-direction:column;align-items:center;gap:.5rem;background:none;border:none;cursor:pointer;
-  font-family:'Montserrat',sans-serif;font-size:.6rem;font-weight:700;letter-spacing:.22em;text-transform:uppercase;color:var(--muted);
-  transition:color .3s;
-}
-.scroll-hint:hover{color:var(--text-hi)}
-.scroll-hint .mouse{width:20px;height:32px;border-radius:12px;border:1.5px solid currentColor;position:relative}
-.scroll-hint .mouse::after{content:'';position:absolute;left:50%;top:6px;width:3px;height:6px;margin-left:-1.5px;border-radius:2px;background:var(--accent)}
-body.high .scroll-hint .mouse::after{animation:wheel 1.8s var(--ease-out) infinite}
+
 @keyframes wheel{0%{opacity:0;transform:translateY(0)}30%{opacity:1}100%{opacity:0;transform:translateY(11px)}}
-@media(min-height:960px) and (min-width:700px){.scroll-hint{display:flex}}
-
-/* Низкие экраны (ноутбуки 768) — ужимаем героя, чтобы всё влезло */
-@media(max-height:780px){
-  .hero{padding-top:5.2rem;padding-bottom:9rem}
-  .avatar{width:104px;height:104px;margin-bottom:2.6rem}
-  .orbit{inset:-30px}.sat{transform:rotate(var(--a)) translateX(82px) rotate(calc(var(--a)*-1))}
-  .hero-pill{margin-bottom:2.1rem}
-  .avatar-inner{font-size:2.3rem}
-}
-
-/* Совсем низкие окна (маленькие ноутбуки с панелями браузера) */
-@media(max-height:720px){
-  .hero-desc{display:none}
-  .hero-cta{margin-top:1.5rem}
-  .hero-sub{margin-top:1rem}
-}
 
 /* Телефон */
 @media(max-width:640px){
-  .hero{padding:5.4rem 1rem 8.5rem}
-  .hero-floor{height:34%}
-  .hero-pill{font-size:.7rem;padding:.5rem .9rem .5rem .75rem;margin-bottom:2.3rem;max-width:100%;white-space:nowrap}
-  .hero-pill em{display:none}
-  .avatar{width:112px;height:112px;margin-bottom:2.5rem}
-  .orbit{inset:-30px}.sat{transform:rotate(var(--a)) translateX(86px) rotate(calc(var(--a)*-1))}
-  .wordmark{font-size:min(25vw,6.9rem)}
-  .hero-desc{font-size:.9rem}
-  .hero-btn{height:50px;padding:0 1.25rem 0 1rem;font-size:.76rem}
+
+.hero-btn{height:50px;padding:0 1.25rem 0 1rem;font-size:.76rem}
   .hero-btn.is-yt{width:100%;justify-content:center;height:54px}
-  .hero-cta{width:100%;max-width:400px}
+  
   .hero-btn.is-tw,.hero-btn.is-don{flex:1 1 calc(50% - .4rem);justify-content:center;padding:0 .8rem}
-  .hero-marquee{bottom:1.2rem}
-  .mq-item{padding:.5rem 1.1rem}
+
 }
 
 /* ───────────── 4. КАРТОЧКИ: свет, следующий за курсором ─────────────
@@ -547,54 +210,25 @@ body.high :is(.stat-card,.hub-card,.about-card,.dc):hover{
   transition:transform .4s var(--ease-spring);
 }
 .stat-card:hover>div:first-child{transform:scale(1.12) rotate(-6deg)}
-.stat-val{font-size:2.7rem;letter-spacing:.06em;text-shadow:0 0 28px color-mix(in srgb,var(--cc) 50%,transparent)}
-.stat-lbl{font-size:.64rem;letter-spacing:.16em;color:#a9a9c4;margin-top:.5rem}
+
 .stat-card::after{height:3px;transition:height .3s}
 .stat-card:hover::after{height:5px}
-body.high .stat-card.sc4 .stat-val{position:relative}
-body.high .stat-card.sc4 .stat-val::before{
-  content:'';position:absolute;left:-1.25rem;top:50%;width:9px;height:9px;margin-top:-4px;border-radius:50%;
-  background:var(--tw);box-shadow:0 0 0 0 var(--tw-30);animation:pillPulse 1.8s ease-out infinite;color:var(--tw-30);
-}
+
 /* подписи платформ были почти невидимыми (inline opacity .5 + 0.58rem) */
 .stat-card>div:last-child{font-size:.62rem!important;letter-spacing:.14em!important;color:color-mix(in srgb,var(--cc) 70%,var(--text-hi))!important;opacity:.85}
 #statsNote{opacity:.75!important}
 
 /* ─────────────────── 7. ВИДЕО, СТРИМ, ВКЛАДКИ ─────────────────── */
-.stream-live-badge{
-  padding:.42rem 1rem;box-shadow:0 8px 26px -8px var(--ac-55);
-}
-.auto-stream-player{
-  border-radius:20px;
-  box-shadow:0 0 0 1px var(--line-hi),0 40px 90px -30px var(--tw-30),0 0 0 6px rgba(var(--fg-rgb),.02);
-}
+
 .tab{padding:.55rem 1.25rem;background:rgba(var(--fg-rgb),.03)}
-.tab.a-yt{background:linear-gradient(180deg,rgba(255,64,64,.22),rgba(255,64,64,.08));box-shadow:0 8px 24px -10px rgba(255,64,64,.7)}
-.tab.a-tw{background:linear-gradient(180deg,rgba(145,71,255,.24),rgba(145,71,255,.08));box-shadow:0 8px 24px -10px rgba(145,71,255,.7)}
-.shuffle-btn{background:rgba(var(--fg-rgb),.03)}
-.yt-toolbar{border-radius:16px;background:rgba(var(--fg-rgb),.025)}
-.video-search-input{border-radius:14px;background:rgba(var(--fg-rgb),.03)}
-.video-search-input:focus{box-shadow:0 0 0 4px var(--ac-10)}
 
 /* Карточки видео. БАГ: было animation:fadeUp … both — fill-mode «forwards»
    навсегда фиксировал transform и hover-подъём не работал. */
-.vcard{border-radius:18px;animation-fill-mode:backwards}
-.vcard:nth-child(1){animation-delay:.02s}.vcard:nth-child(2){animation-delay:.07s}
-.vcard:nth-child(3){animation-delay:.12s}.vcard:nth-child(4){animation-delay:.17s}
-.vcard:nth-child(5){animation-delay:.22s}.vcard:nth-child(6){animation-delay:.27s}
-.vcard:nth-child(7){animation-delay:.32s}.vcard:nth-child(8){animation-delay:.37s}
-.vcard:nth-child(n+9){animation-delay:.42s}
-.vthumb::after{
-  content:'';position:absolute;left:0;right:0;bottom:0;height:60%;pointer-events:none;
-  background:linear-gradient(to top,rgba(var(--bg-rgb),.8),transparent);opacity:.55;transition:opacity .35s;
-}
-.vcard:hover .vthumb::after{opacity:.9}
-.play-ov{background:radial-gradient(circle,rgba(0,0,0,.15),rgba(0,0,0,.5))}
+
 .play-circle{transform:scale(.6);transition:transform .45s var(--ease-spring);box-shadow:0 0 0 0 rgba(255,255,255,.5),0 8px 26px rgba(0,0,0,.5)}
-.vcard:hover .play-circle{transform:scale(1)}
-body.high .vcard:hover .play-circle{animation:ringPulse 1.6s ease-out infinite}
+
 @keyframes ringPulse{0%{box-shadow:0 0 0 0 rgba(255,255,255,.55),0 8px 26px rgba(0,0,0,.5)}80%,100%{box-shadow:0 0 0 18px transparent,0 8px 26px rgba(0,0,0,.5)}}
-.vtitle{font-size:.86rem}
+
 .empty-state{border-radius:20px;background:rgba(var(--fg-rgb),.02);border-style:dashed;border-color:var(--line-hi)}
 
 /* ───────────────── 8. «ОБО МНЕ», РАСПИСАНИЕ, СОЦСЕТИ ───────────────── */
@@ -649,13 +283,13 @@ body.high .day-card.today{animation:todayGlow 2.6s ease-in-out infinite}
   background:linear-gradient(135deg,var(--ac-18),var(--tw-18));border:1px solid var(--line-hi);
 }
 .dc-desc{color:#b0b0c9}
-.dc-btn,.cta-tw,.yt-sub,.lb-login-btn,.pwa-install,.push-btn{position:relative;overflow:hidden;isolation:isolate}
-.dc-btn::after,.cta-tw::after,.yt-sub::after,.lb-login-btn::after,.pwa-install::after{
+.dc-btn,.yt-sub,.lb-login-btn,.push-btn{position:relative;overflow:hidden;isolation:isolate}
+.dc-btn::after,.yt-sub::after,.lb-login-btn::after{
   content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;
   background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.35) 50%,transparent 70%);
   transform:translateX(-130%);transition:transform .8s var(--ease-out);
 }
-.dc-btn:hover::after,.cta-tw:hover::after,.yt-sub:hover::after,.lb-login-btn:hover::after,.pwa-install:hover::after{transform:translateX(130%)}
+.dc-btn:hover::after,.yt-sub:hover::after,.lb-login-btn:hover::after{transform:translateX(130%)}
 .dc-btn{padding:.95rem 1.7rem;border-radius:16px}
 
 .goal-bar-wrap{padding:1.7rem 1.9rem;border-radius:22px}
@@ -676,8 +310,8 @@ body.high .goal-bar-fill::after{animation:barShine 2.8s ease-in-out infinite}
 .lb-rank.r1{text-shadow:0 0 18px rgba(255,215,0,.65)}
 .lb-rank.r2{text-shadow:0 0 14px rgba(192,192,192,.4)}
 .lb-rank.r3{text-shadow:0 0 14px rgba(205,127,50,.45)}
-.lb-tab,.chat-tab{transition:color .25s,border-color .25s,background .25s}
-.lb-tab:hover,.chat-tab:hover{background:rgba(var(--fg-rgb),.03)}
+.lb-tab{transition:color .25s,border-color .25s,background .25s}
+.lb-tab:hover{background:rgba(var(--fg-rgb),.03)}
 .poll-opt{border-radius:14px}
 .poll-opt-fill{background:linear-gradient(90deg,var(--ac-18),var(--ac-10))}
 .clicker-score{font-size:4.4rem;text-shadow:0 0 40px var(--ac-55)}
@@ -693,32 +327,6 @@ body.high .goal-bar-fill::after{animation:barShine 2.8s ease-in-out infinite}
 .sound-btn.playing{box-shadow:0 0 0 1px var(--tw),0 14px 40px -12px var(--tw-30)}
 
 .chat-wrap{border-radius:24px}
-.chat-header{background:linear-gradient(180deg,rgba(var(--fg-rgb),.03),transparent)}
-.chat-input:focus{box-shadow:0 0 0 3px var(--tw-18)}
-.chat-send{border-radius:10px;background:linear-gradient(135deg,var(--tw),#6d28d9);transition:transform .25s var(--ease-spring),opacity .2s}
-.chat-send:hover{transform:scale(1.06);opacity:1}
-
-/* Кнопка режима производительности — чуть аккуратнее */
-#perfToggle{border-color:var(--line-hi);background:rgba(var(--bg-rgb),.85)}
-#perfToggle:hover{box-shadow:0 0 30px -6px var(--ac-55)}
-
-/* ───────────────────────────── 10. ФУТЕР ───────────────────────────── */
-footer{
-  padding-top:4.5rem;border-top:none;overflow:hidden;
-  background:linear-gradient(180deg,transparent,var(--ac-10));
-}
-footer::before{
-  content:'';position:absolute;left:0;right:0;top:0;height:1px;
-  background:linear-gradient(90deg,transparent,var(--ac-55),var(--tw-30),transparent);
-}
-.footer-logo{font-size:4rem;letter-spacing:.14em;line-height:1;filter:drop-shadow(0 0 30px var(--ac-30))}
-.footer-links a{position:relative;padding-bottom:3px}
-.footer-links a::after{
-  content:'';position:absolute;left:0;right:0;bottom:0;height:1px;background:var(--accent);
-  transform:scaleX(0);transform-origin:left;transition:transform .35s var(--ease-out);
-}
-.footer-links a:hover::after{transform:scaleX(1)}
-.footer-copy{color:rgba(var(--fg-rgb),.28)}
 
 /* ───────────── 11. ПОЯВЛЕНИЕ КАРТОЧЕК (только HIGH) ─────────────
    animation-fill-mode:backwards — после окончания анимация «отпускает»
@@ -746,19 +354,18 @@ body.high .reveal.visible :is(.stats-row,.about-grid,.hub-grid,.donate-grid,.sch
    Статичная версия: глубина, свечение и стекло остаются,
    движение и задержки убираем.                                       */
 body.low *{animation-delay:0s!important}
-body.low .hero-spot,body.low .hero-canvas{display:none}
-body.low .wordmark .wm{background-position:0 0,160% 0,0 0}
+body.low .hero-spot{display:none}
+
 body.low :is(.stat-card,.hub-card,.about-card,.dc):hover{transform:none}
-body.low .orbit,body.low .sat-i{animation:none!important}
+
 /* body:not(.high) — см. подробное объяснение в index.html рядом с первым
    таким блоком: явный выбор 🚀 High в переключателе теперь важнее
    системного prefers-reduced-motion, а не блокируется им намертво. */
 @media (prefers-reduced-motion:reduce){
   body:not(.high) *{animation-delay:0s!important}
-  body:not(.high) .hero-spot,body:not(.high) .hero-canvas,body:not(.high) #fxSparks{display:none!important}
-  body:not(.high) .wordmark .wm{background-position:0 0,160% 0,0 0!important}
-  body:not(.high) .orbit,body:not(.high) .sat-i,body:not(.high) .mq-track{animation:none!important}
-  body:not(.high) :is(.stat-card,.hub-card,.about-card,.dc):hover{transform:none!important}
+  body:not(.high) .hero-spot,body:not(.high) #fxSparks{display:none!important}
+
+body:not(.high) :is(.stat-card,.hub-card,.about-card,.dc):hover{transform:none!important}
 }
 
 /* ═══════════════════════════════════════════════════════════════════
@@ -936,118 +543,20 @@ body.high #profileVipBadge{animation:badgePopIn .45s var(--ease-spring) both,bad
    ═══════════════════════════════════════════════════════════════════ */
 
 /* ── Герой: сетка ── */
-.hero-inner{position:relative;z-index:3;width:100%;max-width:1240px;display:flex;flex-direction:column;align-items:center}
-.hero-main{display:flex;flex-direction:column;align-items:center;min-width:0}
-.hero-feature{position:relative;z-index:3;width:100%;max-width:520px;margin-top:2.6rem;text-align:left}
 
 @media(min-width:1100px){
-  .hero{padding-bottom:8.5rem}
-  .hero-inner{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);gap:clamp(2rem,4vw,4.5rem);align-items:center}
-  .hero-feature{margin-top:0;max-width:none;justify-self:stretch}
-  .wordmark{font-size:clamp(4.4rem,min(9.2vw,19vh),9.6rem)}
-  .hero-pill{margin-bottom:2.2rem}
-  .avatar{margin-bottom:2.4rem}
-  /* В колонке три кнопки в ряд не влезают — главная «Подписаться» на всю ширину, под ней две */
-  .hero-cta{width:100%;max-width:440px}
+
+/* В колонке три кнопки в ряд не влезают — главная «Подписаться» на всю ширину, под ней две */
+  
   .hero-btn.is-yt{width:100%;justify-content:center}
   .hero-btn.is-tw,.hero-btn.is-don{flex:1 1 calc(50% - .4rem);justify-content:center}
 }
 
-/* ── Карточка нового видео ── */
-.hf-label{
-  display:inline-flex;align-items:center;gap:.55rem;margin-bottom:.8rem;
-  font-family:var(--font-display);font-size:.9rem;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:var(--text-hi);
-}
-.hf-dot{width:9px;height:9px;border-radius:50%;background:var(--yt);box-shadow:0 0 12px var(--yt);color:rgba(255,64,64,.55)}
-body.high .hf-dot{animation:pillPulse 2s ease-out infinite}
-
-.hf-card{
-  display:block;width:100%;padding:0;text-align:left;cursor:pointer;font:inherit;color:inherit;
-  border-radius:20px;overflow:hidden;
-  background:var(--hf-bg,linear-gradient(180deg,rgba(24,22,38,.92),rgba(14,13,24,.92)));
-  border:1px solid var(--line-hi);
-  box-shadow:0 30px 70px -30px rgba(0,0,0,.9),0 20px 60px -30px var(--ac-55);
-  transition:transform .45s var(--ease-out),box-shadow .45s,border-color .3s;
-}
-.hf-card:hover,.hf-card:focus-visible{
-  transform:translateY(-4px);border-color:rgba(255,64,64,.6);
-  box-shadow:0 36px 80px -30px rgba(0,0,0,.9),0 26px 70px -24px rgba(255,64,64,.55);
-}
-.hf-card:focus-visible{outline:2px solid var(--yt);outline-offset:3px}
-.hf-thumb{position:relative;display:block;aspect-ratio:16/9;background:#0b0b12;overflow:hidden}
-.hf-thumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .8s var(--ease-out)}
-.hf-thumb img[hidden]{display:none}
-.hf-card:hover .hf-thumb img{transform:scale(1.045)}
-.hf-thumb::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,transparent 55%,rgba(0,0,0,.55));pointer-events:none}
-.hf-ph{
-  position:absolute;inset:0;
-  background:linear-gradient(90deg,rgba(255,255,255,.03) 25%,rgba(255,255,255,.09) 37%,rgba(255,255,255,.03) 63%);
-  background-size:400% 100%;
-}
-body.high .hf-ph{animation:skeletonShimmer 1.4s ease infinite}
-.hf-play{
-  position:absolute;left:50%;top:50%;z-index:2;display:grid;place-items:center;
-  width:74px;height:74px;margin:-37px 0 0 -37px;border-radius:50%;
-  font-size:1.5rem;color:#fff;padding-left:5px;
-  background:linear-gradient(135deg,#ff4040,#d90429);
-  box-shadow:0 12px 34px -6px rgba(255,64,64,.85),0 0 0 8px rgba(255,64,64,.18);
-  transition:transform .35s var(--ease-spring),box-shadow .35s;
-}
-.hf-card:hover .hf-play{transform:scale(1.1);box-shadow:0 14px 40px -6px rgba(255,64,64,.95),0 0 0 12px rgba(255,64,64,.2)}
-.hf-dur{
-  position:absolute;right:.7rem;bottom:.7rem;z-index:2;padding:.2rem .5rem;border-radius:6px;
-  font-size:.72rem;font-weight:800;letter-spacing:.04em;color:#fff;background:rgba(0,0,0,.78);
-}
-.hf-dur[hidden]{display:none}
-.hf-info{display:block;padding:1rem 1.15rem 1.15rem}
-.hf-title{
-  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
-  font-size:1.02rem;font-weight:800;line-height:1.35;color:var(--text-hi);
-}
-.hf-meta{display:block;margin-top:.45rem;font-size:.76rem;color:var(--muted);white-space:pre}
-
-.hf-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:.6rem;margin-top:.8rem}
-.hf-stat{
-  display:flex;flex-direction:column;align-items:center;gap:.2rem;padding:.75rem .4rem;border-radius:14px;
-  background:rgba(var(--fg-rgb),.035);border:1px solid var(--line);
-}
-.hf-stat b{font-family:var(--font-display);font-size:1.45rem;line-height:1.05;color:var(--text-hi)}
-.hf-stat .stat-val.skeleton{width:60px;height:1.45rem}
-.hf-stat span{font-size:.64rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
-.hf-note{margin-top:.6rem;font-size:.72rem;color:var(--muted);text-align:center}
-.hf-note[hidden]{display:none}
-.hf-note a{color:var(--yt)}
-
-/* ── Эфир в герое (hero-live.js, /api/live): идёт сейчас или скоро; иначе — «Новое видео» ── */
-.hl[hidden],.hf-video[hidden]{display:none}
-.hl-dot{width:10px;height:10px;border-radius:50%;background:#ff2d55;box-shadow:0 0 12px #ff2d55;color:rgba(255,45,85,.55)}
-body.high .hl-dot{animation:pillPulse 1.6s ease-out infinite}
-.hl.is-next .hl-dot{background:var(--yt);box-shadow:0 0 12px var(--yt)}
-.hl.is-tw .hl-dot{background:#9147ff;box-shadow:0 0 12px #9147ff}
-.hl-card{text-decoration:none;color:inherit;border-color:rgba(255,45,85,.55)}
-.hl.is-tw .hl-card{border-color:rgba(145,71,255,.6)}
-.hl.is-next .hl-card{border-color:rgba(255,64,64,.35)}
-.hl-badge{position:absolute;left:.7rem;top:.7rem;z-index:2;padding:.32rem .65rem;border-radius:8px;font-size:.72rem;font-weight:800;
-  letter-spacing:.06em;color:#fff;background:#e0002b;box-shadow:0 6px 18px -6px rgba(0,0,0,.6)}
-.hl-badge:empty{display:none}
-.hl.is-next .hl-badge{background:rgba(10,10,18,.85);border:1px solid rgba(255,255,255,.18);text-transform:none;letter-spacing:0}
-.hl.is-tw .hl-badge{background:#9147ff}
-.hl-when{display:block;margin-top:.45rem;font-size:.8rem;color:var(--text-hi);opacity:.85}
-.hl-when:empty{display:none}
-.hl-actions{display:flex;flex-wrap:wrap;gap:.6rem;margin-top:.8rem}
-.hl-btn{flex:1 1 auto;display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 1.1rem;border-radius:14px;
-  font-size:.82rem;font-weight:800;letter-spacing:.04em;color:#fff;text-decoration:none;background:linear-gradient(135deg,#ff4040,#d90429);
-  box-shadow:0 12px 30px -12px rgba(255,64,64,.8)}
-.hl.is-tw .hl-btn:not(.hl-ghost){background:linear-gradient(135deg,#9147ff,#6d28d9);box-shadow:0 12px 30px -12px rgba(145,71,255,.8)}
-.hl-btn.hl-ghost{flex:0 1 auto;background:rgba(var(--fg-rgb),.06);border:1px solid rgba(var(--fg-rgb),.16);color:var(--text-hi);box-shadow:none}
-.hl-btn[hidden]{display:none}
-.hl-btn:focus-visible{outline:2px solid #fff;outline-offset:2px}
 /* Главная кнопка героя во время эфира — «Смотреть эфир»; «Подписаться» становится второстепенной, Twitch-кнопка лишняя */
 .hero-btn.is-live{width:100%;justify-content:center;height:56px;font-size:.84rem;
   background:linear-gradient(135deg,#ff2d55,#c9002b);box-shadow:0 14px 34px -10px rgba(255,45,85,.8),inset 0 1px 0 rgba(255,255,255,.4)}
 .hero-btn.is-live[hidden]{display:none}
-.hero-btn.is-live .hb-ic{color:#fff;animation:none}
-body.high .hero-btn.is-live:not(.is-next) .hb-ic{animation:pillPulse 1.6s ease-out infinite}
+
 body.hero-live-on .hero-btn.is-yt{height:50px;font-size:.76rem;flex:1 1 calc(50% - .4rem);width:auto;justify-content:center;
   background:rgba(255,64,64,.14);border:1px solid rgba(255,64,64,.55);box-shadow:none}
 body.hero-live-on .hero-btn.is-tw{display:none}
@@ -1056,134 +565,11 @@ body.hero-live-on .hero-btn.is-don{flex:1 1 calc(50% - .4rem);justify-content:ce
 .hero-btn.is-live.is-next{order:5;height:44px;font-size:.74rem;text-transform:none;letter-spacing:.02em;
   background:rgba(var(--fg-rgb),.06);border:1px solid rgba(255,64,64,.45);box-shadow:none}
 @media(min-width:1100px){ .hero-btn.is-live.is-next{display:none} }
-@media(max-width:1099px){
-  body.hero-live-on .hero-new,body.hero-live-on .hero-desc{display:none}
-}
-
-@media(max-width:640px){
-  .hero-feature{margin-top:2.2rem}
-  .hf-play{width:62px;height:62px;margin:-31px 0 0 -31px;font-size:1.25rem}
-  .hf-stat b{font-size:1.2rem}
-}
 
 /* ── Контент под героем ── */
 #content{padding-top:3.5rem}
 
-/* ── Twitch ── */
-.tw-block{
-  margin-bottom:3.5rem;border-radius:18px;overflow:hidden;
-  background:linear-gradient(90deg,rgba(145,71,255,.14),rgba(145,71,255,.04));
-  border:1px solid rgba(145,71,255,.3);
-  transition:border-color .3s,box-shadow .3s;
-}
-.tw-head{display:flex;align-items:center;flex-wrap:wrap;gap:.6rem 1.1rem;padding:.9rem 1.1rem}
-.tw-status{display:inline-flex;align-items:center;gap:.6rem;font-weight:800;font-size:.9rem;color:var(--tw-status,#efe6ff)}
-.tw-dot{width:10px;height:10px;border-radius:50%;background:rgba(var(--fg-rgb),.3);flex:none}
-.tw-next{font-size:.8rem;color:var(--muted)}
-.tw-next b{color:var(--text-hi);font-weight:700}
-.tw-next em{font-style:normal}
-.tw-actions{display:flex;gap:.5rem;margin-left:auto;flex-wrap:wrap}
-.tw-btn{
-  display:inline-flex;align-items:center;gap:.35rem;padding:.5rem .95rem;border-radius:10px;cursor:pointer;
-  font:inherit;font-size:.72rem;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:#fff;
-  background:var(--tw);border:1px solid var(--tw);transition:filter .2s,background .2s,transform .2s;
-}
-.tw-btn:hover{filter:brightness(1.15);transform:translateY(-1px)}
-.tw-btn-ghost{background:transparent;border-color:rgba(145,71,255,.45);color:var(--tw-ghost,#d9c8ff)}
-.tw-btn-ghost:hover{background:rgba(145,71,255,.14)}
-.tw-player{display:none;padding:0 1.1rem 1.1rem}
-.tw-block.open .tw-player{display:block}
-.tw-player .auto-stream-player{padding-bottom:56.25%}
-
-.tw-block.is-offline .tw-dot{background:#6b6b85}
-.tw-block.is-live{
-  border-color:rgba(255,45,85,.6);
-  background:linear-gradient(90deg,rgba(255,45,85,.16),rgba(145,71,255,.1));
-  box-shadow:0 20px 60px -30px rgba(255,45,85,.7);
-}
-.tw-block.is-live .tw-dot{background:var(--accent);box-shadow:0 0 12px var(--accent);color:var(--ac-55)}
-body.high .tw-block.is-live .tw-dot{animation:pillPulse 2s ease-out infinite}
-.tw-block.is-live .tw-status{color:var(--text-hi);font-size:1rem}
-
-@media(max-width:640px){
-  .tw-actions{margin-left:0;width:100%;flex-wrap:nowrap}
-  .tw-btn{flex:1 1 auto;justify-content:center;white-space:nowrap;padding:.55rem .6rem;font-size:.66rem}
-  .tw-player{padding:0 .6rem .6rem}
-  .tw-chat{display:none}
-}
-
-/* ── Лента видео ── */
-.vid-head{display:flex;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;gap:1rem;margin-bottom:1.4rem}
-.vid-head .sec-title{margin-bottom:0}
-.vid-sort{display:inline-flex;gap:.25rem;padding:.3rem;border-radius:14px;background:rgba(var(--fg-rgb),.04);border:1px solid var(--line)}
-.vs-opt{
-  padding:.5rem .95rem;border-radius:10px;border:0;cursor:pointer;background:transparent;
-  font:inherit;font-size:.74rem;font-weight:800;letter-spacing:.03em;color:var(--muted);
-  transition:background .2s,color .2s;
-}
-.vs-opt:hover:not(.active){color:var(--text-hi)}
-.vs-opt.active{background:linear-gradient(135deg,#ff4040,#d90429);color:#fff;box-shadow:0 8px 20px -10px rgba(255,64,64,.9)}
-
-.vid-tools{display:flex;gap:.7rem;align-items:stretch;margin-bottom:1.3rem}
-.vid-tools .video-search-wrap{flex:1;margin-bottom:0}
-.vid-tools .yt-toolbar{margin-bottom:0;padding:.4rem .55rem;flex-wrap:nowrap}
-@media(max-width:640px){
-  .vid-sort{width:100%}
-  .vs-opt{flex:1;padding:.55rem .3rem;font-size:.68rem;white-space:nowrap}
-  .vid-tools .view-toggle{display:none}
-}
-
-.vid-more-wrap{display:flex;justify-content:center;margin-top:1.6rem}
-.vid-more{
-  padding:.85rem 2rem;border-radius:14px;cursor:pointer;font:inherit;font-size:.78rem;font-weight:800;
-  letter-spacing:.06em;text-transform:uppercase;color:var(--text-hi);
-  background:rgba(var(--fg-rgb),.05);border:1px solid var(--line-hi);transition:background .2s,border-color .2s,transform .2s;
-}
-.vid-more:hover{background:rgba(255,64,64,.12);border-color:rgba(255,64,64,.5);transform:translateY(-2px)}
-.vid-more[hidden]{display:none}
-
 /* ── Сообщество ── */
-/* 4 → 2 → 1 колонки: без «сироты» на средней ширине */
-.cm-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:1rem}
-@media(min-width:1000px){.cm-grid{grid-template-columns:repeat(auto-fit,minmax(180px,1fr))}}
-@media(max-width:480px){.cm-grid{grid-template-columns:1fr}}
-.cm-card{
-  --cc:var(--accent);
-  position:relative;display:flex;flex-direction:column;gap:.5rem;padding:1.4rem 1.3rem 1.2rem;border-radius:18px;overflow:hidden;
-  background:linear-gradient(160deg,color-mix(in srgb,var(--cc) 13%,transparent),rgba(var(--fg-rgb),.02) 60%);
-  border:1px solid color-mix(in srgb,var(--cc) 26%,transparent);
-  transition:transform .4s var(--ease-out),border-color .3s,box-shadow .4s;
-}
-.cm-card:hover{
-  transform:translateY(-5px);border-color:color-mix(in srgb,var(--cc) 60%,transparent);
-  box-shadow:0 24px 50px -24px color-mix(in srgb,var(--cc) 75%,transparent);
-}
-.cm-ic{
-  display:grid;place-items:center;width:48px;height:48px;border-radius:14px;font-size:1.45rem;
-  background:color-mix(in srgb,var(--cc) 20%,transparent);
-}
-.cm-title{font-family:var(--font-display);font-size:1.35rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--text-hi);margin-top:.3rem}
-.cm-text{font-size:.84rem;line-height:1.6;color:rgba(var(--text-rgb),.68);flex:1}
-.cm-go{font-size:.74rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--cc);margin-top:.3rem}
-
-.cm-join{
-  display:flex;align-items:center;justify-content:space-between;gap:1.2rem;flex-wrap:wrap;
-  margin-top:1.3rem;padding:1.2rem 1.4rem;border-radius:18px;
-  background:linear-gradient(90deg,var(--ac-18),color-mix(in srgb,var(--accent2) 12%,transparent));
-  border:1px solid var(--ac-30);
-}
-.cm-join-text{display:flex;flex-direction:column;gap:.25rem}
-.cm-join-text b{font-size:1.05rem;color:var(--text-hi)}
-.cm-join-text span{font-size:.84rem;color:rgba(var(--text-rgb),.72)}
-.cm-join-btn{
-  padding:.9rem 1.7rem;border-radius:14px;border:0;cursor:pointer;
-  font:inherit;font-size:.8rem;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:#fff;
-  background:linear-gradient(135deg,var(--accent),var(--accent2));
-  box-shadow:0 12px 30px -10px var(--ac-55);transition:transform .2s,box-shadow .2s;
-}
-.cm-join-btn:hover{transform:translateY(-2px);box-shadow:0 16px 38px -10px var(--ac-55)}
-body.is-authed .cm-join{display:none}
-@media(max-width:640px){.cm-join-btn{width:100%}}
 
 /* 05.11.2026: раздел-приложение занимает экран с первого кадра — подвал не мелькает вверху и не уезжает вниз, когда раздел
    дорисуется (CLS: /chat, /play/<игра>) */
@@ -1226,10 +612,6 @@ body.is-authed .cm-join{display:none}
 }
 #profileAdminPanel .profile-admin-btn:hover{border-color:var(--ac-55);background:var(--ac-10);color:var(--text-hi);transform:none;box-shadow:none}
 
-/* Название в карточке — ссылка на /v/<id>, внешне как раньше */
-a.vtitle{color:inherit;text-decoration:none}
-a.vtitle:hover{color:var(--text-hi);text-decoration:underline;text-decoration-color:rgba(255,64,64,.6);text-underline-offset:3px}
-
 /* Кнопки под видео в окне: подписка, поделиться, страница ролика */
 .modal-actions{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.9rem}
 .modal-act{display:inline-flex;align-items:center;gap:.35rem;padding:.55rem .95rem;border-radius:10px;cursor:pointer;
@@ -1248,31 +630,12 @@ a.vtitle:hover{color:var(--text-hi);text-decoration:underline;text-decoration-co
 body.no-shorts [data-route="shorts"]{display:none!important}
 
 /* ── Ряд превью на главной ── */
-.sh-row{margin-bottom:3rem}
-.sh-row[hidden]{display:none}
-.sh-row-head{display:flex;align-items:flex-end;justify-content:space-between;gap:1rem;margin-bottom:1.2rem}
-.sh-row-head .sec-title{margin-bottom:0}
+
 .sh-row-all{font-size:.78rem;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--accent);white-space:nowrap}
-.sh-row-track{
-  display:grid;grid-auto-flow:column;grid-auto-columns:minmax(150px,170px);gap:.9rem;
-  overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:.6rem;scrollbar-width:thin;
-}
-.sh-card{
-  position:relative;display:block;aspect-ratio:9/16;border-radius:16px;overflow:hidden;scroll-snap-align:start;
-  background:#0b0b12;border:1px solid var(--line);transition:transform .35s var(--ease-out),border-color .3s,box-shadow .35s;
-}
-.sh-card img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.sh-card::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,transparent 45%,rgba(0,0,0,.85))}
-.sh-card:hover{transform:translateY(-4px);border-color:rgba(255,64,64,.55);box-shadow:0 20px 40px -20px rgba(255,64,64,.7)}
-.sh-card-title{
-  position:absolute;left:.7rem;right:.7rem;bottom:1.9rem;z-index:1;font-size:.76rem;font-weight:800;line-height:1.3;color:#fff;
-  display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;
-}
-.sh-card-views{position:absolute;left:.7rem;bottom:.6rem;z-index:1;font-size:.68rem;font-weight:700;color:rgba(255,255,255,.75)}
 
 /* ── Лента ── */
 .shorts-page{position:relative;z-index:1;padding-top:var(--sh-top,64px)}
-body[data-route="shorts"] footer,body[data-route="shorts"] #donateFab,body[data-route="shorts"] #scrollTop{display:none!important}
+body[data-route="shorts"] footer{display:none!important}
 .sh-feed{
   height:calc(100vh - 64px);overflow-y:auto;scroll-snap-type:y mandatory;overscroll-behavior:contain;
   scrollbar-width:none;outline:none;
@@ -1298,10 +661,7 @@ body[data-route="shorts"] footer,body[data-route="shorts"] #donateFab,body[data-
 .sh-item.is-active .sh-info{display:none}
 .sh-title{font-size:.9rem;font-weight:800;line-height:1.35;color:#fff;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .sh-meta{margin-top:.3rem;font-size:.72rem;color:rgba(var(--fg-rgb),.7)}
-.sh-sub{
-  pointer-events:auto;display:inline-flex;margin-top:.7rem;padding:.5rem .9rem;border-radius:10px;
-  font-size:.72rem;font-weight:800;color:#fff;background:linear-gradient(135deg,#ff4040,#d90429);
-}
+
 .sh-side{display:flex;flex-direction:column;gap:.8rem;align-self:flex-end;margin-bottom:1rem}
 .sh-btn{
   display:flex;flex-direction:column;align-items:center;gap:.2rem;width:54px;padding:.55rem 0;border-radius:16px;cursor:pointer;
@@ -1349,7 +709,6 @@ body.high .sh-feed.is-muted .sh-item.is-active .sh-sound{animation:pillPulse 2s 
   .sh-btn:not(.sh-like){padding:.45rem .6rem}
   .sh-btn.sh-subbtn{width:auto}
   .sh-info{bottom:58px;padding-right:1rem}
-  .sh-row-track{grid-auto-columns:minmax(130px,42vw)}
 }
 
 /* ═══════════════════════════════════════════════════════════════════
@@ -1419,7 +778,7 @@ body.no-ideas [data-route="ideas"]{display:none!important}
 @media(max-width:640px){
   .id-card{gap:.7rem;padding:.9rem}
   .id-vote{width:46px;height:56px}
-  .id-tools .vid-sort{width:100%}
+  
 }
 
 /* ═══════════════════════════════════════════════════════════════════
@@ -1469,17 +828,8 @@ body.no-xp .lv-badge,body.no-xp #profileXpCard,body.no-xp #xpTopWeek{display:non
 .xp-rule small{font-size:.7rem;color:var(--muted);line-height:1.5}
 
 /* Топ недели на главной */
-.xp-top{margin-top:1.3rem;padding:1.1rem 1.3rem;border-radius:18px;background:rgba(var(--fg-rgb),.025);border:1px solid var(--line)}
-.xp-top[hidden]{display:none}
-.xp-top-head{display:flex;align-items:baseline;gap:.8rem;flex-wrap:wrap;margin-bottom:.7rem}
-.xp-top-head b{font-size:1rem;color:var(--text-hi)}
-.xp-top-head span{font-size:.74rem;color:var(--muted)}
-.xp-top-list{list-style:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:.5rem}
-.xp-top-item{display:flex;align-items:center;gap:.5rem;padding:.55rem .75rem;border-radius:12px;background:rgba(var(--fg-rgb),.03);border:1px solid var(--line)}
+
 .xp-top-place{width:1.6rem;text-align:center;font-weight:800;color:var(--muted)}
-.xp-top-nick{flex:1;min-width:0;font-size:.84rem;font-weight:800;color:var(--text-hi);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.xp-top-item .lv-badge{margin-left:0}
-.xp-top-xp{font-size:.74rem;font-weight:800;color:#7ee3a0;white-space:nowrap}
 
 /* Всплывашка «+5 XP» */
 .xp-toast{
@@ -1492,59 +842,6 @@ body.no-xp .lv-badge,body.no-xp #profileXpCard,body.no-xp #xpTopWeek{display:non
 .xp-toast button{padding:.35rem .7rem;border-radius:9px;border:0;cursor:pointer;font:inherit;font-size:.74rem;color:#fff;background:linear-gradient(135deg,var(--accent),var(--accent2))}
 @media(max-width:640px){.xp-toast{bottom:5rem;max-width:calc(100% - 2rem)}.pf-xp .xp-row{gap:.8rem}.xp-lvl{width:70px;height:70px}.xp-lvl b{font-size:1.9rem}}
 
-/* ── Ряд Shorts v2: отдельная панель, чтобы не сливаться с сеткой «Видео» ── */
-.sh-row{
-  position:relative;margin-bottom:4rem;padding:1.4rem 1.4rem 1.2rem;border-radius:26px;overflow:hidden;
-  background:
-    radial-gradient(80% 120% at 0% 0%,color-mix(in srgb,var(--tw) 22%,transparent),transparent 60%),
-    radial-gradient(70% 120% at 100% 100%,var(--ac-18),transparent 60%),
-    rgba(var(--fg-rgb),.02);
-  border:1px solid color-mix(in srgb,var(--tw) 30%,transparent);
-  box-shadow:0 30px 70px -40px color-mix(in srgb,var(--tw) 70%,transparent);
-}
-.sh-row-head{display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap;margin-bottom:1.1rem}
-.sh-row-title{display:flex;align-items:center;gap:.8rem}
-.sh-bolt{
-  display:grid;place-items:center;width:46px;height:46px;border-radius:14px;font-size:1.4rem;
-  background:linear-gradient(135deg,var(--tw),var(--accent));box-shadow:0 10px 26px -10px var(--tw);
-}
-.sh-row-h{font-family:var(--font-display);font-size:clamp(1.6rem,3vw,2.2rem);font-weight:600;letter-spacing:.06em;text-transform:uppercase;line-height:1;color:var(--text-hi)}
-.sh-row-sub{display:block;margin-top:.25rem;font-size:.76rem;color:rgba(var(--text-rgb),.62)}
-.sh-row-nav{display:flex;align-items:center;gap:.45rem}
-.sh-arrow{
-  display:grid;place-items:center;width:38px;height:38px;border-radius:12px;cursor:pointer;
-  font:inherit;font-size:1.3rem;line-height:1;color:var(--text-hi);background:rgba(var(--fg-rgb),.06);border:1px solid var(--line-hi);
-  transition:background .2s,border-color .2s;
-}
-.sh-arrow:hover{background:rgba(var(--fg-rgb),.12);border-color:color-mix(in srgb,var(--tw) 60%,transparent)}
-.sh-row-play{
-  margin-left:.3rem;padding:.6rem 1rem;border-radius:12px;font-size:.74rem;font-weight:800;letter-spacing:.04em;color:#fff;
-  background:linear-gradient(135deg,var(--tw),var(--accent));box-shadow:0 10px 24px -12px var(--tw);transition:transform .2s;
-}
-.sh-row-play:hover{transform:translateY(-2px)}
-.sh-row-track{
-  grid-auto-columns:minmax(160px,180px);gap:.8rem;padding-bottom:.2rem;scrollbar-width:none;
-  -webkit-mask-image:linear-gradient(90deg,#000 0,#000 calc(100% - 60px),transparent);
-          mask-image:linear-gradient(90deg,#000 0,#000 calc(100% - 60px),transparent);
-}
-.sh-row-track::-webkit-scrollbar{display:none}
-.sh-card{border-radius:18px;border-color:rgba(var(--fg-rgb),.1)}
-.sh-card-play{
-  position:absolute;left:50%;top:42%;z-index:2;display:grid;place-items:center;width:46px;height:46px;margin:-23px 0 0 -23px;
-  border-radius:50%;font-size:1rem;padding-left:3px;color:#fff;background:rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.35);
-  backdrop-filter:blur(4px);opacity:0;transform:scale(.8);transition:opacity .25s,transform .3s var(--ease-spring);
-}
-.sh-card:hover .sh-card-play{opacity:1;transform:none}
-.sh-card:hover{border-color:color-mix(in srgb,var(--tw) 70%,transparent);box-shadow:0 20px 40px -20px var(--tw)}
-@media(hover:none){.sh-card-play{opacity:.9;transform:none;width:38px;height:38px;margin:-19px 0 0 -19px}}
-@media(max-width:640px){
-  .sh-row{padding:1.1rem .9rem 1rem;border-radius:20px;margin-left:-.4rem;margin-right:-.4rem}
-  .sh-arrow{display:none}
-  .sh-row-nav{width:100%}
-  .sh-row-play{margin-left:0;flex:1;text-align:center}
-  .sh-row-track{grid-auto-columns:minmax(120px,36vw)}
-}
-
 /* «Новое с прошлого визита»: счётчик на «Видео», точка в таб-баре, метка NEW на карточках */
 .new-count{
   display:inline-grid;place-items:center;min-width:17px;height:17px;margin-left:.35rem;padding:0 .3rem;border-radius:999px;
@@ -1552,16 +849,6 @@ body.no-xp .lv-badge,body.no-xp #profileXpCard,body.no-xp #xpTopWeek{display:non
 }
 .new-count[hidden],.new-dot[hidden]{display:none}
 .new-dot{position:absolute;top:-2px;right:-7px;width:8px;height:8px;border-radius:50%;background:var(--yt);box-shadow:0 0 8px var(--yt)}
-.vnew{
-  position:absolute;left:.55rem;top:.55rem;z-index:3;padding:.15rem .45rem;border-radius:6px;
-  font-size:.6rem;font-weight:900;letter-spacing:.08em;color:#fff;background:linear-gradient(135deg,#ff4040,#d90429);
-  box-shadow:0 4px 14px -4px rgba(255,64,64,.9);
-}
-body.high .vnew{animation:pillPulse 2.4s ease-out infinite;color:#fff}
-
-/* Подвал: вторая строка — разделы сайта */
-.footer-site{margin-top:.6rem;opacity:.75}
-.footer-site a{font-size:.72rem}
 
 /* Опрос: подсказка гостю */
 .poll-hint{margin-top:.8rem;font-size:.78rem;color:var(--muted)}
@@ -1571,14 +858,9 @@ body.high .vnew{animation:pillPulse 2.4s ease-out infinite;color:#fff}
 /* ═══════════════════════════════════════════════════════════════════
    УВЕДОМЛЕНИЯ 🔔 (js/features/notifications.js)
    ═══════════════════════════════════════════════════════════════════ */
-.notif-wrap{position:relative;margin-right:.45rem}
+
 .notif-wrap[hidden]{display:none}
-.notif-btn{
-  position:relative;display:grid;place-items:center;width:36px;height:36px;border-radius:50%;cursor:pointer;
-  color:rgba(var(--text-rgb),.8);background:rgba(var(--fg-rgb),.035);border:1.5px solid var(--line-hi);
-  transition:color .2s,border-color .2s,background .2s;
-}
-.notif-btn:hover,.notif-wrap.open .notif-btn{color:var(--text-hi);border-color:var(--ac-55);background:var(--ac-10)}
+
 .notif-count{
   position:absolute;top:-5px;right:-6px;min-width:18px;height:18px;padding:0 .3rem;border-radius:999px;
   display:grid;place-items:center;font-size:.6rem;font-weight:900;line-height:1;color:#fff;
@@ -1630,19 +912,13 @@ body.high .vnew{animation:pillPulse 2.4s ease-out infinite;color:#fff}
 .notif-toast b{color:var(--text-hi)}
 
 @media(max-width:640px){
-  .notif-wrap{margin-right:.3rem}
-  .notif-btn{width:34px;height:34px}
-  .notif-panel{position:fixed;left:.6rem;right:.6rem;top:3.6rem;width:auto;max-height:calc(100vh - 9rem)}
+
+.notif-panel{position:fixed;left:.6rem;right:.6rem;top:3.6rem;width:auto;max-height:calc(100vh - 9rem)}
   .notif-toast{left:.8rem;right:.8rem;top:4.2rem;max-width:none;transform:translateY(-150%)}
   .notif-toast.show{transform:none}
 }
 
 /* Узкий телефон: шапка с колокольчиком должна помещаться (лого, язык, 🔔, профиль, меню) */
-@media(max-width:480px){
-  #nav,#nav.scrolled{padding-left:.9rem;padding-right:.9rem}   /* .scrolled (2rem по бокам) уводил ☰ за край экрана на 360 px */
-  body.is-authed #globalAuthLabel{display:none}
-  body.is-authed .global-auth-btn{padding:.38rem .6rem}
-}
 
 /* ── Приватность профиля (js/features/profile.js → renderPrivacySettings) ── */
 .pv-box{margin-top:1.1rem;padding-top:1rem;border-top:1px solid var(--line)}
@@ -1701,7 +977,7 @@ body.high .lv-frame-30::after{animation:lvFrameSpin 6s linear infinite}
 .lb-period button.active{color:var(--text-hi);border-color:var(--accent);background:var(--ac-18)}
 
 /* ═══ ИГРЫ (#/games) ═══ */
-@media(max-width:999px){.cm-grid .cm-card:last-child:nth-child(odd){grid-column:1/-1}}
+
 .gm-lead{font-size:.82rem;color:var(--muted);margin:-.4rem 0 1.2rem}
 .gm-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:1rem}
 .gm-card{--gc:var(--accent);position:relative;display:flex;flex-direction:column;gap:.45rem;padding:1.3rem 1.2rem 1.1rem;border-radius:18px;
@@ -2070,8 +1346,7 @@ body.low .wd-tile.rev,body.low .wd-row.shake{animation:none}
 .gm-tab.duel.active{background:rgba(255,209,102,.15);border-color:#ffd166;color:#fff}
 
 /* ═══ Поиск по сайту (js/ui/hotkeys.js) ═══ */
-.site-search-btn{flex:none;width:38px;height:38px;border-radius:12px;border:1px solid var(--border);background:rgba(var(--fg-rgb),.04);color:var(--text);font-size:1rem;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
-.site-search-btn:hover{border-color:var(--accent)}
+
 #cmdPalette{position:fixed;inset:0;z-index:10050;display:none}
 #cmdPalette.open{display:block}
 .cmdp-backdrop{position:absolute;inset:0;background:rgba(4,4,10,.72);backdrop-filter:blur(4px)}
@@ -2093,47 +1368,18 @@ body.low .wd-tile.rev,body.low .wd-row.shake{animation:none}
 .cmdp-item-go{flex:none;font-size:.7rem;color:var(--muted);opacity:0}
 .cmdp-item.active .cmdp-item-go{opacity:1}
 .cmdp-empty{padding:1.6rem;text-align:center;color:var(--muted);font-size:.84rem}
-@media(max-width:640px){.cmdp-box{margin:0;max-width:none;border-radius:0 0 18px 18px;max-height:85vh}.site-search-btn{width:34px;height:34px}}
+@media(max-width:640px){.cmdp-box{margin:0;max-width:none;border-radius:0 0 18px 18px;max-height:85vh}}
 
 /* ═══ «Сегодня на сайте» на главной (renderToday в games.js) ═══ */
 .today{padding-top:1.2rem;padding-bottom:0}
 .today:empty{display:none}
 .today-grid{display:grid;grid-template-columns:1.3fr 1fr 1fr 1fr;gap:.8rem}
-button.today-card{font:inherit;text-align:left;cursor:pointer;width:100%}
+
 @media(max-width:1100px) and (min-width:769px){.today-grid{grid-template-columns:1fr 1fr}}
-.today-card{display:flex;align-items:center;gap:.8rem;padding:.85rem 1rem;border-radius:16px;background:var(--card);border:1px solid var(--border);text-decoration:none;color:var(--text);transition:border-color .2s,transform .2s;min-width:0}
-.today-card:hover{border-color:var(--ac-55);transform:translateY(-2px)}
-.today-card.hot{border-color:rgba(34,197,94,.55);background:linear-gradient(135deg,rgba(34,197,94,.14),var(--card) 70%)}
-.today-card .ti{font-size:1.6rem;flex:none}
-.today-card .tt{display:flex;flex-direction:column;gap:.15rem;min-width:0}
-.today-card b{font-size:.9rem}
-.today-card small{font-size:.72rem;color:var(--muted);line-height:1.35}
-body.low .today-card{transition:none}
-@media(max-width:768px){.today-grid{grid-template-columns:1fr;gap:.5rem}.today-card{padding:.7rem .9rem}.today-card:not(.hot) small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
-@media(max-width:768px){.bt-label{letter-spacing:.2px}}
+
+@media(max-width:768px){.today-grid{grid-template-columns:1fr;gap:.5rem}}
 
 /* Узкий телефон: шапка с кнопкой поиска 🔍 — «Войти» только значком, иначе ☰ уезжает за край */
-@media(max-width:420px){#globalAuthLabel{display:none}.global-auth-btn{padding:.38rem .6rem}}
-
-/* Телефон, раздел «Игры»: плавающие кнопки (режим производительности, «наверх») закрывали край поля
-   «Морского боя» и клавишу ⌫ в «5 букв» — в играх их прячем */
-@media(max-width:768px){body[data-route="games"] #perfToggle,body[data-route="games"] #scrollTop{display:none!important}}
-
-/* Плашка «НОВОЕ» в герое главной — ведёт в игры (первый экран был только про YouTube) */
-.hero-new{display:inline-flex;align-items:center;gap:.6rem;max-width:100%;margin:0 0 1.1rem;padding:.38rem .5rem .38rem .4rem;border-radius:999px;border:1px solid rgba(34,197,94,.45);background:rgba(34,197,94,.08);color:var(--text);text-decoration:none;font-size:.78rem;font-weight:600;transition:border-color .2s,background .2s}
-.hero-new:hover{border-color:rgba(34,197,94,.8);background:rgba(34,197,94,.14)}
-.hero-new b{flex:none;padding:.18rem .5rem;border-radius:999px;background:#16a34a;color:#fff;font-size:.6rem;letter-spacing:.08em}
-.hero-new span{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.hero-new i{font-style:normal;color:var(--ok-t);font-weight:800;padding-right:.3rem}
-@media(max-width:768px){.hero-new{font-size:.72rem;margin-bottom:.9rem}}
-
-/* Телефон: колонка героя была шире экрана (логотип 25vw ≈ 400px на 375px) — описание обрезалось по краям.
-   Колонка — ровно по ширине, логотип 21vw (влезает в 343px), плашка «НОВОЕ» сжимается с многоточием */
-@media(max-width:640px){.hero-main{width:100%}.wordmark{font-size:min(21vw,6.9rem)}.hero-new{max-width:100%}}
-.hero-new .hn-s{display:none}
-@media(max-width:640px){.hero-new .hn-l{display:none}.hero-new .hn-s{display:inline}}
-/* Телефон: вкладка режима производительности — только значок, уже (заходила на текст героя) */
-@media(max-width:768px){#perfToggle{padding:.45rem .25rem;opacity:.75}#perfToggle .pt-lbl{display:none}}
 
 /* ═══ Профиль: доводка (03.10) ═══ */
 /* Цветная полоска карточки торчала за скруглёнными углами на всю ширину — теперь внутри, с отступами */
@@ -2237,18 +1483,17 @@ body.high .nick-gold{animation:nickRainbow 6s linear infinite}
   body[data-route="chat"] #chat .sec-title,body[data-route="chat"] #chat .divider{display:none}
   body[data-route="chat"] #chat .chat-wrap{height:calc(100dvh - 62px - 58px - .7rem - env(safe-area-inset-bottom));min-height:380px}
   body[data-route="chat"] .chat-frame{min-height:0}
-  body[data-route="chat"] #perfToggle{display:none!important}
+  
 }
 /* Шапка чата на телефоне: название в одну строку, «Сайт/Twitch» не дублируем (есть вкладки) — иначе 🔍 обрезалась */
-@media(max-width:480px){.chat-header{padding:.7rem .8rem;gap:.5rem}.chat-title{font-size:1rem;letter-spacing:1px;white-space:nowrap}#chatSubtitle{display:none}.chat-header .chat-auth-btn{flex:none}}
+@media(max-width:480px){#chatSubtitle{display:none}}
 /* Кнопка ⛶ и полноэкранный чат (toggleChatFull в chat.js) */
-.chat-full-btn{background:none;border:1px solid var(--border);border-radius:8px;width:30px;height:30px;color:var(--text);cursor:pointer;font-size:.85rem;display:inline-flex;align-items:center;justify-content:center}
+
 body.chat-full{overflow:hidden}
 /* у #chat свой слой (.wrap: position:relative; z-index:1) — без этого шапка сайта и подвал рисуются поверх чата */
 body.chat-full #chat{z-index:9500!important}
 body.chat-full #chat .chat-wrap{position:fixed;inset:0;height:100dvh!important;min-height:0;border-radius:0;z-index:9500;border:0;padding-bottom:env(safe-area-inset-bottom)}
-body.chat-full #bottomTabbar,body.chat-full #perfToggle,body.chat-full #scrollTop,body.chat-full .chat-toast{display:none!important}
-body.chat-full .chat-full-btn{border-color:var(--accent);color:var(--text-hi)}
+body.chat-full #bottomTabbar,body.chat-full .chat-toast{display:none!important}
 
 /* «Профиль не найден / не загрузился» (renderProfilePage) — отдельная плашка, разметку профиля не трогаем */
 .profile-not-found{text-align:center;color:var(--muted);padding:3rem 1rem;display:none}
@@ -2282,19 +1527,8 @@ body.chat-full .chat-full-btn{border-color:var(--accent);color:var(--text-hi)}
   input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]):not([type=file]),textarea,select{font-size:16px!important}
 }
 
-/* Чат на сенсорном экране: кнопки сообщения (😊 📌 🔨 ✕) висели поверх строки с ником и значками (Lv, VIP).
-   Ставим их в общий ряд справа — пузырь сообщения сам сужается, ничего не перекрыто */
-@media(hover:none){
-  .chat-msg .msg-react-btn,.chat-msg .msg-del-btn,.chat-msg .msg-ban-btn,.chat-msg .msg-pin-btn{position:static;flex:none;align-self:flex-start;margin-left:-.3rem}
-  .chat-msg .msg-pin-btn{opacity:1;display:flex;order:1}
-  .chat-msg .msg-react-btn{order:2}
-  .chat-msg .msg-ban-btn{order:3}
-  .chat-msg .msg-del-btn{order:4}
-}
-
 /* ═══ VIP на виду: кнопка в шапке, подсказка на странице доната, переход из /vip к нужным блокам профиля ═══ */
-.nav-links a.nav-vip{color:var(--gold-t);border:1px solid rgba(255,209,102,.35);margin-left:.3rem}
-.nav-links a.nav-vip:hover{color:#ffe08a;border-color:rgba(255,209,102,.7)}
+
 .donate-vip{display:flex;align-items:center;gap:1rem;flex-wrap:wrap;margin-top:1.2rem;padding:1rem 1.2rem;border-radius:18px;
   background:linear-gradient(90deg,rgba(255,209,102,.1),rgba(255,149,0,.05));border:1px solid rgba(255,209,102,.3)}
 .donate-vip .dv-ic{font-size:1.8rem;line-height:1}
@@ -2316,26 +1550,8 @@ body.chat-full .chat-full-btn{border-color:var(--accent);color:var(--text-hi)}
 .auth-switch{display:block;margin-top:.2rem;padding:.75rem 1rem;border-radius:12px;border:1px solid rgba(145,71,255,.35);background:rgba(145,71,255,.08);
   color:var(--text)!important;text-decoration:none!important;font-size:.8rem;font-weight:700}
 .auth-switch:hover{border-color:var(--tw)}
-.chat-auth-alt{font-size:.72rem;color:var(--muted);text-align:center;line-height:1.4}
-.chat-auth-alt button{background:none;border:0;padding:.35rem .2rem;color:var(--tw);font:700 .74rem 'Montserrat',sans-serif;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
 
 /* Меню ☰ на телефоне/планшете: пункты были ~20px в высоту и шириной с текст — промахивались. Теперь плитки 44px в две колонки */
-@media(max-width:1180px){
-  /* фон — сплошной: полупрозрачный под размытием шапки (backdrop-filter у #nav) просвечивал героем; колонки — поровну (длинные
-     «Разместить рекламу», «Установить приложение» раньше раздвигали сетку за край экрана) — T-086 */
-  .nav-links{gap:.35rem!important;padding:.8rem 1rem 1rem!important;max-height:calc(100dvh - 56px);overflow-y:auto;background:var(--bg)!important}
-  .nav-links.open{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))}
-  .nav-links a:not(.nav-donate),.nav-links .nav-more-panel a{display:flex!important;align-items:center;gap:.3rem;min-height:44px;padding:.55rem .85rem!important;
-    border-radius:12px!important;background:rgba(var(--fg-rgb),.035)!important;color:var(--text);white-space:normal;overflow-wrap:anywhere;line-height:1.25}
-  .nav-links a.active-route{background:var(--ac-18)!important}
-  .nav-links a.nav-vip{margin-left:0;justify-content:center}
-  .nav-links a.nav-donate{display:flex!important;align-items:center;justify-content:center;min-height:44px;align-self:stretch}
-  /* Кнопки шапки: зона нажатия больше, вид прежний */
-  .hamburger{position:relative}
-  .hamburger::after{content:'';position:absolute;inset:-10px -8px}
-  .global-auth-btn,.lang-btn,.site-search-btn{position:relative}
-  .global-auth-btn::after,.lang-btn::after,.site-search-btn::after{content:'';position:absolute;inset:-8px 0}
-}
 
 /* Один ободок у аватара: если есть рамка за уровень (lv-frame-*), цвет роли/VIP — только мягкое свечение,
    без своего сплошного кольца (раньше было два кольца подряд: красное роли + голубое рамки) */
@@ -2350,24 +1566,12 @@ body.low .profile-avatar-glow[class*="lv-frame-"]{box-shadow:0 0 22px -4px rgba(
 
 /* Текст на сайте снова можно выделять и копировать (было onselectstart="return false" на всё: ник, логин для
    доната, сообщения). Не выделяются только кнопки — чтобы частые нажатия не подсвечивали их текст */
-button,.bt-item,.dc-btn,.hub-card{-webkit-user-select:none;user-select:none}
+button,.dc-btn,.hub-card{-webkit-user-select:none;user-select:none}
 
 /* Шапка игры на телефоне: «📣 Вызов» — с подписью (главная кнопка «позвать друга»), кнопки — не меньше 40px */
 @media(max-width:520px){
   .gm-stage-bar .gm-chal span{display:inline}
   .gm-back,.gm-mute{min-height:40px;min-width:40px}
-}
-
-/* Переключатель режима — теперь <button> (доступен с клавиатуры): сброс стилей кнопки.
-   На телефоне в Shorts он закрывал кнопки ролика справа — там прячем, как в играх и чате */
-#perfToggle{font:inherit;color:inherit;margin:0}
-@media(max-width:768px){body[data-route="shorts"] #perfToggle{display:none!important}}
-
-/* Подвал на телефоне: ссылки были 16px в высоту при шрифте 10,7px — а через них идут в архив, игры канала, VIP */
-@media(max-width:768px){
-  .footer-links{gap:.4rem .5rem}
-  .footer-links a{display:inline-flex;align-items:center;min-height:36px;padding:.35rem .7rem;border-radius:10px;background:rgba(var(--fg-rgb),.03);font-size:.7rem}
-  .footer-links a::after{display:none}
 }
 
 /* Аватар с рамкой за уровень — ровно одно кольцо: без цветного свечения роли/VIP вокруг картинки
@@ -2396,13 +1600,9 @@ body.high .profile-avatar-glow.lv-frame-5,body.high .profile-avatar-glow.lv-fram
 .today-grid{grid-template-columns:1.2fr 1fr 1fr}
 @media(max-width:768px){
   .today-grid{grid-template-columns:1fr 1fr}
-  .today-card.hot-slot{grid-column:1/-1}
-  .today-card:not(.hot-slot){padding:.6rem .7rem;gap:.5rem}
-  .today-card:not(.hot-slot) .ti{font-size:1.3rem}
-  .today-card:not(.hot-slot) b{font-size:.8rem}
+
 }
 @media(max-width:1100px) and (min-width:769px){.today-grid{grid-template-columns:1fr 1fr}}
-@media(max-width:768px){.today-grid>.today-card:last-child{grid-column:1/-1}}
 
 /* «🟢 Сейчас на сайте: N» над «Сегодня на сайте» (renderTodayOnline в games.js, счёт — presence чата) */
 .today-online{display:inline-block;line-height:1.45;margin:0 0 .7rem;padding:.4rem .85rem;border-radius:999px;background:rgba(34,197,94,.1);
@@ -2440,11 +1640,7 @@ body.high .profile-avatar-glow.lv-frame-5,body.high .profile-avatar-glow.lv-fram
 
 /* Вход через Google (виден, когда провайдер включён в Supabase) */
 #gauthOauth[hidden]{display:none}
-.auth-google{display:flex;align-items:center;justify-content:center;gap:.6rem;width:100%;min-height:46px;padding:.65rem 1rem;border-radius:12px;border:1px solid rgba(var(--fg-rgb),.18);
-  background:#fff;color:#1f1f1f;font:700 .9rem 'Montserrat',sans-serif;cursor:pointer}
-.auth-google:hover{background:#f1f1f1}
-.auth-google .g-ic{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;font:800 .9rem Arial,sans-serif;
-  color:#fff;background:conic-gradient(#ea4335 0 25%,#fbbc05 0 50%,#34a853 0 75%,#4285f4 0)}
+
 .auth-or{display:flex;align-items:center;gap:.6rem;margin:.9rem 0 .8rem;color:var(--muted);font-size:.72rem}
 .auth-or::before,.auth-or::after{content:'';flex:1;height:1px;background:var(--border)}
 
@@ -3533,11 +2729,9 @@ html.s3-open,html.s3-open body{overflow:hidden}
 
 /* ── Свой курсор («Мощное»): поверх всех окон сайта (студия, редактор персонажа, поиск — выше 10000), а в 3D-редакторах —
    обычная стрелка: свой курсор там отстаёт и мешает целиться ── */
-#cursorTrail{z-index:2147483646}
-#cursorDot{z-index:2147483647}
+
 body.high .s3,body.high .s3 *,body.high .wld-edit,body.high .wld-edit *{cursor:auto}
 body.high .s3 button,body.high .s3 a,body.high .s3 select,body.high .s3 label,body.high .s3 .s3-row,body.high .wld-edit button,body.high .wld-edit a{cursor:pointer}
-html.s3-open #cursorTrail,html.s3-open #cursorDot,body:has(.wld-edit) #cursorTrail,body:has(.wld-edit) #cursorDot{display:none!important}
 
 /* ── Unity-игры (js/games/unity-host.js): окно сборки нужной формы (--ar, --arn — из «формы окна»), полоса под игрой,
    комната (код, ссылка, игроки, хост 👑), рекорды игры, страница «Как сделать». Остальное — классы «Студии игр» (st-*) ── */
@@ -3649,14 +2843,7 @@ ul.un-p{padding-left:1.2rem;display:flex;flex-direction:column;gap:4px}
 body:not(.high) .mb-bub,body:not(.high) .mb-top .mb-gift{animation:none}
 
 /* ═══ 💎 Магазин кристаллов (#/shop — js/features/shop.js, js/core/premium.js): значок в шапке, витрина, окно оплаты ═══ */
-.nav-gems{flex:none;display:inline-flex;align-items:center;gap:.25rem;height:38px;padding:0 .7rem;margin-left:.45rem;border-radius:12px;
-  border:1px solid rgba(255,209,102,.35);background:rgba(255,209,102,.06);color:#ffe08a;font:800 .78rem 'Montserrat',sans-serif;text-decoration:none;white-space:nowrap}
-.nav-gems:hover{border-color:rgba(255,209,102,.7);background:rgba(255,209,102,.12)}
-.nav-gems[hidden]{display:none}
-.nav-gems b:empty{display:none}
-@media(max-width:640px){.nav-gems{display:none!important}}
-@media(min-width:1181px){body.is-authed .nav-links a.nav-shop{display:none}}
-.nav-links a.nav-shop{color:#ffe08a}
+
 .shp-load{padding:2rem 0;text-align:center;color:var(--muted);font-size:.85rem}
 .shp-head{display:flex;gap:1.1rem;align-items:center;flex-wrap:wrap}
 .shp-gem{font-size:3rem;line-height:1;filter:drop-shadow(0 10px 26px rgba(120,200,255,.45))}
@@ -3767,9 +2954,7 @@ body:not(.high) .mb-bub,body:not(.high) .mb-top .mb-gift{animation:none}
 /* ═══ Полный экран игр, ⚙️ Настройки, меню паузы (js/core/fullscreen.js, js/core/settings.js) — классы gs-* ═══ */
 /* Полный экран: игра закреплена во всё окно, сайт вокруг спрятан. Предки — без transform/z-index (иначе fixed — от них) */
 html.gs-full,html.gs-full body{overflow:hidden!important;overscroll-behavior:none}
-html.gs-full #nav,html.gs-full #bottomTabbar,html.gs-full #perfToggle,html.gs-full #scrollTop,html.gs-full #donateFab,html.gs-full #readProgress,
-html.gs-full #pwaBanner,html.gs-full .d37-live,html.gs-full #cursorTrail,html.gs-full #cursorDot,html.gs-full .chat-toast,
-html.gs-full #gamesSupport,html.gs-full #gamesAd{display:none!important}
+html.gs-full #nav,html.gs-full #bottomTabbar,html.gs-full .d37-live,html.gs-full .chat-toast,html.gs-full #gamesSupport,html.gs-full #gamesAd{display:none!important}
 .gs-anc{transform:none!important;filter:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;perspective:none!important;contain:none!important;will-change:auto!important;z-index:auto!important;opacity:1!important;animation:none!important}
 .gs-fs{position:fixed!important;inset:0!important;margin:0!important;max-width:none!important;width:auto!important;height:auto!important;border-radius:0!important}
 #gamesStage.gs-fs,.un-box.gs-fs{z-index:9100}

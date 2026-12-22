@@ -126,8 +126,7 @@ html.gs-tall #gamesStage.gs2.gs-fs{padding:0}
 html:is(.gs-compact,.gs-tall) #gamesStage.gs2.gs-fs.gm-own-menu > .gm-stage-bar{display:none}
 
 /* ── Сайт под игрой (флаг HUD2.chrome): фон не анимируется, пока открыта игра — меньше работы телефону ── */
-body.game-on.e2-calm .particle,body.game-on.e2-calm .d37-secret,body.game-on.e2-calm .donation-alert-icon{animation-play-state:paused!important}
-body.game-on.e2-calm #particles{display:none}
+body.game-on.e2-calm .d37-secret,body.game-on.e2-calm .donation-alert-icon{animation-play-state:paused!important}
 
 /* ── Телефон стоя во весь экран (html.gs-tall, js/core/fullscreen.js, ⚙️ «Телефон стоя — игра на весь экран»): как лёжа —
    панель «Мира» значками поверх 3D, чат и эмоции — по 💬 ── */

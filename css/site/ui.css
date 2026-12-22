@@ -42,6 +42,7 @@
 
 /* Ряд карточек: на ПК сетка, на телефоне лента вбок с «подглядыванием» следующей */
 .n-row{display:grid;gap:16px;grid-template-columns:repeat(var(--n-cols,4),minmax(0,1fr));margin:0;padding:0;list-style:none}
+.n-row.is-c2{--n-cols:2}.n-row.is-c3{--n-cols:3}.n-row.is-c5{--n-cols:5}.n-row.is-c6{--n-cols:6}
 .n-row>li{display:flex;min-width:0}
 @media (max-width:900px){
   .n-row{--n-gut:24px;grid-auto-flow:column;grid-template-columns:none;grid-auto-columns:minmax(220px,38%);overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x proximity;
@@ -61,8 +62,8 @@
 .n-pic img{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover;transition:transform var(--n-t3) var(--n-ease)}
 .n-card:hover .n-pic img{transform:scale(1.03)}
 .n-pic .n-tag{position:absolute;left:8px;top:8px}
-.n-pic .n-dur{position:absolute;right:8px;bottom:8px;padding:2px 7px;border-radius:6px;background:rgba(8,12,20,.86);color:#fff;font:700 var(--n-12)/1.4 var(--n-font);font-variant-numeric:tabular-nums}
-.n-pic .n-seen{position:absolute;left:0;right:0;bottom:0;height:4px;background:rgba(8,12,20,.6)}
+.n-pic .n-dur{position:absolute;right:8px;bottom:8px;padding:2px 7px;border-radius:6px;background:var(--n-shade);color:var(--n-on-shade);font:700 var(--n-12)/1.4 var(--n-font);font-variant-numeric:tabular-nums}
+.n-pic .n-seen{position:absolute;left:0;right:0;bottom:0;height:4px;background:var(--n-shade)}
 .n-pic .n-seen i{display:block;height:100%;background:var(--n-fill)}
 .n-cbody{display:grid;gap:6px;align-content:start;padding:12px 14px 14px}
 .n-ct{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font:700 var(--n-14)/1.4 var(--n-font);overflow-wrap:anywhere}
@@ -75,6 +76,8 @@
 /* игра без кадра: значок на своём цвете, а не чужая картинка */
 .n-pic.is-icon{display:grid;place-items:center;background:color-mix(in srgb,var(--n-c,var(--n-link)) 24%,var(--n-s2))}
 .n-pic.is-icon span{font-size:var(--n-40);line-height:1}
+.n-pic.is-icon .n-i{width:44px;height:44px;color:color-mix(in srgb,var(--n-c,var(--n-link)) 60%,var(--n-text))}
+.n-pic.is-art img{inset:10% 0;height:80%;object-fit:contain}
 .n-card.is-game-s .n-pic{aspect-ratio:5/3}
 
 /* Пустое место: что случилось и что нажать */

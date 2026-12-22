@@ -44,7 +44,7 @@ async function renderIdeasPage(param){
 
 function setIdeasSort(s){
   ideasSort = s;
-  document.querySelectorAll('[data-isort]').forEach(b => b.classList.toggle('active', b.dataset.isort === s));
+  document.querySelectorAll('[data-isort]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.isort === s)));
   loadIdeas();
 }
 function setIdeasFilter(f){

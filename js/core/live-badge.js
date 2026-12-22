@@ -31,7 +31,7 @@
         '<button type="button" class="d37-live-x" aria-label="Скрыть">✕</button>';
       el.querySelector('.d37-live-x').onclick = function () { try { sessionStorage.setItem('d37_live_x', '1'); } catch (e) {} el.remove(); };
       el.querySelector('.d37-live-go').onclick = function () { if (window.va) window.va('event', { name: 'live_badge_click' }); };
-      var head = document.querySelector('header.top');
+      var head = document.querySelector('header.n-top');
       if (!spa && head) head.after(el); else document.body.appendChild(el);
     }
     el.hidden = hiddenHere();

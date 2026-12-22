@@ -885,18 +885,13 @@
     if (layer()) NAV.raf = root.requestAnimationFrame(padTick); else { NAV.prev = null; NAV.dir = ''; }
   }
 
-  // ═══ «⚙️ Настройки» в меню сайта (Ещё ▾ / ☰) ═══
+  // ═══ «Настройки» в меню сайта («Ещё», js/site/shell.js) ═══
   function siteEntry(){
-    const panel = doc.getElementById('navMorePanel') || doc.getElementById('navLinks');
-    if (!panel || panel.querySelector('.gs-navset')) return;
-    const a = doc.createElement('a'); a.href = '#'; a.className = 'gs-navset'; a.setAttribute('role', 'button'); a.textContent = '⚙️ Настройки';
-    a.addEventListener('click', e => {
+    doc.querySelector('.gs-navset')?.addEventListener('click', e => {
       e.preventDefault();
-      // меню ☰ закрыть (как при переходе — router.js), окно — поверх страницы
-      doc.getElementById('navLinks')?.classList.remove('open'); doc.getElementById('burger')?.classList.remove('open');
+      doc.getElementById('navLinks')?.classList.remove('open');   // меню закрыть (как при переходе — router.js), окно — поверх страницы
       open({ ctx: 'site' });
     });
-    panel.appendChild(a);
   }
   if (doc?.addEventListener) {
     if (doc.readyState === 'loading') doc.addEventListener('DOMContentLoaded', () => setTimeout(siteEntry, 0)); else setTimeout(siteEntry, 0);

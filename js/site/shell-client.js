@@ -1,5 +1,6 @@
 // js/site/shell-client.js — поведение шапки, меню и подвала на любой странице (модуль, грузится после разметки).
 // Приложение даёт свои функции (поиск, телефон, уведомления, вход) — кнопки только зовут их; на серверных страницах их нет.
+import { url } from './html.js';
 import { onAction } from './kit.js';
 import { onMe } from './me.js';
 
@@ -78,9 +79,12 @@ if (app) {
     if (!a.dataset.guest) a.dataset.guest = s.textContent;
     s.textContent = m ? m.nick : a.dataset.guest; s.translate = !m;
     svg.style.display = m?.avatar ? 'none' : '';
-    if (m?.avatar) { const i = new Image(26, 26); i.alt = ''; i.referrerPolicy = 'no-referrer'; i.onerror = () => { i.remove(); svg.style.display = ''; }; i.src = m.avatar; a.prepend(i); }
+    if (m?.avatar) { const i = new Image(26, 26); i.alt = ''; i.referrerPolicy = 'no-referrer'; i.onerror = () => { i.remove(); svg.style.display = ''; }; i.src = url(m.avatar); a.prepend(i); }
   }));
 }
+
+// Приложение на другом языке: пункты, у которых есть страница на нём (data-tr), ведут на неё, а не на русскую
+if (app) { const c = W.D37I18n?.code; if (c && c !== 'ru') D.querySelectorAll('a[data-tr],#home-read a[href^="/articles/"]').forEach(a => { const p = a.getAttribute('href'); if (p[0] === '/' && !p.startsWith('/' + c + '/')) a.setAttribute('href', '/' + c + p); }); }
 
 // ── маяк: красный, только когда /api/live подтвердил эфир. В приложении на главной это же делает hero-live.js ──
 const KEY = 'd37_live2', TTL = 180e3;

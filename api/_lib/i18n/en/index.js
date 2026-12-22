@@ -8,7 +8,7 @@ import * as spaBase from './spa.js';    // the app (index.html): /en/, /en/chatâ
 // A new part: one import here and its name in the list. Texts of the parts win over the old dictionary.
 import nextShell from './next-shell.js';
 import nextHome from './next-home.js';
-import { mergeParts } from '../next.js';
+import { mergeParts, homeReads } from '../next.js';
 import a1 from './a-svoy-dvizhok-na-rust.js';
 import a2 from './a-kak-rozhdaetsya-planeta.js';
 import a3 from './a-fizicheskaya-voda.js';
@@ -42,10 +42,12 @@ import b18 from './a-studiya-3d-gaid.js';
 import b19 from './a-ot-unity-k-rust.js';
 import b20 from './a-kak-my-proveryaem.js';
 
-const { ui, spa } = mergeParts(uiBase, spaBase, [nextShell, nextHome]);
-export default { ui, games, about, studio, spa, articles: {
+const articles = {
   'svoy-dvizhok-na-rust': a1, 'kak-rozhdaetsya-planeta': a2, 'fizicheskaya-voda': a3, 'derevya-i-skorost': a4,
   '5-bukv-strategiya': a5, 'kletochki-gaid': a6, 'durak-gaid': a7, 'svoy-rezhim-v-studii': a8,
   'soobshchestvo-sajta': a9, 'strimy-i-sajt': a10,
   'shahmaty-gaid': b1, 'shashki-gaid': b2, 'nardy-gaid': b3, 'odna-uno-gaid': b4, 'pasyansy-gaid': b5, 'balda-gaid': b6, 'filvord-i-goroda': b7, 'krokodil-gaid': b8, 'podzemye-gaid': b9, 'kubomir-gaid': b10, 'nabegi-gaid': b11, 'igry-dlya-strima': b12, 'derevo-ot-semechka': b13, 'zhurnal-sobytiy': b14, 'brosok-i-ballistika': b15, 'razrusheniya': b16, 'odin-dvizhok-vse-ustroystva': b17, 'studiya-3d-gaid': b18, 'ot-unity-k-rust': b19, 'kak-my-proveryaem': b20,
-} };
+};
+// homeReads: the cards and links of the home page take article titles from the translations above
+const { ui, spa } = mergeParts(uiBase, spaBase, [nextShell, nextHome, homeReads(articles)]);
+export default { ui, games, about, studio, spa, articles };

@@ -67,6 +67,8 @@ export default function handler(req, res) {
       if(navigator.share) navigator.share({title:Q.title,text:t,url:link}).catch(function(){});
       else (navigator.clipboard?navigator.clipboard.writeText(t+' '+link):Promise.reject()).then(function(){ document.getElementById('qzCopied').textContent='✓ Ссылка скопирована — отправь друзьям'; },function(){ prompt('Скопируй ссылку:',link); });
       if(window.va) window.va('event',{name:'quiz_share',data:{quiz:Q.slug}}); };
+    // главная отмечает «Тест дня» (js/features/games.js wordsDayNo: день №1 = 03.10.2026 по Москве)
+    try{localStorage.setItem('d37_quiz_day',JSON.stringify({slug:Q.slug,day:Math.floor((Date.now()+108e5)/864e5)-Math.floor(Date.UTC(2026,9,3)/864e5)+1}))}catch(x){}
     if(window.va) window.va('event',{name:'quiz_done',data:{quiz:Q.slug,result:best.id}});
     box.scrollIntoView({block:'nearest',behavior:'smooth'}); }
   box.addEventListener('click',function(ev){ if(ev.target.closest('#qzGo')){ start(); return; } var b=ev.target.closest('[data-k]'); if(!b) return;

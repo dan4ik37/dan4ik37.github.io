@@ -20,6 +20,7 @@ const ok = (c, name, extra) => { if (c) pass++; else { fail++; console.log('FAIL
   const realFetch = globalThis.fetch;
   try {
     fs.cpSync(path.join(SITE, 'api'), path.join(tmp, 'api'), { recursive: true });
+    fs.cpSync(path.join(SITE, 'js/site'), path.join(tmp, 'js/site'), { recursive: true });   // серверные страницы берут шапку и подвал из js/site
     fs.writeFileSync(path.join(tmp, 'package.json'), '{"type":"module"}');
     const imp = f => import(pathToFileURL(path.join(tmp, f)).href);
     const yt = await imp('api/_lib/yt.js');

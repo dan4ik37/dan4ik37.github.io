@@ -29,6 +29,7 @@ function respawnIfNeeded() {
 // js — как JS-значение внутри onclick="…" (jsAttr); a — набор атрибутов `class="a" data-x="b"` внутри тега; m — готовая разметка.
 const KEYS = ['h', 'qd', 'qs', 'u', 'x', 'js', 'a', 's'];
 const mk = (o, why) => Object.assign({ h: 0, qd: 0, qs: 0, u: 0, x: 0, js: 0, a: 0, s: 0, c: why ? [why] : [] }, o);
+const SITE_HTML = 'js/site/html.js';
 const NUMG = () => ({ h: 1, qd: 1, qs: 1, u: 1, x: 1, js: 1, a: 1, s: 1, c: [] });
 const BOTTOM = () => ({ h: 1, qd: 1, qs: 1, u: 1, x: 1, js: 1, a: 1, s: 1, c: [], bottom: true });
 const UNKG = why => mk({}, why);
@@ -208,6 +209,8 @@ function createAnalyzer(opts) {
   const unk = (fi, n, why) => UNKG(why || snip(fi, n));
   const realmOf = f => /(^|\/)api\//.test(f.file) ? 'srv' : 'cli';
 
+  const isModule = fi => fi.ast.body.some(n => /^(Import|Export)/.test(n.type));
+
   function addFile(rel, text) {
     const fi = { file: rel, src: text, freeAssigns: [] };
     fi.ast = parseSrc(text, rel);
@@ -215,7 +218,8 @@ function createAnalyzer(opts) {
     buildScopes(fi);
     files.set(rel, fi);
     if (realmOf(fi) === 'cli') {
-      for (const [name, b] of fi.root.b) { if (!globalsTable.has(name)) globalsTable.set(name, []); globalsTable.get(name).push(b); }
+      // имена верхнего уровня ES-модуля в общую таблицу не попадают: они видны только через import
+      if (!isModule(fi)) for (const [name, b] of fi.root.b) { if (!globalsTable.has(name)) globalsTable.set(name, []); globalsTable.get(name).push(b); }
       walk(fi.ast, n => {
         if (n.type === 'AssignmentExpression' && n.left.type === 'MemberExpression' && !n.left.computed && n.left.object.type === 'Identifier' && /^(window|globalThis|self)$/.test(n.left.object.name) && n.left.property.type === 'Identifier') {
           const nm = n.left.property.name;
@@ -259,6 +263,38 @@ function createAnalyzer(opts) {
     let guard = 0;
     while (b && b.decls.length === 1 && b.decls[0].t === 'import' && guard++ < 5) { const nb = exportedBinding(b.fi, b.decls[0]); if (!nb) return b; b = nb; }
     return b;
+  }
+  // js/site/html.js: шаблон html`…` экранирует каждое значение сам; attr() отдаёт готовый атрибут, url() — безопасную ссылку,
+  // raw() и join() пропускают только собранное html`…`. Узнаём их по import, а не по имени: чужая функция html() не в счёт.
+  function siteHtmlName(fi, id) {
+    if (!id || id.type !== 'Identifier') return null;
+    let b = lookup(fi, id), guard = 0;
+    while (b && b.decls.length === 1 && b.decls[0].t === 'import' && guard++ < 5) {
+      const d = b.decls[0]; if (!d.source.startsWith('.')) return null;
+      if (path.posix.normalize(path.posix.join(path.posix.dirname(b.fi.file), d.source)) === SITE_HTML) return d.imported;
+      b = exportedBinding(b.fi, d);
+    }
+    return null;
+  }
+  const isSiteTpl = (fi, n) => !!n && n.type === 'TaggedTemplateExpression' && siteHtmlName(fi, n.tag) === 'html';
+  // готовые атрибуты: attr(…), html` hidden` (сам начинается с пробела, без < и >), пусто; условия и склейки из них
+  function readyAttrs(fi, e) {
+    if (e.type === 'Literal') return e.value === '';
+    if (e.type === 'ConditionalExpression') return readyAttrs(fi, e.consequent) && readyAttrs(fi, e.alternate);
+    if (e.type === 'LogicalExpression' && e.operator === '&&') return readyAttrs(fi, e.right);   // false / null / '' внутри html`…` — пусто
+    if (e.type === 'CallExpression') return siteHtmlName(fi, e.callee) === 'attr';
+    if (!isSiteTpl(fi, e)) return false;
+    const q = e.quasi.quasis.map(x => x.value.cooked);
+    if (q.some(x => /[<>]/.test(x))) return false;
+    if (q.every(x => x === '')) return e.quasi.expressions.every(x => readyAttrs(fi, x));
+    return /^\s+[a-z][\w:-]*(?:\s|=|$)/i.test(q[0]);
+  }
+  // значение внутри html`…`: в тексте и в кавычках оно уже экранировано; ссылки, стили, события и имена атрибутов проверяем как обычно
+  function inSiteTpl(fi, e, g, ctx) {
+    if (ctx.k === 'attrs' || ctx.k === 'tagname') return readyAttrs(fi, e) ? NUMG() : g;
+    if (ctx.k === 'text' || ctx.k === 'comment') return { ...g, h: 1 };
+    let nested = false; walk(e, n => { if (isSiteTpl(fi, n)) nested = true; });   // разметка внутрь значения атрибута — без кавычек, это ошибка
+    return nested ? g : { ...g, h: 1, qd: 1, qs: 1 };
   }
   // экранировщик ли функция: в теле есть СТРОКИ '&lt;' и '&amp;' (в регулярных выражениях — это раскодирование, не экранирование)
   function escFlags(fi, fnNode) {
@@ -378,6 +414,10 @@ function createAnalyzer(opts) {
   function gradeInner(n, fi, depth) {
     switch (n.type) {
       case 'Literal': return NUMG();
+      case 'TaggedTemplateExpression': {
+        if (!isSiteTpl(fi, n)) return unk(fi, n);
+        return isMarkupUnit(n.quasi, fi) === 'attrs' ? mk({ a: 1, h: 1 }) : mk({ h: 1 });
+      }
       case 'TemplateLiteral': {
         if (isMarkupUnit(n, fi)) return unitGrade(n, fi);
         const g = n.expressions.reduce((g, e) => join(g, grade(e, fi, depth)), NUMG());
@@ -1107,6 +1147,10 @@ function createAnalyzer(opts) {
         if (prop === 'split') return grade(obj, fi, depth);
       }
     }
+    const own = siteHtmlName(fi, c);
+    if (own === 'attr') return mk({ a: 1, h: 1 });
+    if (own === 'url') return mk({ u: 1 });
+    if (own === 'raw' || own === 'join') return mk({ h: 1 });
     // функция известна (в этом файле, в глобальной таблице, в объекте-модуле) — смотрим, что она возвращает; экранировщик — особый случай
     const fns = calleeFns(n, fi, depth);
     if (fns && fns.length) {
@@ -1270,7 +1314,8 @@ function createAnalyzer(opts) {
             if (p.s != null) { m.feed(p.s); continue; }
             stats.interps++;
             const ctx = m.ctx();
-            const g = grade(p.e, fi);
+            let g = grade(p.e, fi);
+            if (isSiteTpl(fi, node.parent)) g = inSiteTpl(fi, p.e, g, ctx);
             const bad = checkCtx(ctx, g);
             if (bad) find('markup', p.e, { ctx: ctx.k, need: bad, x: snip(fi, p.e).slice(0, 90), why: g.c.slice(0, 3), tag: ctx.t || '', attr: ctx.a || '' });
             m.dynamic();

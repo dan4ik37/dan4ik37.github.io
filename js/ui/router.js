@@ -19,7 +19,7 @@
 // Скрипт грузится сразу после config.js (до остальных: они уже зовут D37Route); старт — routerStart() на прежнем месте в index.html.
 // Тест: node scripts/routes-test.cjs; в браузере — node scripts/routes-e2e.cjs.
 const PAGES = {
-  home:       ['hero','today','content','ad-mid','community','ad-top'],
+  home:       ['hero','home-back','content','ad-mid','home-play','today','home-rooms','community','home-read','home-about','ad-top'],
   about:      ['about','schedule','socials'],
   donate:     ['donate','goalbar','leaderboard'],
   poll:       ['poll'],
@@ -368,17 +368,12 @@ function finishShowPage(route, activeIds){
     if(el.classList.contains('reveal')) el.classList.add('visible');
     el.querySelectorAll('.reveal').forEach(r=>r.classList.add('visible'));
   });
-  document.querySelectorAll('.nav-links a[data-route]').forEach(a=>{
-    a.classList.toggle('active-route', a.dataset.route===route);
-  });
-  // Нижний таб-бар (мобиле): подсвечиваем Видео/Чат/Донат, либо "Ещё" для остальных страниц
-  const tabRoutes = ['home','chat','shorts','games','hub'];
-  document.querySelectorAll('.bt-item[data-route]').forEach(a=>{
-    a.classList.toggle('active-route', a.dataset.route===route);
-  });
-  document.getElementById('btMore')?.classList.toggle('active-route', !tabRoutes.includes(route));
+  // Шапка и нижняя панель: пункт своего раздела; data-also — чужие разделы, которые он тоже показывает («Играть» — и /hub, и /play)
+  const mark = a => { const on = a.dataset.route===route || (' '+(a.dataset.also||'')+' ').includes(' '+route+' '); a.classList.toggle('active-route', on); return on; };
+  document.querySelectorAll('.nav-links a[data-route]').forEach(a=>{ if (mark(a)) a.setAttribute('aria-current','page'); else a.removeAttribute('aria-current'); });
+  const tabs = [...document.querySelectorAll('#bottomTabbar a')];
+  document.getElementById('btMore')?.classList.toggle('active-route', !tabs.map(mark).some(Boolean));
   document.getElementById('navLinks')?.classList.remove('open');
-  document.getElementById('burger')?.classList.remove('open');
   // Если перешли в чат — прячем тост о новом сообщении, он тут больше не нужен
   if(route==='chat'){ document.getElementById('chatToast')?.classList.remove('show'); hideChatBadge(); }
   window.scrollTo(0,0);

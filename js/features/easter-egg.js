@@ -1,5 +1,5 @@
 // ═══════════════════════════════════════
-//  ПАСХАЛКА (5 кликов на аватарку)
+//  ПАСХАЛКА (5 нажатий на маяк в герое главной — js/site/home/index.js зовёт easterClick)
 // ═══════════════════════════════════════
 let easterCount=0,easterTimer=null;
 const EASTER_MSGS=['👀 ТЫ НАШЁЛ ПАСХАЛКУ!','🔥 DAN4IK37 FOREVER!','💀 ГГ НАЙДЕНО!','🎉 СЕКРЕТ РАСКРЫТ!'];
@@ -37,8 +37,7 @@ function triggerEaster(){
 }
 
 function spawnEasterParticles(){
-  const container=document.getElementById('particles');
-  const av=document.getElementById('easterAvatar');
+  const av=document.getElementById('easterAvatar');if(!av)return;
   const rect=av.getBoundingClientRect();
   for(let i=0;i<30;i++){
     const p=document.createElement('div');

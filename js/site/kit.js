@@ -4,13 +4,13 @@
 //   sheet({ title, body, actions: [{ text, main, run }] }) → { close, el, done }  — <dialog>: фокус, Esc и «назад» телефона работают
 //   confirm({ title, text, yes, no }) → true | false
 //   latest() → { next(), isCurrent(n) }  — ответ старого запроса не затирает новый
-import { html, isHtml } from './html.js';
+import { html, isHtml, raw } from './html.js';
 import { icon } from './icons.js';
 
 const W = window, D = document;
 export const tr = s => (W.D37I18n ? W.D37I18n.tr(s) : s);
 const lang = () => (D.documentElement.lang || 'ru').slice(0, 2);
-const put = (el, body) => { if (isHtml(body)) el.innerHTML = String(body); else el.textContent = body == null ? '' : String(body); return el; };
+const put = (el, body) => { if (isHtml(body)) el.innerHTML = String(raw(body)); else el.textContent = body == null ? '' : String(body); return el; };
 
 // ── нажатия ──
 const acts = W.__nActs || (W.__nActs = new Map());

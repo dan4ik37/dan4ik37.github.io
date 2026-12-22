@@ -111,7 +111,7 @@ function selfCheck(){
 
   // ═══ 1. Разбор: короткие примеры ═══
   {
-    const utils = src('js/core/utils.js');
+    const utils = src('js/core/utils.js'), HT = "import { html, attr, url } from '../site/html.js';\n";
     const C = {   // имя: [код, должна быть находка?]
       'текст без esc': ["function f(m, el){ el.innerHTML = '<b>' + m.nick + '</b>'; }", 1],
       'шаблон без esc': ["function f(m, el){ el.innerHTML = `<b>${m.nick}</b>`; }", 1],
@@ -162,9 +162,17 @@ function selfCheck(){
       'dataset': ["function f(el, box){ box.innerHTML = `<b>${el.dataset.name}</b>`; }", 1],
       'textContent прочитан': ["function f(el, box){ box.innerHTML = `<b>${el.textContent}</b>`; }", 1],
       'location.hash': ["function f(box){ box.innerHTML = `<b>${location.hash}</b>`; }", 1],
+      'html`…`: значение экранируется само': [HT + "export function f(m, el){ el.innerHTML = String(html`<b title=\"${m.t}\">${m.nick}</b>`); }", 0],
+      'html`…`: ссылка без url()': [HT + "export function f(m, el){ el.innerHTML = String(html`<a href=\"${m.u}\">x</a>`); }", 1],
+      'html`…`: ссылка через url()': [HT + "export function f(m, el){ el.innerHTML = String(html`<a href=\"${url(m.u)}\">x</a>`); }", 0],
+      'html`…`: обработчик и стиль': [HT + "export function f(m, el){ el.innerHTML = String(html`<b onclick=\"go('${m.id}')\">x</b>`); }", 1],
+      'html`…`: стиль из данных': [HT + "export function f(m, el){ el.innerHTML = String(html`<b style=\"color:${m.c}\">x</b>`); }", 1],
+      'html`…`: имя атрибута из данных': [HT + "export function f(m, el){ el.innerHTML = String(html`<b ${m.a}>x</b>`); }", 1],
+      'html`…`: attr() и условный атрибут': [HT + "export function f(m, el){ el.innerHTML = String(html`<b${attr('data-x', m.a)}${m.ok ? html` class=\"on\"` : ''}>x</b>`); }", 0],
+      'чужая функция html — не наш шаблон': ["function html(s, v){ return s[0] + v + s[1]; } function f(m, el){ el.innerHTML = html`<b>${m.nick}</b>`; }", 1],
       'параметр адреса': ["function f(box){ const p = new URLSearchParams(location.search); box.innerHTML = `<b>${p.get('x')}</b>`; }", 1],
     };
-    const files = { 'js/core/utils.js': utils };
+    const files = { 'js/core/utils.js': utils, 'js/site/html.js': src('js/site/html.js') };
     for (const [k, [code]] of Object.entries(C)) files['js/fx/' + Object.keys(C).indexOf(k) + '.js'] = code;
     const r = S.scanTexts(files);
     ok(r.errors.length === 0, 'разбор: примеры читаются', r.errors);
@@ -325,6 +333,7 @@ function selfCheck(){
     const tmp = fs.mkdtempSync(path.join(process.env.D37_TMP || os.tmpdir(), 'd37-xss-api-'));
     try {
       fs.cpSync(path.join(SITE, 'api'), path.join(tmp, 'api'), { recursive: true });
+      fs.cpSync(path.join(SITE, 'js/site'), path.join(tmp, 'js/site'), { recursive: true });   // серверные страницы берут шапку и подвал из js/site
       fs.writeFileSync(path.join(tmp, 'package.json'), '{"type":"module"}');
       process.env.SUPABASE_URL = 'https://sb.test'; process.env.SUPABASE_SERVICE_ROLE_KEY = 'test-key';
       const U1 = '11111111-1111-1111-1111-111111111111', U2 = '22222222-2222-2222-2222-222222222222';
@@ -422,7 +431,9 @@ function selfCheck(){
       {   // форум 2.0: ссылки статьи — только https с rel="nofollow ugc noopener"; старый адрес /forum/6 → 301 на /forum/6-<slug>
         CUR = 'Привет <b>мир</b>';
         const g = FBS.slug(CUR), art = await call(pages, { page: 'forum', id: '6' + (g ? '-' + g : '') });
-        const outer = [...art.body.matchAll(/<a\b[^>]*href="(https?:[^"]*)"[^>]*>/g)].map(m => m[0]).filter(t => !/dan4ik37\.vercel\.app|youtube\.com\/@|twitch\.tv\/dan4ik37|t\.me\/|discord\.gg\/Z2Thp46WvR|vk\.com\/dan4ik37|youtube\.com\/watch|sb\.test\/storage/.test(t));
+        // шапка и подвал сайта — свои ссылки (js/site/links.js), статья — между ними
+        const mid = art.body.replace(/<header class="n-top[\s\S]*?<\/header>/, '').replace(/<footer class="n-foot[\s\S]*$/, '');
+        const outer = [...mid.matchAll(/<a\b[^>]*href="(https?:[^"]*)"[^>]*>/g)].map(m => m[0]).filter(t => !/dan4ik37\.vercel\.app|youtube\.com\/@|twitch\.tv\/dan4ik37|t\.me\/|discord\.gg\/Z2Thp46WvR|vk\.com\/dan4ik37|youtube\.com\/watch|sb\.test\/storage/.test(t));
         ok(art.code === 200 && outer.length >= 1 && outer.every(t => /href="https:/.test(t) && /rel="nofollow ugc noopener"/.test(t)), '/forum/6-<slug>: чужие ссылки статьи — https и rel="nofollow ugc noopener"', outer.slice(0, 3));
         const old = await call(pages, { page: 'forum', id: '6' });
         ok(old.code === 301 && old.headers.Location === '/forum/6' + (g ? '-' + g : ''), '/forum/6 → 301 на адрес со «слагом»', old.headers.Location);

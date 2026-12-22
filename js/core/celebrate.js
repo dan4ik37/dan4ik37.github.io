@@ -433,7 +433,7 @@ body[data-route="chat"] .cel-adv,body.game-on .cel-adv,html.ph-open .cel-adv{dis
   let banEl = null, banKey = '';
   function banner(now, L){
     if (!doc?.body) return;
-    const home = doc.body.dataset.route === 'home', today = doc.getElementById('today');
+    const home = doc.body.dataset.route === 'home', today = doc.getElementById('content');   // полоса — сразу под горизонтом, над видео
     const h = holidaysOn() ? L.find(x => x.phase !== 'pre') : null, A = C()?.advent(now);
     const key = home && today ? (h ? h.id + h.year : A ? 'adv' + A.day : '') : '';
     if (!key) { if (banEl) { banEl.remove(); banEl = null; banKey = ''; } if (doc.body.classList.contains('cel-ban-on')) doc.body.classList.toggle('cel-ban-on', false); return; }   // T-123: класс — только при смене (было каждую секунду)

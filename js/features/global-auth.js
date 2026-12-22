@@ -275,6 +275,7 @@ async function doGlobalRegister() {
 }
 
 async function doGlobalLogout() {
+  try { localStorage.removeItem('d37_me'); } catch (e) {}
   if (sbClient) await sbClient.auth.signOut();
   currentUser = null; currentRole = null; currentProfile = null;
   document.body.classList.remove('is-authed');
@@ -320,19 +321,16 @@ async function doGlobalLogout() {
 
 function updateGlobalAuthBtn() {
   const btn = document.getElementById('globalAuthBtn');
-  const icon = document.getElementById('globalAuthIcon');
   const label = document.getElementById('globalAuthLabel');
-  if (!currentUser) {
-    btn.className = 'global-auth-btn';
-    icon.textContent = '👤';
-    label.textContent = 'Войти';
-    return;
-  }
-  const nick = currentProfile?.nick || fallbackNick(currentUser);
-  icon.textContent = currentRole === 'admin' ? '👑' : currentRole === 'moderator' ? '🛡' : currentRole === 'helper' ? '🧹' : '👤';
-  label.textContent = nick;
-  btn.className = `global-auth-btn ${currentRole === 'admin' ? 'is-admin' : currentRole === 'moderator' ? 'is-mod' : currentRole === 'helper' ? 'is-helper' : 'logged-in'}`;
+  const nick = currentUser ? (currentProfile?.nick || fallbackNick(currentUser)) : '';
+  label.textContent = nick || 'Войти';
+  label.translate = !nick;
+  btn.className = 'n-me' + (!nick ? '' : currentRole === 'admin' ? ' is-admin' : currentRole === 'moderator' ? ' is-mod' : currentRole === 'helper' ? ' is-helper' : ' logged-in');
+  // Шапка новостей, статей и других серверных страниц показывает тот же ник: только имя и картинка, без токена и прав
+  // (js/site/me.js). Пока вход ещё проверяется, прежняя запись остаётся; стирает её выход или молчание входа (ниже)
+  if (nick) try { localStorage.setItem('d37_me', JSON.stringify({ nick, avatar: currentProfile?.avatar_url || '' })); } catch (e) {}
 }
+setTimeout(() => { if (!currentUser) try { localStorage.removeItem('d37_me'); } catch (e) {} }, 20000);
 
 //  РЕЗУЛЬТАТ OAuth DonationAlerts (?da_auth=success / ?da_error=...)
 //  БАГ: api/auth.js редиректил сюда, но фронтенд эти параметры вообще не

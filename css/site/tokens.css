@@ -19,7 +19,7 @@
   /* слои по высоте: шапка 500 и всё, что выше неё, — как было на сайте */
   --n-z-top:500;--n-z-pop:510;--n-z-sheet:900;--n-z-toast:9500;
 }
-@media (max-width:900px){:root{--n-top-h:56px;--n-tab-h:60px}}
+@media (max-width:999px){:root{--n-top-h:56px;--n-tab-h:60px}}
 
 /* ── НОЧЬ (по умолчанию) и «тёмные острова» — игры, телефон, студии, Shorts: там темно в обеих темах ── */
 :root,:root[data-theme="light"] :is(#gamesStage,.s3,.wld-edit,.ph,.pe,.pe-loading,.shorts-page,.hub-play){
@@ -34,7 +34,7 @@
   --n-l1:#111b28;--n-l2:#14202b;--n-l3:#181f27;--n-l4:#1a1c22;
   /* горизонт: небо сверху вниз, хребты от дальнего к ближнему, край атмосферы, свет */
   --n-sky1:#0a1020;--n-sky2:#12233d;--n-sky3:#23456a;--n-air:#5fa8d8;
-  --n-h1:#1c3350;--n-h2:#16293f;--n-h3:#101f30;--n-h4:#0c1723;--n-star:#cfe2ff;--n-stem:#8496ad;
+  --n-h1:#1c3350;--n-h2:#16293f;--n-h3:#101f30;--n-h4:#0c1723;--n-star:#cfe2ff;--n-stem:#8496ad;--n-disc:#c9dcf5;--n-shade:rgba(6,10,18,.8);--n-on-shade:#ffffff;
   /* прежние имена */
   --bg:#0d1420;--bg2:#121b29;--card:#151e2d;--border:rgba(150,178,216,.17);
   --text:#e8eef7;--muted:#a7b4c8;
@@ -59,7 +59,7 @@
   --n-shadow:0 14px 34px rgba(30,54,78,.18);--n-shadow-s:0 2px 8px rgba(30,54,78,.12);
   --n-l1:#e6eee4;--n-l2:#ebe6da;--n-l3:#e4dccf;--n-l4:#d9d3ca;
   --n-sky1:#a9d3ee;--n-sky2:#cfe7f4;--n-sky3:#f3f1e4;--n-air:#ffffff;
-  --n-h1:#a9c5cc;--n-h2:#86ac9a;--n-h3:#5f8c68;--n-h4:#4b7455;--n-star:transparent;--n-stem:#4a5a66;
+  --n-h1:#a9c5cc;--n-h2:#86ac9a;--n-h3:#5f8c68;--n-h4:#4b7455;--n-star:transparent;--n-stem:#4a5a66;--n-disc:#fffbe6;--n-shade:rgba(6,10,18,.8);--n-on-shade:#ffffff;
   --bg:#eef3f6;--bg2:#e2eaef;--card:#ffffff;--border:rgba(28,52,74,.15);
   --text:#14202c;--muted:#465564;
   --fg-rgb:24,48,72;--bg-rgb:238,243,246;--panel:#ffffff;--panel-rgb:255,255,255;--text-rgb:20,32,44;

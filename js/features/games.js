@@ -847,7 +847,7 @@ async function gamesChallenge(btn, id = gamesActive){
 // Уходим из игры — плашку прячем
 window.addEventListener('d37:route', () => { ['gamesSupport', 'gamesAd'].forEach(id => { const b = document.getElementById(id); if (b) b.hidden = true; }); gamesAdAt = 0; });
 
-// ── «Сегодня на сайте» (главная) и точка на «Игры» в нижнем меню ──
+// ── «Задания на сегодня» (главная) и точка на «Игры» в нижнем меню ──
 // Слово дня «5 букв»: номер дня — как в js/games/words.js (день №1 = 03.10.2026, смена в полночь МСК).
 // Прогресс дня words.js пишет в localStorage d37_words_day — отсюда видно, сыграно ли сегодня.
 function wordsDayNo(){ return Math.floor((Date.now() + 3 * 3600e3) / 864e5) - Math.floor(Date.UTC(2026, 9, 3) / 864e5) + 1; }
@@ -868,50 +868,36 @@ function gamesDailyDot(){
   const dot = document.getElementById('btGamesDot');
   if (dot) dot.hidden = !!wordsToday()?.done;
 }
-// «🆕 Новое на сайте» над «Сегодня на сайте»: один раз на каждую пачку новинок (WHATSNEW_VER), закрыл ✕ — не показываем.
-// Для тех, кто заходил раньше и не знает про новые разделы. Новая пачка → поднять версию и поменять список.
-const WHATSNEW_VER = '2026-11-14';
-const WHATSNEW = [['/hub', '🪐', 'Планета D37 — новый движок: лети с орбиты, плавай, наряжай персонажа'], ['#/games/kletochki/evo', '🧬', 'Путь клетки — от микроба к суше'], ['#/games/kletochki', '🦠', 'Клеточки — ешь и расти онлайн'], ['#/games/chervyachki', '🐛', 'Червячки — расти и подрезай'], ['#/games/podzem', '⛏', 'Подземье — копай, строй, бейся с боссами'], ['#/games/krokodil', '🐊', 'Крокодил — рисуй и угадывай компанией'], ['#/games/fillword', '🔎', 'Филворд дня'], ['#/games/balda', '🔠', 'Балда — игра в слова'], ['#/games/domino', '🐐', 'Домино «Козёл»'], ['#/games/unity', '🕹️', 'Unity-игры — выложи свою игру из Unity'], ['#/games/studio3d', '🧱', 'Студия 3D — построй свой мир со скриптами'], ['#/games/world', '🌍', 'Мир Денчика 3D: кафе, столики с играми, домики'], ['#/games/studio', '🛠️', 'Студия игр — сделай свою игру'], ['#/games/wardrobe', '🎭', '3D-персонаж: тело, одежда, любые цвета'], ['#/games/sudoku', '🔢', 'Судоку дня'], ['#/games/mahjong', '🀄', 'Маджонг Коннект'], ['#/games/miner', '💣', 'Сапёр'], ['#/games/kosynka', '♥️', 'Косынка'], ['#/games/pauk', '🕷️', 'Паук'], ['#/games/freecell', '♣️', 'Свободная ячейка'], ['#/games/blocks', '🟦', 'Блоки — как Block Blast'], ['#/games/chess', '♟️', 'Шахматы'], ['#/games/arena', '🔫', 'Арена 1 на 1'], ['#/games/nardy', '🎯', 'Нарды'], ['#/games/ludo', '🎲', 'Лудо'], ['#/games/pool', '🎱', 'Бильярд'], ['#/games/durak', '♠️', 'Дурак онлайн'], ['#/games/uno', '🃏', 'Одна! — карты как Уно'], ['#/games/horde', '🧟', 'Орда — выживание'], ['#/games/td', '🏰', 'Башни — защита замка'], ['#/games/emoji', '🤔', 'Угадай игру по эмодзи'], ['/quiz', '🧩', 'Тесты «Кто ты из игр»'], ['#/games/words/archive', '📚', 'Архив «5 букв»'], ['/tools/wheel', '🎡', 'Колесо фортуны'], ['/tools/fonts', '✒️', 'Шрифты для ника'], ['/tools/random', '🔢', 'Рандомайзер'], ['/tools/cps', '🖱', 'CPS тест'], ['/top', '🏆', 'Лучшие видео']];
-function whatsNewHtml(){
-  let seen = ''; try { seen = localStorage.getItem('d37_whatsnew') || ''; } catch (e) {}
-  if (seen === WHATSNEW_VER) return '';
-  return `<div class="whatsnew" id="whatsNew"><b>🆕 Новое на сайте</b><div class="wn-links">${WHATSNEW.slice(0, 10).map(([h, ic, t]) => `<a href="${D37Route.href(h)}">${ic} ${esc(t)}</a>`).join('')}<a href="/play">🎮 Все игры →</a><a href="/news" data-server>📰 Что нового — все записи →</a></div>
-    <button type="button" class="wn-x" aria-label="Скрыть" onclick="hideWhatsNew()">✕</button></div>`;
-}
-function hideWhatsNew(){ try { localStorage.setItem('d37_whatsnew', WHATSNEW_VER); } catch (e) {} document.getElementById('whatsNew')?.remove(); }
-
 // «Тест дня» на главной — по кругу от номера дня (тесты — api/_lib/quizzes.js, страницы /quiz/<slug>)
 const QUIZ_DAY = [['minecraft', '⛏', 'Какой ты моб из Майнкрафта?'], ['fnaf', '🐻', 'Кто ты из FNAF?'], ['game', '🕹', 'Какая ты игра?'], ['roblox', '🟨', 'Кто ты в Роблоксе?'], ['poppy', '🧸', 'Кто ты из Poppy Playtime?'], ['cs2', '🎯', 'Какая ты роль в CS2?'], ['horror', '👻', 'Кто ты в хоррор-игре?'], ['hollow-knight', '🗡', 'Кто ты из Hollow Knight?'], ['streamer', '🎙', 'Какой ты стример?'], ['viewer', '📺', 'Какой ты зритель dan4ik37?']];
 
-function renderToday(){
-  const box = document.getElementById('today');
-  if (!box) return;
-  const s = wordsToday();
-  const state = !s ? 'Угадай слово из 5 букв — новое каждый день'
-    : s.done ? (s.win ? `✅ Угадано с ${s.rows.length}-й попытки · завтра новое` : '❌ Не угадано · завтра новое слово')
-    : `Попытка ${s.rows.length + 1} из 6 — доиграй!`;
-  const qz = QUIZ_DAY[wordsDayNo() % QUIZ_DAY.length], sd = sudokuToday(), fw = fillwordToday();
+// Задания дня для главной: данные, рисует js/site/home/today.js. done — сделано сегодня в этом браузере. Видео дня — просто карточка:
+// за просмотр роликов сайт ничего не считает и не награждает (правила YouTube API III.F.3.c)
+function todayTasks(){
+  const s = wordsToday(), sd = sudokuToday(), fw = fillwordToday(), qz = QUIZ_DAY[wordsDayNo() % QUIZ_DAY.length], v = window.__d37Daily;
   const mmss = sec => `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}`;
-  box.innerHTML = whatsNewHtml() + `<a class="today-online" id="todayOnline" href="/chat" hidden></a><div class="today-grid">
-      <a class="today-card hot-slot${s?.done ? '' : ' hot'}" href="/play/words"><span class="ti">🔤</span><span class="tt"><b>Слово дня #${wordsDayNo()}</b><small>${esc(state)}</small></span></a>
-      <a class="today-card" href="/quiz/${qz[0]}"><span class="ti">${qz[1]}</span><span class="tt"><b>Тест дня</b><small>${esc(qz[2])}</small></span></a>
-      <a class="today-card${fw ? '' : ' hot'}" href="/play/fillword/daily"><span class="ti">🔎</span><span class="tt"><b>Филворд дня #${fillwordDayNo()}</b><small>${fw ? `✅ Решён за ${mmss(fw.sec)} · завтра новый` : 'Найди все слова — одно поле на всех'}</small></span></a>
-      <a class="today-card${sd ? '' : ' hot'}" href="/play/sudoku"><span class="ti">🔢</span><span class="tt"><b>Судоку дня #${sudokuDayNo()}</b><small>${sd ? (sd.won ? `✅ Решено за ${mmss(sd.sec)} · завтра новое` : '❌ Не решено · завтра новое') : 'Одно на всех — кто решит быстрее?'}</small></span></a>
-      ${window.__d37Daily ? `<a class="today-card today-vid" href="/v/${esc(window.__d37Daily.id)}"><span class="ti">🎬</span><span class="tt"><b>Видео дня</b><small>${esc(window.__d37Daily.title)}</small></span></a>`
-        : '<a class="today-card" href="/top"><span class="ti">🏆</span><span class="tt"><b>Лучшие видео</b><small>Самые популярные ролики канала</small></span></a>'}
-      <a class="today-card" href="/photo" style="grid-column:1/-1"><span class="ti">🖼️</span><span class="tt"><b>Фоторедактор</b><small>Бесплатно, в браузере: превью, мемы, надписи</small></span></a>
-      <button type="button" class="today-card" onclick="d37Surprise(this)"><span class="ti">🎲</span><span class="tt"><b>Удиви меня</b><small>Случайное видео из почти 6000</small></span></button>
-    </div>`;
+  let quiz = ''; try { quiz = JSON.parse(localStorage.getItem('d37_quiz_day') || 'null'); } catch (e) {}
+  return [
+    { id: 'words', icon: 'text', href: '/play/words', title: 'Слово дня', done: !!s?.done, text: !s ? 'Угадай слово из пяти букв за шесть попыток' : s.done ? (s.win ? 'Угадано! Завтра будет новое' : 'Не угадано. Завтра будет новое') : `Попытка ${s.rows.length + 1} из 6, доиграй` },
+    { id: 'fillword', icon: 'puzzle', href: '/play/fillword/daily', title: 'Филворд дня', done: !!fw, text: fw ? `Решён за ${mmss(fw.sec)}` : 'Найди все слова на поле' },
+    { id: 'sudoku', icon: 'list', href: '/play/sudoku', title: 'Судоку дня', done: !!sd, text: sd ? (sd.won ? `Решено за ${mmss(sd.sec)}` : 'Не вышло. Завтра новое поле') : 'Одно поле на всех' },
+    { id: 'quiz', icon: 'check', href: '/quiz/' + qz[0], title: 'Тест дня', done: !!quiz && quiz.day === wordsDayNo() && quiz.slug === qz[0], text: qz[2] },
+    { id: 'video', icon: 'video', href: v ? '/v/' + v.id : '/top', title: v ? 'Видео дня' : 'Лучшие видео', text: v ? v.title : 'Самые популярные ролики канала', user: !!v, vid: v ? v.id : '', extra: true },
+  ];
+}
+window.d37TodayTasks = todayTasks;
+function renderToday(){
+  window.dispatchEvent(new Event('d37:today'));
   gamesDailyDot();
   renderTodayOnline();
 }
-// «🟢 Сейчас на сайте: N» — только если кроме тебя есть кто-то ещё (иначе «1 на сайте» выглядит пусто)
+// «Сейчас на сайте: N» — только если кроме тебя есть кто-то ещё (иначе «1 на сайте» выглядит пусто)
 function renderTodayOnline(){
   const el = document.getElementById('todayOnline');
   if (!el) return;
   const n = window.__d37Online || 0;
   el.hidden = n < 2;
-  el.innerHTML = `<i></i>Сейчас на сайте: <b>${n}</b> — заходи в чат →`;
+  el.innerHTML = `<i class="n-dot-on"></i>Сейчас на сайте: <b>${n}</b>`;
 }
 window.addEventListener('d37:online', renderTodayOnline);
 window.addEventListener('d37:daily', () => { if (document.body.dataset.route === 'home') renderToday(); });

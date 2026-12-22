@@ -307,6 +307,7 @@ function browser(startUrl, routing){
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'd37-routes-api-'));
   try {
     fs.cpSync(path.join(SITE, 'api'), path.join(tmp, 'api'), { recursive: true });
+    fs.cpSync(path.join(SITE, 'js/site'), path.join(tmp, 'js/site'), { recursive: true });   // серверные страницы берут шапку и подвал из js/site
     fs.writeFileSync(path.join(tmp, 'package.json'), '{"type":"module"}');
     process.env.SUPABASE_URL = 'https://sb.test'; process.env.SUPABASE_SERVICE_ROLE_KEY = 'test-key';
     const U1 = '11111111-1111-1111-1111-111111111111', U2 = '22222222-2222-2222-2222-222222222222';
@@ -447,7 +448,8 @@ function browser(startUrl, routing){
   const nf = src('404.html');
   ok(!/href="\/#\//.test(nf) && /href="\/chat"/.test(nf) && /\/play\//.test(nf), '404.html: настоящие адреса; /games/<игра>/<код> → /play/…');
   const pg = src('api/_lib/page.js');
-  ok(!/href="\/#\//.test(pg) && /href="\/forum"/.test(pg) && /href="\/ideas"/.test(pg) && /spa = ''/.test(pg), 'page.js: шапка и подвал — настоящие адреса, ссылки на форум и идеи');
+  const menu = src('js/site/menu.js');   // шапка и подвал собираются из него (js/site/shell.js)
+  ok(!/href="\/#\//.test(pg) && !/'\/#\//.test(menu) && /href: '\/forum'/.test(menu) && /href: '\/ideas'/.test(menu) && /js\/site\/shell\.js/.test(pg), 'page.js: шапка и подвал — настоящие адреса, ссылки на форум и идеи');
   const apiFiles = [];
   const walkApi = d => { for (const f of fs.readdirSync(path.join(SITE, d), { withFileTypes: true })) { const p = path.join(d, f.name); if (f.isDirectory()) walkApi(p); else if (f.name.endsWith('.js')) apiFiles.push(p); } };
   walkApi('api');

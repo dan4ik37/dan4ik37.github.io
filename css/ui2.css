@@ -7,18 +7,14 @@
 
 /* ───────────── 1. СВЕТЛАЯ ТЕМА: шапка, герой, главная ───────────── */
 :root[data-theme="light"] .sec-title{text-shadow:none}
-:root[data-theme="light"] .nav-links a.nav-vip:hover{color:#6b4500}
+
 :root[data-theme="light"] :is(.nav-links a.nav-shop,.nav-gems){color:#8a5a00}
 :root[data-theme="light"] .hero-btn.is-tw{color:#4c1d95;background:linear-gradient(180deg,rgba(145,71,255,.16),rgba(145,71,255,.06))}
-:root[data-theme="light"] .hero-btn.is-tw .hb-ic{background:rgba(145,71,255,.22)}
-:root[data-theme="light"] .wordmark{--wm-hi:rgba(255,255,255,.55);--wm-mid:rgba(255,255,255,.12)}
-:root[data-theme="light"] .hf-card{--hf-bg:linear-gradient(180deg,#fff,#f6f7fb);box-shadow:var(--sh-2)}
-:root[data-theme="light"] .tw-block{--tw-status:#4c1d95;--tw-ghost:#6d28d9}
+
 :root[data-theme="light"] :is(.stat-lbl,.about-text,.hub-handle,.dc-desc){color:var(--muted)}
 :root[data-theme="light"] .day-live{color:#6d28d9}
 :root[data-theme="light"] .hub-grid>.hub-card:last-child{--card:color-mix(in srgb,var(--accent) 6%,#fff)}
-:root[data-theme="light"] .vthumb-ph{background:linear-gradient(135deg,#e6e8f0,#d9dce8)}
-:root[data-theme="light"] .vthumb{background:var(--bg2)}
+
 :root[data-theme="light"] .today-online b{color:var(--ok-t)}
 :root[data-theme="light"] :is(.xp-today,.xp-chip b,.xp-top-xp){color:var(--ok-t)}
 :root[data-theme="light"] .xp-lvl b.lv-t10{color:#6d28d9}
@@ -54,8 +50,7 @@
 :root[data-theme="light"] .sq-q{background:rgba(var(--fg-rgb),.035)}
 :root[data-theme="light"] .sq-path{scrollbar-color:rgba(var(--fg-rgb),.22) transparent}
 /* подвал: служебные ссылки и подпись — читаемо на светлом */
-:root[data-theme="light"] .footer-site{opacity:.92}
-:root[data-theme="light"] .footer-copy{color:rgba(var(--fg-rgb),.55)}
+
 :root[data-theme="light"] :is(.pf-card,#profileStaffVipPanel,#profileStaffPanel,#donateLoginPanel,#profileVipPromo,#profileVipPerksPanel,#profileAdminPanel,.profile-stat-card){box-shadow:var(--sh-1)}
 
 /* магазин 💎 */
@@ -392,5 +387,4 @@ html.pfw #profileStatusEditBtn{font-size:.9rem}
 .fol-bell[hidden]{display:none}
 
 /* ═══ §4 Телефон 360–412 px (UI_V2): шапка не тесная — язык компактнее (≤ 380 px — без глобуса, «RU ▾»), логотип чуть меньше ═══ */
-@media (max-width:420px){html.ui2 .lang-btn{padding:.4rem .6rem;gap:.25rem;letter-spacing:.4px}}
-@media (max-width:380px){html.ui2 .lang-btn svg{display:none}html.ui2 .nav-logo{font-size:1.55rem;letter-spacing:.1em}}
+

@@ -11,7 +11,7 @@
 <meta name="google-adsense-account" content="ca-pub-7940480593743401">
 <meta name="description" content="Сайт стримера dan4ik37: почти 6000 игровых видео (Roblox, CS2, Minecraft, Silksong), стримы, живой чат и бесплатные онлайн-игры — «5 букв», морской бой, города, шашки с другом по ссылке.">
 <meta name="robots" content="max-image-preview:large">
-<meta name="theme-color" content="#ff2d55">
+<meta name="theme-color" content="#0d1420">
 <!-- Языки (R-LATE-1215-04, docs/I18N.md): главная на других языках — /en/, /uk/, /kk/ (тот же index.html, интерфейс переводит
      js/core/i18n.js по словарю api/_lib/i18n/<код>/spa.js → js/i18n/<код>.js, грузится только для своего языка). Выбор языка:
      переключатель → префикс адреса → язык браузера (не роботам). -->
@@ -29,7 +29,7 @@
 <!-- 05.11.2026: первый кадр — сразу нужный раздел (карта = PAGES в js/ui/router.js, routes-test сверяет). Раньше до routerStart()
      (в самом конце страницы, после ~70 скриптов) на экране были ВСЕ разделы подряд, потом лишние пропадали — вёрстка прыгала (CLS: /chat 1,0,
      /play 0,26). Стиль d37Boot убирает роутер (showPage), JS не загрузился — остаётся только свой раздел. -->
-<script>(function(){try{var P={home:'hero,today,content,ad-mid,community,ad-top',about:'about,schedule,socials',donate:'donate,goalbar,leaderboard',poll:'poll',soundboard:'soundboard',clicker:'clicker',chat:'chat',profile:'profile-page',shorts:'shorts-page',ideas:'ideas-page',forum:'forum-page',lfg:'lfg-page',games:'games-page',shop:'shop-page',invite:'invite-page',ads:'ad-bottom,ads',adv:'adv-page',phone:'phone-page',photo:'photo-page',ai3d:'ai3d-page',hub:'hub-page'},p=location.pathname.split('/').filter(Boolean);if(/^(en|uk|kk)$/.test(p[0]))p.shift();var r=p[0]||'home',h=location.hash||'';if(h.indexOf('#/')===0&&h.length>2)r=h.slice(2).split(/[\/?]/)[0]||r;r=r==='play'?'games':r==='c'?'chat':r==='tools'&&p[1]==='3d'?'ai3d':r;if(!P.hasOwnProperty(r))r='home';document.documentElement.setAttribute('data-boot',r);var on=','+P[r]+',',css=[],k,a,i;for(k in P){a=P[k].split(',');for(i=0;i<a.length;i++)if(on.indexOf(','+a[i]+',')<0&&css.indexOf('#'+a[i])<0)css.push('#'+a[i]);}if(css.length){var s=document.createElement('style');s.id='d37Boot';s.textContent=css.join(',')+'{display:none!important}';document.head.appendChild(s);}}catch(e){}})();</script>
+<script>(function(){try{var P={home:'hero,home-back,content,ad-mid,home-play,today,home-rooms,community,home-read,home-about,ad-top',about:'about,schedule,socials',donate:'donate,goalbar,leaderboard',poll:'poll',soundboard:'soundboard',clicker:'clicker',chat:'chat',profile:'profile-page',shorts:'shorts-page',ideas:'ideas-page',forum:'forum-page',lfg:'lfg-page',games:'games-page',shop:'shop-page',invite:'invite-page',ads:'ad-bottom,ads',adv:'adv-page',phone:'phone-page',photo:'photo-page',ai3d:'ai3d-page',hub:'hub-page'},p=location.pathname.split('/').filter(Boolean);if(/^(en|uk|kk)$/.test(p[0]))p.shift();var r=p[0]||'home',h=location.hash||'';if(h.indexOf('#/')===0&&h.length>2)r=h.slice(2).split(/[\/?]/)[0]||r;r=r==='play'?'games':r==='c'?'chat':r==='tools'&&p[1]==='3d'?'ai3d':r;if(!P.hasOwnProperty(r))r='home';document.documentElement.setAttribute('data-boot',r);var on=','+P[r]+',',css=[],k,a,i;for(k in P){a=P[k].split(',');for(i=0;i<a.length;i++)if(on.indexOf(','+a[i]+',')<0&&css.indexOf('#'+a[i])<0)css.push('#'+a[i]);}if(css.length){var s=document.createElement('style');s.id='d37Boot';s.textContent=css.join(',')+'{display:none!important}';document.head.appendChild(s);}}catch(e){}})();</script>
 <!-- Вход по ссылке: токены во фрагменте (#access_token… — письма Supabase и Google/Discord/Twitch/GitHub; #d37auth… — VK/Яндекс/Telegram),
      метку своего входа ?oa=… и ошибки входа в адресе забрать и СРАЗУ стереть из адреса — до Метрики (url: location.href) и рекламы.
      Разбирают js/features/auth-guard.js и social-login.js. Ответ Google на разрешение «👍 Лайк на YouTube» (state=ytl.…) — отдельно,
@@ -182,7 +182,7 @@ try { put({ t: 'x', m: String(where).slice(0, 60) + (er && er.message ? ': ' + e
 <link rel="dns-prefetch" href="https://i.ytimg.com">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Montserrat:wght@400;600;700;800&family=Oswald:wght@500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800&family=Oswald:wght@500;600&display=swap" rel="stylesheet">
 <!-- Возраст (js/core/age.js): несовершеннолетнему ролики 18+ спрятаны с первого кадра (d37-h18), возраст не указан — 18+ под
      обложкой «Мне есть 18» (d37-c18). Сам год — только в браузере, никуда не отправляется -->
 <script>(function(){try{var a=JSON.parse(localStorage.getItem('d37_age')||'null')||{},Y=new Date(Date.now()+108e5).getUTCFullYear(),g=a.y>=Y-100&&a.y<=Y-3?Y-a.y-(a.bd==Y?0:1):null,M={child:12,teen:15,teen16:17}[a.fg];if(M&&a.fu>Date.now()&&(g==null||g>M))g=M;var c=g==null?(a.c18?'':'d37-c18'):g<18?'d37-h18':'';if(c)document.documentElement.classList.add(c)}catch(e){}})()</script>
@@ -214,56 +214,24 @@ if(e.readyState!=='loading')idle();else e.addEventListener('DOMContentLoaded',id
 })(window,document,'script','https://mc.yandex.ru/metrika/tag.js?id=113596397','ym');
 ym(113596397,'init',{ssr:true,clickmap:true,referrer:document.referrer,url:location.href,accurateTrackBounce:true,trackLinks:true,trackHash:true});
 </script>
+<!-- Токены (цвета двух тем, шрифты, отступы) и основа — одни на весь сайт: css/site/tokens.css, css/site/base.css (docs/SITE_NEXT.md).
+     Стоят первыми: старые стили ниже берут из них свои --bg, --card, --accent… Игры, телефон, студии, фоторедактор и лента Shorts —
+     «тёмные острова»: внутри них всегда тёмные токены -->
+<link rel="stylesheet" href="css/site/tokens.css">
+<link rel="stylesheet" href="css/site/base.css">
 <style>
-:root{
-  --font-display:'Oswald','Bebas Neue','Arial Narrow',sans-serif;
-  --accent:#ff2d55;--accent2:#ff6b35;--yt:#ff4040;--tt:#ee1d52;
-  --tw:#9147ff;--vk:#0077ff;--tg:#29b6f6;--r:14px;
-}
-/* ── ТЕМЫ (T-086): тёмная — по умолчанию (лицо сайта), светлая — html[data-theme="light"] (ставит скрипт темы в <head> до первого
-   кадра; выбор — ⚙️ «Сайт» → «Тема», js/core/settings.js; откат — THEME_LIGHT в js/core/config.js). Цвета поверхностей — только
-   токенами: --fg-rgb — «чернила» для полупрозрачных подложек и линий (rgba(var(--fg-rgb),.06) вместо белого rgba(255,255,255,.06)),
-   --bg-rgb / --panel-rgb — полупрозрачные шапка, меню, окна; --text-hi — самый яркий текст (не на цветной кнопке: там --on-accent);
-   --accent-t, --tw-t, --ok-t, --gold-t, --bad-t — цвета для ТЕКСТА (в светлой — темнее, контраст ≥ 4,5). Игры, телефон, студии,
-   фоторедактор и лента Shorts — «тёмные острова»: внутри них всегда тёмные токены (их интерфейсы рисуются поверх тёмных холстов). ── */
-:root,:root[data-theme="light"] :is(#gamesStage,.s3,.wld-edit,.ph,.pe,.pe-loading,.shorts-page,.hub-play){
-  --bg:#08080e;--bg2:#0f0f18;--card:#111119;--border:rgba(255,255,255,.06);
-  --text:#f0f0f8;--muted:#8d8daa;
-  --fg-rgb:255,255,255;--bg-rgb:8,8,14;--panel:#16161f;--panel-rgb:22,22,31;--text-rgb:240,240,248;
-  --text-hi:#fff;--on-accent:#fff;--line:rgba(255,255,255,.08);--line-hi:rgba(255,255,255,.18);
-  --accent-t:var(--accent);--tw-t:var(--tw);--ok-t:#22c55e;--gold-t:#ffd166;--bad-t:#f87171;
-  --sh-1:0 10px 30px rgba(0,0,0,.45);--sh-2:0 24px 60px rgba(0,0,0,.6);--scrim:rgba(0,0,0,.72);--input:#0a0a11;
-  /* чат и сообщества (css/ds.css, лента MsgView): та же лента — и на странице чата, и в телефоне (там всегда тёмная) */
-  --ds-rail:#07070c;--ds-side:#101018;--ds-main:#0c0c14;--ds-sic:#1b1b27;--ds-me:#0b0b12;--c-card:#14141e;--c-pop:#17171f;
-  --c-t1:#f2f2fa;--c-t2:#dedeea;--c-t3:#d4d4e0;--c-t4:#c4c4d4;--c-link:#7dd3fc;--c-at:#a5b4fc;--c-atme:#fde68a;--c-new:#f87171;
-  --c-soft-bad:#fecaca;--c-soft-ok:#bbf7d0;--c-warn:#fdba74;--c-voice:#4ade80;--c-glink:#c4b5fd;--c-ev:#fbbf24;--c-sheet:#1e1f22;--c-sheet-tx:#f2f3f5;
-}
-:root[data-theme="light"]{
-  --bg:#f2f3f8;--bg2:#e7e9f1;--card:#ffffff;--border:rgba(23,25,50,.12);
-  --text:#14141e;--muted:#585b70;
-  --fg-rgb:23,25,50;--bg-rgb:242,243,248;--panel:#ffffff;--panel-rgb:255,255,255;--text-rgb:20,20,30;
-  --text-hi:#0a0b12;--on-accent:#fff;--line:rgba(23,25,50,.11);--line-hi:rgba(23,25,50,.22);
-  --accent-t:var(--accent-ink,color-mix(in srgb,var(--accent) 72%,#000));--tw-t:#6d28d9;--ok-t:#166534;--gold-t:#855700;--bad-t:#c81e1e;
-  --sh-1:0 8px 24px rgba(23,25,50,.10);--sh-2:0 20px 50px rgba(23,25,50,.18);--scrim:rgba(14,15,30,.45);--input:#ffffff;
-  --ds-rail:#e2e4ed;--ds-side:#eef0f6;--ds-main:#ffffff;--ds-sic:#d9dce8;--ds-me:#e7e9f1;--c-card:#f5f6fa;--c-pop:#ffffff;
-  --c-t1:#111118;--c-t2:#1e1e29;--c-t3:#2c2d3a;--c-t4:#4b4d60;--c-link:#0369a1;--c-at:#4338ca;--c-atme:#92400e;--c-new:#b91c1c;
-  --c-soft-bad:#b91c1c;--c-soft-ok:#166534;--c-warn:#92400e;--c-voice:#166534;--c-glink:#6d28d9;--c-ev:#92400e;--c-sheet:#ffffff;--c-sheet-tx:#14141e;
-  color-scheme:light;
-}
-/* цвет текста наследуется уже посчитанным — у острова свой (нулевая специфичность: свои правила игр главнее) */
-:where(:root[data-theme="light"]) :where(#gamesStage,.s3,.wld-edit,.ph,.pe,.pe-loading,.shorts-page,.hub-play){color-scheme:dark;color:var(--text)}
 *{margin:0;padding:0;box-sizing:border-box}
 html{scroll-behavior:smooth;overflow-x:hidden}
-body{background:var(--bg);color:var(--text);font-family:'Montserrat',sans-serif;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+body{background:var(--bg);color:var(--text);font-family:var(--n-font);overflow-x:hidden;-webkit-font-smoothing:antialiased}
 a{text-decoration:none;color:inherit}
 :focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:4px}
 
 /* ── КАСТОМНЫЙ СКРОЛЛБАР ПОД ТЕМУ (был системный) ── */
-html{scrollbar-width:thin;scrollbar-color:var(--accent) var(--bg2)}
+html{scrollbar-width:thin;scrollbar-color:var(--n-edge) var(--bg2)}
 ::-webkit-scrollbar{width:10px;height:10px}
 ::-webkit-scrollbar-track{background:var(--bg2)}
-::-webkit-scrollbar-thumb{background:linear-gradient(var(--accent),var(--accent2));border-radius:6px;border:2px solid var(--bg2)}
-::-webkit-scrollbar-thumb:hover{background:linear-gradient(var(--accent2),var(--accent))}
+::-webkit-scrollbar-thumb{background:var(--n-edge);border-radius:6px;border:2px solid var(--bg2)}
+::-webkit-scrollbar-thumb:hover{background:var(--n-muted)}
 
 /* ── СИСТЕМНАЯ НАСТРОЙКА "УМЕНЬШИТЬ АНИМАЦИЮ" ──
    Отдельно от внутреннего performance-режима (low/mid/high, который про
@@ -285,9 +253,7 @@ html{scrollbar-width:thin;scrollbar-color:var(--accent) var(--bg2)}
 @media (prefers-reduced-motion: reduce){
   body:not(.high) *{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
   body:not(.high) .reveal{opacity:1!important;transform:none!important}
-  body:not(.high) .avatar{animation:none!important}
-  body:not(.high) .avatar-ring{animation:none!important}
-  body:not(.high) #particles{display:none!important}
+
 }
 
 /* ── FIX Google Translate bar pushing content ── */
@@ -296,36 +262,16 @@ body{top:0!important;position:static!important}
 #goog-gt-tt,#goog-gt-{display:none!important}
 .skiptranslate{display:none!important}
 
-/* ── NOISE ── */
-body::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:9000;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.025'/%3E%3C/svg%3E")}
-
-/* ── NAV ── */
-#nav{position:fixed;top:0;left:0;right:0;z-index:500;padding:.85rem 2rem;display:flex;align-items:center;justify-content:space-between;background:rgba(var(--bg-rgb),.92);backdrop-filter:blur(24px);border-bottom:1px solid var(--border);transition:box-shadow .3s}
-#nav.scrolled{box-shadow:0 4px 40px rgba(0,0,0,.7)}
-.nav-logo{font-family:var(--font-display);font-size:1.55rem;letter-spacing:3px;background:linear-gradient(135deg,var(--text-hi),var(--accent));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
-.nav-links{display:flex;gap:1.3rem;align-items:center}
-.nav-links a{position:relative;font-size:.68rem;font-weight:700;letter-spacing:1.3px;text-transform:uppercase;color:var(--muted);transition:color .2s;white-space:nowrap}
 /* ── БЕЙДЖ "НОВОЕ СООБЩЕНИЕ" НА ПУНКТЕ ЧАТ ── */
 .chat-badge{display:none;position:absolute;top:-3px;right:-9px;width:7px;height:7px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 2px var(--bg),0 0 6px var(--accent)}
 .dm-unread-badge{width:auto;height:auto;min-width:15px;padding:0 3px;border-radius:8px;font-size:.6rem;font-weight:800;color:#fff;align-items:center;justify-content:center;line-height:15px}
 .chat-badge.show{display:block;animation:chatBadgePulse 1.6s ease-in-out infinite}
 @keyframes chatBadgePulse{0%,100%{transform:scale(1)}50%{transform:scale(1.3)}}
 body.low .chat-badge.show{animation:none}
-.nav-links a:hover{color:var(--text)}
-.nav-links a.active-route{color:var(--accent)}
-@media(min-width:1181px) and (max-width:1599px){.nav-links .nav-long{display:none}}   /* узкий ПК: короче — «🖼 Фото» */
-.nav-donate{padding:.42rem 1.1rem;border-radius:50px;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff!important;font-size:.7rem!important;transition:transform .2s,opacity .2s}
-.nav-donate:hover{transform:scale(1.06);opacity:.9}
-.hamburger{display:none;flex-direction:column;gap:5px;background:none;border:none;cursor:pointer;padding:4px}
-.hamburger span{width:22px;height:2px;background:var(--text);border-radius:2px;transition:.3s}
-.hamburger.open span:nth-child(1){transform:translateY(7px) rotate(45deg)}
-.hamburger.open span:nth-child(2){opacity:0}
-.hamburger.open span:nth-child(3){transform:translateY(-7px) rotate(-45deg)}
 
 /* Translate btn in nav */
 .lang-wrap{position:relative}
-.lang-btn{display:inline-flex;align-items:center;gap:.4rem;padding:.4rem 1rem;border-radius:50px;font-size:.68rem;font-weight:700;letter-spacing:.8px;text-transform:uppercase;border:1.5px solid rgba(var(--fg-rgb),.12);background:transparent;color:var(--muted);cursor:pointer;transition:all .2s;white-space:nowrap;font-family:'Montserrat',sans-serif}
-.lang-btn:hover{border-color:var(--accent);color:var(--text)}
+
 .lang-dropdown{display:none;position:absolute;top:calc(100% + 8px);right:0;background:var(--panel);border:1px solid rgba(var(--fg-rgb),.1);border-radius:12px;padding:.5rem;min-width:185px;box-shadow:0 12px 40px rgba(0,0,0,.6);z-index:600;max-height:300px;overflow-y:auto}
 .lang-dropdown::-webkit-scrollbar{width:4px}.lang-dropdown::-webkit-scrollbar-thumb{background:rgba(var(--fg-rgb),.1);border-radius:4px}
 .lang-dropdown.open{display:block}
@@ -334,131 +280,45 @@ body.low .chat-badge.show{animation:none}
 .lang-opt:hover{background:rgba(255,45,85,.1);color:var(--text)}
 .lang-opt.active{color:var(--accent)}
 .lang-opt.lang-site{font-weight:800;color:var(--text)}
-.footer-lang-note{margin-top:.6rem;font-size:.72rem;color:var(--muted)}
+
 .lang-sep{margin:.35rem .8rem .2rem;padding-top:.35rem;border-top:1px solid var(--line,rgba(255,255,255,.08));font-size:.62rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
 #google_translate_element{display:none!important}
 .goog-te-gadget{font-size:0!important}
 
-@media(max-width:1180px){
-  .nav-links{display:none;position:absolute;top:100%;left:0;right:0;flex-direction:column;gap:1.2rem;background:rgba(var(--bg-rgb),.98);padding:1.5rem 2rem;border-bottom:1px solid var(--border)}
-  .nav-links.open{display:flex}
-  .hamburger{display:flex}
-}
-
-/* ── HERO ── */
-.hero{position:relative;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;padding:2rem;padding-top:5rem;padding-bottom:5rem;text-align:center}
-/* Статичный фон — убрана тяжёлая анимация scale/rotate */
-.hero-bg{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse 70% 60% at 20% 50%,rgba(255,45,85,.2) 0%,transparent 60%),radial-gradient(ellipse 60% 70% at 80% 50%,rgba(145,71,255,.16) 0%,transparent 60%),radial-gradient(ellipse 50% 50% at 50% -10%,rgba(41,182,246,.1) 0%,transparent 55%)}
-.hero-grid{position:absolute;inset:0;pointer-events:none;background-image:linear-gradient(rgba(255,45,85,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(255,45,85,.04) 1px,transparent 1px);background-size:55px 55px;mask-image:radial-gradient(ellipse 90% 90% at center,black 20%,transparent 100%)}
 /* Аватар — оставляем float но с will-change */
-.avatar{position:relative;width:140px;height:140px;margin-bottom:2rem;animation:float 5s ease-in-out infinite;z-index:1;will-change:transform}
-@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
-.avatar-ring{position:absolute;inset:-5px;border-radius:50%;background:conic-gradient(var(--accent),var(--accent2),var(--tw),var(--tg),var(--vk),var(--accent));animation:spin 4s linear infinite;will-change:transform}
-@keyframes spin{to{transform:rotate(360deg)}}
-.avatar-inner{position:absolute;inset:5px;border-radius:50%;background:var(--bg2);display:flex;align-items:center;justify-content:center;font-family:var(--font-display);font-size:2.8rem;letter-spacing:1px;z-index:1}
-@keyframes fadeUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
 
-/* Попап выбора режима — ЕДИНСТВЕННЫЙ блок */
-#perfPopup{
-  position:fixed;inset:0;z-index:9200;
-  display:none;align-items:center;justify-content:center;
-  background:rgba(0,0,0,.88);backdrop-filter:blur(16px);
-  padding:1.5rem;
-}
-#perfPopup.show{display:flex}
-.pp-box{
-  background:var(--panel);border:1px solid rgba(var(--fg-rgb),.1);
-  border-radius:24px;padding:2.5rem;max-width:520px;width:100%;
-  box-shadow:0 40px 80px rgba(0,0,0,.7);
-  animation:fadeUp .35s ease;
-}
-.pp-title{font-family:var(--font-display);font-size:2rem;letter-spacing:3px;text-align:center;margin-bottom:.5rem}
-.pp-sub{font-size:.8rem;color:var(--muted);text-align:center;margin-bottom:2rem;line-height:1.7}
-.pp-cards{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
-.pp-card{
-  border-radius:16px;padding:1.5rem 1.2rem;border:2px solid var(--border);
-  cursor:pointer;transition:all .2s;text-align:center;background:rgba(var(--fg-rgb),.03);
-}
-.pp-card:hover{border-color:var(--tg);background:rgba(41,182,246,.06);transform:translateY(-3px)}
-.pp-card.high:hover{border-color:#a855f7;background:rgba(168,85,247,.06)}
-.pp-card.active-low{border-color:var(--tg)!important;background:rgba(41,182,246,.1)!important}
-.pp-card.active-high{border-color:#a855f7!important;background:rgba(168,85,247,.1)!important}
-.pp-card-icon{font-size:2.2rem;margin-bottom:.7rem}
-.pp-card-name{font-family:var(--font-display);font-size:1.4rem;letter-spacing:2px;margin-bottom:.4rem}
-.pp-card-desc{font-size:.72rem;color:var(--muted);line-height:1.6}
-.pp-note{font-size:.65rem;color:var(--muted);text-align:center;margin-top:1.2rem;opacity:.6}
-.pp-skip{display:block;text-align:center;margin-top:.8rem;font-size:.72rem;color:var(--muted);cursor:pointer;transition:color .2s}
-.pp-skip:hover{color:var(--text)}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+
+@keyframes spin{to{transform:rotate(360deg)}}
+
+@keyframes fadeUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
 
 /* ── LOW: убираем шум ── */
 body.low::after{display:none!important}
 /* ── Курсор только на pointer устройствах (не touch) ── */
 @media(pointer:coarse){
-  body.high #cursorTrail,body.high #cursorDot{display:none!important}
+  
   body.high{cursor:auto!important}
-  body.high a,body.high button,body.high .vcard,body.high .hub-card{cursor:auto!important}
+  body.high a,body.high button,body.high .hub-card{cursor:auto!important}
 }
-/* ── КНОПКА НАВЕРХ ── */
-#scrollTop{
-  position:fixed;bottom:1.5rem;right:1rem;z-index:490;
-  width:42px;height:42px;border-radius:50%;
-  background:linear-gradient(135deg,var(--accent),var(--accent2));
-  border:none;cursor:pointer;color:#fff;font-size:1.1rem;
-  display:flex;align-items:center;justify-content:center;
-  opacity:0;transform:translateY(10px);pointer-events:none;
-  transition:opacity .3s,transform .3s;
-  box-shadow:0 4px 16px rgba(255,45,85,.4);
-}
-#scrollTop.show{opacity:1;transform:translateY(0);pointer-events:all}
-#scrollTop:hover{transform:scale(1.1);box-shadow:0 6px 24px rgba(255,45,85,.55)}
-@media(max-width:768px){#scrollTop{bottom:calc(58px + env(safe-area-inset-bottom) + .7rem);right:.7rem;width:38px;height:38px}}
-/* ── FAB ДОНАТА С КОЛЬЦОМ ПРОГРЕССА ── */
-#donateFab{
-  position:fixed;left:1.5rem;bottom:1.5rem;z-index:490;
-  width:56px;height:56px;border-radius:50%;border:none;cursor:pointer;
-  background:rgba(var(--panel-rgb),.9);backdrop-filter:blur(8px);
-  display:flex;align-items:center;justify-content:center;
-  box-shadow:0 4px 18px rgba(0,0,0,.4);
-  transition:transform .2s,box-shadow .2s;
-}
-#donateFab:hover{transform:scale(1.08);box-shadow:0 6px 24px rgba(255,45,85,.4)}
-#donateFab svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
-#donateFab .fab-ring-bg{fill:none;stroke:rgba(var(--fg-rgb),.12);stroke-width:3}
-#donateFab .fab-ring{fill:none;stroke:url(#fabGrad);stroke-width:3;stroke-linecap:round;transition:stroke-dashoffset .6s ease}
-#donateFab .fab-icon{font-size:1.3rem;position:relative;z-index:1}
-#donateFab .fab-pct{position:absolute;bottom:-1.4rem;left:50%;transform:translateX(-50%);font-size:.58rem;font-weight:800;color:var(--muted);white-space:nowrap;font-family:'Montserrat',sans-serif}
-@media(max-width:768px){#donateFab{display:none}}
 
 /* ── PROGRESS BAR вверху страницы ── */
-#readProgress{
-  position:fixed;top:0;left:0;height:2px;z-index:9999;
-  background:linear-gradient(90deg,var(--accent),var(--accent2),var(--tw));
-  width:0%;transition:width .1s linear;pointer-events:none;
-}
-body.low .hero-bg{opacity:.5}
-body.low .hero-grid{display:none}
-body.low .avatar{animation:none}
-body.low .avatar-ring{animation:spin 6s linear infinite}
-body.low .vcard:hover{transform:none;box-shadow:none}
+
 body.low .hub-card:hover{transform:none;box-shadow:none}
 body.low .stat-card:hover{transform:none;box-shadow:none}
 body.low .about-card:hover{transform:none}
 body.low .dc:hover{transform:none;box-shadow:none}
 body.low *{animation-duration:.01ms!important;animation-iteration-count:1!important}
-body.low .avatar-ring{animation-duration:6s!important;animation-iteration-count:infinite!important}
 
 /* ── HIGH: мощное устройство ── */
-body.high .vcard{transition:transform .3s cubic-bezier(.34,1.56,.64,1),box-shadow .3s}
-body.high .vcard:hover{transform:translateY(-8px) rotateX(2deg);box-shadow:0 24px 60px rgba(0,0,0,.6),0 0 40px rgba(255,45,85,.18)}
+
 body.high .hub-card:hover{transform:translateY(-8px) scale(1.02)}
 body.high .stat-card:hover{transform:translateY(-6px) scale(1.02)}
 @keyframes gradShift{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
 body.high .stat-card{overflow:hidden}
 body.high .stat-card::before{content:'';position:absolute;inset:0;background:linear-gradient(105deg,transparent 40%,rgba(var(--fg-rgb),.04) 50%,transparent 60%);background-size:200% 100%;animation:shimmer 3s ease-in-out infinite;pointer-events:none}
 @keyframes shimmer{0%{background-position:-100% 0}100%{background-position:200% 0}}
-body.high .hero-bg{animation:heroBg 12s ease-in-out infinite alternate}
-@keyframes heroBg{0%{transform:scale(1)}50%{transform:scale(1.05) rotate(1deg)}100%{transform:scale(1.08) rotate(-1deg)}}
-body.high .avatar{filter:drop-shadow(0 0 20px rgba(255,45,85,.4))}
+
 .forum-spoiler{background:rgba(var(--fg-rgb),.12);color:transparent;border-radius:4px;cursor:pointer;padding:0 .15rem;transition:background .15s}
 .forum-spoiler.revealed{background:rgba(var(--fg-rgb),.06);color:inherit;cursor:text}
 
@@ -494,8 +354,6 @@ body.high #profileBanner.profile-banner-empty{background-size:200% 200%!importan
 body.high .profile-avatar-glow{animation:ringGlow 2.4s ease-in-out infinite}
 body.low .profile-avatar-glow{box-shadow:0 0 0 3px rgba(var(--ring-rgb),.35)}
 
-@media(max-width:360px){#perfToggle{display:none}}
-
 /* ── LAYOUT ── */
 .wrap{max-width:1200px;margin:0 auto;padding:5rem 2rem;position:relative;z-index:1}
 .wrap-sm{max-width:1200px;margin:0 auto;padding:1rem 2rem;position:relative;z-index:1}
@@ -512,99 +370,38 @@ body.low .profile-avatar-glow{box-shadow:0 0 0 3px rgba(var(--ring-rgb),.35)}
 .profile-admin-btn{padding:.7rem .6rem;border-radius:10px;border:1.5px solid rgba(255,45,85,.3);background:rgba(255,45,85,.08);color:var(--accent);font-size:.78rem;font-weight:700;cursor:pointer;font-family:'Montserrat',sans-serif;transition:background .2s;text-align:center}
 .profile-admin-btn:hover{background:rgba(255,45,85,.2)}
 
-/* ── AD ── */
-.ad-zone{display:flex;align-items:center;justify-content:center;border:2px dashed rgba(var(--fg-rgb),.05);border-radius:var(--r);min-height:90px;padding:1rem;background:rgba(var(--fg-rgb),.007);margin:.5rem 0}
-.ad-zone span{font-size:.56rem;letter-spacing:3px;text-transform:uppercase;color:rgba(var(--fg-rgb),.1)}
-
 /* ── STATS ── */
 .stats-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:1rem;margin-bottom:3rem}
 .stat-card{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:1.6rem 1rem 1.2rem;text-align:center;position:relative;overflow:hidden;transition:transform .25s,box-shadow .25s}
 .stat-card:hover{transform:translateY(-5px);box-shadow:0 12px 35px rgba(0,0,0,.4)}
 .stat-card::after{content:'';position:absolute;bottom:0;left:0;right:0;height:3px}
 .sc1::after{background:linear-gradient(90deg,var(--yt),transparent)}.sc2::after{background:linear-gradient(90deg,rgba(255,64,64,.5),transparent)}.sc3::after{background:linear-gradient(90deg,rgba(255,64,64,.25),transparent)}.sc4::after{background:linear-gradient(90deg,var(--tw),transparent)}.sc5::after{background:linear-gradient(90deg,var(--tg),transparent)}
-.stat-val{font-family:var(--font-display);font-size:2.3rem;letter-spacing:2px;line-height:1}
-/* ── SKELETON: плейсхолдер статистики, пока не пришли данные с YouTube API ── */
-.stat-val.skeleton{color:transparent!important;display:inline-block;width:68px;height:1.7rem;border-radius:6px;background:linear-gradient(90deg,rgba(var(--fg-rgb),.05) 25%,rgba(var(--fg-rgb),.14) 37%,rgba(var(--fg-rgb),.05) 63%);background-size:400% 100%;animation:skeletonShimmer 1.4s ease infinite;vertical-align:middle}
-@keyframes skeletonShimmer{0%{background-position:100% 50%}100%{background-position:0 50%}}
-body.low .stat-val.skeleton{animation:none;background:rgba(var(--fg-rgb),.08)}
-.stat-lbl{font-size:.62rem;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);margin-top:.4rem}
 
 /* ── TABS ── */
-.top-row{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem;margin-bottom:1.8rem}
+
 .tabs{display:flex;gap:.5rem;flex-wrap:wrap}
 .tab{padding:.48rem 1.15rem;border-radius:50px;font-size:.72rem;font-weight:700;letter-spacing:.8px;text-transform:uppercase;border:1.5px solid rgba(var(--fg-rgb),.08);background:transparent;color:var(--muted);cursor:pointer;transition:all .22s}
 .tab:hover{border-color:rgba(var(--fg-rgb),.2);color:var(--text)}
-.tab.a-yt{background:rgba(255,64,64,.13);border-color:var(--yt);color:var(--yt)}
-.tab.a-tw{background:rgba(145,71,255,.13);border-color:var(--tw);color:var(--tw)}
-.shuffle-btn{display:inline-flex;align-items:center;gap:.4rem;padding:.45rem 1.1rem;border-radius:50px;font-size:.7rem;font-weight:700;letter-spacing:.8px;text-transform:uppercase;border:1.5px solid rgba(var(--fg-rgb),.1);background:transparent;color:var(--muted);cursor:pointer;transition:all .2s}
-.shuffle-btn:hover{border-color:var(--accent);color:var(--accent)}
+
 .panel{display:none}.panel.active{display:block}
 
-/* ── VIDEO TOOLBAR ── */
-.yt-toolbar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.8rem;margin-bottom:1.2rem;padding:.8rem 1rem;background:var(--card);border-radius:var(--r);border:1px solid var(--border)}
 /* ── ПОИСК ПО ВИДЕО ── */
-.video-search-wrap{position:relative;display:flex;align-items:center;margin-bottom:1rem}
-.video-search-icon{position:absolute;left:.9rem;font-size:.8rem;opacity:.45;pointer-events:none}
-.video-search-input{width:100%;background:var(--card);border:1.5px solid var(--border);border-radius:var(--r);padding:.75rem 2.6rem;color:var(--text);font-size:.82rem;font-family:'Montserrat',sans-serif;outline:none;transition:border-color .2s}
-.video-search-input:focus{border-color:var(--accent)}
-.video-search-input::placeholder{color:var(--muted)}
-.video-search-clear{position:absolute;right:.6rem;background:none;border:none;color:var(--muted);cursor:pointer;font-size:.8rem;padding:.4rem;line-height:1;display:flex}
-.video-search-clear:hover{color:var(--accent)}
-.view-toggle{display:flex;gap:.4rem}
-.view-btn{display:inline-flex;align-items:center;gap:.4rem;padding:.38rem .85rem;border-radius:8px;font-size:.7rem;font-weight:700;letter-spacing:.5px;text-transform:uppercase;border:1.5px solid transparent;background:transparent;color:var(--muted);cursor:pointer;transition:all .2s;font-family:'Montserrat',sans-serif}
-.view-btn.active{background:rgba(255,64,64,.14);border-color:var(--yt);color:var(--yt)}
-.view-btn:hover:not(.active){color:var(--text);border-color:rgba(var(--fg-rgb),.1)}
-.yt-actions{display:flex;gap:.5rem;flex-wrap:wrap}
+
 .act-btn{display:inline-flex;align-items:center;gap:.35rem;padding:.38rem .9rem;border-radius:8px;font-size:.7rem;font-weight:700;letter-spacing:.5px;text-transform:uppercase;border:1.5px solid rgba(var(--fg-rgb),.1);background:transparent;color:var(--muted);cursor:pointer;transition:all .2s;font-family:'Montserrat',sans-serif}
 .act-btn:hover{border-color:rgba(var(--fg-rgb),.2);color:var(--text)}
 .act-like{border-color:rgba(255,45,85,.35);color:var(--accent)}.act-like:hover{background:rgba(255,45,85,.12)}
 .act-play{border-color:rgba(255,64,64,.35);color:var(--yt)}.act-play:hover{background:rgba(255,64,64,.12)}
-.sel-hint{padding:.6rem 1rem;background:rgba(255,45,85,.08);border:1px solid rgba(255,45,85,.2);border-radius:var(--r);font-size:.78rem;color:var(--muted);margin-bottom:1rem;display:flex;align-items:center}
-.sel-hint span{color:var(--accent);font-weight:700}
 
 /* ── VIDEO GRID ── */
-.video-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(265px,1fr));gap:1.3rem}
-.video-grid.list-view{grid-template-columns:1fr!important}
-.video-grid.list-view .vcard{display:flex;flex-direction:row;height:90px}
-.video-grid.list-view .vthumb{width:160px;min-width:160px;padding-bottom:0;height:90px}
-.video-grid.list-view .vthumb img{height:100%}
-.video-grid.list-view .vinfo{flex:1;display:flex;flex-direction:column;justify-content:center;padding:.7rem 1rem}
-.video-grid.list-view .vtitle{-webkit-line-clamp:1}
-.vcard{background:var(--card);border-radius:var(--r);overflow:hidden;cursor:pointer;border:1px solid var(--border);transition:transform .25s,box-shadow .25s;animation:fadeUp .45s ease both;position:relative}
-.vcard:hover{transform:translateY(-5px);box-shadow:0 16px 40px rgba(0,0,0,.5),0 0 24px rgba(255,45,85,.12)}
-.vthumb{position:relative;padding-bottom:56.25%;background:#0e0e16;overflow:hidden}
-.vthumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .4s}
-.vcard:hover .vthumb img{transform:scale(1.07)}
-.vthumb-ph{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:2rem;background:linear-gradient(135deg,#14141f,#1e1e2f)}
-.play-ov{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.35);opacity:0;transition:opacity .2s}
-.vcard:hover .play-ov{opacity:1}
+
 .play-circle{width:52px;height:52px;border-radius:50%;background:rgba(var(--fg-rgb),.92);display:flex;align-items:center;justify-content:center;padding-left:4px;font-size:1.15rem;box-shadow:0 4px 20px rgba(0,0,0,.45)}
-.pdot{position:absolute;top:8px;right:8px;padding:3px 9px;border-radius:50px;font-size:.6rem;font-weight:800;z-index:2}
+
 .pd-yt{background:rgba(0,0,0,.78);color:var(--yt);border:1px solid var(--yt)}
-.vinfo{padding:.85rem 1rem 1rem}
-.vtitle{font-size:.83rem;font-weight:700;line-height:1.45;margin-bottom:.45rem;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.vmeta{font-size:.66rem;color:var(--muted);display:flex;gap:.7rem;flex-wrap:wrap}
-.vcard .sel-check{position:absolute;top:8px;left:8px;z-index:4;width:22px;height:22px;border-radius:50%;background:rgba(0,0,0,.7);border:2px solid rgba(var(--fg-rgb),.3);display:none;align-items:center;justify-content:center;font-size:.8rem;transition:all .15s}
-.vcard.selectable .sel-check{display:flex}
-.vcard.selected .sel-check{background:var(--accent);border-color:var(--accent)}
-.vcard.selectable::after{content:'';position:absolute;inset:0;border-radius:var(--r);border:2px solid transparent;transition:border-color .15s;z-index:3;pointer-events:none}
-.vcard.selectable:hover::after{border-color:rgba(255,45,85,.4)}
-.vcard.selected::after{border-color:var(--accent)!important;background:rgba(255,45,85,.06)!important}
+
 /* «Лайк на YouTube» (js/core/vlike.js): ссылка на ролик там; ✓ — отметка этого браузера. Тёмная плашка поверх превью — текст белый в обеих темах */
-.vlike{position:absolute;bottom:8px;right:8px;z-index:4;background:rgba(0,0,0,.78);border:1px solid rgba(255,255,255,.18);border-radius:50px;padding:.28rem .65rem;font-size:.66rem;font-weight:700;color:#fff;text-decoration:none;cursor:pointer;transition:background .2s,border-color .2s;display:flex;align-items:center;gap:.3rem;font-family:'Montserrat',sans-serif}
-.vlike .vl-yt{display:inline-flex;align-items:center;justify-content:center;width:1.25em;height:.9em;border-radius:3px;background:#f00;color:#fff;font-size:.62rem;line-height:1}
-.vlike:hover,.vlike:focus-visible{background:rgba(255,0,0,.35);border-color:#f00}
-.vlike.vl-on{border-color:rgba(159,232,112,.55)}
-.vlike .vl-mark{color:#9fe870}
-.vmeta .vs-at{color:var(--muted);opacity:.85}
-.yt-data-note{margin:.9rem 0 0;font-size:.68rem;line-height:1.5;color:var(--muted);text-align:center}
-@keyframes likeAnim{0%{transform:scale(1)}30%{transform:scale(1.5)}60%{transform:scale(.9)}100%{transform:scale(1)}}
-.like-pop{animation:likeAnim .4s ease}
+
 /* Recommended badge */
 .rec-badge{position:absolute;top:8px;left:8px;z-index:4;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;padding:2px 8px;border-radius:50px;font-size:.58rem;font-weight:800;letter-spacing:.5px}
-.vduration{position:absolute;bottom:8px;left:8px;z-index:4;background:rgba(0,0,0,.78);color:#fff;padding:2px 7px;border-radius:5px;font-size:.64rem;font-weight:700;font-family:'Montserrat',sans-serif}
-.vwatched{position:absolute;top:8px;left:8px;z-index:4;background:rgba(20,20,20,.78);border:1px solid rgba(var(--fg-rgb),.18);color:#9fe870;padding:2px 8px;border-radius:50px;font-size:.6rem;font-weight:800}
-.rec-badge+.vwatched{top:32px}
 
 /* Multi-player */
 .mp-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:1rem}
@@ -633,16 +430,9 @@ body.low .stat-val.skeleton{animation:none;background:rgba(var(--fg-rgb),.08)}
 .empty-state-text{font-size:.8rem;color:var(--muted);line-height:1.7;max-width:340px;margin:0 auto}
 
 /* YT bottom btns */
-.yt-bottom{display:flex;gap:1rem;margin-top:2rem;justify-content:center;flex-wrap:wrap}
-.yt-ext{display:inline-flex;align-items:center;gap:.5rem;padding:.68rem 1.8rem;border-radius:50px;background:rgba(255,64,64,.1);border:1.5px solid var(--yt);color:var(--yt);font-weight:700;font-size:.76rem;letter-spacing:1px;text-transform:uppercase;transition:background .2s}
-.yt-ext:hover{background:rgba(255,64,64,.2)}
+
 .yt-sub{display:inline-flex;align-items:center;gap:.5rem;padding:.68rem 1.8rem;border-radius:50px;background:var(--yt);color:#fff;font-weight:800;font-size:.76rem;letter-spacing:1px;text-transform:uppercase;transition:transform .2s,box-shadow .2s}
 .yt-sub:hover{transform:scale(1.05);box-shadow:0 6px 25px rgba(255,64,64,.45)}
-
-/* ── LIVE BANNER ── */
-@keyframes livePulse{0%{box-shadow:0 0 0 0 rgba(255,45,85,.5)}70%{box-shadow:0 0 0 10px rgba(255,45,85,0)}100%{box-shadow:0 0 0 0 rgba(255,45,85,0)}}
-.cta-tw{display:inline-flex;align-items:center;gap:.45rem;padding:.68rem 1.7rem;border-radius:50px;font-size:.76rem;font-weight:800;letter-spacing:1px;text-transform:uppercase;border:none;cursor:pointer;background:var(--tw);color:#fff;margin-left:auto;transition:transform .2s,box-shadow .2s}
-.cta-tw:hover{transform:scale(1.06);box-shadow:0 6px 28px rgba(145,71,255,.5)}
 
 /* ── ABOUT ── */
 .about-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:1.2rem}
@@ -713,60 +503,33 @@ body.low .stat-val.skeleton{animation:none;background:rgba(var(--fg-rgb),.08)}
   .chat-frame{min-height:260px}
 }
 .stream-box{background:var(--card);border-radius:var(--r);overflow:hidden;border:1px solid rgba(145,71,255,.22)}
-.stream-ratio{position:relative;padding-bottom:56.25%}
-.stream-ratio iframe{position:absolute;inset:0;width:100%;height:100%;border:none}
-.stream-footer{padding:1.3rem 1.6rem;display:flex;align-items:center;gap:1rem;flex-wrap:wrap}
-.stream-title{font-family:var(--font-display);font-size:1.4rem;letter-spacing:2px;color:var(--tw)}
 
 /* ── DONATE ── */
 .donate-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:1.2rem}
 .dc{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:2rem 1.6rem;display:flex;flex-direction:column;gap:1rem;position:relative;overflow:hidden;transition:transform .25s,box-shadow .25s}
 .dc:hover{transform:translateY(-5px)}
-.dc-simple{border-top:3px solid var(--accent)}.dc-simple:hover{box-shadow:0 16px 45px rgba(255,45,85,.2)}
+
 .dc-voice{border-top:3px solid #f5a623}.dc-voice:hover{box-shadow:0 16px 45px rgba(245,166,35,.2)}
 .dc-badge{display:inline-flex;align-items:center;padding:.25rem .75rem;border-radius:50px;font-size:.62rem;font-weight:800;letter-spacing:1px;text-transform:uppercase;background:rgba(255,45,85,.15);color:var(--accent);width:fit-content}
 .dc-badge.hot{background:rgba(245,166,35,.15);color:#f5a623}
 .dc-icon{font-size:2.2rem}
 .dc-title{font-family:var(--font-display);font-size:1.6rem;letter-spacing:2px}
 .dc-desc{font-size:.82rem;color:var(--muted);line-height:1.75;flex:1}
-.dc-note{font-size:.68rem;color:var(--muted);opacity:.7;text-align:center}
+
 .dc-btn{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;padding:.8rem 1.6rem;border-radius:50px;font-weight:800;font-size:.82rem;letter-spacing:1px;text-transform:uppercase;transition:transform .2s,box-shadow .2s;border:none;cursor:pointer;text-decoration:none;font-family:'Montserrat',sans-serif}
 .dc-btn:hover{transform:scale(1.05)}
 .dc-main{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff}.dc-main:hover{box-shadow:0 8px 28px rgba(255,45,85,.5)}
 
 /* ── CHAT ── */
 .chat-wrap{background:var(--card);border:1px solid var(--border);border-radius:20px;overflow:hidden;display:flex;flex-direction:column;height:520px;position:relative;z-index:2}
-.chat-header{padding:1rem 1.4rem;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:.8rem;flex-shrink:0}
-.chat-live-dot{width:8px;height:8px;border-radius:50%;background:var(--accent);animation:livePulse 1.5s ease-in-out infinite}
-.chat-title{font-family:var(--font-display);font-size:1.2rem;letter-spacing:2px}
-.chat-subtitle{font-size:.7rem;color:var(--muted);margin-left:auto}
-.chat-tabs{display:flex;border-bottom:1px solid var(--border);flex-shrink:0}
-.chat-tab{flex:1;padding:.6rem;font-size:.7rem;font-weight:700;text-align:center;cursor:pointer;color:var(--muted);border:none;background:transparent;border-bottom:2px solid transparent;transition:all .2s;font-family:'Montserrat',sans-serif;letter-spacing:.5px;text-transform:uppercase}
-.chat-tab.active{color:var(--tw);border-bottom-color:var(--tw)}
-.chat-body{flex:1;overflow:hidden;position:relative;display:flex;flex-direction:column;z-index:2}
+
 .chat-frame{width:100%;height:100%;border:none;display:none;flex:1;min-height:320px}
 .chat-frame.active{display:block;width:100%;height:100%;min-height:320px}
 /* Локальный чат */
-.local-chat{display:none;flex-direction:column;height:100%}
-.local-chat.active{display:flex}
-.chat-msgs{flex:1;overflow-y:auto;padding:1rem;display:flex;flex-direction:column;gap:.6rem}
-.chat-msgs::-webkit-scrollbar{width:4px}.chat-msgs::-webkit-scrollbar-thumb{background:rgba(var(--fg-rgb),.1);border-radius:4px}
-.chat-msg{display:flex;gap:.6rem;align-items:flex-start;animation:fadeUp .2s ease}
-.chat-msg.own-msg{flex-direction:row-reverse}
-.chat-msg.own-msg .chat-bubble{align-items:flex-end}
-.chat-msg.own-msg .chat-text{background:rgba(145,71,255,.18);border-radius:12px 12px 4px 12px;padding:.3rem .6rem}
-.chat-bubble{display:flex;flex-direction:column;gap:.1rem}
+
 .chat-mention{background:rgba(145,71,255,.2);color:var(--tw);font-weight:700;border-radius:4px;padding:0 .3rem}
-.chat-msg.mentioned-me .chat-bubble{background:rgba(255,215,0,.08);border-radius:12px;outline:1px solid rgba(255,215,0,.25)}
-.chat-avatar{width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent2));display:flex;align-items:center;justify-content:center;font-size:.65rem;font-weight:800;flex-shrink:0}
+
 .chat-user{font-size:.72rem;font-weight:700;color:var(--accent);margin-bottom:.1rem}
-.chat-text{font-size:.78rem;color:var(--text);line-height:1.5;word-break:break-word}
-.chat-time{font-size:.6rem;color:var(--muted)}
-.chat-input-wrap{padding:.7rem 1rem;border-top:1px solid var(--border);display:flex;gap:.5rem;flex-shrink:0;align-items:center}
-.chat-input{background:rgba(var(--fg-rgb),.06);border:1px solid var(--border);border-radius:8px;padding:.5rem .8rem;color:var(--text);font-size:.78rem;font-family:'Montserrat',sans-serif;outline:none;transition:border-color .2s}
-.chat-input:focus{border-color:var(--tw)}
-.chat-send{padding:.5rem 1rem;border-radius:8px;background:var(--tw);color:#fff;border:none;font-size:.75rem;font-weight:700;cursor:pointer;transition:opacity .2s;font-family:'Montserrat',sans-serif;flex-shrink:0}
-.chat-send:hover{opacity:.85}
 
 /* ── MODAL ── */
 .modal-ov{position:fixed;inset:0;background:rgba(0,0,0,.92);backdrop-filter:blur(14px);z-index:600;display:none;align-items:center;justify-content:center;padding:1.5rem}
@@ -780,37 +543,16 @@ body.low .stat-val.skeleton{animation:none;background:rgba(var(--fg-rgb),.08)}
 .modal-title{font-size:.9rem;font-weight:700;margin-bottom:.3rem;padding-right:2.5rem}
 .modal-meta{font-size:.7rem;color:var(--muted)}
 
-/* ── FOOTER ── */
-footer{border-top:1px solid var(--border);padding:3.5rem 2rem 2.5rem;text-align:center;position:relative;z-index:1}
-
 /* ── PRIVACY MODAL ── */
 #privacyModal{position:fixed;inset:0;background:rgba(0,0,0,.92);backdrop-filter:blur(14px);z-index:9300;display:none;align-items:center;justify-content:center;padding:1.5rem}
 #privacyModal.open{display:flex}
-.privacy-box{background:var(--card);border-radius:20px;width:100%;max-width:680px;max-height:85vh;overflow:hidden;border:1px solid rgba(var(--fg-rgb),.08);display:flex;flex-direction:column}
-.privacy-head{padding:1.4rem 1.8rem;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
-.privacy-head h2{font-family:var(--font-display);font-size:1.6rem;letter-spacing:2px}
-.privacy-body{padding:1.8rem;overflow-y:auto;font-size:.82rem;color:rgba(var(--text-rgb),.7);line-height:1.85}
-.privacy-body h3{font-size:.9rem;font-weight:800;color:var(--text);margin:1.2rem 0 .4rem;letter-spacing:.5px}
-.privacy-body p{margin-bottom:.7rem}
 
 /* ── CHAT ONLINE ── */
-.chat-online{display:flex;align-items:center;gap:.4rem;font-size:.65rem;color:var(--muted);margin-left:auto}
-.chat-online-dot{width:6px;height:6px;border-radius:50%;background:#22c55e;animation:livePulse 2s ease-in-out infinite;flex-shrink:0}
+
 .chat-status-bar{padding:.3rem 1rem;background:rgba(34,197,94,.06);border-bottom:1px solid rgba(34,197,94,.1);font-size:.65rem;color:rgba(34,197,94,.7);text-align:center;letter-spacing:.5px}
 
-/* ── SUBSCRIBE BANNER (после видео) ── */
-.sub-banner{display:none;background:linear-gradient(135deg,rgba(255,45,85,.08),rgba(145,71,255,.06));border:1px solid rgba(255,45,85,.15);border-radius:var(--r);padding:1.2rem 1.5rem;margin-top:1.5rem;align-items:center;gap:1rem;flex-wrap:wrap}
-.sub-banner.show{display:flex}
-.sub-banner-text{flex:1;min-width:200px}
-.sub-banner-title{font-family:var(--font-display);font-size:1.2rem;letter-spacing:2px;margin-bottom:.2rem}
-.sub-banner-desc{font-size:.75rem;color:var(--muted)}
-.sub-banner-btns{display:flex;gap:.6rem;flex-wrap:wrap}
-
 /* ── CHAT AUTH / MOD ── */
-.chat-auth-btn{font-size:.8rem;color:var(--muted);background:rgba(var(--fg-rgb),.06);border:1px solid rgba(var(--fg-rgb),.1);border-radius:6px;cursor:pointer;opacity:.7;transition:opacity .2s,background .2s;padding:.3rem .45rem;line-height:1;flex-shrink:0}
-.chat-auth-btn:hover{opacity:1;color:var(--text);background:rgba(var(--fg-rgb),.14)}
-.chat-msg{position:relative}
-.chat-bubble-col{display:flex;flex-direction:column;gap:.3rem;min-width:0;flex:1}
+
 .msg-del-btn{position:absolute;top:.4rem;right:.4rem;background:rgba(255,45,85,.15);border:1px solid rgba(255,45,85,.3);color:var(--accent);border-radius:6px;width:22px;height:22px;font-size:.65rem;cursor:pointer;display:none;align-items:center;justify-content:center;transition:background .2s;line-height:1}
 .msg-ban-btn{position:absolute;top:.4rem;right:1.8rem;background:rgba(255,150,0,.1);border:1px solid rgba(255,150,0,.3);color:#ffa500;border-radius:6px;width:22px;height:22px;font-size:.65rem;cursor:pointer;display:none;align-items:center;justify-content:center;transition:background .2s;line-height:1}
 /* ── РЕАКЦИИ НА КОНКРЕТНОЕ СООБЩЕНИЕ (как в Discord) ──
@@ -818,10 +560,7 @@ footer{border-top:1px solid var(--border);padding:3.5rem 2rem 2.5rem;text-align:
    "сообщениями" в ленту — теперь привязаны к конкретному сообщению,
    показываются бейджами под ним, с группировкой по эмодзи и счётчиком. */
 .msg-react-btn{position:absolute;top:.4rem;right:3.2rem;background:rgba(var(--fg-rgb),.06);border:1px solid var(--border);color:var(--muted);border-radius:6px;width:22px;height:22px;font-size:.7rem;cursor:pointer;align-items:center;justify-content:center;line-height:1;opacity:0;transition:opacity .15s,background .15s}
-.msg-pin-btn{position:absolute;top:.4rem;right:4.6rem;background:rgba(255,215,0,.1);border:1px solid rgba(255,215,0,.3);color:#ffd700;border-radius:6px;width:22px;height:22px;font-size:.7rem;cursor:pointer;align-items:center;justify-content:center;line-height:1;opacity:0;transition:opacity .15s,background .15s}
-.chat-msg:hover .msg-pin-btn{opacity:1;display:flex}
-.msg-pin-btn:hover{background:rgba(255,215,0,.3)}
-.chat-msg:hover .msg-react-btn{opacity:1;display:flex}
+
 .msg-react-btn:hover{background:rgba(var(--fg-rgb),.14);color:var(--text)}
 @media(hover:none){.msg-react-btn{opacity:1;display:flex}}
 .msg-reactions{display:flex;flex-wrap:wrap;gap:.3rem}
@@ -838,116 +577,45 @@ footer{border-top:1px solid var(--border);padding:3.5rem 2rem 2.5rem;text-align:
 .is-mod .msg-del-btn,.is-mod .msg-ban-btn{display:flex}
 .is-helper .msg-del-btn{display:flex}
 @media(pointer:coarse){
-  .msg-del-btn,.msg-ban-btn,.msg-react-btn,.msg-pin-btn{width:30px;height:30px;font-size:.8rem}
+  .msg-del-btn,.msg-ban-btn,.msg-react-btn{width:30px;height:30px;font-size:.8rem}
   .msg-del-btn{right:.4rem}
   .msg-ban-btn{right:2.6rem}
   .msg-react-btn{right:4.8rem}
-  .msg-pin-btn{right:7rem}
+  
 }
 .msg-del-btn:hover{background:rgba(255,45,85,.4)}
 .msg-ban-btn:hover{background:rgba(255,150,0,.3)}
-.chat-msg.deleted{opacity:.3;pointer-events:none}
+
 .role-badge{font-size:.55rem;padding:.1rem .35rem;border-radius:4px;margin-left:.35rem;font-weight:800;letter-spacing:.5px;vertical-align:middle}
 .role-badge.admin{background:rgba(255,45,85,.25);color:var(--accent)}
 .role-badge.moderator{background:rgba(145,71,255,.25);color:var(--tw)}
 .role-badge.helper{background:rgba(34,197,94,.25);color:#22c55e}
-.chat-mod-panel{background:rgba(145,71,255,.06);border:1px solid rgba(145,71,255,.15);border-radius:12px;padding:.8rem 1rem;margin:.5rem;font-size:.72rem;display:flex;align-items:center;gap:.8rem;flex-wrap:wrap}
-.chat-mod-panel span{color:var(--tw);font-weight:700}
-.chat-mod-logout{background:rgba(255,45,85,.12);border:1px solid rgba(255,45,85,.2);color:var(--accent);border-radius:8px;padding:.3rem .7rem;font-size:.65rem;cursor:pointer;font-weight:700;transition:background .2s}
-.chat-mod-logout:hover{background:rgba(255,45,85,.3)}
+
 .auth-inp{width:100%;background:rgba(var(--fg-rgb),.05);border:1.5px solid var(--border);border-radius:10px;padding:.7rem 1rem;color:var(--text);font-family:inherit;font-size:.82rem;margin-bottom:.8rem;transition:border .2s}
 .auth-inp:focus{outline:none;border-color:var(--tw)}
 .auth-submit{width:100%;padding:.75rem;border-radius:10px;border:none;background:linear-gradient(135deg,var(--tw),#6d28d9);color:#fff;font-weight:800;font-size:.85rem;cursor:pointer;letter-spacing:1px;transition:opacity .2s;margin-top:.3rem}
 .auth-submit:hover{opacity:.85}
 .auth-err{color:var(--accent);font-size:.72rem;margin-top:.5rem;min-height:1rem}
-.footer-logo{font-family:var(--font-display);font-size:2.6rem;letter-spacing:5px;background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
-.footer-tag{font-size:.72rem;letter-spacing:2.5px;color:var(--muted);margin:.5rem 0 1.6rem}
-.footer-links{display:flex;justify-content:center;gap:1.3rem;flex-wrap:wrap;margin-bottom:1.5rem}
-.footer-links a{font-size:.67rem;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--muted);transition:color .2s}
-.footer-links a:hover{color:var(--text)}
-.footer-copy{font-size:.62rem;color:rgba(var(--fg-rgb),.1)}
+
 /* ══════════════════════════════════════════
    РЕЖИМЫ ПРОИЗВОДИТЕЛЬНОСТИ
    body.low  — слабое устройство
    body.high — мощное устройство
    ══════════════════════════════════════════ */
 
-/* Кнопка сбоку */
-#perfToggle{
-  position:fixed;right:0;top:50%;transform:translateY(-50%);z-index:490;
-  display:flex;flex-direction:column;align-items:center;gap:.25rem;
-  padding:.6rem .55rem .7rem;
-  background:rgba(var(--bg-rgb),.9);border:1px solid var(--border);
-  border-right:none;border-radius:12px 0 0 12px;
-  cursor:pointer;backdrop-filter:blur(12px);
-  transition:background .2s,border-color .2s;
-  user-select:none;
-}
-#perfToggle:hover{background:rgba(var(--panel-rgb),.95);border-color:var(--accent)}
-#perfToggle .pt-icon{font-size:1rem;line-height:1}
-#perfToggle .pt-lbl{font-size:.5rem;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:var(--muted);writing-mode:vertical-rl;transform:rotate(180deg)}
-
-/* ── ЧАСТИЦЫ (только HIGH) ── */
-#particles{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
-body.low #particles{display:none}
-.particle{
-  position:absolute;border-radius:50%;pointer-events:none;
-  background:var(--accent);opacity:0;
-  animation:particleFly linear infinite;
-  will-change:transform,opacity;
-}
-@keyframes particleFly{
-  0%{opacity:0;transform:translateY(0) scale(0)}
-  10%{opacity:.6}
-  90%{opacity:.2}
-  100%{opacity:0;transform:translateY(-120vh) scale(.5) rotate(360deg)}
-}
-
 /* ── КОЛЬЦО ЗА КУРСОРОМ (только HIGH, только desktop). Обычную стрелку НЕ прячем (cursor:none): над кнопками
    и в играх «мышка пропадала» (владелец, студия 3D и судоку) — кольцо теперь только украшение. Точку не показываем. ── */
 
-#cursorTrail{
-  position:fixed;pointer-events:none;z-index:9999;
-  width:28px;height:28px;border-radius:50%;
-  border:1.5px solid rgba(255,45,85,.8);
-  top:0;left:0;
-  transform:translate(-200px,-200px);
-  transition:transform .12s ease,width .2s,height .2s,border-color .2s;
-  display:none;
-  mix-blend-mode:screen;
-  background:rgba(255,45,85,.05);
-}
-#cursorDot{
-  position:fixed;pointer-events:none;z-index:10000;
-  width:5px;height:5px;border-radius:50%;
-  background:var(--accent);
-  top:0;left:0;
-  transform:translate(-200px,-200px);
-  transition:transform .02s linear;
-  display:none;
-}
-body.high #cursorTrail{display:block}
 @media(max-width:768px){
-  body.high #cursorTrail,body.high #cursorDot{display:none}
+  
   body.high{cursor:auto}
 }
 
 /* ── AURORA (только HIGH) — плавный фон ── */
-.hero-aurora{
-  position:absolute;inset:0;pointer-events:none;overflow:hidden;
-  display:none;
-}
-body.high .hero-aurora{display:block}
-.aurora-orb{
-  position:absolute;border-radius:50%;filter:blur(80px);
-  animation:auroraFloat ease-in-out infinite alternate;
-  will-change:transform;
-}
+
 .ao1{width:500px;height:500px;background:radial-gradient(circle,rgba(255,45,85,.25),transparent 70%);left:-10%;top:-20%;animation-duration:8s}
 .ao2{width:400px;height:400px;background:radial-gradient(circle,rgba(145,71,255,.2),transparent 70%);right:-5%;bottom:-10%;animation-duration:10s;animation-delay:-3s}
 .ao3{width:300px;height:300px;background:radial-gradient(circle,rgba(41,182,246,.15),transparent 70%);left:40%;top:20%;animation-duration:7s;animation-delay:-5s}
-@keyframes auroraFloat{0%{transform:translate(0,0) scale(1)}100%{transform:translate(30px,20px) scale(1.15)}}
-
 
 /* ── REVEAL при скролле ── */
 .reveal{opacity:0;transform:translateY(10px);transition:opacity .5s ease,transform .5s ease}
@@ -960,25 +628,13 @@ body.high .hero-aurora{display:block}
 .route-fading{opacity:0!important;transition:opacity .15s ease!important}
 body.low .reveal{opacity:1;transform:none;transition:none}
 
-
 /* ── NEON GLOW на stat cards (HIGH) ── */
 body.high .sc1:hover{box-shadow:0 0 30px rgba(255,64,64,.3),0 12px 35px rgba(0,0,0,.4)}
 body.high .sc4:hover{box-shadow:0 0 30px rgba(145,71,255,.3),0 12px 35px rgba(0,0,0,.4)}
 body.high .sc5:hover{box-shadow:0 0 30px rgba(41,182,246,.3),0 12px 35px rgba(0,0,0,.4)}
 
-/* ── AVATAR PULSE (HIGH) ── */
-body.high .avatar::before{
-  content:'';position:absolute;inset:-12px;border-radius:50%;
-  background:conic-gradient(var(--accent),var(--accent2),var(--tw),var(--tg),var(--accent));
-  opacity:.35;filter:blur(8px);animation:spin 4s linear infinite;z-index:-1;
-}
 /* ══════════ АВТО-СТРИМ ПЛЕЕР ══════════ */
 #autoStreamWrap{display:block;margin-bottom:2rem}
-.stream-live-badge{display:inline-flex;align-items:center;gap:.5rem;padding:.35rem .9rem;background:var(--accent);color:#fff;border-radius:50px;font-size:.7rem;font-weight:800;letter-spacing:1px;text-transform:uppercase;margin-bottom:1rem;animation:livePulse2 1.5s ease-in-out infinite}
-@keyframes livePulse2{0%,100%{box-shadow:0 0 0 0 rgba(255,45,85,.5)}70%{box-shadow:0 0 0 8px rgba(255,45,85,0)}}
-.auto-stream-player{position:relative;padding-bottom:42%;background:#000;border-radius:var(--r);overflow:hidden}
-@media(max-width:768px){.auto-stream-player{padding-bottom:56.25%}}
-.auto-stream-player iframe{position:absolute;inset:0;width:100%;height:100%;border:none}
 
 /* ══════════ САУНДБОРД ══════════ */
 .soundboard{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:.8rem}
@@ -1091,16 +747,6 @@ body.high .avatar::before{
 .poll-new-btn{background:none;border:1.5px solid rgba(var(--fg-rgb),.1);color:var(--muted);border-radius:8px;padding:.35rem .8rem;font-size:.68rem;font-weight:700;cursor:pointer;font-family:'Montserrat',sans-serif;transition:all .2s}
 .poll-new-btn:hover{border-color:var(--accent);color:var(--accent)}
 
-/* ── CHAT REACTIONS ── */
-
-/* ── GLOBAL AUTH BTN ── */
-.global-auth-btn{display:inline-flex;align-items:center;gap:.4rem;padding:.38rem .85rem;border-radius:50px;font-size:.7rem;font-weight:700;letter-spacing:.8px;text-transform:uppercase;border:1.5px solid rgba(var(--fg-rgb),.12);background:transparent;color:var(--muted);cursor:pointer;transition:all .2s;white-space:nowrap;font-family:'Montserrat',sans-serif}
-.global-auth-btn:hover{border-color:var(--accent);color:var(--text)}
-.global-auth-btn.logged-in{border-color:rgba(34,197,94,.4);color:#22c55e;background:rgba(34,197,94,.08)}
-.global-auth-btn.is-admin{border-color:rgba(255,45,85,.4);color:var(--accent);background:rgba(255,45,85,.08)}
-.global-auth-btn.is-mod{border-color:rgba(145,71,255,.4);color:var(--tw);background:rgba(145,71,255,.08)}
-.global-auth-btn.is-helper{border-color:rgba(34,197,94,.4);color:#22c55e;background:rgba(34,197,94,.08)}
-
 /* ── GLOBAL AUTH MODAL ── */
 #globalAuthModal{position:fixed;inset:0;background:rgba(0,0,0,.9);backdrop-filter:blur(16px);z-index:9400;display:none;align-items:center;justify-content:center;padding:1.5rem}
 #globalAuthModal.open{display:flex}
@@ -1113,47 +759,22 @@ body.high .avatar::before{
 .gauth-close:hover{background:rgba(255,45,85,.35)}
 
 /* Profile view */
-.gauth-profile{text-align:center;padding:1rem 0}
-.gauth-avatar{width:64px;height:64px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.4rem;font-weight:800;margin:0 auto .8rem;border:2px solid var(--tw)}
-.gauth-role-badge{display:inline-flex;align-items:center;gap:.3rem;padding:.25rem .7rem;border-radius:50px;font-size:.65rem;font-weight:800;letter-spacing:1px;text-transform:uppercase;margin-bottom:1.2rem}
-.gauth-role-badge.admin{background:rgba(255,45,85,.15);color:var(--accent);border:1px solid rgba(255,45,85,.25)}
-.gauth-role-badge.moderator{background:rgba(145,71,255,.15);color:var(--tw);border:1px solid rgba(145,71,255,.25)}
-.gauth-role-badge.helper{background:rgba(34,197,94,.15);color:#22c55e;border:1px solid rgba(34,197,94,.25)}
-.gauth-role-badge.user{background:rgba(var(--fg-rgb),.05);color:var(--muted);border:1px solid var(--border)}
-.gauth-perms{background:rgba(var(--fg-rgb),.03);border-radius:12px;padding:.8rem 1rem;margin-bottom:1.2rem;text-align:left}
-.gauth-perm{display:flex;align-items:center;gap:.5rem;font-size:.74rem;padding:.25rem 0;color:var(--muted)}
-.gauth-perm.active{color:var(--text)}
-.gauth-perm-icon{width:18px;text-align:center;font-size:.8rem}
+
 .push-btn{display:inline-flex;align-items:center;gap:.5rem;padding:.55rem 1.2rem;border-radius:50px;border:1.5px solid rgba(145,71,255,.35);background:rgba(145,71,255,.08);color:var(--tw);font-size:.74rem;font-weight:700;letter-spacing:.8px;text-transform:uppercase;cursor:pointer;transition:all .2s;font-family:'Montserrat',sans-serif}
 .push-btn:hover{background:rgba(145,71,255,.18);border-color:var(--tw)}
 .push-btn.subscribed{border-color:rgba(34,197,94,.35);background:rgba(34,197,94,.08);color:#22c55e}
 
 /* ── СЧЁТЧИК ВИДЕО — сегментированный контрол вместо <select> ── */
-.count-seg{display:inline-flex;background:rgba(var(--fg-rgb),.04);border:1.5px solid rgba(var(--fg-rgb),.1);border-radius:8px;padding:2px;gap:2px}
+
 .count-opt{background:transparent;border:none;color:var(--muted);font-size:.7rem;font-weight:700;font-family:'Montserrat',sans-serif;padding:.34rem .65rem;border-radius:6px;cursor:pointer;transition:all .2s;letter-spacing:.3px}
 .count-opt:hover:not(.active){color:var(--text)}
 .count-opt.active{background:rgba(255,64,64,.16);color:var(--yt)}
 
-/* ── "ВЫБРАТЬ" — на мобиле уходит в меню "⋯" (редко используется, всегда занимало место) ── */
-.yt-overflow{position:relative;display:inline-flex}
-.overflow-dots{display:none}
-.overflow-menu{display:contents}
-@media(max-width:768px){
-  .overflow-dots{display:inline-flex}
-  .overflow-menu{display:none;position:absolute;top:calc(100% + 8px);right:0;background:var(--panel);border:1px solid rgba(var(--fg-rgb),.1);border-radius:10px;padding:.5rem;z-index:50;min-width:150px;box-shadow:0 12px 40px rgba(0,0,0,.6)}
-  .overflow-menu.open{display:flex}
-  .overflow-menu #selBtn{width:100%}
-}
-
 /* ── НИЖНИЙ ТАБ-БАР (мобиле) ── */
-.bottom-tabbar{display:none}
+
 @media(max-width:768px){
   body{padding-bottom:calc(58px + env(safe-area-inset-bottom))}
-  .bottom-tabbar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:490;background:rgba(var(--bg-rgb),.96);backdrop-filter:blur(24px);border-top:1px solid var(--border);padding:.35rem .3rem calc(.35rem + env(safe-area-inset-bottom))}
-  .bt-item{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.15rem;padding:.35rem 0;background:none;border:none;color:var(--muted);font-family:'Montserrat',sans-serif;cursor:pointer;transition:color .2s}
-  .bt-icon{font-size:1.2rem;line-height:1}
-  .bt-label{font-size:.58rem;font-weight:700;letter-spacing:.4px;text-transform:uppercase}
-  .bt-item.active-route{color:var(--accent)}
+
 }
 
 /* ── ЧАТ-ТОСТ (новое сообщение, если открыта другая страница) ── */
@@ -1194,6 +815,13 @@ body.low .donation-alert-icon{animation:none}
 <!-- T-086: светлая тема (поверх токенов), общая мини-карточка игрока, профиль 2.0 — последним из стилей -->
 <link rel="stylesheet" href="css/ui2.css">
 <link rel="stylesheet" href="css/hub.css">
+<!-- Новый сайт (docs/SITE_NEXT.md): детали, шапка и подвал, главная. Токены и основа — выше, до старых стилей -->
+<link rel="stylesheet" href="css/site/ui.css">
+<link rel="stylesheet" href="css/site/shell.css">
+<link rel="stylesheet" href="css/site/home.css">
+<!-- Модули: ждут разметку и старые скрипты сами. Шапка и меню; главная -->
+<script type="module" src="js/site/shell-client.js"></script>
+<script type="module" src="js/site/home/index.js"></script>
 </head>
 <body>
 <!-- первый кадр чата: высота окна чата и шапка — как после роутера (css: body[data-route="chat"]), иначе окно 420 px вырастало на глазах -->
@@ -1212,115 +840,112 @@ body.low .donation-alert-icon{animation:none}
 
 <!-- Установить приложение 📲: карточка, окно с шагами, «Доступна новая версия» — рисует js/features/app.js -->
 
-<!-- ЧАСТИЦЫ -->
-<div id="ambient" aria-hidden="true"><i class="amb a1"></i><i class="amb a2"></i><i class="amb a3"></i></div>
-<div id="particles"></div>
-<!-- КУРСОР -->
-<div id="cursorTrail"></div>
-<div id="cursorDot"></div>
-
-<!-- КНОПКА РЕЖИМА -->
-<button type="button" id="perfToggle" onclick="openPerfPopup()" title="Режим производительности" aria-label="Режим производительности">
-  <span class="pt-icon" id="ptIcon">⚡</span>
-  <span class="pt-lbl" id="ptLbl">Режим</span>
-</button>
-
-<!-- ПОПАП ВЫБОРА РЕЖИМА -->
-<div id="perfPopup">
-  <div class="pp-box">
-    <div class="pp-title">⚡ Выбери режим</div>
-    <div class="pp-sub">Это поможет сайту работать комфортно на твоём устройстве.<br>Можно изменить в любой момент — кнопка справа.</div>
-    <div class="pp-cards">
-      <div class="pp-card" id="cardLow" onclick="setPerf('low')">
-        <div class="pp-card-icon">🐢</div>
-        <div class="pp-card-name" style="color:var(--tg)">Слабое</div>
-        <div class="pp-card-desc">Телефон или старый ПК. Минимум анимаций — максимум скорости</div>
-      </div>
-      <div class="pp-card high" id="cardHigh" onclick="setPerf('high')">
-        <div class="pp-card-icon">🚀</div>
-        <div class="pp-card-name" style="color:#a855f7">Мощное</div>
-        <div class="pp-card-desc">ПК или флагман. Полные анимации, частицы, aurora, glitch</div>
+<!-- ШАПКА, НИЖНЯЯ ПАНЕЛЬ И ПОДВАЛ — одни на весь сайт: правим js/site/menu.js и shell.js, потом node scripts/make-shell.mjs -->
+<!-- shell:skip -->
+<a class="n-skip" href="#n-main">Перейти к содержанию</a>
+<!-- /shell:skip -->
+<!-- shell:header -->
+<header class="n-top is-app" id="nav">
+  <div class="n-top-in">
+    <a class="n-logo nav-logo" href="/" aria-label="dan4ik37 — на главную"><svg class="n-mark" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><path class="n-mark-p" d="M1 25.500C6 20.400 11 18 16 18s10 2.400 15 7.500V32H1z"/><path class="n-mark-m" d="M16 9v9.500"/><circle class="n-mark-g" cx="16" cy="7" r="5.500"/><circle class="n-mark-l" cx="16" cy="7" r="3"/></svg><b>dan4ik<i>37</i></b></a>
+    <a class="n-live" href="https://www.youtube.com/@Dan4ik37/streams" target="_blank" rel="noopener" data-live-link><i aria-hidden="true"></i>В эфире</a>
+    <nav class="n-nav nav-links" id="navLinks" aria-label="Разделы сайта">
+    <div class="n-nav-h"><b>Меню</b><button type="button" class="n-tool" data-action="menu-close" aria-label="Закрыть меню"><svg class="n-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
+    <div class="n-group" data-group="play">
+      <button type="button" class="n-group-b" data-action="nav-group" aria-expanded="false" aria-controls="n-pop-play"><svg class="n-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7.500 8h9a4.500 4.500 0 0 1 4.400 5.400l-.6 2.900a2.300 2.300 0 0 1-4.100.8L14.800 15H9.200l-1.400 2.100a2.300 2.300 0 0 1-4.100-.8l-.6-2.900A4.500 4.500 0 0 1 7.500 8z"/><path d="M8 10.300v2.700M6.650 11.650h2.700M15 11.700h.01M17.300 11.700h.01"/></svg><span>Играть</span><svg class="n-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6.500 9.500 5.500 5.500 5.500-5.500"/></svg></button>
+      <div class="n-pop" id="n-pop-play"><a href="/hub" data-route="hub" data-hub-nav><svg class="n-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7.500 8h9a4.500 4.500 0 0 1 4.400 5.400l-.6 2.900a2.300 2.300 0 0 1-4.100.8L14.800 15H9.200l-1.400 2.100a2.300 2.300 0 0 1-4.100-.8l-.6-2.900A4.500 4.500 0 0 1 7.500 8z"/><path d="M8 10.300v2.700M6.650 11.650h2.700M15 11.700h.01M17.300 11.700h.01"/></svg><span class="n-in"><b>Большие режимы</b><small>Гонки, арены и планета на нашем движке</small></span></a>
+        <a href="/play/world" data-route="world"><svg class="n-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="5.500"/><path d="M7 14.200C4 16.300 2.300 18 2.900 18.800c.9 1.200 6-1.300 11.300-5.500s8.900-8.500 7.900-9.700c-.6-.8-2.900.1-5.800 1.900"/></svg><span class="n-in"><b>Планета</b><small>Копай, строй и гуляй с друзьями</small></span></a>
+        <a href="/play" data-route="games"><svg class="n-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="4" y="4" width="16" height="16" rx="3.500"/><path d="M8.500 8.500h.01M15.500 8.500h.01M12 12h.01M8.500 15.500h.01M15.500 15.500h.01"/></svg><span class="n-in"><b>Мини-игры</b><small>Слова, шахматы, карты, аркады</small></span></a>
+        <a href="/play/words"><svg class="n-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="2.500" y="6.500" width="19" height="11" rx="2.500"/><path d="M6.500 10h.01M10 10h.01M13.500 10h.01M17 10h.01M8 14h8"/></svg><span class="n-in"><b>Слово дня</b><small>Пять букв, шесть попыток</small></span></a>
+        <a href="/games" data-tr><svg class="n-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 6.500h11M9 12h11M9 17.500h11M4.500 6.500h.01M4.500 12h.01M4.500 17.500h.01"/></svg><span class="n-in"><b>Правила и советы</b><small>Все игры: как играть и побеждать</small></span></a>
+        <a href="/quiz"><svg class="n-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 8h4.200a2.200 2.200 0 1 1 3.600 0H16v4.200a2.200 2.200 0 1 1 0 3.600V20H4z"/></svg><span class="n-in"><b>Тесты</b><small>Проверь, что помнишь об играх</small></span></a>
+        <a href="/invite" data-route="invite"><svg class="n-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="9" cy="8.500" r="3.300"/><path d="M3 19.500c.4-3.700 2.600-5.700 6-5.700s5.600 2 6 5.700M15.500 5.600a3.300 3.300 0 0 1 0 5.900M17.300 14.200c2.200.6 3.400 2.400 3.700 5.300"/></svg><span class="n-in"><b>Позвать друзей</b><small>Ссылка, по которой вас найдут</small></span></a></div>
+    </div>
+    <div class="n-group" data-group="video">
+      <button type="button" class="n-group-b" data-action="nav-group" aria-expanded="false" aria-controls="n-pop-video"><svg class="n-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9.200v5.600l4.800-2.800z"/></svg><span>Видео</span><svg class="n-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6.500 9.500 5.500 5.500 5.500-5.500"/></svg></button>
+      <div class="n-pop" id="n-pop-video"><a href="/" data-route="home"><svg class="n-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9.200v5.600l4.800-2.800z"/></svg><span class="n-in"><b>Новые видео</b><small>Свежие ролики и записи стримов</small></span><span class="new-count" id="navNewCount" hidden></span></a>
+        <a href="/shorts" data-route="shorts"><svg class="n-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M13.500 3 5.500 13.500H11L10 21l8.500-11H13z"/></svg><span class="n-in"><b>Shorts</b><small>Короткие ролики подряд</small></span></a>
+        <a href="/videos"><svg class="n-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 4.500h16v4.300H4zM5.500 8.800V19a.5.5 0 0 0 .5.500h12a.5.5 0 0 0 .5-.5V8.800M10 12.500h4"/></svg><span class="n-in"><b>Весь архив</b><small>Все видео канала по порядку</small></span></a>
+        <a href="/topics"><svg class="n-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 4.500h7.200l8.500 8.500a1.500 1.500 0 0 1 0 2.100l-4.600 4.600a1.500 1.500 0 0 1-2.100 0L4.500 11.200zM8.300 8.500h.01"/></svg><span class="n-in"><b>По играм</b><small>Выбери игру — покажем ролики</small></span></a>
+        <a href="/top"><svg class="n-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 4h8v5.500a4 4 0 0 1-8 0zM8 6H4.500c0 3 1.300 4.600 3.700 4.900M16 6h3.500c0 3-1.300 4.600-3.700 4.900M12 13.500V17M8.500 20h7M9.500 20c.2-2 1-3 2.500-3s2.300 1 2.500 3"/></svg><span class="n-in"><b>Самые популярные</b><small>Что смотрели чаще всего</small></span></a>
+        <a href="/history"><svg class="n-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 12a8 8 0 1 0 2.600-5.900L4 8.500M4 4.500v4h4M12 8v4.300l3 1.900"/></svg><span class="n-in"><b>История канала</b><small>С чего всё начиналось</small></span></a></div>
+    </div>
+    <div class="n-group" data-group="talk">
+      <button type="button" class="n-group-b" data-action="nav-group" aria-expanded="false" aria-controls="n-pop-talk"><svg class="n-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5.500 5h13A1.500 1.500 0 0 1 20 6.500v8a1.500 1.500 0 0 1-1.500 1.500H11l-4.500 4v-4h-1A1.500 1.500 0 0 1 4 14.500v-8A1.500 1.500 0 0 1 5.500 5z"/><path d="M8 9.200h8M8 12.200h5"/></svg><span>Общение</span><svg class="n-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6.500 9.500 5.500 5.500 5.500-5.500"/></svg></button>
+      <div class="n-pop" id="n-pop-talk"><a href="/chat" data-route="chat"><svg class="n-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5.500 5h13A1.500 1.500 0 0 1 20 6.500v8a1.500 1.500 0 0 1-1.500 1.500H11l-4.500 4v-4h-1A1.500 1.500 0 0 1 4 14.500v-8A1.500 1.500 0 0 1 5.500 5z"/><path d="M8 9.200h8M8 12.200h5"/></svg><span class="n-in"><b>Чат</b><small>Общий чат и сообщества</small></span><span class="chat-badge" id="navChatBadge"></span></a>
+        <a href="/forum" data-route="forum"><svg class="n-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 5.500A1.500 1.500 0 0 1 5.500 4h8A1.500 1.500 0 0 1 15 5.500v5a1.500 1.500 0 0 1-1.500 1.500H8.500L5 14.800V12A1 1 0 0 1 4 11z"/><path d="M18 8.500h.5A1.500 1.500 0 0 1 20 10v5.500a1.500 1.500 0 0 1-1 1.400V20l-3.500-3H11a1.500 1.500 0 0 1-1.500-1.500V15"/></svg><span class="n-in"><b>Форум</b><small>Гайды и обсуждения</small></span></a>
+        <a href="/lfg" data-route="lfg"><svg class="n-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="9" cy="8.500" r="3.300"/><path d="M3 19.500c.4-3.700 2.600-5.700 6-5.700s5.600 2 6 5.700M15.500 5.600a3.300 3.300 0 0 1 0 5.900M17.300 14.200c2.200.6 3.400 2.400 3.700 5.300"/></svg><span class="n-in"><b>Тиммейты</b><small>Найди, с кем поиграть</small></span></a>
+        <a href="/ideas" data-route="ideas"><svg class="n-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9.300 16.500c-.2-1.300-.9-2.100-1.800-3.100a6 6 0 1 1 9 0c-.9 1-1.600 1.800-1.800 3.100zM9.800 19.500h4.400"/></svg><span class="n-in"><b>Идеи для видео</b><small>Предложи и проголосуй</small></span></a>
+        <a href="/poll" data-route="poll"><svg class="n-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 19.500v-6M12 19.500v-15M19 19.500v-9.500M3 19.500h18"/></svg><span class="n-in"><b>Опрос</b><small>Что думают зрители</small></span></a>
+        <a href="/soundboard" data-route="soundboard"><svg class="n-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500zM15.500 9a4.200 4.200 0 0 1 0 6M18.200 6.500a8 8 0 0 1 0 11"/></svg><span class="n-in"><b>Саундборд</b><small>Звуки со стримов</small></span></a>
+        <a href="/donate" data-route="donate"><svg class="n-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 19.500C7 16 4 13 4 9.300A4.200 4.200 0 0 1 12 7.500a4.200 4.200 0 0 1 8 1.800c0 3.700-3 6.700-8 10.200z"/></svg><span class="n-in"><b>Топ донатеров</b><small>Кто поддержал стрим</small></span></a></div>
+    </div>
+    <div class="n-group" data-group="make">
+      <button type="button" class="n-group-b" data-action="nav-group" aria-expanded="false" aria-controls="n-pop-make"><svg class="n-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3.500 16.500 6v5L12 13.500 7.500 11V6zM7.500 11 3 13.500v5L7.500 21l4.500-2.500v-5M16.500 11l4.500 2.500v5L16.500 21 12 18.500M7.500 6 12 8.500 16.500 6M12 8.500v5"/></svg><span>Создать</span><svg class="n-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6.500 9.500 5.500 5.500 5.500-5.500"/></svg></button>
+      <div class="n-pop" id="n-pop-make"><a href="/studio" data-tr><svg class="n-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3.500 16.500 6v5L12 13.500 7.500 11V6zM7.500 11 3 13.500v5L7.500 21l4.500-2.500v-5M16.500 11l4.500 2.500v5L16.500 21 12 18.500M7.500 6 12 8.500 16.500 6M12 8.500v5"/></svg><span class="n-in"><b>Студия игр</b><small>Собери свой режим и позови играть</small></span></a>
+        <a href="/photo" data-route="photo"><svg class="n-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3.500" y="4.500" width="17" height="15" rx="2.500"/><circle cx="9" cy="9.800" r="1.700"/><path d="m4 17 4.800-4 3.200 2.600 3.500-3.600 4.800 4.600"/></svg><span class="n-in"><b>Фоторедактор</b><small>Превью, мемы, надписи, слои</small></span></a>
+        <a href="/tools/nick"><svg class="n-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 4.500h7.200l8.500 8.500a1.500 1.500 0 0 1 0 2.100l-4.600 4.600a1.500 1.500 0 0 1-2.100 0L4.500 11.200zM8.300 8.500h.01"/></svg><span class="n-in"><b>Генератор ников</b><small>Придумает ник под игру</small></span></a>
+        <a href="/tools/fonts"><svg class="n-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 6.500V5h14v1.500M12 5v14M9.500 19h5"/></svg><span class="n-in"><b>Шрифты для ника</b><small>Необычные буквы — скопируй</small></span></a>
+        <a href="/tools/wheel"><svg class="n-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8.500"/><circle cx="12" cy="12" r="1.600"/><path d="M12 3.500v6.900M12 13.600v6.900M4.600 7.800l6 3.400M13.400 12.800l6 3.400M4.600 16.200l6-3.400M13.400 11.200l6-3.400"/></svg><span class="n-in"><b>Колесо фортуны</b><small>Свои варианты, честный выбор</small></span></a>
+        <a href="/tools/random"><svg class="n-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="4" y="4" width="16" height="16" rx="3.500"/><path d="M8.500 8.500h.01M15.500 8.500h.01M12 12h.01M8.500 15.500h.01M15.500 15.500h.01"/></svg><span class="n-in"><b>Случайные числа</b><small>Для розыгрышей и споров</small></span></a>
+        <a href="/tools/cps"><svg class="n-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 4.500 18.500 11l-5.300 1.700L11 18.500z"/><path d="m14 14 4.500 4.500"/></svg><span class="n-in"><b>CPS тест</b><small>Сколько кликов в секунду</small></span></a>
+        <a href="/tools/typing"><svg class="n-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="2.500" y="6.500" width="19" height="11" rx="2.500"/><path d="M6.500 10h.01M10 10h.01M13.500 10h.01M17 10h.01M8 14h8"/></svg><span class="n-in"><b>Тест печати</b><small>Скорость и ошибки</small></span></a></div>
+    </div>
+    <div class="n-group" data-group="read">
+      <button type="button" class="n-group-b" data-action="nav-group" aria-expanded="false" aria-controls="n-pop-read"><svg class="n-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 5.500h12.500V18a1.500 1.500 0 0 0 1.500 1.500H5.500A1.500 1.500 0 0 1 4 18zM16.500 9H20v9a1.500 1.500 0 0 1-3 0M7 9h6.500M7 12.300h6.500M7 15.600h4"/></svg><span>Журнал</span><svg class="n-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6.500 9.500 5.500 5.500 5.500-5.500"/></svg></button>
+      <div class="n-pop" id="n-pop-read"><a href="/news" data-server><svg class="n-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 5.500h12.500V18a1.500 1.500 0 0 0 1.500 1.500H5.500A1.500 1.500 0 0 1 4 18zM16.500 9H20v9a1.500 1.500 0 0 1-3 0M7 9h6.500M7 12.300h6.500M7 15.600h4"/></svg><span class="n-in"><b>Новости</b><small>Дневник разработки сайта и игр</small></span></a>
+        <a href="/articles" data-server data-tr><svg class="n-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 6.500C10.300 5 7.500 4.500 4 4.500v13c3.500 0 6.300.5 8 2 1.700-1.500 4.500-2 8-2v-13c-3.500 0-6.300.5-8 2zM12 6.500v13"/></svg><span class="n-in"><b>Статьи</b><small>Как устроен движок, гайды по играм</small></span></a>
+        <a href="/about" data-server data-tr><svg class="n-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8.500"/><path d="M12 11v5M12 8h.01"/></svg><span class="n-in"><b>О Денчике</b><small>Кто ведёт канал и сайт</small></span></a>
+        <a href="/contacts" data-server><svg class="n-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 10v4h3l9 4.500v-13L7 10zM7.500 14l1.300 5.500h2.500L10 15.200M19 9.500a3.800 3.800 0 0 1 0 5"/></svg><span class="n-in"><b>Контакты</b><small>Кому и куда написать</small></span></a>
+        <a href="/sitemap" data-server><svg class="n-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 6.500h11M9 12h11M9 17.500h11M4.500 6.500h.01M4.500 12h.01M4.500 17.500h.01"/></svg><span class="n-in"><b>Карта сайта</b><small>Все страницы одним списком</small></span></a></div>
+    </div>
+    <div class="n-group nav-more" data-group="more">
+      <button type="button" class="n-group-b" data-action="nav-group" aria-expanded="false" aria-controls="navMorePanel"><svg class="n-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5.500 12h.01M12 12h.01M18.500 12h.01"/></svg><span>Ещё</span><svg class="n-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6.500 9.500 5.500 5.500 5.500-5.500"/></svg></button>
+      <div class="n-pop" id="navMorePanel"><a href="/profile" data-route="profile"><svg class="n-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="8.300" r="3.800"/><path d="M4.800 20c.5-4 3.100-6.200 7.200-6.200s6.700 2.200 7.200 6.200"/></svg><span class="n-in"><b>Профиль</b><small>Уровень, друзья, достижения</small></span></a>
+        <a href="/ads" data-route="ads"><svg class="n-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 10v4h3l9 4.500v-13L7 10zM7.500 14l1.300 5.500h2.500L10 15.200M19 9.500a3.800 3.800 0 0 1 0 5"/></svg><span class="n-in"><b>Реклама</b></span></a>
+        <a href="/adv" data-route="adv"><svg class="n-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 10v4h3l9 4.500v-13L7 10zM7.500 14l1.300 5.500h2.500L10 15.200M19 9.500a3.800 3.800 0 0 1 0 5"/></svg><span class="n-in"><b>Разместить рекламу</b></span></a>
+        <button type="button" class="gs-navset"><svg class="n-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="3"/><path d="M12 3.500v2.700M12 17.800v2.700M3.500 12h2.700M17.800 12h2.700M6 6l1.900 1.900M16.100 16.100 18 18M18 6l-1.900 1.900M7.900 16.100 6 18"/></svg><span class="n-in"><b>Настройки</b></span></button>
+        <button type="button" class="nav-app" id="navApp" data-app-act="install" data-from="menu" data-app-install hidden><svg class="n-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6.500 9.500 5.500 5.500 5.500-5.500"/></svg><span class="n-in"><b>Установить приложение</b></span></button></div>
+    </div>
+    <div class="n-extra"><a href="/vip" class="nav-vip"><svg class="n-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 17.500 3 7.500l5 3.500 4-6 4 6 5-3.500-1 10zM4.500 20h15"/></svg><span class="n-in"><b>VIP</b></span></a><a href="/shop" class="nav-shop" data-route="shop"><svg class="n-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7.500 5h9l4 5L12 20 3.500 10zM3.500 10h17M9.500 10 12 20l2.500-10L12 5z"/></svg><span class="n-in"><b>Магазин</b></span></a><a href="https://www.donationalerts.com/r/dan4ik37" class="nav-donate" target="_blank" rel="noopener"><svg class="n-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 19.500C7 16 4 13 4 9.300A4.200 4.200 0 0 1 12 7.500a4.200 4.200 0 0 1 8 1.800c0 3.700-3 6.700-8 10.200z"/></svg><span class="n-in"><b>Донат</b></span></a></div>
+    <button type="button" class="n-theme" data-action="theme"><svg class="n-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.600 5.600 7 7M17 17l1.400 1.400M18.400 5.600 17 7M7 17l-1.400 1.400"/></svg><svg class="n-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19.500 14.500A8 8 0 0 1 9.500 4.500a8 8 0 1 0 10 10z"/></svg><span class="n-th-l">Светлая тема</span><span class="n-th-d">Тёмная тема</span></button>
+    </nav>
+    <div class="n-tools">
+    <button type="button" class="n-tool site-search-btn" data-action="search" aria-label="Поиск по сайту" title="Поиск по сайту (Ctrl+K или /)"><svg class="n-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="10.800" cy="10.800" r="6.300"/><path d="m15.500 15.500 4.700 4.700"/></svg></button>
+    <button type="button" class="n-tool phone-btn" id="phoneBtn" data-action="phone" aria-label="Телефон" title="Телефон: сообщения, звонки, друзья, сообщества"><svg class="n-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="7" y="3" width="10" height="18" rx="2.500"/><path d="M11 17.800h2"/></svg><em class="ph-bdg" data-ph-badge="total" hidden></em></button>
+    <a id="navGems" class="nav-gems" href="/shop" hidden title="Магазин: кристаллы" aria-label="Магазин кристаллов"><svg class="n-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7.500 5h9l4 5L12 20 3.500 10zM3.500 10h17M9.500 10 12 20l2.500-10L12 5z"/></svg><b class="js-gems"></b></a>
+    <div class="lang-wrap" id="langWrap">
+      <button type="button" class="n-tool lang-btn" data-action="lang" aria-label="Язык сайта"><svg class="n-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8.500"/><path d="M3.500 12h17M12 3.500c2.600 2.500 3.800 5.300 3.800 8.500s-1.200 6-3.800 8.500c-2.600-2.500-3.800-5.300-3.800-8.500s1.200-6 3.800-8.500z"/></svg><span id="langLabel">RU</span></button>
+      <div class="lang-dropdown" id="langDropdown">
+        <input class="lang-search" type="text" aria-label="Поиск языка" placeholder="Найти язык" data-input="lang-filter">
+        <div id="langList"></div>
       </div>
     </div>
-    <div class="pp-note">Выбор сохраняется в браузере</div>
-    <span class="pp-skip" onclick="setPerf('low')">Пропустить (слабое)</span>
-  </div>
-</div>
-
-<!-- NAV -->
-<nav id="nav">
-  <a class="nav-logo" href="/">dan4ik37</a>
-  <div class="nav-links" id="navLinks">
-    <a href="/" data-route="home">Видео<span class="new-count" id="navNewCount" hidden></span></a>
-    <a href="/shorts" data-route="shorts">⚡ Shorts</a>
-    <a href="/chat" data-route="chat">Чат<span class="chat-badge" id="navChatBadge"></span></a>
-    <a href="/hub" data-route="hub" data-hub-nav>🪐 Играть</a>
-    <a href="/play/world" data-route="world">🌍 Мир</a>
-    <a href="/forum" data-route="forum">Форум</a>
-    <a href="/ideas" data-route="ideas">💡 Идеи</a>
-    <a href="/photo" data-route="photo" title="Бесплатный фоторедактор в браузере: превью, мемы, надписи, слои">🖼 Фото<span class="nav-long">редактор</span></a>
-    <a href="/profile" data-route="profile">Профиль<span class="chat-badge dm-unread-badge" style="display:none"></span></a>
-    <!-- Ниже — уезжают в «Ещё ▾» (fx.js → initNav) -->
-    <a href="/lfg" data-route="lfg">🤝 Тиммейты</a>
-    <a href="/about" data-route="about">Обо мне</a>
-    <a href="/donate" data-route="donate">Топ донатеров</a>
-    <a href="/poll" data-route="poll">Опрос</a>
-    <a href="/soundboard" data-route="soundboard">Саундборд</a>
-    <a href="/play" data-route="games">🎮 Игры</a>
-    <a href="/invite" data-route="invite">👥 Позвать друзей</a>
-    <a href="/ads" data-route="ads">Реклама</a>
-    <a href="/adv" data-route="adv">📣 Разместить рекламу</a>
-    <a href="/vip" class="nav-vip">✨ VIP</a>
-    <a href="/shop" data-route="shop" class="nav-shop">💎 Магазин</a>
-    <a href="https://www.donationalerts.com/r/dan4ik37" target="_blank" class="nav-donate">💝 Донат</a>
-  </div>
-  <!-- ТЕЛЕФОН 📱 (js/features/phone.js): сообщения, звонки, сообщества, друзья, камера, карта -->
-  <button type="button" class="phone-btn" id="phoneBtn" onclick="window.D37Phone&&D37Phone.toggle()" aria-label="Телефон" title="Телефон: сообщения, звонки, друзья, сообщества">📱<em class="ph-bdg" data-ph-badge="total" hidden></em></button>
-  <button class="site-search-btn" onclick="openCmdPalette()" aria-label="Поиск по сайту" title="Поиск по сайту (Ctrl+K или /)">🔍</button>
-  <!-- 💎 Кристаллы: баланс и вход в магазин (js/core/premium.js, js/features/shop.js) -->
-  <a id="navGems" class="nav-gems" href="/shop" hidden title="Магазин: 💎 кристаллы" aria-label="Магазин кристаллов">💎<b class="js-gems"></b></a>
-  <div class="lang-wrap" id="langWrap">
-    <button class="lang-btn" onclick="toggleLang(event)">
-      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
-      <span id="langLabel">RU</span>▾
-    </button>
-    <div class="lang-dropdown" id="langDropdown">
-      <input class="lang-search" type="text" aria-label="Поиск языка" placeholder="🔍 Поиск..." oninput="filterLangs(this.value)" onclick="event.stopPropagation()">
-      <div id="langList"></div>
-    </div>
-  </div>
-  <!-- УВЕДОМЛЕНИЯ 🔔 (js/features/notifications.js, notifications.sql) — только для вошедших -->
-  <div class="notif-wrap" id="notifWrap" hidden>
-    <button type="button" class="notif-btn" id="notifBtn" onclick="toggleNotifPanel(event)" aria-label="Уведомления" aria-haspopup="true" aria-expanded="false">
-      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
-      <span class="notif-count" id="notifCount" hidden></span>
-    </button>
-    <div class="notif-panel" id="notifPanel" role="dialog" aria-label="Уведомления">
-      <div class="notif-head">
-        <b>Уведомления</b>
-        <button type="button" class="notif-readall" id="notifReadAll" onclick="markAllNotifsRead()">Прочитать все</button>
+    <div class="notif-wrap" id="notifWrap" hidden>
+      <button type="button" class="n-tool notif-btn" id="notifBtn" data-action="notif" aria-label="Уведомления" aria-haspopup="true" aria-expanded="false"><svg class="n-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 10a6 6 0 0 1 12 0c0 5 2 6.500 2 6.500H4S6 15 6 10zM10 19.500a2.200 2.200 0 0 0 4 0"/></svg><span class="notif-count" id="notifCount" hidden></span></button>
+      <div class="notif-panel" id="notifPanel" role="dialog" aria-label="Уведомления">
+        <div class="notif-head"><b>Уведомления</b><button type="button" class="notif-readall" id="notifReadAll" data-action="notif-read">Прочитать все</button></div>
+        <div class="notif-list" id="notifList"></div>
       </div>
-      <div class="notif-list" id="notifList"></div>
+    </div>
+    <button type="button" id="globalAuthBtn" class="n-me global-auth-btn" data-action="auth" title="Войти"><span id="globalAuthIcon"><svg class="n-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="8.300" r="3.800"/><path d="M4.800 20c.5-4 3.100-6.200 7.200-6.200s6.700 2.200 7.200 6.200"/></svg></span><span id="globalAuthLabel">Войти</span></button>
+    <button type="button" class="n-tool n-burger" id="burger" data-action="menu" aria-label="Открыть меню" aria-expanded="false" aria-controls="navLinks"><svg class="n-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
     </div>
   </div>
-  <!-- GLOBAL AUTH BTN -->
-  <button id="globalAuthBtn" onclick="openGlobalAuth()" class="global-auth-btn" title="Войти">
-    <span id="globalAuthIcon">👤</span>
-    <span id="globalAuthLabel">Войти</span>
-  </button>
-  <button class="hamburger" id="burger" aria-label="Открыть меню" aria-expanded="false" onclick="toggleNav()"><span></span><span></span><span></span></button>
-</nav>
+</header>
+<!-- /shell:header -->
 <div id="google_translate_element" style="display:none"></div>
 
-<!-- НИЖНИЙ ТАБ-БАР (мобиле) -->
-<nav class="bottom-tabbar" id="bottomTabbar">
-  <a href="/" class="bt-item" data-route="home"><span class="bt-icon" style="position:relative">▶<span class="new-dot" id="btNewDot" hidden></span></span><span class="bt-label">Видео</span></a>
-  <a href="/chat" class="bt-item" data-route="chat"><span class="bt-icon" style="position:relative">💬<span class="chat-badge" id="btChatBadge"></span></span><span class="bt-label">Чат</span></a>
-  <a href="/hub" class="bt-item" data-route="hub" data-hub-nav><span class="bt-icon">🪐</span><span class="bt-label">Играть</span></a>
-  <a href="/play/world" class="bt-item" data-route="world" data-hub-alt hidden><span class="bt-icon">🌍</span><span class="bt-label">Мир</span></a>
-  <a href="/play" class="bt-item" data-route="games"><span class="bt-icon" style="position:relative">🎮<span class="new-dot" id="btGamesDot" hidden></span></span><span class="bt-label">Игры</span></a>
-  <button type="button" class="bt-item" id="btMore" onclick="toggleNav()"><span class="bt-icon">☰</span><span class="bt-label">Ещё</span></button>
+<!-- shell:tabbar -->
+<nav class="n-tabbar bottom-tabbar" id="bottomTabbar" aria-label="Главные разделы">
+  <a href="/" class="n-tab bt-item" data-route="home"><span class="n-tab-i"><svg class="n-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 11 12 4l8 7v8.500a.5.5 0 0 1-.5.5H15v-6H9v6H4.500a.5.5 0 0 1-.5-.5z"/></svg><span class="new-dot" id="btNewDot" hidden></span></span><span class="bt-label">Главная</span></a>
+  <a href="/hub" class="n-tab bt-item" data-route="hub" data-also="games world" data-hub-nav><span class="n-tab-i"><svg class="n-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7.500 8h9a4.500 4.500 0 0 1 4.400 5.400l-.6 2.900a2.300 2.300 0 0 1-4.100.8L14.800 15H9.200l-1.400 2.100a2.300 2.300 0 0 1-4.100-.8l-.6-2.900A4.500 4.500 0 0 1 7.500 8z"/><path d="M8 10.300v2.700M6.650 11.650h2.700M15 11.700h.01M17.300 11.700h.01"/></svg><span class="new-dot" id="btGamesDot" hidden></span></span><span class="bt-label">Играть</span></a>
+  <a href="/play" class="n-tab bt-item" data-route="games" data-also="world" data-hub-alt hidden><span class="n-tab-i"><svg class="n-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7.500 8h9a4.500 4.500 0 0 1 4.400 5.400l-.6 2.900a2.300 2.300 0 0 1-4.100.8L14.800 15H9.200l-1.400 2.100a2.300 2.300 0 0 1-4.100-.8l-.6-2.900A4.500 4.500 0 0 1 7.500 8z"/><path d="M8 10.300v2.700M6.650 11.650h2.700M15 11.700h.01M17.300 11.700h.01"/></svg></span><span class="bt-label">Играть</span></a>
+  <a href="/videos" class="n-tab bt-item" data-also="shorts"><span class="n-tab-i"><svg class="n-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9.200v5.600l4.800-2.800z"/></svg></span><span class="bt-label">Видео</span></a>
+  <a href="/chat" class="n-tab bt-item" data-route="chat"><span class="n-tab-i"><svg class="n-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5.500 5h13A1.500 1.500 0 0 1 20 6.500v8a1.500 1.500 0 0 1-1.500 1.500H11l-4.500 4v-4h-1A1.500 1.500 0 0 1 4 14.500v-8A1.500 1.500 0 0 1 5.500 5z"/><path d="M8 9.200h8M8 12.200h5"/></svg><span class="chat-badge" id="btChatBadge"></span></span><span class="bt-label">Чат</span></a>
+  <button type="button" class="n-tab bt-item" id="btMore" data-action="menu"><span class="n-tab-i"><svg class="n-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 7h16M4 12h16M4 17h16"/></svg></span><span class="bt-label">Ещё</span></button>
 </nav>
+<!-- /shell:tabbar -->
 <!-- ЧАТ-ТОСТ -->
 <div class="chat-toast" id="chatToast" role="status" aria-live="polite" onclick="location.hash='#/chat'">
   <span>💬</span><span>Новое сообщение в чате</span>
@@ -1335,303 +960,262 @@ body.low .donation-alert-icon{animation:none}
   </div>
 </div>
 
-<!-- ПРОГРЕСС БАР -->
-<div id="readProgress"></div>
-<!-- КНОПКА НАВЕРХ -->
-<button id="scrollTop" aria-label="Прокрутить наверх" onclick="window.scrollTo({top:0,behavior:'smooth'})" title="Наверх">↑</button>
-<button id="donateFab" aria-label="Поддержать донатом" onclick="location.hash='#/donate'" title="До цели доната">
-  <svg viewBox="0 0 56 56">
-    <defs><linearGradient id="fabGrad" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="var(--accent)"/><stop offset="100%" stop-color="var(--accent2)"/>
-    </linearGradient></defs>
-    <circle class="fab-ring-bg" cx="28" cy="28" r="24"></circle>
-    <circle class="fab-ring" id="donateFabRing" cx="28" cy="28" r="24" stroke-dasharray="150.8" stroke-dashoffset="150.8"></circle>
-  </svg>
-  <span class="fab-icon">💝</span>
-  <span class="fab-pct" id="donateFabPct"></span>
-</button>
 <!-- ПАСХАЛКА -->
 <div id="easterOverlay"></div>
 <div id="easterMsg"></div>
 
-<!-- HERO -->
-<div class="hero" id="hero">
-  <div class="hero-bg"></div>
-  <div class="hero-grid"></div>
-  <!-- Aurora (HIGH only) -->
-  <div class="hero-aurora">
-    <div class="aurora-orb ao1"></div>
-    <div class="aurora-orb ao2"></div>
-    <div class="aurora-orb ao3"></div>
-  </div>
-  <canvas class="hero-canvas" id="heroCanvas" aria-hidden="true"></canvas>
-  <div class="hero-spot" aria-hidden="true"></div>
-  <div class="hero-floor" aria-hidden="true"><div class="hero-floor-plane"><div class="hero-floor-grid"></div></div></div>
-
-  <!-- Две колонки на широких экранах: слева бренд + кнопки, справа свежее видео и цифры канала.
-       На узких — одна колонка, видео идёт сразу под кнопками. -->
-  <div class="hero-inner">
-  <div class="hero-main">
-  <!-- Ближайший эфир (считается из блока «Когда стримим?», см. fx.js) -->
-  <a class="hero-pill hx" id="heroPill" href="/about" style="--d:.05s" hidden>
-    <span class="pill-dot" aria-hidden="true"></span>
-    <span id="heroPillText">Расписание эфиров</span>
-  </a>
-
-  <div class="avatar hx" id="easterAvatar" onclick="easterClick()" title="Попробуй нажать несколько раз... 👀" style="cursor:pointer">
-    <div class="avatar-ring"></div>
-    <div class="avatar-inner">D37</div>
-    <!-- Платформы летают по орбите вокруг аватарки; по клику — переход -->
-    <div class="orbit">
-      <a class="sat" style="--a:0deg;--sc:var(--yt)"   href="https://www.youtube.com/@Dan4ik37" target="_blank" rel="noopener" aria-label="YouTube"  onclick="event.stopPropagation()"><span class="sat-i">▶</span></a>
-      <a class="sat" style="--a:90deg;--sc:var(--tw)"  href="https://www.twitch.tv/dan4ik37"      target="_blank" rel="noopener" aria-label="Twitch"   onclick="event.stopPropagation()"><span class="sat-i">◉</span></a>
-      <a class="sat" style="--a:180deg;--sc:var(--tg)" href="https://t.me/+LE25p4pQojkyYjli"      target="_blank" rel="noopener" aria-label="Telegram" onclick="event.stopPropagation()"><span class="sat-i">✈&#xFE0E;</span></a>
-      <a class="sat" style="--a:270deg;--sc:var(--tt)" href="https://www.tiktok.com/@.dan4ik37"   target="_blank" rel="noopener" aria-label="TikTok"   onclick="event.stopPropagation()"><span class="sat-i">♪</span></a>
-    </div>
-  </div>
-
-  <h1 class="wordmark hx" data-text="dan4ik37" style="--d:.1s"><span class="wm">dan4ik37</span><span class="sr-only"> (Денчик37) — сайт стримера: видео, онлайн-игры с друзьями и чат</span></h1>
-
-  <p class="hero-sub hx" style="--d:.55s" aria-label="Игровые видео, прямые эфиры на Twitch, клипы и нарезки, мемы и общение в чате">
-    <span class="eq" aria-hidden="true"><i></i><i></i><i></i></span>
-    <span class="role-rot" aria-hidden="true">
-      <span>Игровые видео</span>
-      <span>Прямые эфиры на Twitch</span>
-      <span>Клипы и нарезки</span>
-      <span>Мемы и общение в чате</span>
-    </span>
-  </p>
-  <p class="hero-desc hx" style="--d:.65s">Привет! Я dan4ik37 — делаю видосы, стримлю и общаюсь с людьми. Подписывайся, чтобы не пропустить!</p>
-
-  <a class="hero-new hx" style="--d:.7s" href="/play/words"><b>НОВОЕ</b><span class="hn-l">🔤 «5 букв» — слово дня и ещё 12 игр с друзьями</span><span class="hn-s">🔤 Слово дня и 12 игр с друзьями</span><i aria-hidden="true">→</i></a>
-  <div class="hero-cta hx" style="--d:.75s">
-    <a class="hero-btn is-live magnetic" id="heroLiveBtn" href="https://www.youtube.com/@Dan4ik37/streams" target="_blank" rel="noopener" hidden><span class="hb-ic">●</span><span id="heroLiveBtnText">Смотреть эфир</span></a>
-    <a data-ytsub class="hero-btn is-yt magnetic"  href="https://www.youtube.com/@Dan4ik37?sub_confirmation=1" target="_blank" rel="noopener"><span class="hb-ic">▶</span>Подписаться на YouTube</a>
-    <a class="hero-btn is-tw magnetic"  href="https://www.twitch.tv/dan4ik37"      target="_blank" rel="noopener"><span class="hb-ic">◉</span>Twitch</a>
-    <a class="hero-btn is-don magnetic" href="https://www.donationalerts.com/r/dan4ik37" target="_blank" rel="noopener"><span class="hb-ic">💝</span>Донат</a>
-  </div>
-  <div class="hero-chips hx" style="--d:.85s">
-    <a class="chip" style="--cc:var(--tt)"  href="https://www.tiktok.com/@.dan4ik37"    target="_blank" rel="noopener"><span class="ic" aria-hidden="true">♪</span>TikTok</a>
-    <a class="chip" style="--cc:var(--vk)"  href="https://vk.com/dan4ik37"              target="_blank" rel="noopener"><span class="ic" aria-hidden="true">В</span>ВКонтакте</a>
-    <a class="chip" style="--cc:#5bc4ff"    href="https://m.vkvideo.ru/@dan4ik37"       target="_blank" rel="noopener"><span class="ic" aria-hidden="true">▶</span>VK Видео</a>
-    <a class="chip" style="--cc:var(--tg)"  href="https://t.me/+LE25p4pQojkyYjli"       target="_blank" rel="noopener"><span class="ic" aria-hidden="true">✈&#xFE0E;</span>Telegram</a>
-    <a class="chip" style="--cc:#5865F2"    href="https://discord.gg/Z2Thp46WvR"     target="_blank" rel="noopener"><span class="ic" aria-hidden="true">💬</span>Discord</a>
-  </div>
-  </div><!-- /.hero-main -->
-
-  <!-- Свежее видео + живые цифры канала (заполняет youtube.js → renderFeatured / countUp) -->
-  <aside class="hero-feature hx" style="--d:.95s" aria-label="Эфир и новое видео на канале">
-    <!-- Эфир: идёт сейчас (YouTube / Twitch) или ближайший запланированный на YouTube — hero-live.js по /api/live.
-         Пока эфира нет — блок скрыт и видна карточка «Новое видео», как раньше. -->
-    <div class="hl" id="heroLive" hidden>
-      <div class="hf-label"><span class="hl-dot" aria-hidden="true"></span><span id="heroLiveLabel">В эфире</span></div>
-      <a class="hf-card hl-card" id="heroLiveCard" href="https://www.youtube.com/@Dan4ik37/streams" target="_blank" rel="noopener">
-        <span class="hf-thumb">
-          <img id="heroLiveImg" alt="" hidden>
-          <span class="hf-ph" aria-hidden="true"></span>
-          <span class="hl-badge" id="heroLiveBadge"></span>
-        </span>
-        <span class="hf-info">
-          <span class="hf-title" id="heroLiveTitle"></span>
-          <span class="hl-when" id="heroLiveWhen"></span>
-        </span>
-      </a>
-      <div class="hl-actions">
-        <a class="hl-btn" id="heroLiveGo" href="https://www.youtube.com/@Dan4ik37/streams" target="_blank" rel="noopener">Смотреть</a>
-        <a class="hl-btn hl-ghost" id="heroLiveAlt" href="https://www.twitch.tv/dan4ik37" target="_blank" rel="noopener" hidden>Twitch</a>
+<main id="n-main" tabindex="-1">
+<!-- ═══ ГЛАВНАЯ: стили — css/site/home.css, поведение — js/site/home/, карточки между метками home:… — scripts/make-home.mjs ═══ -->
+<section class="n-main nh-hero" id="hero">
+  <div class="nh-stars" aria-hidden="true"></div>
+  <div class="nh-disc" aria-hidden="true"></div>
+  <div class="n-wrap">
+    <div class="nh-text">
+      <!-- Горизонт планеты с маяком: серый, а во время эфира красный (html[data-live] — js/site/shell-client.js) -->
+      <div class="nh-scene" aria-hidden="true"><div class="nh-air"></div>
+<svg class="nh-land" viewBox="0 0 1440 320" preserveAspectRatio="xMidYMax slice" aria-hidden="true" focusable="false">
+<path class="nh-1" d="M-60 320L-60 166L-23 197L42 158L94 182L141 133L179 171L235 109L283 156L333 121L402 154L439 89L483 139L543 120L597 151L651 91L704 135L753 89L811 158L847 106L882 134L922 111L982 146L1024 100L1083 132L1150 106L1194 155L1246 109L1302 152L1352 141L1386 187L1423 154L1470 176V320z"/>
+<g class="nh-2"><path d="M-40 320V231Q-40 231 -22 233Q-4 236 14 234Q32 233 50 233Q68 233 86 227Q104 220 122 217Q140 213 158 213Q176 213 194 210Q212 206 230 206Q248 205 266 201Q284 196 302 189Q320 181 338 180Q356 179 374 177Q392 176 410 178Q428 181 446 187Q464 193 482 192Q500 191 518 191Q536 192 554 191Q572 190 590 188Q608 185 626 189Q644 194 662 194Q680 194 698 192Q716 190 734 189Q752 187 770 180Q788 172 806 170Q824 168 842 170Q860 171 878 172Q896 173 914 179Q932 185 950 186Q968 187 986 186Q1004 185 1022 189Q1040 193 1058 193Q1076 194 1094 199Q1112 205 1130 210Q1148 216 1166 214Q1184 212 1202 212Q1220 212 1238 208Q1256 205 1274 201Q1292 198 1310 202Q1328 206 1346 208Q1364 209 1382 212Q1400 215 1418 219Q1436 222 1454 220Q1472 218 1490 223V320z"/><path d="M782.8 166.4l1 3.6h-0.5l1.1 3.6h-0.6l1.3 3.6H780.5l1.3 -3.6h-0.6l1.1 -3.6h-0.5zM304.5 177.4l1.3 4.4h-0.6l1.3 4.4h-0.7l1.6 4.4H301.6l1.6 -4.4h-0.7l1.3 -4.4h-0.6zM617.7 178.4l1.2 4h-0.5l1.2 4h-0.7l1.4 4H615.1l1.4 -4h-0.7l1.2 -4h-0.5zM1318.9 198.1l0.9 3h-0.4l0.9 3h-0.5l1.1 3H1316.9l1.1 -3h-0.5l0.9 -3h-0.4zM399.4 167.4l1.2 4.1h-0.5l1.3 4.1h-0.7l1.5 4.1H396.7l1.5 -4.1h-0.7l1.3 -4.1h-0.5zM77.8 219l1.3 4.5h-0.6l1.4 4.5h-0.7l1.6 4.5H74.8l1.6 -4.5h-0.7l1.4 -4.5h-0.6zM577.9 181.6l1 3.6h-0.5l1.1 3.6h-0.6l1.3 3.6H575.5l1.3 -3.6h-0.6l1.1 -3.6h-0.5zM280 185.3l1.4 4.9h-0.6l1.5 4.9h-0.8l1.8 4.9H276.7l1.8 -4.9h-0.8l1.5 -4.9h-0.6zM67 222.2l1.3 4.6h-0.6l1.4 4.6h-0.8l1.7 4.6H64l1.7 -4.6h-0.8l1.4 -4.6h-0.6zM1014.6 176.1l1.4 4.8h-0.6l1.5 4.8h-0.8l1.7 4.8H1011.4l1.7 -4.8h-0.8l1.5 -4.8h-0.6zM1009.8 178.4l1.1 3.7h-0.5l1.1 3.7h-0.6l1.3 3.7H1007.4l1.3 -3.7h-0.6l1.1 -3.7h-0.5zM792 160l1.4 4.8h-0.6l1.5 4.8h-0.8l1.7 4.8H788.8l1.7 -4.8h-0.8l1.5 -4.8h-0.6zM58.9 222l1.3 4.7h-0.6l1.4 4.7h-0.8l1.7 4.7H55.8l1.7 -4.7h-0.8l1.4 -4.7h-0.6zM969.7 179.8l1 3.4h-0.4l1 3.4h-0.6l1.2 3.4H967.5l1.2 -3.4h-0.6l1 -3.4h-0.4zM1392.1 206l1 3.6h-0.5l1.1 3.6h-0.6l1.3 3.6H1389.7l1.3 -3.6h-0.6l1.1 -3.6h-0.5zM6.6 227.3l1 3.5h-0.5l1.1 3.5h-0.6l1.3 3.5H4.2l1.3 -3.5h-0.6l1.1 -3.5h-0.5zM40 223.6l1.2 4.2h-0.5l1.3 4.2h-0.7l1.5 4.2H37.3l1.5 -4.2h-0.7l1.3 -4.2h-0.5zM640.2 184.7l1 3.7h-0.5l1.1 3.7h-0.6l1.3 3.7H637.7l1.3 -3.7h-0.6l1.1 -3.7h-0.5zM1088.2 187.9l1.2 4.2h-0.5l1.3 4.2h-0.7l1.5 4.2H1085.4l1.5 -4.2h-0.7l1.3 -4.2h-0.5zM1390.1 202.2l1.4 4.7h-0.6l1.5 4.7h-0.8l1.7 4.7H1387l1.7 -4.7h-0.8l1.5 -4.7h-0.6zM1238.6 196.6l1.4 4.9h-0.6l1.5 4.9h-0.8l1.7 4.9H1235.4l1.7 -4.9h-0.8l1.5 -4.9h-0.6zM1223.9 202.3l1.1 4h-0.5l1.2 4h-0.6l1.4 4H1221.3l1.4 -4h-0.6l1.2 -4h-0.5zM98.5 213.3l1.1 3.9h-0.5l1.2 3.9h-0.6l1.4 3.9H96l1.4 -3.9h-0.6l1.2 -3.9h-0.5zM892.2 160.9l1.4 4.9h-0.6l1.5 4.9h-0.8l1.8 4.9H889l1.8 -4.9h-0.8l1.5 -4.9h-0.6zM941.7 176.1l1.2 4.1h-0.5l1.3 4.1h-0.7l1.5 4.1H938.9l1.5 -4.1h-0.7l1.3 -4.1h-0.5zM124.3 206.2l1.2 4.3h-0.6l1.3 4.3h-0.7l1.5 4.3H121.4l1.5 -4.3h-0.7l1.3 -4.3h-0.6zM53.3 226.3l0.9 3.3h-0.4l1 3.3h-0.5l1.2 3.3H51.1l1.2 -3.3h-0.5l1 -3.3h-0.4zM62.2 222.7l1.3 4.5h-0.6l1.4 4.5h-0.7l1.6 4.5H59.3l1.6 -4.5h-0.7l1.4 -4.5h-0.6zM1355.5 198.7l1.2 4.2h-0.5l1.3 4.2h-0.7l1.5 4.2H1352.8l1.5 -4.2h-0.7l1.3 -4.2h-0.5z"/></g>
+<g class="nh-3"><path d="M-40 320V277Q-40 277 -16 271Q8 266 32 261Q56 256 80 253Q104 251 128 249Q152 247 176 243Q200 240 224 234Q248 228 272 223Q296 218 320 217Q344 216 368 218Q392 220 416 223Q440 226 464 226Q488 226 512 224Q536 222 560 222Q584 221 608 223Q632 224 656 226Q680 227 704 225Q728 224 752 219Q776 215 800 211Q824 207 848 207Q872 207 896 210Q920 212 944 215Q968 218 992 219Q1016 221 1040 221Q1064 222 1088 225Q1112 228 1136 234Q1160 239 1184 244Q1208 250 1232 251Q1256 253 1280 251Q1304 250 1328 248Q1352 247 1376 249Q1400 250 1424 254Q1448 258 1472 261V320z"/><path d="M3 245.9l2.3 8.1h-1l2.5 8.1h-1.3l2.9 8.1H-2.3l2.9 -8.1h-1.3l2.5 -8.1h-1zM20 247.5l1.8 6.4h-0.8l2 6.4h-1l2.3 6.4H15.8l2.3 -6.4h-1l2 -6.4h-0.8zM42 234.9l2.6 9h-1.2l2.8 9h-1.5l3.2 9H36.1l3.2 -9h-1.5l2.8 -9h-1.2zM59 239.3l1.9 6.5h-0.8l2 6.5h-1.1l2.3 6.5H54.7l2.3 -6.5h-1.1l2 -6.5h-0.8zM76 225.6l3 10.4h-1.3l3.2 10.4h-1.7l3.7 10.4H69.2l3.7 -10.4h-1.7l3.2 -10.4h-1.3zM89 235.8l1.9 6.5h-0.8l2 6.5h-1.1l2.3 6.5H84.7l2.3 -6.5h-1.1l2 -6.5h-0.8zM149 221.2l2.8 9.7h-1.2l3 9.7h-1.6l3.5 9.7H142.6l3.5 -9.7h-1.6l3 -9.7h-1.2zM171 223l2.3 8.1h-1l2.5 8.1h-1.3l2.9 8.1H165.7l2.9 -8.1h-1.3l2.5 -8.1h-1zM184 227.9l1.6 5.8h-0.7l1.8 5.8h-0.9l2.1 5.8H180.2l2.1 -5.8h-0.9l1.8 -5.8h-0.7zM197 220.8l2.1 7.5h-1l2.3 7.5h-1.2l2.7 7.5H192.1l2.7 -7.5h-1.2l2.3 -7.5h-1zM210 209.1l3 10.4h-1.3l3.2 10.4h-1.7l3.7 10.4H203.2l3.7 -10.4h-1.7l3.2 -10.4h-1.3zM227 214.2l2.1 7.3h-0.9l2.2 7.3h-1.2l2.6 7.3H222.2l2.6 -7.3h-1.2l2.2 -7.3h-0.9zM322 195.5l2.3 8.1h-1l2.5 8.1h-1.3l2.9 8.1H316.7l2.9 -8.1h-1.3l2.5 -8.1h-1zM382 204.3l1.7 6h-0.8l1.8 6h-1l2.2 6H378l2.2 -6h-1l1.8 -6h-0.8zM442 210.6l1.7 6h-0.8l1.8 6h-1l2.1 6H438l2.1 -6h-1l1.8 -6h-0.8zM464 208.4l1.9 6.8h-0.9l2.1 6.8h-1.1l2.4 6.8H459.5l2.4 -6.8h-1.1l2.1 -6.8h-0.9zM481 203l2.5 8.6h-1.1l2.6 8.6h-1.4l3.1 8.6H475.4l3.1 -8.6h-1.4l2.6 -8.6h-1.1zM541 207.5l1.7 6h-0.8l1.8 6h-1l2.1 6H537.1l2.1 -6h-1l1.8 -6h-0.8zM567 195.6l2.8 9.7h-1.2l3 9.7h-1.6l3.5 9.7H560.6l3.5 -9.7h-1.6l3 -9.7h-1.2zM584 194.7l2.8 9.8h-1.3l3 9.8h-1.6l3.5 9.8H577.5l3.5 -9.8h-1.6l3 -9.8h-1.3zM644 210.5l1.7 5.8h-0.7l1.8 5.8h-0.9l2.1 5.8H640.2l2.1 -5.8h-0.9l1.8 -5.8h-0.7zM799 194.1l1.9 6.7h-0.9l2 6.7h-1.1l2.4 6.7H794.6l2.4 -6.7h-1.1l2 -6.7h-0.9zM812 192.7l1.8 6.4h-0.8l2 6.4h-1l2.3 6.4H807.8l2.3 -6.4h-1l2 -6.4h-0.8zM838 186.1l2.3 7.9h-1l2.4 7.9h-1.3l2.8 7.9H832.8l2.8 -7.9h-1.3l2.4 -7.9h-1zM860 189.1l2 6.9h-0.9l2.1 6.9h-1.1l2.5 6.9H855.5l2.5 -6.9h-1.1l2.1 -6.9h-0.9zM877 191.5l1.8 6.2h-0.8l1.9 6.2h-1l2.2 6.2H872.9l2.2 -6.2h-1l1.9 -6.2h-0.8zM894 186.5l2.5 8.6h-1.1l2.6 8.6h-1.4l3.1 8.6H888.4l3.1 -8.6h-1.4l2.6 -8.6h-1.1zM989 205.2l1.6 5.7h-0.7l1.7 5.7h-0.9l2 5.7H985.3l2 -5.7h-0.9l1.7 -5.7h-0.7zM1084 203.3l2.3 8.1h-1l2.5 8.1h-1.3l2.9 8.1H1078.7l2.9 -8.1h-1.3l2.5 -8.1h-1zM1101 201.5l2.7 9.4h-1.2l2.9 9.4h-1.5l3.4 9.4H1094.8l3.4 -9.4h-1.5l2.9 -9.4h-1.2zM1118 202l2.9 10.2h-1.3l3.1 10.2h-1.7l3.6 10.2H1111.3l3.6 -10.2h-1.7l3.1 -10.2h-1.3zM1178 222.1l2.3 8h-1l2.5 8h-1.3l2.9 8H1172.7l2.9 -8h-1.3l2.5 -8h-1zM1191 230.8l1.7 6.1h-0.8l1.9 6.1h-1l2.2 6.1H1187l2.2 -6.1h-1l1.9 -6.1h-0.8zM1251 227.2l2.7 9.4h-1.2l2.9 9.4h-1.5l3.4 9.4H1244.8l3.4 -9.4h-1.5l2.9 -9.4h-1.2zM1264 230.3l2.4 8.3h-1.1l2.5 8.3h-1.4l3 8.3H1258.6l3 -8.3h-1.4l2.5 -8.3h-1.1zM1281 228.3l2.5 8.6h-1.1l2.6 8.6h-1.4l3.1 8.6H1275.3l3.1 -8.6h-1.4l2.6 -8.6h-1.1zM1376 221l2.9 10.3h-1.3l3.1 10.3h-1.7l3.7 10.3H1369.3l3.7 -10.3h-1.7l3.1 -10.3h-1.3zM1436 229.9l2.8 9.7h-1.2l3 9.7h-1.6l3.5 9.7H1429.6l3.5 -9.7h-1.6l3 -9.7h-1.2zM1453 237l2.3 8.1h-1l2.5 8.1h-1.3l2.9 8.1H1447.7l2.9 -8.1h-1.3l2.5 -8.1h-1z"/></g>
+<g class="nh-mast" id="easterAvatar" data-action="beacon"><path class="nh-hit" d="M686 130h68v106h-68z"/><path class="nh-ray" d="M720 150L470 96V192zM720 150L970 96V192z"/><path class="nh-stem" d="M712 230l5-66h6l5 66M714 206h12M715.500 184h9M713 164h14"/><circle class="nh-glow" cx="720" cy="154" r="22"/><circle class="nh-lamp" cx="720" cy="154" r="7"/></g>
+<g class="nh-4"><path d="M-40 320V322Q-40 322 -10 314Q20 306 50 301Q80 295 110 293Q140 290 170 289Q200 288 230 285Q260 283 290 280Q320 278 350 276Q380 275 410 276Q440 277 470 279Q500 281 530 281Q560 281 590 278Q620 275 650 271Q680 267 710 265Q740 263 770 263Q800 264 830 265Q860 267 890 267Q920 268 950 268Q980 268 1010 269Q1040 271 1070 276Q1100 280 1130 286Q1160 292 1190 296Q1220 300 1250 301Q1280 302 1310 302Q1340 302 1370 303Q1400 305 1430 308Q1460 312 1490 316V320z"/><path d="M36 263.9l4.1 14.2h-1.8l4.3 14.2h-2.3l5.1 14.2H26.7l5.1 -14.2h-2.3l4.3 -14.2h-1.8zM186 247.7l4.1 14.5h-1.9l4.4 14.5h-2.4l5.2 14.5H176.5l5.2 -14.5h-2.4l4.4 -14.5h-1.9zM256 240.7l4.4 15.3h-2l4.7 15.3h-2.5l5.5 15.3H246l5.5 -15.3h-2.5l4.7 -15.3h-2zM300 233.8l4.6 16.2h-2.1l5 16.2h-2.6l5.8 16.2H289.4l5.8 -16.2h-2.6l5 -16.2h-2.1zM370 231.8l4.4 15.4h-2l4.7 15.4h-2.5l5.5 15.4H359.9l5.5 -15.4h-2.5l4.7 -15.4h-2zM440 226.7l5 17.7h-2.3l5.4 17.7h-2.9l6.3 17.7H428.4l6.3 -17.7h-2.9l5.4 -17.7h-2.3zM1026 225.9l4.5 15.8h-2l4.8 15.8h-2.6l5.6 15.8H1015.7l5.6 -15.8h-2.6l4.8 -15.8h-2zM1096 238.3l4.2 14.7h-1.9l4.5 14.7h-2.4l5.3 14.7H1086.3l5.3 -14.7h-2.4l4.5 -14.7h-1.9zM1126 242.2l4.4 15.3h-2l4.7 15.3h-2.5l5.5 15.3H1115.9l5.5 -15.3h-2.5l4.7 -15.3h-2zM1170 241.4l5.2 18.2h-2.3l5.6 18.2h-3l6.5 18.2H1158l6.5 -18.2h-3l5.6 -18.2h-2.3zM1214 259.5l4.1 14.2h-1.8l4.4 14.2h-2.3l5.1 14.2H1204.7l5.1 -14.2h-2.3l4.4 -14.2h-1.8zM1244 258.9l4.3 15h-1.9l4.6 15h-2.4l5.4 15H1234.1l5.4 -15h-2.4l4.6 -15h-1.9zM1274 254.6l4.8 16.8h-2.2l5.2 16.8h-2.7l6 16.8H1262.9l6 -16.8h-2.7l5.2 -16.8h-2.2zM1318 255.5l4.7 16.6h-2.1l5.1 16.6h-2.7l5.9 16.6H1307.1l5.9 -16.6h-2.7l5.1 -16.6h-2.1zM1362 255.3l4.8 16.9h-2.2l5.2 16.9h-2.8l6 16.9H1350.9l6 -16.9h-2.8l5.2 -16.9h-2.2zM1392 266.4l3.9 13.7h-1.8l4.2 13.7h-2.2l4.9 13.7H1383l4.9 -13.7h-2.2l4.2 -13.7h-1.8zM1436 266.1l4.4 15.3h-2l4.7 15.3h-2.5l5.5 15.3H1425.9l5.5 -15.3h-2.5l4.7 -15.3h-2zM1460 257.6l5.5 19.1h-2.5l5.9 19.1h-3.1l6.8 19.1H1447.4l6.8 -19.1h-3.1l5.9 -19.1h-2.5z"/></g>
+</svg>
+      </div>
+      <h1 class="nh-word">dan4ik<i>37</i><span class="sr-only"> (Денчик37) — сайт стримера: видео, онлайн-игры с друзьями и чат</span></h1>
+      <p class="nh-lead">Привет, я Денчик. Снимаю игровые видео, стримлю и делаю игры на своём движке. Выбирай: посмотреть или сыграть.</p>
+      <a class="nh-status" id="nhStatus" href="https://www.youtube.com/@Dan4ik37/streams" target="_blank" rel="noopener"><svg class="n-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="6.500" r="2.200"/><path d="M12 8.700V13M9.500 20.500 11 13h2l1.500 7.500M6.800 3.500a5 5 0 0 0 0 6M17.200 3.500a5 5 0 0 1 0 6M4 20.500h16"/></svg><span id="nhStatusText">Маяк загорится красным, когда начнётся эфир</span></a>
+      <div class="n-btns">
+        <a class="n-btn is-main is-big nh-go" href="/hub" data-hub-nav><svg class="n-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7.500 8h9a4.500 4.500 0 0 1 4.400 5.400l-.6 2.900a2.300 2.300 0 0 1-4.100.8L14.800 15H9.200l-1.400 2.100a2.300 2.300 0 0 1-4.100-.8l-.6-2.900A4.500 4.500 0 0 1 7.500 8z"/><path d="M8 10.300v2.700M6.650 11.650h2.700M15 11.700h.01M17.300 11.700h.01"/></svg><span>Играть</span></a>
+        <a class="n-btn is-main is-big nh-go" href="/play" data-hub-alt hidden><svg class="n-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7.500 8h9a4.500 4.500 0 0 1 4.400 5.400l-.6 2.900a2.300 2.300 0 0 1-4.100.8L14.800 15H9.200l-1.400 2.100a2.300 2.300 0 0 1-4.100-.8l-.6-2.900A4.500 4.500 0 0 1 7.500 8z"/><path d="M8 10.300v2.700M6.650 11.650h2.700M15 11.700h.01M17.300 11.700h.01"/></svg><span>Играть</span></a>
+        <a class="n-btn is-big" href="#content" id="nhWatch"><svg class="n-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 5.500v13l10.500-6.500z"/></svg><span>Смотреть</span></a>
+        <a class="n-btn is-main is-big" id="heroLiveBtn" href="https://www.youtube.com/@Dan4ik37/streams" target="_blank" rel="noopener" hidden><svg class="n-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 5.500v13l10.500-6.500z"/></svg><span id="heroLiveBtnText">Смотреть эфир</span></a>
       </div>
     </div>
-    <div class="hf-video" id="heroVideo">
-    <div class="hf-label"><span class="hf-dot" aria-hidden="true"></span><span id="heroFeatureLabel">Новое видео</span></div>
-    <button type="button" class="hf-card" id="heroFeature" onclick="openFeaturedVid()" aria-label="Смотреть новое видео">
-      <span class="hf-thumb">
-        <img id="heroFeatureImg" alt="" hidden>
-        <span class="hf-ph" id="heroFeaturePh" aria-hidden="true"></span>
-        <span class="hf-play" aria-hidden="true">▶</span>
-        <span class="hf-dur" id="heroFeatureDur" hidden></span>
-      </span>
-      <span class="hf-info">
-        <span class="hf-title" id="heroFeatureTitle">Загружаем свежий ролик…</span>
-        <span class="hf-meta" id="heroFeatureMeta"></span>
-      </span>
-    </button>
-    </div>
-    <div class="hf-stats">
-      <div class="hf-stat"><b class="stat-val skeleton" id="s-subs">…</b><span>подписчиков</span></div>
-      <div class="hf-stat"><b class="stat-val skeleton" id="s-views">…</b><span>просмотров</span></div>
-      <div class="hf-stat"><b class="stat-val skeleton" id="s-vids">…</b><span>видео</span></div>
-    </div>
-    <div class="hf-note" id="statsNote" hidden></div>
-  </aside>
-  </div><!-- /.hero-inner -->
-
-  <button type="button" class="scroll-hint" aria-label="Прокрутить к контенту"><span class="mouse" aria-hidden="true"></span><span>смотреть контент</span></button>
-
-  <!-- Бегущая строка = навигация по разделам сайта (fx.js клонирует группу для бесшовной ленты) -->
-  <nav class="hero-marquee hx" style="--d:1s" aria-label="Разделы сайта">
-    <div class="mq-track">
-      <div class="mq-group">
-        <a class="mq-item" href="/chat">Живой чат</a><i class="mq-sep"></i>
-        <a class="mq-item" href="/forum">Форум</a><i class="mq-sep"></i>
-        <a class="mq-item" href="/lfg">Тиммейты</a><i class="mq-sep"></i>
-        <a class="mq-item" href="/soundboard">Саундборд</a><i class="mq-sep"></i>
-        <a class="mq-item" href="/play">Мини-игры</a><i class="mq-sep"></i>
-        <a class="mq-item" href="/photo">Фоторедактор</a><i class="mq-sep"></i>
-        <a class="mq-item" href="/poll">Опросы</a><i class="mq-sep"></i>
-        <a class="mq-item" href="/donate">Зал славы</a><i class="mq-sep"></i>
+    <aside class="nh-feat" aria-label="Эфир и новое видео на канале">
+      <!-- Эфир: идёт или запланирован на YouTube (js/features/hero-live.js по /api/live). Нет эфира — карточка свежего видео -->
+      <div class="nh-live" id="heroLive" hidden>
+        <a class="nh-card" id="heroLiveCard" href="https://www.youtube.com/@Dan4ik37/streams" target="_blank" rel="noopener">
+          <span class="nh-thumb"><img id="heroLiveImg" alt="" hidden><span class="nh-badge" id="heroLiveBadge"></span></span>
+          <span class="nh-info"><span class="nh-over" id="heroLiveLabel">В эфире</span><span class="nh-title" id="heroLiveTitle"></span><span class="nh-meta" id="heroLiveWhen"></span></span>
+        </a>
+        <div class="n-btns">
+          <a class="n-btn" id="heroLiveGo" href="https://www.youtube.com/@Dan4ik37/streams" target="_blank" rel="noopener">Смотреть</a>
+          <a class="n-btn" id="heroLiveAlt" href="https://www.twitch.tv/dan4ik37" target="_blank" rel="noopener" hidden>Twitch</a>
+        </div>
       </div>
-    </div>
-  </nav>
-</div>
+      <div id="heroVideo"><!-- home:feature --><a class="nh-card" id="heroFeature" href="/v/jro7OfHkMSA" data-action="feature" data-id="jro7OfHkMSA">
+        <span class="nh-thumb"><img id="heroFeatureImg" src="https://i.ytimg.com/vi/jro7OfHkMSA/hqdefault.jpg" srcset="https://i.ytimg.com/vi/jro7OfHkMSA/hqdefault.jpg 480w, https://i.ytimg.com/vi/jro7OfHkMSA/maxresdefault.jpg 1280w" sizes="(min-width:1000px) 560px, 160px" width="480" height="270" alt="" fetchpriority="high" decoding="async"><span class="nh-play"><svg class="n-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 5.500v13l10.500-6.500z"/></svg></span><span class="n-dur" id="heroFeatureDur">2:38:24</span></span>
+        <span class="nh-info"><span class="nh-over" id="heroFeatureLabel">Свежее видео</span><span class="nh-title" id="heroFeatureTitle" translate="no">🔴 Самый ХАРДКОРНЫЙ майнкрафт! От камня до ракеты с подписчиками ⛏️ TerraFirmaGreg minecraft</span><span class="nh-meta" id="heroFeatureMeta">22 декабря 2026</span></span>
+      </a><!-- /home:feature --></div>
+    </aside>
+  </div>
+</section>
 
-<!-- СЕГОДНЯ НА САЙТЕ — слово дня, игры, архив (renderToday в games.js) -->
-<div class="wrap today" id="today"></div>
+<!-- «С возвращением»: продолжить и что вышло с прошлого захода (js/site/home/back.js); новичку не показываем -->
+<section class="n-main nh-back" id="home-back" hidden aria-label="С возвращением"><div class="n-wrap"><div class="nh-back-in" id="nhBack"></div></div></section>
 
-<!-- CONTENT: Twitch + лента видео -->
-<div class="wrap" id="content">
-
-  <!-- TWITCH. Статус эфира проверяет twitch.js (checkTwitchLive). Идёт эфир — плеер
-       раскрыт и подсвечен; нет эфира — компактная плашка с ближайшим стримом,
-       тяжёлый плеер грузится только по кнопке. -->
-  <section class="tw-block" id="autoStreamWrap" aria-label="Twitch">
+<!-- ВИДЕО -->
+<section class="n-main n-layer" id="content" data-l="1"><div class="n-wrap n-sec">
+  <!-- TWITCH: полоса видна, когда там эфир (twitch.js checkTwitchLive); тяжёлый плеер грузится только тогда -->
+  <div class="tw-block" id="autoStreamWrap" role="region" aria-label="Twitch">
     <div class="tw-head">
       <span class="tw-status"><span class="tw-dot" aria-hidden="true"></span><span id="twStatusText">Twitch · проверяем эфир…</span></span>
       <span class="tw-next" id="twNext"></span>
       <div class="tw-actions">
-        <button type="button" class="tw-btn" id="twToggle" onclick="toggleTwitchPlayer()" aria-expanded="false">Показать плеер</button>
-        <a class="tw-btn tw-btn-ghost" href="https://www.twitch.tv/dan4ik37" target="_blank" rel="noopener">Twitch ↗</a>
-        <a class="tw-btn tw-btn-ghost tw-chat" href="/chat">💬 Чат</a>
+        <button type="button" class="n-btn" id="twToggle" data-action="tw-player" aria-expanded="false">Показать плеер</button>
+        <a class="n-btn" href="https://www.twitch.tv/dan4ik37" target="_blank" rel="noopener">Открыть Twitch</a>
+        <a class="n-btn" href="/chat">Чат</a>
       </div>
     </div>
-    <div class="tw-player" id="twPlayer">
-      <div class="auto-stream-player"><iframe id="autoStreamPlayer" title="Twitch-плеер dan4ik37" allowfullscreen allow="autoplay"></iframe></div>
+    <div class="tw-player" id="twPlayer"><div class="auto-stream-player"><iframe id="autoStreamPlayer" title="Twitch-плеер dan4ik37" allowfullscreen allow="autoplay"></iframe></div></div>
+  </div>
+
+  <div class="n-rowh"><h2 class="n-h2">Видео</h2><a class="n-more" href="/videos">Весь архив<svg class="n-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>
+  <div class="nh-tools">
+    <div class="n-chips vid-sort" role="group" aria-label="Порядок видео">
+      <button type="button" class="n-chip vs-opt" data-sort="new" data-action="vid-sort" aria-pressed="true">Новые</button>
+      <button type="button" class="n-chip vs-opt" data-sort="top" data-action="vid-sort" aria-pressed="false">Популярные</button>
+      <button type="button" class="n-chip vs-opt" data-sort="rand" data-action="vid-sort" aria-pressed="false">Случайные</button>
     </div>
-  </section>
+    <div class="n-field nh-search">
+      <svg class="n-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="10.800" cy="10.800" r="6.300"/><path d="m15.500 15.500 4.700 4.700"/></svg><input type="search" id="videoSearchInput" class="n-input" aria-label="Поиск видео по названию" placeholder="Поиск по названию" data-input="vid-search">
+      <button type="button" id="videoSearchClear" aria-label="Очистить поиск" data-action="vid-clear" hidden><svg class="n-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+    </div>
+    <button type="button" class="n-chip" id="viewToggleBtn" data-action="vid-view" aria-pressed="false">Списком</button>
+    <button type="button" class="n-chip" id="selBtn" data-action="vid-select" aria-pressed="false">Выбрать несколько</button>
+  </div>
+  <div class="sel-hint" id="selHint" style="display:none"><span>Выбрано: <b id="selCount">0</b></span><button type="button" data-action="vid-all">Выбрать все</button>
+    <button type="button" class="n-btn is-main" id="playSelBtn" style="display:none" data-action="vid-play">Смотреть подряд</button><button type="button" id="cancelSelBtn" style="display:none" data-action="vid-cancel">Отменить</button></div>
+  <div class="video-grid" id="yt-grid"><!-- home:videos -->
+      <div class="vcard" data-id="cb2fMRQFbis"><div class="vthumb"><img src="https://i.ytimg.com/vi/cb2fMRQFbis/mqdefault.jpg" alt="" loading="lazy" decoding="async" width="320" height="180"><div class="vduration">2:38:11</div></div>
+      <div class="vinfo"><a class="vtitle" href="/v/cb2fMRQFbis" translate="no">🔴 Самый ХАРДКОРНЫЙ майнкрафт! От камня до ракеты с подписчиками ⛏️ TerraFirmaGreg minecraft #shorts</a><div class="vmeta"><span>22 декабря 2026</span><span>1,2 тыс. просмотров</span></div></div></div>
+      <div class="vcard" data-id="-p_2TuxbfJI"><div class="vthumb"><img src="https://i.ytimg.com/vi/-p_2TuxbfJI/mqdefault.jpg" alt="" loading="lazy" decoding="async" width="320" height="180"><div class="vduration">27:57</div></div>
+      <div class="vinfo"><a class="vtitle" href="/v/-p_2TuxbfJI" translate="no">😱Можно ли пройти этот режим в роблокс! Roblox</a><div class="vmeta"><span>22 декабря 2026</span><span>109 просмотров</span></div></div></div>
+      <div class="vcard" data-id="WG-Uc-rzagI"><div class="vthumb"><img src="https://i.ytimg.com/vi/WG-Uc-rzagI/mqdefault.jpg" alt="" loading="lazy" decoding="async" width="320" height="180"><div class="vduration">1:14:01</div></div>
+      <div class="vinfo"><a class="vtitle" href="/v/WG-Uc-rzagI" translate="no">😱Можно ли пройти этот режим в роблокс! Roblox #shorts</a><div class="vmeta"><span>22 декабря 2026</span><span>1,3 тыс. просмотров</span></div></div></div>
+      <div class="vcard" data-id="gtS7szNoq_w"><div class="vthumb"><img src="https://i.ytimg.com/vi/gtS7szNoq_w/mqdefault.jpg" alt="" loading="lazy" decoding="async" width="320" height="180"><div class="vduration">1:19:08</div></div>
+      <div class="vinfo"><a class="vtitle" href="/v/gtS7szNoq_w" translate="no">🔴 Кто такая Алая Роза? Распутываем сюжет Silver Palace 🌹🕵️</a><div class="vmeta"><span>22 декабря 2026</span><span>106 просмотров</span></div></div></div>
+      <div class="vcard" data-id="buZNADNQeBU"><div class="vthumb"><img src="https://i.ytimg.com/vi/buZNADNQeBU/mqdefault.jpg" alt="" loading="lazy" decoding="async" width="320" height="180"><div class="vduration">1:19:02</div></div>
+      <div class="vinfo"><a class="vtitle" href="/v/buZNADNQeBU" translate="no">🔴 Кто такая Алая Роза? Распутываем сюжет Silver Palace 🌹🕵️#shorts</a><div class="vmeta"><span>22 декабря 2026</span><span>380 просмотров</span></div></div></div>
+      <div class="vcard" data-id="k2XpNikaesk"><div class="vthumb"><img src="https://i.ytimg.com/vi/k2XpNikaesk/mqdefault.jpg" alt="" loading="lazy" decoding="async" width="320" height="180"><div class="vduration">1:56:51</div></div>
+      <div class="vinfo"><a class="vtitle" href="/v/k2XpNikaesk" translate="no">🔴 Самый ХАРДКОРНЫЙ майнкрафт! От камня до ракеты с подписчиками ⛏️ TerraFirmaGreg #shorts</a><div class="vmeta"><span>22 декабря 2026</span><span>727 просмотров</span></div></div></div>
+      <div class="vcard" data-id="QKBWpFIncyc"><div class="vthumb"><img src="https://i.ytimg.com/vi/QKBWpFIncyc/mqdefault.jpg" alt="" loading="lazy" decoding="async" width="320" height="180"><div class="vduration">1:56:59</div></div>
+      <div class="vinfo"><a class="vtitle" href="/v/QKBWpFIncyc" translate="no">🔴 Самый ХАРДКОРНЫЙ майнкрафт! От камня до ракеты с подписчиками ⛏️ TerraFirmaGreg</a><div class="vmeta"><span>22 декабря 2026</span><span>278 просмотров</span></div></div></div>
+      <div class="vcard" data-id="_3cZG0IUA1c"><div class="vthumb"><img src="https://i.ytimg.com/vi/_3cZG0IUA1c/mqdefault.jpg" alt="" loading="lazy" decoding="async" width="320" height="180"><div class="vduration">1:31:59</div></div>
+      <div class="vinfo"><a class="vtitle" href="/v/_3cZG0IUA1c" translate="no">🔴 Эндгейм Path of Exile 2: первые карты атласа за дуэлянта ⚔️🗺️</a><div class="vmeta"><span>22 декабря 2026</span><span>243 просмотров</span></div></div></div><!-- /home:videos --></div>
+  <div class="nh-more vid-more-wrap">
+    <button type="button" class="n-btn" id="vidMore" data-action="vid-more" hidden>Показать ещё</button>
+    <a class="n-btn" href="https://www.youtube.com/@Dan4ik37/streams" target="_blank" rel="noopener">Стримы и записи</a>
+    <a data-ytsub class="n-btn" href="https://www.youtube.com/@Dan4ik37?sub_confirmation=1" target="_blank" rel="noopener"><svg class="n-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="2.800" y="5.500" width="18.400" height="13" rx="4"/><path d="M10.200 9.300v5.400l4.600-2.700z"/></svg>Подписаться на YouTube</a>
+  </div>
+  <div id="multiPlayer" style="display:none;margin-top:2rem"></div>
+  <!-- Появляется после просмотра видео (js/ui/modal.js) -->
+  <div class="sub-banner" id="subBanner">
+    <div><h3 class="n-h3">Понравилось видео?</h3><p class="n-small">Подпишись, чтобы не пропустить новый выпуск и стрим.</p></div>
+    <div class="n-btns">
+      <a data-ytsub class="n-btn is-main" href="https://www.youtube.com/@Dan4ik37?sub_confirmation=1" target="_blank" rel="noopener"><svg class="n-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="2.800" y="5.500" width="18.400" height="13" rx="4"/><path d="M10.200 9.300v5.400l4.600-2.700z"/></svg>Подписаться на YouTube</a>
+      <a class="n-btn" href="https://t.me/+LE25p4pQojkyYjli" target="_blank" rel="noopener"><svg class="n-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20.500 4.500 3.500 11.300l5.300 2 2 6 3.300-4 4.400 3.200zM8.800 13.300l7-5.300"/></svg>Telegram</a>
+    </div>
+  </div>
 
   <!-- SHORTS — ряд превью, заполняет shorts.js (renderShortsRow); без Shorts скрыт -->
   <section class="sh-row" id="shortsRow" hidden aria-label="Shorts">
-    <div class="sh-row-head">
-      <div class="sh-row-title">
-        <span class="sh-bolt" aria-hidden="true">⚡</span>
-        <div>
-          <h2 class="sh-row-h">Shorts</h2>
-          <span class="sh-row-sub" id="shortsRowSub">короткие ролики — листай подряд</span>
-        </div>
-      </div>
-      <div class="sh-row-nav">
-        <button type="button" class="sh-arrow" onclick="scrollShortsRow(-1)" aria-label="Назад">‹</button>
-        <button type="button" class="sh-arrow" onclick="scrollShortsRow(1)" aria-label="Вперёд">›</button>
-        <a class="sh-row-play" href="/shorts">▶ Смотреть подряд</a>
-      </div>
+    <div class="n-rowh">
+      <div><h2 class="n-h2">Shorts</h2><p class="n-small" id="shortsRowSub">Короткие ролики — листай подряд</p></div>
+      <div class="nh-more" style="margin:0"><div class="nh-arrows"><button type="button" data-action="shorts-prev" aria-label="Назад"><svg class="n-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button><button type="button" data-action="shorts-next" aria-label="Вперёд"><svg class="n-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div>
+        <a class="n-more" href="/shorts">Смотреть подряд<svg class="n-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>
     </div>
     <div class="sh-row-track" id="shortsRowTrack"></div>
   </section>
-
-  <!-- ВИДЕО -->
-  <div class="vid-head">
-    <h2 class="sec-title">Видео</h2>
-    <div class="vid-sort" role="group" aria-label="Порядок видео">
-      <button type="button" class="vs-opt active" data-sort="new"  onclick="setVidSort('new',this)">🆕 Новые</button>
-      <button type="button" class="vs-opt"        data-sort="top"  onclick="setVidSort('top',this)">🔥 Популярные</button>
-      <button type="button" class="vs-opt"        data-sort="rand" onclick="setVidSort('rand',this)">🎲 Случайные</button>
-    </div>
-  </div>
-
-  <div class="panel active" id="panel-yt">
-    <div class="vid-tools">
-      <div class="video-search-wrap">
-        <span class="video-search-icon">🔍</span>
-        <input type="text" id="videoSearchInput" class="video-search-input" aria-label="Поиск видео по названию" placeholder="Поиск по названию..." oninput="filterVids(this.value)">
-        <button class="video-search-clear" id="videoSearchClear" aria-label="Очистить поиск" onclick="clearVideoSearch()" style="display:none">✕</button>
-      </div>
-      <div class="yt-toolbar">
-        <div class="view-toggle">
-          <button class="view-btn active" id="viewToggleBtn" onclick="toggleViewMode()" title="Переключить вид">⊞ Сетка</button>
-        </div>
-        <div class="yt-actions">
-          <div class="yt-overflow" id="ytOverflow">
-            <button class="act-btn overflow-dots" id="ytOverflowBtn" aria-label="Ещё действия" onclick="toggleYtOverflow(event)" title="Ещё">⋯</button>
-            <div class="overflow-menu" id="ytOverflowMenu">
-              <button class="act-btn" id="selBtn" onclick="toggleSel()">☑ Выбрать несколько</button>
-            </div>
-          </div>
-          <button class="act-btn act-play" id="playSelBtn" style="display:none" onclick="playSelected()">▶ Смотреть</button>
-          <button class="act-btn" id="cancelSelBtn" aria-label="Отменить выбор видео" style="display:none" onclick="cancelSel()">✕</button>
-        </div>
-      </div>
-    </div>
-    <div class="sel-hint" id="selHint" style="display:none"><span id="selCount">0</span>&nbsp;выбрано&nbsp;<button onclick="selectAllVids()" style="background:none;border:none;color:var(--accent);font-size:.75rem;font-weight:700;cursor:pointer">Все</button></div>
-    <div class="video-grid" id="yt-grid"></div>
-    <div class="vid-more-wrap"><button type="button" class="vid-more" id="vidMore" onclick="showMoreVids()" hidden>Показать ещё видео</button></div>
-    <div id="multiPlayer" style="display:none;margin-top:2rem"></div>
-    <div class="yt-bottom">
-      <a href="https://www.youtube.com/@Dan4ik37" target="_blank" class="yt-ext">▶ Все видео на YouTube</a>
-      <a href="https://www.youtube.com/@Dan4ik37/streams" target="_blank" class="yt-ext">🔴 Стримы и записи</a>
-      <a data-ytsub href="https://www.youtube.com/@Dan4ik37?sub_confirmation=1" target="_blank" rel="noopener" class="yt-sub">▶ Подписаться на YouTube</a>
-    </div>
-    <!-- Баннер подписки — появляется после просмотра видео -->
-    <div class="sub-banner" id="subBanner">
-      <div class="sub-banner-text">
-        <div class="sub-banner-title">Понравилось видео? 🔥</div>
-        <div class="sub-banner-desc">Подписывайся чтобы не пропускать новые выпуски и стримы!</div>
-      </div>
-      <div class="sub-banner-btns">
-        <a data-ytsub href="https://www.youtube.com/@Dan4ik37?sub_confirmation=1" target="_blank" rel="noopener" class="yt-sub" style="display:inline-flex">▶ Подписаться на YouTube</a>
-        <a href="https://t.me/+LE25p4pQojkyYjli" target="_blank" style="display:inline-flex;align-items:center;gap:.5rem;padding:.6rem 1.2rem;border-radius:50px;background:rgba(41,182,246,.12);border:1.5px solid var(--tg);color:var(--tg);font-size:.74rem;font-weight:700;letter-spacing:.8px;text-transform:uppercase">✈ Telegram</a>
-      </div>
-    </div>
-  </div>
-</div>
+</div></section>
 
 <!-- AD MID — после ленты видео, а не перед ней -->
 <div class="wrap-sm" id="ad-mid">
   <ins class="adsbygoogle" data-slot-key="home_mid" style="display:block" data-ad-client="ca-pub-7940480593743401" data-ad-format="auto" data-full-width-responsive="true"></ins>
 </div>
 
+<!-- ИГРЫ -->
+<section class="n-main n-layer" id="home-play" data-l="2"><div class="n-wrap n-sec">
+  <div class="n-rowh"><div><h2 class="n-h2">Во что поиграть</h2><p class="n-small">Игры открываются прямо в браузере, на телефоне и на компьютере. Войдёшь с ником — сохранятся рекорды и уровень.</p></div><a class="n-more" href="/play"><span><!-- home:count -->Все 76 игр<!-- /home:count --></span><svg class="n-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>
+  <ul class="nh-play-grid"><!-- home:games -->
+      <li><a class="n-card is-game is-big" href="/hub/mode/e-play">
+<span class="n-pic"><img src="/img/hub/world.webp" width="880" height="495" alt="Герой игры стоит в лесу на планете D37" loading="lazy" decoding="async"></span>
+<span class="n-cbody"><span class="n-ct">Планета D37</span><span class="n-cx">Круглый мир, который можно обойти пешком: копай, руби лес, мастерь и строй, спускайся под землю и выходи к морю. Один или вместе с друзьями.</span><span class="n-cm"><span>На нашем движке</span></span></span></a></li>
+      <li><a class="n-card is-game" href="/hub/mode/e-kolesoboy">
+<span class="n-pic"><img src="/img/hub/kolesoboy.webp" width="880" height="495" alt="Синий пикап летит с берега через реку" loading="lazy" decoding="async"><span class="n-tag">Пре-демо</span></span>
+<span class="n-cbody"><span class="n-ct">Колесобой</span><span class="n-cx">Машины, мяч и ворота: с ботами или с друзьями в комнате.</span></span></a></li>
+      <li><a class="n-card is-game" href="/hub/mode/e-pzh">
+<span class="n-pic is-icon" style="--n-c:#d1892b"><svg class="n-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="10.500" cy="14" r="6"/><path d="m14.500 9.500 2-2M15.500 6.500l2 2M17.500 6.500c.6-1.700 1.900-2.300 3.500-1.500M7.500 13a3.200 3.200 0 0 1 2.300-2.300"/></svg><span class="n-tag">Пре-демо</span></span>
+<span class="n-cbody"><span class="n-ct">Пж Зарегай 2</span><span class="n-cx">Раунды «заложи или обезвредь» с оружием. Пока один против ботов.</span></span></a></li>
+      <li><a class="n-card is-game" href="/play/words">
+<span class="n-pic is-icon is-art" style="--n-c:#3fae5a"><img src="/img/hub/art/words.webp" width="220" height="220" alt="" loading="lazy" decoding="async"></span>
+<span class="n-cbody"><span class="n-ct">5 букв</span><span class="n-cx">Одно слово на всех каждый день, шесть попыток.</span></span></a></li>
+      <li><a class="n-card is-game" href="/play/chess">
+<span class="n-pic is-icon is-art" style="--n-c:#7a6fd6"><img src="/img/hub/art/chess.webp" width="220" height="220" alt="" loading="lazy" decoding="async"></span>
+<span class="n-cbody"><span class="n-ct">Шахматы</span><span class="n-cx">С компьютером, вдвоём за одним экраном или с другом по ссылке.</span></span></a></li>
+      <li><a class="n-card is-game" href="/play/kletochki">
+<span class="n-pic is-icon is-art" style="--n-c:#3fae5a"><img src="/img/hub/art/kletochki.webp" width="220" height="220" alt="" loading="lazy" decoding="async"></span>
+<span class="n-cbody"><span class="n-ct">Клеточки</span><span class="n-cx">Ешь точки и тех, кто меньше. Не попадись тем, кто больше.</span></span></a></li>
+      <li><a class="n-card is-game" href="/play/kubomir">
+<span class="n-pic is-icon is-art" style="--n-c:#4a9bd6"><img src="/img/hub/art/kubomir.webp" width="220" height="220" alt="" loading="lazy" decoding="async"></span>
+<span class="n-cbody"><span class="n-ct">Кубомир</span><span class="n-cx">Свой мир из кубиков: руда, дом и первая ночь.</span></span></a></li><!-- /home:games -->
+  </ul>
+  <div class="nh-extra"><a class="n-chip" href="/games" data-server data-tr><svg class="n-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 6.500C10.300 5 7.500 4.500 4 4.500v13c3.500 0 6.300.5 8 2 1.700-1.500 4.500-2 8-2v-13c-3.500 0-6.300.5-8 2zM12 6.500v13"/></svg>Правила и советы</a><a class="n-chip" href="/studio" data-server data-tr><svg class="n-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3.500 16.500 6v5L12 13.500 7.500 11V6zM7.500 11 3 13.500v5L7.500 21l4.500-2.500v-5M16.500 11l4.500 2.500v5L16.500 21 12 18.500M7.500 6 12 8.500 16.500 6M12 8.500v5"/></svg>Собрать свою игру</a><a class="n-chip" href="/invite"><svg class="n-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="9" cy="8.500" r="3.300"/><path d="M3 19.500c.4-3.700 2.600-5.700 6-5.700s5.600 2 6 5.700M15.500 5.600a3.300 3.300 0 0 1 0 5.900M17.300 14.200c2.200.6 3.400 2.400 3.700 5.300"/></svg>Позвать друга</a></div>
+</div></section>
+
+<!-- ЗАДАНИЯ НА СЕГОДНЯ — js/site/home/today.js; состояние каждого — js/features/games.js todayTasks() -->
+<section class="n-main n-layer" id="today" data-l="2" data-flat><div class="n-wrap n-sec">
+  <div class="nh-day-h"><h2 class="n-h2">Задания на сегодня</h2><span class="n-bar" id="nhDayBar" role="img" aria-label="Сделано"><i style="width:0"></i></span><p class="n-small" id="nhDayText">Слово, филворд, судоку и тест: минут на десять. Меняются в полночь по Москве.</p></div>
+  <ul class="nh-day" id="nhDay">
+    <li><a class="today-card" href="/play/words"><svg class="n-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 6.500V5h14v1.500M12 5v14M9.500 19h5"/></svg><b>Слово дня</b><small>Угадай слово из пяти букв за шесть попыток</small></a></li>
+    <li><a class="today-card" href="/play/fillword/daily"><svg class="n-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 8h4.200a2.200 2.200 0 1 1 3.600 0H16v4.200a2.200 2.200 0 1 1 0 3.600V20H4z"/></svg><b>Филворд дня</b><small>Найди все слова на поле</small></a></li>
+    <li><a class="today-card" href="/play/sudoku"><svg class="n-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 6.500h11M9 12h11M9 17.500h11M4.500 6.500h.01M4.500 12h.01M4.500 17.500h.01"/></svg><b>Судоку дня</b><small>Одно поле на всех</small></a></li>
+    <li><a class="today-card" href="/quiz"><svg class="n-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m5 12.500 4.500 4.500L19 7.500"/></svg><b>Тест дня</b><small>Семь вопросов на пару минут</small></a></li>
+    <li><a class="today-card" href="/top"><svg class="n-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9.200v5.600l4.800-2.800z"/></svg><b>Видео дня</b><small>Ролик из архива канала</small></a></li>
+  </ul>
+  <div class="nh-extra"><button type="button" class="n-chip" data-action="surprise"><svg class="n-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="4" y="4" width="16" height="16" rx="3.500"/><path d="M8.500 8.500h.01M15.500 8.500h.01M12 12h.01M8.500 15.500h.01M15.500 15.500h.01"/></svg>Удиви меня: случайное видео</button><a class="n-chip" href="/top" data-server><svg class="n-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 4h8v5.500a4 4 0 0 1-8 0zM8 6H4.500c0 3 1.300 4.600 3.700 4.900M16 6h3.500c0 3-1.300 4.600-3.700 4.900M12 13.500V17M8.500 20h7M9.500 20c.2-2 1-3 2.500-3s2.300 1 2.500 3"/></svg>Лучшие видео канала</a><a class="n-chip" href="/photo"><svg class="n-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3.500" y="4.500" width="17" height="15" rx="2.500"/><circle cx="9" cy="9.800" r="1.700"/><path d="m4 17 4.800-4 3.200 2.600 3.500-3.600 4.800 4.600"/></svg>Фоторедактор</a><a class="n-chip" id="todayOnline" href="/chat" hidden></a></div>
+</div></section>
+
+<!-- СЕЙЧАС ИГРАЮТ — открытые комнаты (js/site/home/rooms.js); никого нет — раздела нет -->
+<section class="n-main n-layer" id="home-rooms" data-l="2" data-flat hidden><div class="n-wrap n-sec">
+  <div class="n-rowh"><div><h2 class="n-h2">Сейчас играют</h2><p class="n-small">Комнаты со свободным местом. Нажми — и ты в игре.</p></div></div>
+  <ul class="nh-rooms" id="nhRooms"></ul>
+</div></section>
+
 <!-- СООБЩЕСТВО — повод остаться на сайте и вернуться завтра -->
-<div class="wrap reveal" id="community">
-  <div class="divider"></div>
-  <h2 class="sec-title">Тусуемся тут</h2>
-  <div class="cm-grid">
-    <a class="cm-card" href="/chat" style="--cc:var(--accent)">
-      <span class="cm-ic">💬</span><span class="cm-title">Живой чат</span>
-      <span class="cm-text">Болтаем во время стримов и между ними. Стикеры, реакции, VIP-ники.</span>
-      <span class="cm-go">Зайти →</span>
-    </a>
-    <a class="cm-card" href="/ideas" data-route="ideas" style="--cc:#ffd166">
-      <span class="cm-ic">💡</span><span class="cm-title">Идеи для видео</span>
-      <span class="cm-text">Предложи, что снять или во что сыграть на стриме, и голосуй за лучшие идеи.</span>
-      <span class="cm-go">Предложить →</span>
-    </a>
-    <a class="cm-card" href="/forum" style="--cc:var(--tg)">
-      <span class="cm-ic">🗂️</span><span class="cm-title">Форум</span>
-      <span class="cm-text">Гайды, обсуждения игр и всё, что не уместилось в чат.</span>
-      <span class="cm-go">Читать →</span>
-    </a>
-    <a class="cm-card" href="/lfg" style="--cc:var(--tw)">
-      <span class="cm-ic">🎮</span><span class="cm-title">Тиммейты</span>
-      <span class="cm-text">Найди, с кем поиграть: создай заявку или откликнись на чужую.</span>
-      <span class="cm-go">Найти →</span>
-    </a>
-    <a class="cm-card" href="/play" style="--cc:#22c55e">
-      <span class="cm-ic">🕹️</span><span class="cm-title">Мини-игры</span>
-      <span class="cm-text">Города против бота, «Угадай видео», 2048, реакция — с рекордами и XP за победы.</span>
-      <span class="cm-go">Играть →</span>
-    </a>
-  </div>
-  <!-- Топ недели по XP (js/features/xp.js) — скрыт без xp.sql или пока пусто -->
-  <div class="xp-top" id="xpTopWeek" hidden>
-    <div class="xp-top-head"><b>🏆 Топ недели</b><span>XP за 7 дней · играй, общайся в чате, предлагай идеи</span></div>
-    <ol class="xp-top-list" id="xpTopList"></ol>
-  </div>
-  <div class="cm-join">
-    <div class="cm-join-text">
-      <b>Заведи профиль — это бесплатно</b>
-      <span>Уровни и XP за активность, стрик посещений, 50+ ачивок, друзья и личка, голоса за идеи.</span>
+<section class="n-main n-layer" id="community" data-l="3"><div class="n-wrap n-sec">
+  <div class="n-rowh"><h2 class="n-h2">Заходи пообщаться</h2></div>
+  <ul class="nh-talk">
+    <li><a href="/chat"><svg class="n-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5.500 5h13A1.500 1.500 0 0 1 20 6.500v8a1.500 1.500 0 0 1-1.500 1.500H11l-4.500 4v-4h-1A1.500 1.500 0 0 1 4 14.500v-8A1.500 1.500 0 0 1 5.500 5z"/><path d="M8 9.200h8M8 12.200h5"/></svg><b>Живой чат</b><span>Болтаем во время стримов и между ними. Стикеры, реакции, свои каналы и звонки.</span></a></li>
+    <li><a href="/ideas" data-route="ideas"><svg class="n-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9.300 16.500c-.2-1.300-.9-2.100-1.800-3.100a6 6 0 1 1 9 0c-.9 1-1.600 1.800-1.800 3.100zM9.800 19.500h4.400"/></svg><b>Идеи для видео</b><span>Предложи, что снять или во что сыграть на стриме, и голосуй за чужие идеи.</span></a></li>
+    <li><a href="/forum"><svg class="n-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 5.500A1.500 1.500 0 0 1 5.500 4h8A1.500 1.500 0 0 1 15 5.500v5a1.500 1.500 0 0 1-1.500 1.500H8.500L5 14.800V12A1 1 0 0 1 4 11z"/><path d="M18 8.500h.5A1.500 1.500 0 0 1 20 10v5.500a1.500 1.500 0 0 1-1 1.400V20l-3.500-3H11a1.500 1.500 0 0 1-1.500-1.500V15"/></svg><b>Форум</b><span>Гайды, обсуждения игр и всё, что не уместилось в чат.</span></a></li>
+    <li><a href="/lfg"><svg class="n-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="9" cy="8.500" r="3.300"/><path d="M3 19.500c.4-3.700 2.600-5.700 6-5.700s5.600 2 6 5.700M15.500 5.600a3.300 3.300 0 0 1 0 5.900M17.300 14.200c2.200.6 3.400 2.400 3.700 5.300"/></svg><b>Тиммейты</b><span>Не с кем играть? Оставь заявку или откликнись на чужую.</span></a></li>
+  </ul>
+  <div class="nh-two">
+    <!-- Топ недели по XP (js/features/xp.js) — скрыт без xp.sql или пока пусто -->
+    <div class="xp-top" id="xpTopWeek" hidden>
+      <div class="xp-top-head"><b>Топ недели</b><span>XP за 7 дней · играй, общайся в чате, предлагай идеи</span></div>
+      <ol class="xp-top-list" id="xpTopList"></ol>
     </div>
-    <button type="button" class="cm-join-btn" onclick="openGlobalAuth('register')">Создать профиль</button>
+    <div class="n-panel nh-join" id="nhJoin">
+      <h3 class="n-h3">Заведи профиль — это бесплатно</h3>
+      <p class="n-small">Уровни и XP за активность, стрик посещений, 50+ ачивок, друзья и личка, голоса за идеи. Рекорды в играх останутся с тобой на любом устройстве.</p>
+      <button type="button" class="n-btn is-main" data-action="register">Создать профиль</button>
+    </div>
   </div>
-</div>
+</div></section>
+
+<!-- ЖУРНАЛ: статьи и дневник разработки -->
+<section class="n-main n-layer" id="home-read" data-l="3" data-flat><div class="n-wrap n-sec">
+  <div class="n-rowh"><div><h2 class="n-h2">Как это сделано</h2><p class="n-small">Пишем, как устроены наш движок и игры: с картинками, цифрами и тем, что пока не получилось.</p></div><a class="n-more" href="/articles" data-server data-tr>Все статьи<svg class="n-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>
+  <ul class="n-row is-c3"><!-- home:cards -->
+      <li><a class="n-card is-news" href="/articles/razrusheniya">
+<span class="n-pic"><img src="/img/cover/razrusheniya.webp" width="640" height="360" alt="" loading="lazy" decoding="async"></span>
+<span class="n-cbody"><span class="n-cm"><time datetime="2026-12-18">18 декабря 2026</time><span>Статья</span></span><span class="n-ct">Разрушения в D37: как осыпаются ямы, срываются камни и рушатся постройки</span><span class="n-cx">В D37 ломается почти всё: земля, камни, стены, мосты. Рассказываем, как движок решает, устоит ли стенка ямы, когда рухнет свод и что остаётся от сломанной стены, — с числами из тестов и честным списком того, что пока выглядит плохо.</span></span></a></li>
+      <li><a class="n-card is-news" href="/articles/derevo-ot-semechka">
+<span class="n-pic"><img src="/img/cover/derevo-ot-semechka.webp" width="640" height="360" alt="" loading="lazy" decoding="async"></span>
+<span class="n-cbody"><span class="n-cm"><time datetime="2026-12-18">18 декабря 2026</time><span>Статья</span></span><span class="n-ct">Дерево от семечка: как движок D37 учится выращивать деревья, а не собирать их</span><span class="n-cx">Готовое дерево из веток-трубок владельца сайта не устроило. Теперь дерево в D37 растёт из семечка по законам из ботаники: почки, свет, сезоны. Рассказываем, что уже растёт, сколько это стоит по времени и что пока выглядит плохо.</span></span></a></li>
+      <li data-ru><a class="n-card is-news" href="/news/ep10-magiya-luna-more">
+<span class="n-pic"><img src="/img/cover/ep10-magiya-luna-more.webp" width="640" height="360" alt="" loading="lazy" decoding="async"></span>
+<span class="n-cbody"><span class="n-cm"><time datetime="2026-11-14">14 ноября 2026</time><span>Дневник</span></span><span class="n-ct">EP10 на проверке: школы магии, Луна без воздуха и морские жители</span><span class="n-cx">Десятый выпуск движка D37 собран и проходит проверку: огонь, вода, земля и молнии работают по правилам мира, на Луне нет погоды, у берега живут морские народы. На сайт выйдет после правок.</span></span></a></li>
+      <li data-other><a class="n-card is-news" href="/articles/zhurnal-sobytiy">
+<span class="n-pic"><img src="/img/cover/zhurnal-sobytiy.webp" width="640" height="360" alt="" loading="lazy" decoding="async"></span>
+<span class="n-cbody"><span class="n-cm"><time datetime="2026-12-18">18 декабря 2026</time><span>Статья</span></span><span class="n-ct">Журнал событий игры: почему мы больше не гадаем, кто укусил игрока</span><span class="n-cx">Ночью в проверке игрок вдруг оказался в 7 км от места, где стоял. Вместо догадок мы встроили в движок D37 журнал событий: кто сдвинул, кто ударил, кто был рядом. Рассказываем, как он устроен и какие ошибки он уже нашёл.</span></span></a></li><!-- /home:cards -->
+  </ul>
+  <ul class="nh-reads"><!-- home:reads -->
+      <li><a href="/articles/svoy-dvizhok-na-rust" data-server data-tr>Как мы делаем свой игровой движок на Rust: зачем, из чего он состоит и что пока не получается<svg class="n-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></li>
+      <li><a href="/articles/ot-unity-k-rust" data-server data-tr>За кулисами: почему мы ушли с Unity на свой движок и чего это стоило<svg class="n-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></li>
+      <li><a href="/articles/kubomir-gaid" data-server data-tr>«Кубомир»: гайд по выживанию — сложность, руды по высотам, рубка деревьев и игра вместе<svg class="n-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></li>
+      <li><a href="/articles/shahmaty-gaid" data-server data-tr>Шахматы на сайте: как устроен компьютер, отмена ходов и игра с другом по ссылке<svg class="n-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></li>
+      <li><a href="/articles/igry-dlya-strima" data-server data-tr>Игры сайта для стрима со зрителями: что подходит, как настроить и где пределы<svg class="n-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></li>
+      <li><a href="/articles/svoy-rezhim-v-studii" data-server data-tr>Свой режим игры без программирования: как придумать и собрать его в Студии dan4ik37<svg class="n-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></li><!-- /home:reads -->
+  </ul>
+</div></section>
+
+<!-- КТО ТАКОЙ ДЕНЧИК -->
+<section class="n-main n-layer" id="home-about" data-l="3" data-flat><div class="n-wrap n-sec nh-about">
+  <div>
+    <h2 class="n-h2">Кто такой Денчик</h2>
+    <p class="n-p">На YouTube я dan4ik37, а читается это «Денчик37». Канал веду с 2016 года: игровые видео, долгие стримы с чатом, а лучшие моменты уходят в Shorts и TikTok.</p>
+    <p class="n-p">Этот сайт вырос вокруг канала. Здесь весь архив роликов, чат и форум, браузерные игры, тесты, фоторедактор и Студия, где можно собрать свою игру без программирования.</p>
+    <p class="n-p">Большие игры мы делаем на своём движке, он написан на Rust. Зачем свой? Чтобы мир был настоящим: земля копается, вода течёт вниз, постройки рушатся, если выбить опору. И чтобы одна и та же игра шла в браузере и на компьютере.</p>
+    <div class="nh-extra"><a class="n-chip" href="/about" data-server data-tr><svg class="n-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="8.300" r="3.800"/><path d="M4.800 20c.5-4 3.100-6.200 7.200-6.200s6.700 2.200 7.200 6.200"/></svg>Подробнее обо мне</a><a class="n-chip" href="/news" data-server><svg class="n-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 5.500h12.500V18a1.500 1.500 0 0 0 1.500 1.500H5.500A1.500 1.500 0 0 1 4 18zM16.500 9H20v9a1.500 1.500 0 0 1-3 0M7 9h6.500M7 12.300h6.500M7 15.600h4"/></svg>Дневник разработки</a><a class="n-chip" href="/articles/svoy-dvizhok-na-rust" data-server data-tr><svg class="n-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="3"/><path d="M12 3.500v2.700M12 17.800v2.700M3.500 12h2.700M17.800 12h2.700M6 6l1.900 1.900M16.100 16.100 18 18M18 6l-1.900 1.900M7.900 16.100 6 18"/></svg>Как устроен движок</a></div>
+  </div>
+  <div class="n-panel">
+    <ul class="nh-nums" id="nhNums" hidden><li><b id="s-subs"></b><span>подписчиков</span></li><li><b id="s-views"></b><span>просмотров</span></li><li><b id="s-vids"></b><span>видео</span></li></ul>
+    <h3 class="n-h3" style="margin-bottom:12px">Где меня найти</h3>
+    <ul class="nh-find">
+      <li><a class="n-chip" href="https://www.youtube.com/@Dan4ik37" target="_blank" rel="noopener"><svg class="n-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="2.800" y="5.500" width="18.400" height="13" rx="4"/><path d="M10.200 9.300v5.400l4.600-2.700z"/></svg>YouTube</a></li>
+      <li><a class="n-chip" href="https://www.twitch.tv/dan4ik37" target="_blank" rel="noopener"><svg class="n-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 4h15v10l-4 4h-4l-3 3v-3H5zM11 8.500v4M15.500 8.500v4"/></svg>Twitch</a></li>
+      <li><a class="n-chip" href="https://t.me/+LE25p4pQojkyYjli" target="_blank" rel="noopener"><svg class="n-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20.500 4.500 3.500 11.300l5.300 2 2 6 3.300-4 4.400 3.200zM8.800 13.300l7-5.300"/></svg>Telegram</a></li>
+      <li><a class="n-chip" href="https://discord.gg/Z2Thp46WvR" target="_blank" rel="noopener"><svg class="n-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8.300 6.500C10.700 5.700 13.300 5.700 15.700 6.500l.8-1c1.700.4 2.900 1 3.700 1.700 1.200 3.300 1.700 6.200 1.500 9-1.400 1.300-2.900 2-4.700 2.300l-1-2c-2.700.9-5.300.9-8 0l-1 2c-1.800-.3-3.300-1-4.700-2.300-.2-2.800.3-5.700 1.500-9 .8-.7 2-1.300 3.700-1.700zM9 12.300h.01M15 12.300h.01"/></svg>Discord</a></li>
+      <li><a class="n-chip" href="https://www.tiktok.com/@.dan4ik37" target="_blank" rel="noopener"><svg class="n-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M13.500 4v10.800a3.600 3.600 0 1 1-3.600-3.600M13.500 4c.4 2.900 2.300 4.700 5.300 5"/></svg>TikTok</a></li>
+      <li><a class="n-chip" href="https://vk.com/dan4ik37" target="_blank" rel="noopener"><svg class="n-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3.500 7.500c.4 5.800 3.500 9.300 9 9.300V7.500M12.500 12c2.700 0 4.600-1.700 5.600-4.500M12.500 12c3 0 5.200 1.800 6.200 4.800"/></svg>ВКонтакте</a></li>
+      <li><a class="n-chip" href="https://m.vkvideo.ru/@dan4ik37" target="_blank" rel="noopener"><svg class="n-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9.200v5.600l4.800-2.800z"/></svg>VK Видео</a></li>
+      <li><a class="n-chip nav-donate" href="https://www.donationalerts.com/r/dan4ik37" target="_blank" rel="noopener"><svg class="n-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 19.500C7 16 4 13 4 9.300A4.200 4.200 0 0 1 12 7.500a4.200 4.200 0 0 1 8 1.800c0 3.700-3 6.700-8 10.200z"/></svg>Донат</a></li>
+    </ul>
+  </div>
+</div></section>
 
 <!-- AD TOP (исторический id; теперь стоит в конце главной) -->
 <div class="wrap-sm" id="ad-top">
@@ -1661,12 +1245,12 @@ body.low .donation-alert-icon{animation:none}
   <div class="stream-countdown" id="streamCountdown"></div>
   <div class="sched-grid">
     <div class="day-card" data-d="0"><div class="day-name">Вс</div><div class="day-off">—</div></div>
-    <div class="day-card" data-d="1"><div class="day-name">Пн</div><div class="day-live">20:00</div></div>
+    <div class="day-card" data-d="1"><div class="day-name">Пн</div><div class="day-off">—</div></div>
     <div class="day-card" data-d="2"><div class="day-name">Вт</div><div class="day-off">—</div></div>
-    <div class="day-card" data-d="3"><div class="day-name">Ср</div><div class="day-live">20:00</div></div>
+    <div class="day-card" data-d="3"><div class="day-name">Ср</div><div class="day-off">—</div></div>
     <div class="day-card" data-d="4"><div class="day-name">Чт</div><div class="day-off">—</div></div>
-    <div class="day-card" data-d="5"><div class="day-name">Пт</div><div class="day-live">21:00</div></div>
-    <div class="day-card" data-d="6"><div class="day-name">Сб</div><div class="day-live">21:00</div></div>
+    <div class="day-card" data-d="5"><div class="day-name">Пт</div><div class="day-off">—</div></div>
+    <div class="day-card" data-d="6"><div class="day-name">Сб</div><div class="day-off">—</div></div>
   </div>
   <p style="color:var(--muted);font-size:.76rem;margin-top:1.1rem">⚠️ Актуальные анонсы в <a href="https://t.me/+LE25p4pQojkyYjli" target="_blank" style="color:var(--tg)">Telegram</a> и <a href="https://vk.com/dan4ik37" target="_blank" style="color:var(--vk)">ВКонтакте</a></p>
 </div>
@@ -2481,9 +2065,9 @@ body.low .donation-alert-icon{animation:none}
   </div>
 
   <div class="id-tools" id="ideasTools">
-    <div class="vid-sort" role="group" aria-label="Сортировка идей">
-      <button type="button" class="vs-opt active" data-isort="top" onclick="setIdeasSort('top')">🔥 Топ</button>
-      <button type="button" class="vs-opt" data-isort="new" onclick="setIdeasSort('new')">🆕 Новые</button>
+    <div class="n-chips" role="group" aria-label="Сортировка идей">
+      <button type="button" class="n-chip" data-isort="top" aria-pressed="true" onclick="setIdeasSort('top')">Популярные</button>
+      <button type="button" class="n-chip" data-isort="new" aria-pressed="false" onclick="setIdeasSort('new')">Новые</button>
     </div>
     <div class="id-filters" role="group" aria-label="Статус">
       <button type="button" class="id-chip active" data-ifilter="" onclick="setIdeasFilter('')">Все</button>
@@ -2507,57 +2091,35 @@ body.low .donation-alert-icon{animation:none}
   </div>
 </div>
 
-<footer>
-  <div class="footer-logo">dan4ik37</div>
-  <!-- Доверие (AdSense, 14.11.2026): кто ведёт сайт, карта сайта, новости, контакты, данные и реклама — как в подвале серверных
-       страниц (api/_lib/page.js TRUST_LINKS) -->
-  <nav class="footer-links footer-trust" aria-label="О сайте">
-    <a href="/about" data-server>О сайте и авторе</a><a href="/sitemap" data-server>Карта сайта</a><a href="/news" data-server>Дневник разработки</a><a href="/articles" data-server>Статьи</a>
-    <a href="/contacts" data-server>Контакты</a><a href="/privacy" data-server>Конфиденциальность</a><a href="/privacy#ads" data-server>Реклама и cookie</a>
-  </nav>
-  <div class="footer-tag">Контент · Стримы · Общение <button type="button" class="d37-secret" data-secret="footer" aria-label="Секретный знак">✦</button></div>
-  <div class="footer-links">
-    <a href="https://www.youtube.com/@Dan4ik37" target="_blank">YouTube</a>
-    <a href="https://www.tiktok.com/@.dan4ik37" target="_blank">TikTok</a>
-    <a href="https://www.twitch.tv/dan4ik37" target="_blank">Twitch</a>
-    <a href="https://vk.com/dan4ik37" target="_blank">ВКонтакте</a>
-    <a href="https://m.vkvideo.ru/@dan4ik37" target="_blank">VK Видео</a>
-    <a href="https://t.me/+LE25p4pQojkyYjli" target="_blank">Telegram</a>
-    <a href="https://discord.gg/Z2Thp46WvR" target="_blank" rel="noopener">Discord</a>
-    <a href="https://www.donationalerts.com/r/dan4ik37" target="_blank">Донат</a>
-    <a href="/videos">Все видео</a>
-    <a href="/topics">Игры канала</a>
-    <a href="/history">История канала</a>
-    <a href="/tools/nick">Генератор ников</a>
-    <a href="/tools/fonts">Шрифты для ника</a>
-    <a href="/tools/cps">CPS тест</a>
-    <a href="/quiz">Тесты</a>
-    <a href="/tools/wheel">Колесо фортуны</a>
-    <a href="/tools/random">Генератор случайных чисел</a>
-    <a href="/tools/typing">Тест скорости печати</a>
-    <a href="/tools/photo">Фоторедактор онлайн</a>
-    <a href="/about" data-server>Кто такой dan4ik37</a>
-    <a href="/top">Самые популярные видео</a>
-    <a href="/vip">✨ VIP</a>
-    <a href="/games">Игры онлайн</a>
-    <a href="/shop">💎 Магазин</a>
-    <a href="/adv">📣 Реклама на сайте</a>
-    <a href="/privacy" style="opacity:.6">Политика конфиденциальности</a>
-    <a href="/ads-terms" style="opacity:.6">Правила рекламы</a>
-    <a href="/terms" style="opacity:.6">Пользовательское соглашение</a>
-    <a href="/refund" style="opacity:.6">Возврат</a>
-    <a href="/contacts" style="opacity:.6">Реквизиты и контакты</a>
+</main>
+
+<!-- shell:footer -->
+<footer class="n-foot n-layer" data-l="4">
+  <div class="n-wrap">
+    <div class="n-foot-top">
+      <div class="n-foot-brand">
+        <a class="n-logo" href="/"><svg class="n-mark" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><path class="n-mark-p" d="M1 25.500C6 20.400 11 18 16 18s10 2.400 15 7.500V32H1z"/><path class="n-mark-m" d="M16 9v9.500"/><circle class="n-mark-g" cx="16" cy="7" r="5.500"/><circle class="n-mark-l" cx="16" cy="7" r="3"/></svg><b>dan4ik<i>37</i></b></a>
+        <p>Сайт стримера Денчика: видео, стримы, игры с друзьями и свой игровой движок.</p>
+        <nav class="n-social" aria-label="Соцсети"><a href="https://www.youtube.com/@Dan4ik37" target="_blank" rel="noopener"><svg class="n-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="2.800" y="5.500" width="18.400" height="13" rx="4"/><path d="M10.200 9.300v5.400l4.600-2.700z"/></svg><span>YouTube</span></a><a href="https://www.twitch.tv/dan4ik37" target="_blank" rel="noopener"><svg class="n-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 4h15v10l-4 4h-4l-3 3v-3H5zM11 8.500v4M15.500 8.500v4"/></svg><span>Twitch</span></a><a href="https://t.me/+LE25p4pQojkyYjli" target="_blank" rel="noopener"><svg class="n-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20.500 4.500 3.500 11.300l5.300 2 2 6 3.300-4 4.400 3.200zM8.800 13.300l7-5.300"/></svg><span>Telegram</span></a><a href="https://discord.gg/Z2Thp46WvR" target="_blank" rel="noopener"><svg class="n-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8.300 6.500C10.700 5.700 13.300 5.700 15.700 6.500l.8-1c1.700.4 2.900 1 3.700 1.700 1.200 3.300 1.700 6.200 1.500 9-1.400 1.300-2.900 2-4.700 2.300l-1-2c-2.700.9-5.300.9-8 0l-1 2c-1.800-.3-3.300-1-4.700-2.300-.2-2.800.3-5.700 1.500-9 .8-.7 2-1.300 3.700-1.700zM9 12.300h.01M15 12.300h.01"/></svg><span>Discord</span></a><a href="https://vk.com/dan4ik37" target="_blank" rel="noopener"><svg class="n-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3.500 7.500c.4 5.800 3.500 9.300 9 9.300V7.500M12.500 12c2.700 0 4.600-1.700 5.600-4.500M12.500 12c3 0 5.200 1.800 6.200 4.800"/></svg><span>ВКонтакте</span></a><a href="https://www.tiktok.com/@.dan4ik37" target="_blank" rel="noopener"><svg class="n-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M13.500 4v10.800a3.600 3.600 0 1 1-3.600-3.600M13.500 4c.4 2.900 2.300 4.700 5.300 5"/></svg><span>TikTok</span></a><a href="https://m.vkvideo.ru/@dan4ik37" target="_blank" rel="noopener"><svg class="n-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9.200v5.600l4.800-2.800z"/></svg><span>VK Видео</span></a><a href="https://www.donationalerts.com/r/dan4ik37" target="_blank" rel="noopener"><svg class="n-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 19.500C7 16 4 13 4 9.300A4.200 4.200 0 0 1 12 7.500a4.200 4.200 0 0 1 8 1.800c0 3.700-3 6.700-8 10.200z"/></svg><span>Донат</span></a></nav>
+      </div>
+      <div class="n-foot-cols">
+        <nav aria-label="Играть"><h2>Играть</h2><a href="/hub">Большие режимы</a><a href="/play">Мини-игры</a><a href="/games" data-tr>Игры онлайн</a><a href="/play/words">Слово дня</a><a href="/quiz">Тесты</a><a href="/studio" data-tr>Студия игр</a></nav>
+        <nav aria-label="Видео"><h2>Видео</h2><a href="/">Новые видео</a><a href="/shorts">Shorts</a><a href="/videos">Все видео</a><a href="/top">Самые популярные видео</a><a href="/topics">Игры канала</a><a href="/history">История канала</a></nav>
+        <nav aria-label="Общение"><h2>Общение</h2><a href="/chat">Чат</a><a href="/forum">Форум</a><a href="/ideas">Идеи для видео</a><a href="/lfg">Тиммейты</a><a href="/donate">Топ донатеров</a><a href="/vip">VIP</a><a href="/shop">Магазин</a></nav>
+        <nav aria-label="Инструменты"><h2>Инструменты</h2><a href="/photo">Фоторедактор</a><a href="/tools/photo">Фоторедактор онлайн</a><a href="/tools/nick">Генератор ников</a><a href="/tools/fonts">Шрифты для ника</a><a href="/tools/cps">CPS тест</a><a href="/tools/wheel">Колесо фортуны</a><a href="/tools/random">Генератор случайных чисел</a><a href="/tools/typing">Тест скорости печати</a></nav>
+      </div>
+    </div>
+    <nav class="n-foot-law foot-trust footer-trust" aria-label="О сайте"><a href="/about" data-server data-tr>О сайте и авторе</a><a href="/sitemap" data-server>Карта сайта</a><a href="/news" data-server>Дневник разработки</a><a href="/articles" data-server data-tr>Статьи</a><a href="/contacts" data-server>Контакты</a><a href="/privacy" data-server>Конфиденциальность</a><a href="/privacy#ads" data-server>Реклама и cookie</a><a href="/adv">Реклама на сайте</a><a href="/ads-terms">Правила рекламы</a><a href="/terms">Пользовательское соглашение</a><a href="/refund">Возврат</a></nav>
+    <div class="n-foot-end">
+      <span class="footer-age"><span class="age-mark" title="Сайт для 12+: игры, видео и разделы помечены своей меткой (0+…18+)">12+</span> Игры, видео и разделы помечены своей меткой — от 0+ до 18+</span>
+      <span>© 2026 dan4ik37 (Денчик37) · Все права защищены · <a href="mailto:dan4ik37k@gmail.com">dan4ik37k@gmail.com</a></span>
+      <button type="button" class="n-theme" data-action="theme"><svg class="n-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.600 5.600 7 7M17 17l1.400 1.400M18.400 5.600 17 7M7 17l-1.400 1.400"/></svg><svg class="n-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19.500 14.500A8 8 0 0 1 9.500 4.500a8 8 0 1 0 10 10z"/></svg><span class="n-th-l">Светлая тема</span><span class="n-th-d">Тёмная тема</span></button>
+      <button type="button" class="d37-secret" data-secret="footer" aria-label="Секретный знак">✦</button>
+    </div>
+    <p class="n-foot-note" data-i18n-note hidden>Правила сайта, политика конфиденциальности, правовые страницы и правила для детей — только на русском языке.</p>
   </div>
-  <!-- Ссылки на разделы сайта: удобно внизу страницы и помогают поисковикам обходить сайт -->
-  <nav class="footer-links footer-site" aria-label="Разделы сайта">
-    <a href="/">Видео</a><a href="/shorts">Shorts</a><a href="/chat">Чат</a><a href="/forum">Форум</a>
-    <a href="/ideas" data-route="ideas">Идеи</a><a href="/photo">Фоторедактор</a><a href="/lfg">Тиммейты</a><a href="/donate">Топ донатеров</a><a href="/about">Обо мне</a>
-  </nav>
-  <!-- Возрастная метка сайта (js/core/age.js SITE_AGE, api/_lib/page.js AGE_MARK): игры, ролики и разделы — своими метками -->
-  <div class="footer-age"><span class="age-mark" title="Сайт для 12+: игры, видео и разделы помечены своей меткой (0+…18+)">12+</span> Игры, видео и разделы помечены своей меткой — от 0+ до 18+</div>
-  <div class="footer-copy">© 2026 dan4ik37 (Денчик37) · Все права защищены · <a href="mailto:dan4ik37k@gmail.com" style="color:inherit;opacity:.6">Контакты</a></div>
-  <p class="footer-lang-note" data-i18n-note hidden>Правила сайта, политика конфиденциальности, правовые страницы и правила для детей — только на русском языке.</p>
 </footer>
+<!-- /shell:footer -->
 
 <!-- GLOBAL AUTH MODAL -->
 <div id="globalAuthModal" onclick="if(event.target===this)closeGlobalAuth()">

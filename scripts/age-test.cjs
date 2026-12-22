@@ -559,6 +559,7 @@ const YEAR = 2026, NOW = Date.UTC(2026, 9, 15, 9, 0, 0);
   {
     const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'd37-age-'));
     fs.cpSync(path.join(SITE, 'api'), path.join(tmp, 'api'), { recursive: true });
+    fs.cpSync(path.join(SITE, 'js/site'), path.join(tmp, 'js/site'), { recursive: true });   // серверные страницы берут шапку и подвал из js/site
     fs.writeFileSync(path.join(tmp, 'package.json'), '{"type":"module"}');
     const oldFetch = globalThis.fetch;
     globalThis.fetch = async () => { throw new Error('нет сети'); };

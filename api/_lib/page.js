@@ -144,7 +144,7 @@ ${alt ? altLinks(SITE_URL, alt) + '\n' + LANG_HEAD : ''}
 ${ld ? `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>` : ''}
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Montserrat:wght@400;600;700;800&family=Oswald:wght@500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800&family=Oswald:wght@500;600&display=swap" rel="stylesheet">
 ${AGE_HEAD}
 ${THEME_HEAD}
 ${REF_HEAD}
@@ -157,7 +157,7 @@ ${noAds ? '' : `<script>try{window.__d37Paused=true;(window.adsbygoogle=window.a
 <script>(function(m,e,t,r,i,k,a){m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};m[i].l=1*new Date();for(var j=0;j<document.scripts.length;j++){if(document.scripts[j].src===r){return;}}k=e.createElement(t),a=e.getElementsByTagName(t)[0],k.async=1,k.src=r,a.parentNode.insertBefore(k,a)})(window,document,'script','https://mc.yandex.ru/metrika/tag.js?id=113596397','ym');ym(113596397,'init',{ssr:true,clickmap:true,referrer:document.referrer,url:location.href,accurateTrackBounce:true,trackLinks:true});</script>
 ${SITE_CSS}
 <style>${CSS}${css}</style>
-${styles.map(f => `<link rel="stylesheet" href="${esc(f)}">`).join('\n')}
+${styles.map(f => `<link rel="stylesheet" href="/css/${esc(f.replace(/^\/css\//, ''))}">`).join('\n')}
 </head>
 <body>
 ${skipLink(L.code, sh.t)}

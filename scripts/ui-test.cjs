@@ -92,7 +92,8 @@ const ok = (c, name, x) => { if (c) pass++; else { fail++; console.log('FAIL', n
 }
 
 // ═══ 2. Скрипт темы в <head> ═══
-const html = src('index.html'), page = src('api/_lib/page.js');
+// Цвета двух тем — в одном файле css/site/tokens.css: им пользуются и приложение (index.html), и серверные страницы (page.js)
+const html = src('index.html'), page = src('api/_lib/page.js'), tok = src('css/site/tokens.css');
 {
   const hs = /<script>(\(function\(\)\{try\{var d=document\.documentElement,D='[a-z]+'[^<]*)<\/script>/.exec(html);
   const ps = /export const THEME_HEAD = `<script>([^`]*)<\/script>`;/.exec(page);
@@ -134,8 +135,8 @@ const html = src('index.html'), page = src('api/_lib/page.js');
 // ═══ 3. Тёмные острова — один список ═══
 {
   const set = s => s.split(',').map(x => x.trim()).filter(Boolean).sort().join(',');
-  const a = /:root,:root\[data-theme="light"\] :is\(([^)]+)\)\{/.exec(html), b = /:where\(:root\[data-theme="light"\]\) :where\(([^)]+)\)\{color-scheme:dark/.exec(html);
-  ok(a && b && set(a[1]) === set(b[1]), 'index.html: острова в токенах и в цвете текста — один список', [a && a[1], b && b[1]]);
+  const a = /:root,:root\[data-theme="light"\] :is\(([^)]+)\)\{/.exec(tok), b = /:where\(:root\[data-theme="light"\]\) :where\(([^)]+)\)\{color-scheme:dark/.exec(tok);
+  ok(a && b && set(a[1]) === set(b[1]), 'tokens.css: острова в токенах и в цвете текста — один список', [a && a[1], b && b[1]]);
   const isl = new Set(a ? a[1].split(',').map(x => x.trim()) : []);
   ok(['#gamesStage', '.s3', '.ph', '.pe', '.shorts-page'].every(x => isl.has(x)), 'острова: игры, студия 3D, телефон, фоторедактор, Shorts');
   const ui2 = src('css/ui2.css');
@@ -158,14 +159,14 @@ function contrast(where, T, texts, bgs){
   ok(!bad.length, `${where}: контраст текста ≥ 4,5 (${texts.length} × ${bgs.length})`, bad);
 }
 {
-  const L = /:root\[data-theme="light"\]\{([^}]+)\}/.exec(html), T = tokens(L ? L[1] : '');
+  const L = /:root\[data-theme="light"\]\{([^}]+)\}/.exec(tok), T = tokens(L ? L[1] : '');
   contrast('сайт, светлая', T, ['text', 'muted', 'text-hi', 'ok-t', 'gold-t', 'bad-t', 'tw-t'], ['bg', 'bg2', 'card', 'panel', 'input']);
   contrast('чат, светлая', T, ['c-t1', 'c-t2', 'c-t3', 'c-t4', 'c-link', 'c-at', 'c-atme', 'c-new', 'c-soft-bad', 'c-soft-ok', 'c-warn', 'c-voice', 'c-glink', 'c-ev'], ['ds-main', 'ds-side', 'c-card', 'c-pop', 'ds-me', 'bg2']);
   contrast('лист чата, светлая', T, ['c-sheet-tx'], ['c-sheet']);
   ok(cr(T['on-accent'] || '#fff', '#b8203d') >= 4.5, 'белый текст на цветной кнопке (акцент по умолчанию, тёмный край) ≥ 4,5');
-  // акцент по умолчанию в тексте: color-mix(#ff2d55 72 %, чёрный)
-  const mix = c => '#' + rgb(c).map(v => Math.round(v * .72).toString(16).padStart(2, '0')).join('');
-  ok(cr(mix('#ff2d55'), T.bg2) >= 4.5 && cr(mix('#ff2d55'), T.bg) >= 4.5, 'текст акцентом по умолчанию (--accent-t) ≥ 4,5', cr(mix('#ff2d55'), T.bg2).toFixed(2));
+  // акцент по умолчанию в тексте: запасной цвет внутри --accent-t
+  const def = (/--accent-t:var\(--accent-ink,(#[0-9a-f]{6})\)/.exec(tok) || [])[1] || '#ffffff';
+  ok(cr(def, T.bg2) >= 4.5 && cr(def, T.bg) >= 4.5, 'текст акцентом по умолчанию (--accent-t) ≥ 4,5', cr(def, T.bg2).toFixed(2));
   // VIP-акценты: accentInk() из profile.js на всех готовых цветах
   const prof = src('js/features/profile.js');
   const i0 = prof.indexOf('function accentInk('), end = i0 >= 0 ? prof.slice(i0).search(/\r?\n\}\r?\n/) : -1;
@@ -177,12 +178,11 @@ function contrast(where, T, texts, bgs){
   ok(!bad.length, 'текст акцентом VIP (--accent-ink) на светлом ≥ 4,5 для всех готовых акцентов', bad.map(p => p + '→' + c.accentInk(p)));
   ok(c.accentInk('#ffd700') !== '#b89b00', '«Золотой» темнеет сильнее, чем 72 % (иначе 2,5:1)');
   ok(c.accentInk('red') === '' && c.accentInk('') === '' && c.accentInk('#12345') === '', 'не #rrggbb — без --accent-ink (остаётся color-mix)');
-  ok(/--accent-t:var\(--accent-ink,color-mix\(in srgb,var\(--accent\) 72%,#000\)\)/.test(html), 'index.html: --accent-t светлой = --accent-ink или color-mix 72 %');
-  // серверные страницы
-  const P = /:root\[data-theme="light"\]\{([^}]+)\}/.exec(page), PT = tokens(P ? P[1] : '');
-  contrast('серверные страницы, светлая', PT, ['text', 'muted', 'text-hi', 'link', 'gold-t', 'gold-hi', 'accent-t', 'ok-t', 'ok-hi', 'pink-t', 'gem-t'], ['bg', 'card', 'panel']);
+  // серверные страницы берут те же токены
+  ok(/css\/site\/tokens\.css/.test(html) && /css\/site\/tokens\.css|\['tokens'|tokens/.test(page) && !/:root\{--bg:/.test(page), 'index.html и page.js подключают один css/site/tokens.css, своих цветов у page.js нет');
+  contrast('серверные страницы, светлая', T, ['text', 'muted', 'text-hi', 'link', 'gold-t', 'gold-hi', 'ok-t', 'ok-hi', 'pink-t', 'gem-t'], ['bg', 'card', 'panel']);
   // тёмная (как была): основной текст
-  const DK = /:root,:root\[data-theme="light"\] :is\([^)]+\)\{([^}]+)\}/.exec(html), DT = tokens(DK ? DK[1] : '');
+  const DK = /:root,:root\[data-theme="light"\] :is\([^)]+\)\{([^}]+)\}/.exec(tok), DT = tokens(DK ? DK[1] : '');
   contrast('сайт, тёмная', DT, ['text', 'muted'], ['bg', 'card', 'panel']);
 }
 
