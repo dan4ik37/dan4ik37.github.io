@@ -16,6 +16,10 @@
 --  «Клеточки» (kletochki — с ботами, kletochki_online — 2+ человека; очки — лучшая масса за жизнь, победа — 1-е место в раунде)
 --  и «Червячки» (chervyachki, chervyachki_online; очки — лучшая длина) — io-игры 22.10.2026: 4 XP с ботами, 6 онлайн.
 --  Проверка (22.10): /rpc/game_win_xp {"p_game":"kletochki"} → 4, {"p_game":"chervyachki_online"} → 6 (0 — старая версия файла).
+--  22.12.2026 («Fix first»): режимы движка — klet2 («Клеточки»), hole2 («Чёрная дыра 2»): лучшая масса, 4 XP за 1-е место, предел общий со
+--  старыми «Клеточками» / «Чёрной дырой» (game_family отбрасывает цифру — hole2 = hole); board («Крестики-нолики» движка): 2 XP; и отметки
+--  достижений режимов klet2_boss_down, hole2_sun, hole2_thief (счёт 1, без XP и без победы — XP платит economy.sql achievement_xp).
+--  Клиент — js/features/mode-records.js. Проверка: /rpc/game_win_xp {"p_game":"klet2"} → 4 (пусто — старая версия файла).
 --  29.10.2026 (T-140): мини-игры js/games/arcade — ключи <id> и <id>_duel между маркерами «arcade» (собирает node scripts/make-arcade.mjs
 --  из js/games/arcade/<id>.json). Проверка: /rpc/game_win_xp {"p_game":"tiles"} → 4, {"p_game":"lights_duel"} → 5 (0 — не применён).
 --  Выполнить целиком в Supabase → SQL Editor. Идемпотентно. Нужен games.sql (он уже применён).
@@ -85,6 +89,9 @@ returns int language sql immutable as $$
     when p_game = 'mirwar' then 200                          -- «Мир Денчика», Боевая зона: выбитые за раунд (mir-war.js)
     when p_game in ('kletochki', 'kletochki_online') then 50000       -- «Клеточки»: лучшая масса за жизнь (kletochki.js)
     when p_game in ('chervyachki', 'chervyachki_online') then 50000   -- «Червячки»: лучшая длина за жизнь (chervyachki.js)
+    when p_game = 'klet2' then 50000   -- режимы движка (js/features/mode-records.js DEFS): лучшая масса за раунд
+    when p_game = 'hole2' then 40000
+    when p_game in ('board', 'klet2_boss_down', 'hole2_sun', 'hole2_thief') then 1
     -- ⟦arcade⟧ мини-игры (T-140): строки до закрывающего маркера собирает node scripts/make-arcade.mjs из js/games/arcade/<id>.json
     when p_game in ('bricks', 'bricks_duel') then 10000
     when p_game in ('bubbles', 'bubbles_duel') then 15000
@@ -169,6 +176,7 @@ returns int language sql immutable as $$
     when 'mirwar' then 3
     when 'kletochki' then 4 when 'kletochki_online' then 6
     when 'chervyachki' then 4 when 'chervyachki_online' then 6
+    when 'klet2' then 4 when 'hole2' then 4 when 'board' then 2   -- режимы движка
     -- ⟦arcade⟧ мини-игры (T-140): строки до закрывающего маркера собирает node scripts/make-arcade.mjs из js/games/arcade/<id>.json
     when 'bricks' then 4 when 'bricks_duel' then 5
     when 'bubbles' then 4 when 'bubbles_duel' then 5

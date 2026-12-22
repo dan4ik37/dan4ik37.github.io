@@ -32,11 +32,11 @@
   const ENGINE = {
     'e-play': { tile: 'play', join: '', rules: '' },
     'e-creative': { tile: 'creative', join: '', rules: '' },
-    'e-klet': { tile: 'klet', join: 'klet2', rules: '/games/kletochki' },
-    'e-hole2': { tile: 'hole2', join: 'hole2', rules: '/games/hole', img: 'img/games/hole.png' },
+    'e-klet': { tile: 'klet', join: 'klet2', rec: 'klet2', rules: '/games/kletochki' },
+    'e-hole2': { tile: 'hole2', join: 'hole2', rec: 'hole2', rules: '/games/hole', img: 'img/games/hole.png' },
     'e-kolesoboy': { tile: 'kolesoboy', join: 'kolesoboy', rules: '' },   // 19.12 пре-демо: с ботами и комнатами (co-op движка)
-    'e-pzh': { tile: 'pzh', join: '', rules: '' },
-    'e-board': { tile: 'board', join: 'board', rules: '/games/ttt', img: 'img/games/ttt.png' },   // R-LATE-1204-01 тип 1: настольные на движке (sys/board), первая — «Крестики-нолики»; плитка — только при ENGINE_BOARD   // T-176 S3: «Чёрная дыра 2» движка, комнаты — как у klet2
+    'e-pzh': { tile: 'pzh', join: '', rec: 'pzh', rules: '' },
+    'e-board': { tile: 'board', join: 'board', rec: 'board', rules: '/games/ttt', img: 'img/games/ttt.png' },   // R-LATE-1204-01 тип 1: настольные на движке (sys/board), первая — «Крестики-нолики»; плитка — только при ENGINE_BOARD   // T-176 S3: «Чёрная дыра 2» движка, комнаты — как у klet2
   };
   M.href = id => '/hub/mode/' + encodeURIComponent(id);
   const ageMax = () => { let g = 'unknown'; try { g = window.D37Age ? window.D37Age.group() : 'unknown'; } catch (e) {} return g === 'teen16' || g === 'adult' ? 16 : 12; };
@@ -49,7 +49,7 @@
       const t = (window.D37Hub?.TILES || []).find(x => x.id === ENGINE[id].tile); if (!t) return null;
       const v2 = V2(), t2 = v2 && window.D37Hub2.ENGINE[id] || null;
       // HUB_V2: название, картинка страницы (pic: чистый кадр игры или открытка — из неё берётся только рисунок) и цвет без картинки — js/features/hub2.js ENGINE
-      return { id, kind: 'engine', title: t2 ? t2.title : t.title, icon: t.icon, desc: (t2 && t2.desc) || t.sub, play: t.href, join: ENGINE[id].join, rules: ENGINE[id].rules, age: t.age || '', img: t2 ? (t2.pic || '') : (ENGINE[id].img || ''), cover: t2 && !t2.pic ? t2.g : '', lead: 'Режим нового движка D37' };
+      return { id, kind: 'engine', title: t2 ? t2.title : t.title, icon: t.icon, desc: (t2 && t2.desc) || t.sub, play: t.href, join: ENGINE[id].join, rules: ENGINE[id].rules, rec: ENGINE[id].rec || '', top: (window.D37ModeRecords && ENGINE[id].rec && D37ModeRecords.top(ENGINE[id].rec)) || '', topLabel: '', age: t.age || '', img: t2 ? (t2.pic || '') : (ENGINE[id].img || ''), cover: t2 && !t2.pic ? t2.g : '', lead: 'Режим нового движка D37' };
     }
     const ug = /^(ugc|unity)-(.{1,36})$/.exec(id);
     if (ug) {
@@ -305,6 +305,8 @@
       au.append(row, el('p', 'md-dim', `▶ ${m.plays} ${plural(m.plays, 'раз сыграли', 'раза сыграли', 'раз сыграли')} · 👍 ${m.likes}`));
       grid.append(au);
     }
+    // ── свои итоги в режиме движка: рекорд, раунды, победы, достижения (js/features/mode-records.js, fix-first 22.12) ──
+    const mine = m.rec && window.D37ModeRecords && D37ModeRecords.card(m.rec); if (mine) grid.append(mine);
     // ── рекорды (у игр с таблицей рекордов) ──
     if (m.top && sb()) {
       const rec = el('section', 'md-card md-top');
@@ -317,12 +319,13 @@
         if (!ol.isConnected) return;
         ol.textContent = '';
         if (!Array.isArray(data)) { rec.remove(); return; }
+        if (!data.length && m.rec && !await D37ModeRecords.known(m.rec)) { rec.remove(); return; }   // сервер ещё не знает режим (SQL не выполнен) — «стань первым» было бы неправдой
         if (!data.length) { ol.append(el('li', 'md-dim', 'Пока никто не сыграл — стань первым!')); return; }
         data.slice(0, 10).forEach((r, i) => {
           const li = el('li', 'md-topi');
           const a = el('a', 'md-topn', String(r.nick || 'игрок').slice(0, 40)); a.href = '#/profile/' + r.user_id;
           let label = String(r.best_score);
-          try { if (typeof gameBestLabel === 'function') label = gameBestLabel(m.id, r.best_score); } catch (e) {}
+          try { if (m.rec) label = D37ModeRecords.label(m.rec, r.best_score); else if (typeof gameBestLabel === 'function') label = gameBestLabel(m.id, r.best_score); } catch (e) {}
           li.append(el('span', 'md-topp', ['🥇', '🥈', '🥉'][i] || String(i + 1)), a, el('span', 'md-tops', label));
           ol.append(li);
         });
@@ -408,9 +411,9 @@
   // «Все — виден в списке» у мира НЕ предлагаем: у хозяина общего мира пока нет способа убрать или заблокировать зашедшего (в движке
   // для мира этого нет) и нет выбора возраста — чужой человек мог бы зайти в мир ребёнка и менять его. Поэтому только по коду и ссылке.
   function worldSheet(){
-    const h = window.D37Hub, U = h._ui, code = h.newJoinCode(), path = '/hub/play?join=' + code;
+    const h = window.D37Hub, U = h._ui, code = h.worldCode ? h.worldCode() : h.newJoinCode(), path = '/hub/play?join=' + code;   // fix-first 22.12: тот же код, что у «Позвать друга»
     U.sheet('👥 Играть с людьми', (box, close) => {
-      box.appendChild(el('p', 'hub-sheet-p', 'Твой мир станет сервером — до 4 человек. Дай другу код или ссылку и запусти сервер.'));
+      box.appendChild(el('p', 'hub-sheet-p', 'Общая планета — до 4 человек. Дай другу код или ссылку и запусти сервер. Твой собственный мир не меняется — он ждёт по кнопке «Продолжить».'));
       const cr = el('div', 'jn-code'); cr.append(el('span', 'jn-codel', 'Код сервера'), el('b', 'jn-codev md-wcode', code), copyBtn('hub-btn hub-btn3', location.origin + path));
       box.appendChild(cr);
       box.appendChild(el('p', 'hub-sheet-p jn-muted md-wnote', '🔒 Войдут только те, кому ты дал код или ссылку. Открытого для всех сервера мира пока нет: хозяин ещё не может убрать зашедшего игрока — сначала это появится в игре.'));

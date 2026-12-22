@@ -54,7 +54,7 @@
     age: 'Хозяин ограничил комнату по возрасту',
     kicked: 'Хозяин убрал тебя из комнаты',
     hostgone: 'Хозяин вышел — комната закрылась',
-    hostleft: 'Хозяин вышел — общий мир на паузе (все общие изменения сохранены у хозяина)',
+    hostleft: 'Хозяин вышел — общая планета на паузе. Её копия у тебя: «Сохранение» → «Вернуть прошлое сохранение»',
     closed: 'Комната закрылась',
   };
   // причина из текста отказа движка (d37-net p2p.rs Refuse / closed)
@@ -76,8 +76,10 @@
   function setCause(r, cause, quiet){
     const d = r && r.diag; if (!d || d.cause) return;
     d.cause = cause;
-    if (!quiet) say(r, CAUSE_TEXT[cause] || CAUSE_TEXT.closed);
+    const txt = CAUSE_TEXT[cause] || CAUSE_TEXT.closed;
+    if (!quiet) say(r, r.game === 'world' ? txt.replace(/(?: — |\. Пока | — пока )играешь с ботами$/, '') : txt);   // fix-first 22.12: на планете ботов нет
     if (JOIN_DIAG) report(cause, diagLine(d));
+    if (r.onFail && !r.host && d.firstMs < 0) { try { r.onFail(cause); } catch (e) {} }   // ни байта от хозяина — в общем мире не были (hub.js откроет свой)
   }
   const num = (v, max) => { const n = Math.floor(+v); return Number.isFinite(n) && n >= 0 ? Math.min(n, max) : 0; };
   const cleanName = t => { const s0 = String(t == null ? '' : t).replace(/_/g, ' ').replace(/[\u0000-\u001f\u007f]/g, ''); /* T-177: ник из смайликов — режем по символам, не по половинкам */ const s = Array.from(s0).slice(0, 32).join(''); try { return root.D37Phone?.clean ? root.D37Phone.clean(s) : s; } catch (e) { return s; } };
@@ -358,7 +360,7 @@
     leave();
     let build = '', base = '', chan = 'stable';
     try { const g = root.D37Hub && root.D37Hub.resolveGame ? await root.D37Hub.resolveGame(t.game) : null; build = String(g && g.build && g.build.id || ''); base = String(g && g.base || ''); chan = g && g.channel === 'preview' ? 'preview' : 'stable'; } catch (e) {}
-    const r = { h, game: t.game, code: t.code, host: !!o.host, conns: new Map(), links: new Map(), next: 1, build: BUILD_RE.test(build) ? build : '', base, chan, meta: o.meta || null, toast: o.toast, sigOk: false, sigQ: [], failed: '' };
+    const r = { h, game: t.game, code: t.code, host: !!o.host, conns: new Map(), links: new Map(), next: 1, build: BUILD_RE.test(build) ? build : '', base, chan, meta: o.meta || null, toast: o.toast, onFail: o.onFail, sigOk: false, sigQ: [], failed: '' };
     r.diag = newDiag(r);
     last = r.diag;
     room = r;

@@ -60,6 +60,12 @@
 .hub-sheet-row{display:flex;flex-direction:column;gap:2px;padding:10px 12px;border-radius:14px;background:rgba(var(--fg-rgb),.04);font-size:14px;line-height:1.45}
 .hub-sheet-row b{color:var(--text-hi);font-size:14.5px}
 .hub-sheet-p{font-size:14.5px;line-height:1.5}
+/* fix-first 22.12: «Прошлые сохранения» (js/features/hub-saves.js) */
+.hub-copies{display:flex;flex-direction:column;gap:8px}
+.hub-copies-h{margin-top:4px;font:800 14px/1.2 'Montserrat',system-ui,sans-serif;color:var(--text-hi)}
+.hub-copy{flex-direction:row;align-items:center;gap:12px}
+.hub-copy-t{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:2px}
+.hub-copy .hub-btn{flex:0 0 auto;align-self:center}
 .hub-muted{color:var(--muted)}
 .hub-sheet .hub-btn{align-self:flex-start}
 @media (min-width:760px){.hub-sheet-bg{align-items:center}}
@@ -357,6 +363,11 @@ body.hub-on .bottom-tabbar,body.hub-on #donateFab,body.hub-on #scrollTop,body.hu
 .md-topp{text-align:center;font-weight:800}
 .md-topn{color:var(--text);font-weight:700;text-decoration:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .md-tops{font-weight:800;color:var(--text-hi)}
+/* fix-first 22.12: «Твои итоги» режима движка (js/features/mode-records.js) */
+.md-achs{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-direction:column;gap:6px}
+.md-ach{display:flex;flex-direction:column;gap:2px;padding:8px 12px;border-radius:12px;background:rgba(var(--fg-rgb),.04);font-size:14.5px;opacity:.6}
+.md-ach.on{opacity:1}
+.md-ach.on b{color:var(--text-hi)}
 .md-media{margin-top:16px}
 .md-shots{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:12px}
 .md-shot,.md-video,.md-frame{width:100%;aspect-ratio:16/9;border-radius:14px;border:0;object-fit:cover;background:#000 center/cover no-repeat}

@@ -60,6 +60,10 @@ const ACHIEVEMENT_DEFS = [
   { code: 'snake_charmer', icon: '🐍', title: 'Заклинатель змей', desc: '30+ яблок в «Змейке»',              xp: 25 },
   { code: 'sharp_memory',  icon: '🧠', title: 'Феноменальная память', desc: '900+ очков в «Найди пару»',     xp: 25 },
   { code: 'duelist',       icon: '⚔️', title: 'Дуэлянт',         desc: '10 побед над живыми соперниками в играх', xp: 50 },
+  // режимы движка (22.12.2026): js/features/mode-records.js DEFS — те же коды, значки и названия
+  { code: 'klet2_boss_down', icon: '👾', title: 'Гроза Пожирателя', desc: 'Добил Пожирателя в «Клеточках»',  xp: 25 },
+  { code: 'hole2_sun',     icon: '🌞', title: 'Проглотил солнце', desc: 'Съел солнце в «Чёрной дыре 2»',    xp: 25 },
+  { code: 'hole2_thief',   icon: '🛰️', title: 'Похититель',       desc: 'Увёл чужой спутник в «Чёрной дыре 2»', xp: 15 },
   { code: 'level_10',      icon: '🥉', title: 'Опытный',         desc: 'Достиг 10 уровня' },
   { code: 'level_20',      icon: '🎖️', title: 'Бывалый',         desc: 'Достиг 20 уровня' },
   { code: 'level_30',      icon: '🥈', title: 'Ветеран',         desc: 'Достиг 30 уровня' },

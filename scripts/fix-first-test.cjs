@@ -95,7 +95,8 @@ function site(o = {}){
   const host = { start: async a => { starts.push({ ...a, save: a.save ? new Uint8Array(a.save) : a.save }); if (o.onStart) o.onStart(a, world); else if (a.save && a.save.length) world.text = textOf(a.save); else world.text = 'fresh';
     const h = { save: () => world.bytes || save(world.text), pause(){}, resume(){}, dispose(){ h.dead = true; }, send(){}, net: { ok: () => true } };
     host.last = h; host.emit = a.onMessage; return h; } };
-  const ctx = { console, setTimeout: (f, ms) => setTimeout(f, Math.min(ms || 0, 30)), clearTimeout, setInterval: () => 0, clearInterval(){}, setImmediate, queueMicrotask, structuredClone, Math, JSON, Promise, Map, Set, WeakMap, Object, Array, Uint8Array, Uint32Array, Error, String, Number, Boolean, RegExp, Symbol,
+  const ctx = { console, setTimeout: (f, ms) => setTimeout(f, ms >= 3000 ? 3000 : Math.min(ms || 0, 30)),   // плашки (3 с и дольше) должны успеть попасть в проверку
+    clearTimeout, setInterval: () => 0, clearInterval(){}, setImmediate, queueMicrotask, structuredClone, Math, JSON, Promise, Map, Set, WeakMap, Object, Array, Uint8Array, Uint32Array, Error, String, Number, Boolean, RegExp, Symbol,
     TextDecoder, TextEncoder, URL, URLSearchParams, Blob, crypto: require('crypto').webcrypto, Date: D, performance: { now: () => clock.now - Date.UTC(2026, 11, 22, 0, 0, 0) },
     document: doc, location: loc, history: { state: null, replaceState: (s, t, u) => go(u) }, matchMedia: () => ({ matches: false, addEventListener(){} }), Element: El, HTMLElement: El,
     navigator: { onLine: true, gpu: { requestAdapter: async () => ({}) }, hardwareConcurrency: 6, clipboard: { writeText: async t => { shares.push({ url: String(t) }); } }, ...(o.share ? { share: async d => { shares.push(d); } } : {}) },
@@ -105,7 +106,7 @@ function site(o = {}){
     d37Err: (w, e) => reports.push(w + ': ' + (e && e.message)), currentUser: o.user || null, currentProfile: o.user ? { nick: 'Тест' } : null,
     sbClient: o.sb === null ? null : { rpc: async (fn, a) => { rpc.push([fn, a]); return o.rpc ? o.rpc(fn, a) : { data: { ok: false, reason: 'game' }, error: null }; } },
     currentRoute: () => 'hub', currentRouteParam: () => loc.pathname.replace(/^\/hub\/?/, ''), __import: async () => host,
-    P2P_ROOMS: o.p2p !== false };
+    JOIN_ON: true, JOIN_P2P: o.p2p !== false };
   ctx.window = ctx.globalThis = ctx.self = ctx;
   ctx.D37Route = { abs: p => 'https://site.test' + p, go: p => { go(p); events.push({ go: p }); }, hash: () => '' };
   if (o.cloud) ctx.D37Cloud = o.cloud;
@@ -156,9 +157,48 @@ const findBtn = (S, re) => S.doc.body.querySelectorAll('button').find(b => re.te
     S.sit('play', 'hole2'); if (J.mountGame) J.mountGame(S.page);
     J.onMode({ kind: 'meta', mode: 'hole2', ev: 'round', round: 3, place: 1, of: 9, best: 900, swallowed: 40, holes: 2, thrown: 1, suns: 0, xp: 9999, people: 2 }); await tick(20);
     const c = S.rpc.filter(r => r[0] === 'game_result');
-    ok(c.length === 1 && c[0][1].p_game === 'hole2_online' && c[0][1].p_win === true && c[0][1].p_score === 900, 'game_result: ключ, победа, счёт', c);
+    ok(c.length === 1 && c[0][1].p_game === 'hole2' && c[0][1].p_win === true && c[0][1].p_score === 900, 'game_result: ключ, победа, счёт', c);
     ok(!JSON.stringify(c).includes('9999'), 'XP из движка на сервер не уходит');
     ok(/\+4 XP/.test(S.page.textContent), 'начисленный сервером XP виден в самой игре', S.page.textContent);
+  });
+
+  await sec('meta', 'числа и имена из движка не доверенные; таблица клиента = SQL', async () => {
+    const S = site({ user: USER, rpc: (fn, a) => ({ data: a.p_game === 'klet2' ? { ok: true, xp: 0 } : { ok: false, reason: 'game' }, error: null }) }), J = S.ctx.D37Join, R = S.ctx.D37ModeRecords;
+    S.sit('play', 'klet2'); J.mountGame(S.page);
+    const round = (o, no) => J.onMode({ kind: 'meta', mode: 'klet2', ev: 'round', round: no, place: 2, of: 5, best: 10, people: 1, ...o });
+    round({ best: 9e99 }, 1); round({ best: '<img src=x>' }, 2); round({ best: -5, place: 'x' }, 3); round({ best: NaN, of: null }, 4); round({}, 4); await tick(30);
+    const l = JSON.parse(S.ls.get('d37_game_klet2'));
+    ok(l.best === 50000 && l.plays === 4 && l.wins === 0, 'счёт режется по пределу, мусор = 0, повтор того же раунда не считается', l);
+    ok(S.rpc.every(c => Number.isInteger(c[1].p_score) && c[1].p_score >= 0 && c[1].p_score <= 50000), 'на сервер — только целые в границах');
+    const n = S.rpc.length;
+    for (const mode of ['__proto__', 'constructor', 'toString', 'нет такого', null, {}]) J.onMode({ kind: 'meta', mode, ev: 'round', round: 1, place: 1, of: 9, best: 5 });
+    J.onMode({ kind: 'meta', mode: 'klet2', ev: 'achievement', id: '__proto__' }); J.onMode({ kind: 'meta', mode: 'klet2', ev: 'achievement', id: '<b>x</b>' }); await tick(10);
+    ok(S.rpc.length === n && S.ls.size === 1, 'неизвестный режим и неизвестное достижение — ничего', [...S.ls.keys()]);
+    J.onMode({ kind: 'meta', mode: 'hole2', ev: 'round', round: 1, place: 1, of: 3, best: 7, people: 1 }); await tick(10);
+    J.onMode({ kind: 'meta', mode: 'hole2', ev: 'round', round: 2, place: 1, of: 3, best: 8, people: 1 }); await tick(10);
+    ok(S.rpc.filter(c => c[1].p_game === 'hole2').length === 1 && JSON.parse(S.ls.get('d37_game_hole2')).wins === 2, 'сервер ещё не знает режим (SQL не выполнен) — спрашиваем один раз, в браузере всё записано');
+    J.onMode({ kind: 'meta', mode: 'umode', ev: 'round', round: 1, place: 1, of: 9, people: 1 }); J.onMode({ kind: 'meta', mode: 'pzh', ev: 'round', why: 'time', win: 0 }); await tick(10);
+    ok(!S.rpc.some(c => /umode|pzh/.test(c[1].p_game)), 'арены игроков и «Пж Зарегай» на сервер не идут');
+    const D = R.DEFS, sql = fs.readFileSync(path.join(SITE, 'games-more.sql'), 'utf8'), eco = fs.readFileSync(path.join(SITE, 'economy.sql'), 'utf8'), ach = fs.readFileSync(path.join(SITE, 'js/features/achievements.js'), 'utf8');
+    const cap = k => { const m = [...sql.matchAll(/when p_game (?:= '([^']+)'|in \(([^)]*)\)) then (\d+)/g)].find(x => x[1] === k || (x[2] || '').includes("'" + k + "'")); return m ? +m[3] : null; };
+    for (const [m, d] of Object.entries(D)) { if (d.server) ok(cap(d.server) === d.cap && new RegExp("when '" + d.server + "' then \\d").test(sql), m + ': предел счёта и XP есть в games-more.sql', cap(d.server));
+      for (const [id, a] of Object.entries(d.ach || {})) ok(cap(id) === 1 && eco.includes("('" + id + "',") && ach.includes("code: '" + id + "'") && ach.includes("title: '" + a.title + "'"), id + ': отметка в games-more.sql, код в economy.sql и achievements.js'); }
+  });
+  await sec('meta', 'достижение: один раз игроку, в аккаунт — отметкой без победы; взятое гостем уходит после входа', async () => {
+    const S = site({ rpc: () => ({ data: { ok: true, xp: 0 }, error: null }) }), J = S.ctx.D37Join;
+    S.sit('play', 'hole2'); J.mountGame(S.page);
+    for (let i = 0; i < 3; i++) J.onMode({ kind: 'meta', mode: 'hole2', ev: 'achievement', id: 'hole2_sun' });
+    await tick(4);
+    ok((S.page.textContent.match(/Проглотил солнце/g) || []).length === 1, 'плашка — одна', S.page.textContent);
+    ok(!S.rpc.length, 'гость — на сервер ничего');
+    S.ctx.currentUser = USER;
+    J.onMode({ kind: 'meta', mode: 'hole2', ev: 'round', round: 9, place: 3, of: 9, best: 50, people: 1 }); await tick(30);
+    J.onMode({ kind: 'meta', mode: 'hole2', ev: 'achievement', id: 'hole2_sun' }); await tick(10);
+    const m = S.rpc.filter(c => c[1].p_game === 'hole2_sun');
+    ok(m.length === 1 && m[0][1].p_win === false && m[0][1].p_score === 1, 'отметка ушла один раз, без победы', S.rpc);
+    const c = S.ctx.D37ModeRecords.card('hole2');
+    ok(c && /масса 50/.test(c.textContent) && /Проглотил солнце/.test(c.textContent), 'карточка «Твои итоги» на странице режима', c && c.textContent);
+    ok(S.ctx.D37ModeRecords.card('klet2') === null, 'не играл — карточки нет');
   });
 
   // ═══ 2. «Позвать друга» ═══
@@ -264,6 +304,30 @@ const findBtn = (S, re) => S.doc.body.querySelectorAll('button').find(b => re.te
     await S.H.saveWorld('auto'); await tick();
     ok(S.all().includes('последнее'), 'сохранение, которое движок не открыл, на месте', S.all());
     ok(!S.all().includes('пустой мир') && textOf((S.idb.data.get('planet') || {}).bytes) === 'три', 'открыта прошлая копия, пустой мир никуда не записан', S.all());
+  });
+  await sec('saves', 'движок не открывает ни одну копию: ничего не потеряно, новый мир сохраняется отдельно, без вечных перезапусков', async () => {
+    const S = site({ onStart: (a, w) => { if (a.save && a.save.length) a.onMessage({ t: 'error', code: 'save', msg: 'version' }); w.text = 'пустой мир'; } });
+    S.sit(); for (const t of ['раз', 'два', 'три', 'четыре']) await S.play(t, 30);
+    Object.assign(S.st, { h: null, active: false, mode: '' });
+    await S.open('/hub/play'); await new Promise(r => setTimeout(r, 300)); await tick(30);
+    ok(S.starts.length === 3, 'запусков не больше трёх', S.starts.length);
+    await S.H.saveWorld('auto'); await tick();
+    ok(['раз', 'два', 'три', 'четыре'].every(t => S.all().includes(t)), 'все старые сохранения на месте', S.all());
+    ok(textOf(S.idb.data.get('planet').bytes) === 'пустой мир', 'новый мир сохраняется', textOf(S.idb.data.get('planet').bytes));
+  });
+  await sec('saves', 'браузер без хранилища (приватное окно): игра идёт, про это сказано честно', async () => {
+    const S = site({ noIdb: true }); S.sit(); await S.play('раз', 1);
+    ok(!/^Сохранено/.test(S.st.status) && /не хранит/.test(S.st.status), 'не «Сохранено», а почему нет', S.st.status);
+    const r = await S.H.pickSave(); ok(r && textOf(r.bytes) === 'раз', 'до закрытия вкладки мир помнится');
+  });
+  await sec('shared', 'копию общей планеты можно открыть как свой мир, свой мир уходит в копии', async () => {
+    const S = site();
+    await S.H._idb.put('planet', { bytes: save('мой мир'), at: 5, gt: 7200 });
+    await S.open('/hub/play?join=ABCDEF'); await S.play('общая 1', 1); await S.play('общая 2', 20); await S.H.close('route'); await tick();
+    S.page.textContent = ''; await S.H._ui.copiesSheet(); await tick(10);
+    const sec = S.page.querySelector('[data-world="planet-shared"]'); ok(!!sec, 'в списке есть общая планета', S.page.textContent);
+    await sec.querySelectorAll('button')[0].click(); await tick(20);
+    ok(textOf(S.idb.data.get('planet').bytes) === 'общая 2' && S.all().includes('мой мир'), 'общая стала своей, свой мир — в копиях', S.all());
   });
   await sec('saves', 'место кончилось: «сохранено» не говорим, игра не перестаёт сохранять', async () => {
     const S = site(); S.sit(); await S.play('до', 1);

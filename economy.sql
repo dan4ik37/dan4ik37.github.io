@@ -505,6 +505,7 @@ declare
   g_plays int := 0; g_cities_hard int := 0; g_guess_best int := 0; g_2048 int := 0; g_ttt_hard int := 0; g_reaction int := 0;
   g_checkers_hard int := 0; g_catch int := 0;
   g_sea_hard int := 0; g_snake int := 0; g_memory int := 0; g_duel_wins int := 0;
+  g_klet2_boss int := 0; g_hole2_sun int := 0; g_hole2_thief int := 0;
 begin
   select * into p from public.profiles where id = uid;
   if not found then return; end if;
@@ -547,9 +548,12 @@ begin
            coalesce(max(gs.wins) filter (where gs.game = 'sea_hard'), 0),
            coalesce(max(gs.best_score) filter (where gs.game in ('snake', 'snake_duel')), 0),
            coalesce(max(gs.best_score) filter (where gs.game = 'memory'), 0),
-           coalesce(sum(gs.wins) filter (where gs.game like '%\_duel' or gs.game like '%\_online'), 0)
+           coalesce(sum(gs.wins) filter (where gs.game like '%\_duel' or gs.game like '%\_online'), 0),
+           coalesce(max(gs.best_score) filter (where gs.game = 'klet2_boss_down'), 0),
+           coalesce(max(gs.best_score) filter (where gs.game = 'hole2_sun'), 0),
+           coalesce(max(gs.best_score) filter (where gs.game = 'hole2_thief'), 0)
       into g_plays, g_cities_hard, g_guess_best, g_2048, g_ttt_hard, g_reaction, g_checkers_hard, g_catch,
-           g_sea_hard, g_snake, g_memory, g_duel_wins
+           g_sea_hard, g_snake, g_memory, g_duel_wins, g_klet2_boss, g_hole2_sun, g_hole2_thief
       from public.game_stats gs where gs.user_id = uid;
   exception when others then null; end;
 
@@ -611,6 +615,10 @@ begin
     ('snake_charmer',  g_snake >= 30),
     ('sharp_memory',   g_memory >= 900),
     ('duelist',        g_duel_wins >= 10),
+    -- режимы движка (22.12.2026): отметки присылает js/features/mode-records.js через game_result (ключи — games-more.sql)
+    ('klet2_boss_down', g_klet2_boss >= 1),
+    ('hole2_sun',      g_hole2_sun >= 1),
+    ('hole2_thief',    g_hole2_thief >= 1),
     -- уровни — значки и титулы (без XP, иначе уровень поднимал бы сам себя)
     ('level_10',       lvl >= 10),
     ('level_20',       lvl >= 20),
@@ -643,6 +651,7 @@ returns int language sql immutable as $$
     when 'tile_2048' then 75 when 'ttt_unbeaten' then 25 when 'lightning' then 25
     when 'checkers_master' then 75 when 'big_catch' then 25
     when 'admiral' then 75 when 'snake_charmer' then 25 when 'sharp_memory' then 25 when 'duelist' then 50
+    when 'klet2_boss_down' then 25 when 'hole2_sun' then 25 when 'hole2_thief' then 15
     else 0 end;
 $$;
 grant execute on function public.achievement_xp(text) to anon, authenticated;

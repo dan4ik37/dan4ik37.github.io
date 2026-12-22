@@ -301,6 +301,8 @@
   function onMode(d){
     if (!d || typeof d !== 'object') return;
     if (d.kind === 'presence') onPresence(d);
+    // fix-first 22.12: итоги раундов, рекорды и достижения режимов движка (раньше терялись здесь) — js/features/mode-records.js
+    else if (d.kind === 'meta' && root.D37ModeRecords) root.D37ModeRecords.onMeta(d, gameToast);
   }
   function joinError(){ if (st.target) gameToast('Не получилось войти в комнату — играешь с ботами'); }
 
