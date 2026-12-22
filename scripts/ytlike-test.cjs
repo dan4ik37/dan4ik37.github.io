@@ -247,7 +247,7 @@ const ev = () => { const e = { prevented: false, preventDefault() { e.prevented 
       ok(c(400, 'subscriptionForbidden') === 'video' && c(404, 'publisherNotFound') === 'video', 'подписка: YouTube отказал (свой канал, лимит) — «этот канал не даёт»');
       ok(c(404, 'subscriberNotFound') === 'channel' && c(403, 'accountSuspended') === 'channel', 'подписка: у аккаунта нет канала / закрыт');
       ok(Y._test.COST.subInsert === 50 && Y._test.COST.subList === 1, 'цена: subscriptions.insert 50, subscriptions.list 1');
-      ok(Y.CHANNEL === CH, 'канал @Dan4ik37Yt — ' + CH);
+      ok(Y.CHANNEL === CH, 'канал @dan4ik37 — ' + CH);
     }
     {
       const L = mk();
@@ -269,7 +269,7 @@ const ev = () => { const e = { prevented: false, preventDefault() { e.prevented 
       await tick(); await tick();
       const i = ins(L);
       ok(lst(L).length === 1 && /mine=true/.test(lst(L)[0][1]) && lst(L)[0][1].includes('forChannelId=' + CH) && i.length === 1, 'list (mine, forChannelId) → insert ровно один раз', L.calls);
-      ok(i.length === 1 && JSON.parse(i[0][2]).snippet.resourceId.channelId === CH && JSON.parse(i[0][2]).snippet.resourceId.kind === 'youtube#channel' && /part=snippet/.test(i[0][1]) && i[0][3] === 'Bearer ' + tokn, 'insert: канал @Dan4ik37Yt, токен в заголовке', i);
+      ok(i.length === 1 && JSON.parse(i[0][2]).snippet.resourceId.channelId === CH && JSON.parse(i[0][2]).snippet.resourceId.kind === 'youtube#channel' && /part=snippet/.test(i[0][1]) && i[0][3] === 'Bearer ' + tokn, 'insert: канал @dan4ik37, токен в заголовке', i);
       ok(!L.calls.some(c => c[1].includes(tokn)), 'токена нет в адресе запроса');
       ok(L.Y._test.subbed() === true && L.toasts.some(t => /✓ Ты подписан на канал на YouTube/.test(t)), 'строка «✓ Ты подписан на канал на YouTube»', L.toasts);
       const e2 = ev();

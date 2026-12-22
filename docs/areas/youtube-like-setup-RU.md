@@ -138,7 +138,7 @@ Google пишет прямо: главная страница должна бы�
 
 ### 5.4. Зачем право (scope justification) — вставить в поле для `youtube.force-ssl` (по-английски)
 
-> dan4ik37.vercel.app is the website of the YouTube channel @Dan4ik37Yt. Three features on the site use this scope, all labelled
+> dan4ik37.vercel.app is the website of the YouTube channel @dan4ik37. Three features on the site use this scope, all labelled
 > "on YouTube": "👍 Like on YouTube" on each video, Short and video card, "▶ Subscribe on YouTube" (home page, video window,
 > Shorts), and "Send to YouTube" in the "💬 Comments from YouTube" panel of a video or Short. When a viewer taps "Like", we call videos.rate for that one video (rating=like, or rating=none when they tap again to
 > remove it), and videos.getRating to show whether their YouTube account already likes the videos on screen. When a viewer taps
@@ -165,12 +165,12 @@ Google пишет прямо: главная страница должна бы�
 
 Запись экрана компьютера (удобнее, чем телефон: видно адресную строку). Аккаунт Google — **не владелец канала** (на свой канал
 подписаться нельзя), на сайте он должен быть админом, пока режим `'test'` (или его номер в `YT_LIKE_TEST_IDS`). Перед записью: на
-youtube.com этим аккаунтом **убери лайк** с ролика, который покажешь, и **отпишись** от @Dan4ik37Yt; на
+youtube.com этим аккаунтом **убери лайк** с ролика, который покажешь, и **отпишись** от @dan4ik37; на
 `https://myaccount.google.com/permissions` убери доступ dan4ik37, если был (чтобы экран разрешения появился заново). Язык Google:
 https://myaccount.google.com/language → English (или на экране выбора аккаунта внизу слева → English).
 
 1. **0:00** Открой `https://dan4ik37.vercel.app` — видна главная, адрес в строке браузера. Скажи/напиши в кадре: «Website of the
-   YouTube channel @Dan4ik37Yt».
+   YouTube channel @dan4ik37».
 2. **0:10** Прокрути вниз → нажми **«Политика конфиденциальности»** → откроется `/privacy` → прокрути до раздела
    **«3a (English). Like, Subscribe and Comments on YouTube (YouTube API Services)»** → задержись на нём 5–10 секунд.
 3. **0:30** «← На сайт» → вверху **«Войти»** → **«Продолжить с Google»** → выбери аккаунт → покажи, что Google просит только имя и почту
@@ -246,7 +246,7 @@ https://myaccount.google.com/language → English (или на экране вы
 Что в разделе (требования правил YouTube API III.A.2 и Google для «sensitive scopes»): сайт пользуется **YouTube API Services**; ссылки
 на **Условия YouTube** (https://www.youtube.com/t/terms) и **Политику конфиденциальности Google** (https://policies.google.com/privacy);
 когда спрашиваем разрешение (только по нажатию, не при входе); **ровно четыре действия** — поставить / снять лайк (`videos.rate`),
-проверить лайк (`videos.getRating`), подписать на @Dan4ik37Yt (`subscriptions.insert`), проверить подписку на этот канал
+проверить лайк (`videos.getRating`), подписать на @dan4ik37 (`subscriptions.insert`), проверить подписку на этот канал
 (`subscriptions.list`) — и больше ничего; отписки с сайта нет; где хранится пропуск (только вкладка, ≤ 1 часа, не на сервере и не в
 базе) и дата квоты в браузере; **как отозвать доступ** — https://security.google.com/settings/security/permissions (и
 myaccount.google.com/permissions); дети до 13 — обычные ссылки; Limited Use; почта для вопросов `dan4ik37k@gmail.com`.
@@ -261,7 +261,7 @@ myaccount.google.com/permissions); дети до 13 — обычные ссыл�
 'ytcmt', черновик `d37_ytc_draft` в sessionStorage); ❤ роликов — `js/features/site-like.js` (`videoWanted`, `SITE_LIKE_VIDEO`); проверка
 `node scripts/ytcomments-test.cjs` и сечения `onelike`, `cmt`, `cmtage`, `cmtfall`, `cmtlook` в `ytlike-e2e.cjs`.
 `js/core/ytlike.js` (D37YtLike — флаг, переход на Google, токен, videos.rate / getRating, подписка
-`subscriptions.list` / `insert` на канал `UCztYAfPrieiG6kI93yE-Hdg` (= @Dan4ik37Yt: og:url страницы канала и ссылки подписки в описаниях
+`subscriptions.list` / `insert` на канал `UCztYAfPrieiG6kI93yE-Hdg` (= @dan4ik37: og:url страницы канала и ссылки подписки в описаниях
 его роликов), кнопки подписки — только свои, с меткой `data-ytsub` в разметке (6 штук: главная ×3, окно ролика, Shorts ×2 — полоса
 кнопок Short и последняя карточка); ссылка с `sub_confirmation=1` в чате или в описании — обычная ссылка, не подписка, запасные пути), `js/core/vlike.js` (кнопка
 👍-ссылка; нажатие сначала спрашивает D37YtLike.tap), `js/features/auth-intent.js` (`D37Intent.park` — 'ytlike' и 'ytsub', только в этой

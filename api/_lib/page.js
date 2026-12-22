@@ -4,7 +4,7 @@ import { esc } from './yt.js';
 import { ERR_HEAD } from './errlog.js';
 import { langOf, t, DEFAULT_LANG, prefix, altLinks } from './i18n/langs.js';   // языки серверных страниц (статьи /<lang>/articles): шапка, подвал, lang, og:locale   // мониторинг ошибок сайта, этап 1 (docs/OPS.md): ~1 КБ в <head>, ничего не делает, пока нет ошибок
 
-export const YT_CHANNEL = 'https://www.youtube.com/@Dan4ik37Yt';
+export const YT_CHANNEL = 'https://www.youtube.com/channel/UCztYAfPrieiG6kI93yE-Hdg';
 // Возраст (js/core/age.js): несовершеннолетнему ролики 18+ спрятаны с первого кадра (d37-h18), возраст не указан — 18+ под
 // обложкой «Мне есть 18» (d37-c18). Год — только в браузере посетителя, сервер его не видит. Тот же код — в <head> index.html
 export const AGE_HEAD = `<script>(function(){try{var a=JSON.parse(localStorage.getItem('d37_age')||'null')||{},Y=new Date(Date.now()+108e5).getUTCFullYear(),g=a.y>=Y-100&&a.y<=Y-3?Y-a.y-(a.bd==Y?0:1):null,M={child:12,teen:15,teen16:17}[a.fg];if(M&&a.fu>Date.now()&&(g==null||g>M))g=M;var c=g==null?(a.c18?'':'d37-c18'):g<18?'d37-h18':'';if(c)document.documentElement.classList.add(c)}catch(e){}})()</script>`;

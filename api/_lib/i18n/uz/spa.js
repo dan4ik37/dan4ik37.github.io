@@ -1975,7 +1975,7 @@ export const texts = {
   "Порядок видео": "Videolar tartibi",
   "После доната VIP применится автоматически в течение пары минут — обнови страницу профиля": "Donatdan soʻng VIP bir-ikki daqiqada avtomatik qoʻllanadi — profil sahifasini yangila",
   "Последнее видео": "Oxirgi video",
-  "Последние видео @Dan4ik37Yt": "@Dan4ik37Yt soʻnggi videolari",
+  "Последние видео @dan4ik37": "@dan4ik37 soʻnggi videolari",
   "Последние донаты появятся здесь сразу после первого доната": "Soʻnggi donatlar birinchi donatdan keyinoq shu yerda chiqadi",
   "Последний": "Oxirgi",
   "последний текстовый канал не удалить": "oxirgi matnli kanalni oʻchirib boʻlmaydi",

@@ -334,5 +334,11 @@ for (const pg of sitePages()) for (const [c, u] of Object.entries(pg.alts)) ok(!
   ok(/if \(TURKIC && BRAND\.test\(n\.nodeValue\)\) \(W\.queueMicrotask \|\| setTimeout\)\(function \(\) \{ if \(n\.isConnected\) brand\(n\)/.test(i18nSrc), 'az brand wrap runs after the walk (replacing the walked node stopped translation)');
   ok(/TURKIC = code === 'az'/.test(i18nSrc) && /dan4ik37\|denchik37\|twitch\|discord\|tiktok/.test(i18nSrc), 'az: brand names wrapped in lang="en"');
 }
+// the YouTube channel is addressed by its permanent number: the @name changed on 22.12, every «Подписаться» led to 404 and the feed was empty
+{
+  const rd = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
+  for (const f of ['index.html', 'api/_lib/yt.js', 'api/_lib/page.js', 'api/_lib/articles.js', 'js/core/config.js', 'js/core/ytlike.js', 'js/features/youtube.js', 'js/features/hero-live.js', 'js/features/shorts.js', 'js/ui/modal.js'])
+    ok(!/youtube\.com\/@|forHandle|listType=user_uploads/.test(rd(f)), 'YouTube by channel number, not by @name', f);
+}
 console.log(`i18n-test: ${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

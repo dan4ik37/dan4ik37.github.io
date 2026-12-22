@@ -1937,7 +1937,7 @@ export const texts = {
   "Порядок видео": "Video order",
   "После доната VIP применится автоматически в течение пары минут — обнови страницу профиля": "After the donation, VIP is applied automatically within a couple of minutes — refresh your profile page",
   "Последнее видео": "Latest video",
-  "Последние видео @Dan4ik37Yt": "Latest videos from @Dan4ik37Yt",
+  "Последние видео @dan4ik37": "Latest videos from @dan4ik37",
   "Последние донаты появятся здесь сразу после первого доната": "The latest donations will appear here right after the first one",
   "Последний": "Latest",
   "последний текстовый канал не удалить": "the last text channel can't be deleted",
