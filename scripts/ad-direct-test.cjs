@@ -621,10 +621,10 @@ ok(R.hostOf('https://www.YouTube.com/@x') === 'youtube.com', 'домен для 
   has('js/ui/router.js', /route==='adv'\) window\.D37AdDirect\?\.cabinet\?\.\((currentRouteParam\(\)|param)\)/, 'router.js: кабинет грузится при входе');
   has('index.html', /id="adv-page"[\s\S]{0,400}id="advRoot"/, 'index.html: блок кабинета');
   has('index.html', /href="#?\/adv" data-route="adv"/, 'index.html: кабинет в меню сайта');
-  has('js/features/fx.js', /'ads', 'adv'\]/, 'fx.js: кабинет в «Ещё ▾»');
+  has('js/site/menu.js', /export const MORE = \[[\s\S]*?href: '\/adv'[\s\S]*?\];/, 'menu.js: кабинет в «Ещё»');
   has('js/features/shop.js', /href="#\/adv"/, 'магазин: ссылка на кабинет');
   has('js/features/shop.js', /ads: 'Реклама на сайте', ads_refund: 'Возврат остатка рекламы'/, 'магазин: подписи в истории 💎');
-  has('api/_lib/page.js', /href="\/(#\/)?adv"/, 'серверные страницы: кабинет в меню и подвале');
+  has('js/site/menu.js', /export const DOCS = \[[^\]]*L\('\/adv'/, 'серверные страницы: кабинет в подвале (js/site/menu.js)');
   for (const f of ['js/features/adcab.js', 'css/adcab.css']) ok(fs.existsSync(path.join(SITE, f)), 'есть ' + f);
   ok(fs.readdirSync(path.join(SITE, 'api')).filter(f => f.endsWith('.js')).length <= 12, 'функций Vercel не больше 12');
 }

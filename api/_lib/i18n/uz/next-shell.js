@@ -1,5 +1,6 @@
 // Header, menu, tab bar, footer (js/site/menu.js, shell.js). spa — exact Russian text → translation: the app and server pages both use it.
 export default { spa: {
+'Реклама у Денчика': 'Denchikda reklama',
 'dan4ik37 — на главную': 'dan4ik37 — bosh sahifaga',
 'Закрыть меню': 'Menyuni yopish',
 'Перейти к содержанию': 'Asosiy qismga oʻtish',

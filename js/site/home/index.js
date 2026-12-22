@@ -1,6 +1,7 @@
 // js/site/home/index.js — поведение главной (модуль; без него страница остаётся рабочей: карточки и ссылки уже в разметке).
 // Ролики — js/features/youtube.js, эфир — js/features/hero-live.js, Shorts — js/features/shorts.js; здесь — кнопки главной и её новые
 // разделы: «С возвращением» (back.js), «Задания на сегодня» (today.js), «Сейчас играют» (rooms.js).
+import { url } from '../html.js';
 import { onAction } from '../kit.js';
 import { initToday } from './today.js';
 import { initBack } from './back.js';
@@ -43,7 +44,7 @@ if (lang !== 'ru') safe(() => {
   D.querySelectorAll('[data-a]').forEach(el => {
     const a = articleIn(el.dataset.a, lang), link = el.matches('a') ? el : el.querySelector('a');
     if (!a) { el.hidden = true; return; }
-    link.setAttribute('href', a.href);
+    link.href = url(a.href);
     const t = el.querySelector('.n-ct') || (el.matches('li') && link.firstChild), x = el.querySelector('.n-cx'), d = el.querySelector('time');
     if (t) t.textContent = a.title;
     if (x) x.textContent = a.text;

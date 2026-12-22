@@ -87,5 +87,5 @@ export const LAW = [
   L('/contacts', 'Контакты', { server: true }), L('/privacy', 'Конфиденциальность', { server: true }), L('/privacy#ads', 'Реклама и cookie', { server: true }),
 ];
 // Документы и реклама на сайте — только по-русски (тексты владельца)
-export const DOCS = [L('/adv', 'Реклама на сайте'), L('/ads-terms', 'Правила рекламы'), L('/terms', 'Пользовательское соглашение'), L('/refund', 'Возврат')];
+export const DOCS = [L('/reklama', 'Реклама у Денчика'), L('/adv', 'Реклама на сайте'), L('/ads-terms', 'Правила рекламы'), L('/terms', 'Пользовательское соглашение'), L('/refund', 'Возврат')];
 export const FOLLOW = [...SOCIAL, { name: 'Донат', href: DONATE, icon: 'heart' }];
