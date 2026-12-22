@@ -303,7 +303,19 @@ export function cleanDesc(desc) {
 // — «бесполезный контент» для AdSense и нарушение правил YouTube API III.G.1.d).
 export const VIDEO_OWN_WORDS = 150;
 const BOILER = /https?:\/\/|restream|поддерж|подпис|мемкоин|телеграм|telegram|tiktok|тикток|донат|donat|дискорд|discord|steam|стим(?![а-яё])|capcut|лайк|заранее спасибо|плейлист|глянуть теги|^\s*#|vk\.com|memealerts/i;
+// Строка, которая стоит в описаниях двух и больше роликов (22.12: одно описание сборки на четыре стрима подряд), — шаблон, а не текст
+// об этом ролике: страницы с одинаковым текстом AdSense считает бесполезными.
+let lineUse = null;
+function sharedLine(l) {
+  if (!lineUse) {
+    lineUse = new Map();
+    const D = snapDetails(), uses = D.d.map(() => 0);
+    for (const id in D.v) uses[D.v[id][4]]++;
+    D.d.forEach((desc, i) => { for (const x of new Set(desc.split('\n').map(s => s.trim()))) if (x) lineUse.set(x, (lineUse.get(x) || 0) + uses[i]); });
+  }
+  return lineUse.get(l.trim()) >= 2;
+}
 export function ownWords(desc) {
-  return String(desc || '').split('\n').filter(l => l.trim() && !BOILER.test(l)).join(' ')
+  return String(desc || '').split('\n').filter(l => l.trim() && !BOILER.test(l) && !sharedLine(l)).join(' ')
     .replace(/#\S+/g, ' ').replace(/[^\p{L}\p{N}\s'-]+/gu, ' ').split(/\s+/).filter(w => w.length > 1).length;
 }

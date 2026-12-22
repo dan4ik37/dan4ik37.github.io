@@ -20,9 +20,16 @@ const api = async path => {
 const ch = await api('channels?part=contentDetails&id=UCztYAfPrieiG6kI93yE-Hdg');
 const uploads = ch.items[0].contentDetails.relatedPlaylists.uploads;
 const rows = [];
-let page = '';
+let page = '', seen = 0, total = 0;
 do {
-  const d = await api(`playlistItems?part=snippet,contentDetails&maxResults=50&playlistId=${uploads}${page ? '&pageToken=' + page : ''}`);
+  // YouTube иногда отдаёт пустую или короткую страницу посреди списка (22.12 так молча пропали 48 роликов) — переспросить
+  let d;
+  for (let n = 0; n < 5; n++) {
+    d = await api(`playlistItems?part=snippet,contentDetails&maxResults=50&playlistId=${uploads}${page ? '&pageToken=' + page : ''}`);
+    if ((d.items || []).length === 50 || !d.nextPageToken) break;
+    await new Promise(ok => setTimeout(ok, 700 * (n + 1)));
+  }
+  seen += (d.items || []).length; total = d.pageInfo?.totalResults || total;
   for (const it of d.items || []) {
     const sn = it.snippet;
     if (sn.title === 'Private video' || sn.title === 'Deleted video') continue;
@@ -31,12 +38,15 @@ do {
   page = d.nextPageToken;
   process.stdout.write('\rсписок: ' + rows.length + '…');
 } while (page);
+// Неполный список не записываем: ролики пропали бы с сайта и из карты сайта (запас 5 — вдруг ролик удалили прямо сейчас)
+if (seen < total - 5) throw new Error(`YouTube отдал ${seen} роликов из ${total} — снимок не записан, запусти ещё раз`);
 rows.sort((a, b) => Date.parse(b[1]) - Date.parse(a[1]));
 
 // Подробности — по 50 id за запрос: [длительность ISO, просмотры, лайки, есть maxres-превью (1/0), описание (до 1500), теги (до 12)]
 const details = {};
-for (let i = 0; i < rows.length; i += 50) {
-  const ids = rows.slice(i, i + 50).map(r => r[0]).join(',');
+const parts = [];
+for (let i = 0; i < rows.length; i += 50) parts.push(rows.slice(i, i + 50).map(r => r[0]).join(','));
+await Promise.all(Array.from({ length: 6 }, async () => { for (let ids; (ids = parts.shift());) {
   const d = await api(`videos?part=snippet,contentDetails,statistics&id=${ids}`);
   for (const v of d.items || []) {
     const sn = v.snippet || {}, st = v.statistics || {};
@@ -44,7 +54,8 @@ for (let i = 0; i < rows.length; i += 50) {
       (sn.description || '').slice(0, 1500), (sn.tags || []).slice(0, 12)];
   }
   process.stdout.write('\rподробности: ' + Object.keys(details).length + '…');
-}
+} }));
+if (Object.keys(details).length < rows.length - 5) throw new Error(`подробности есть у ${Object.keys(details).length} роликов из ${rows.length} — снимок не записан`);
 
 // Описаний на канале всего ~1000 разных на 6000 роликов (#shorts, промокоды, ссылки повторяются) — храним каждое
 // описание и набор тегов один раз, а у ролика — их номера: файл в ~5 раз меньше

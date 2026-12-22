@@ -1140,6 +1140,11 @@ ok(typeof A.render === 'function' && typeof M.why === 'function' && typeof M.loa
     // /v/<id>: свой текст, кейсы, 16+, шортсы, баннер GGDROP (окно дат)
     ok(Y.ownWords('🤗Поддержите подпиской - https://youtube.com/x\n😼Телеграмм канал - https://t.me/x\n#roblox #shorts\nобязательно можешь глянуть теги roblox роблокс') === 0, 'ownWords: подписка, соцсети, хэштеги, «глянуть теги» — не свой текст');
     ok(Y.ownWords('Сегодня проходим вторую главу и ищем все секреты на уровне') === 9, 'ownWords: свой текст считается (слова от 2 букв)');
+    { // одно описание на несколько роликов — шаблон, а не свой текст (22.12)
+      const D = Y.snapDetails(), uses = D.d.map(() => 0); for (const id in D.v) uses[D.v[id][4]]++;
+      const twice = D.d.filter((x, i) => uses[i] >= 2 && x.trim());
+      ok(twice.length > 0 && twice.every(x => Y.ownWords(x) === 0), 'ownWords: описание, повторённое у двух и больше роликов, — 0 слов своего текста', twice.length);
+    }
     ok(!/Made with Restream/.test(Y.cleanDesc('Made with Restream. Livestream on 30+ platforms at once via https://restream.io\nМой текст\nМой текст')) && Y.cleanDesc('a\nb\na') === 'a\nb', 'cleanDesc: без Restream и повторов строк');
     ok(Y.isShortVideo('x #shorts', '2025-06-01', 'PT1H2M') === false && Y.isShortVideo('x', '2025-06-01', 'PT40S') && Y.isShortVideo('x', '2024-01-01', 'PT2M') === false && Y.isShortVideo('a #shorts', '', ''), 'isShortVideo: по длительности (3 мин с 15.10.2024), без неё — по #shorts');
     const { SNAPSHOT } = await imp('api/_lib/uploads-snapshot.js');
