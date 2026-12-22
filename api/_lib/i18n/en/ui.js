@@ -7,6 +7,8 @@ export default {
   'articles.metaTitle': 'Articles — the D37 Rust game engine, game guides, making a mode | dan4ik37',
   'articles.metaDesc': 'In-depth articles from dan4ik37: how we build our own game engine in Rust (planets, water, trees, performance), guides to the Russian Wordle “5 букв”, Kletochki and Durak, making a mode in the Studio, community and streams.',
   'articles.all': 'All articles',
+  'articles.ruOnly': 'Only in Russian for now',
+  'lang.ruBadge': 'in Russian',
   'tag.engine': 'D37 engine',
   'tag.guide': 'Game guides',
   'tag.studio': 'Studio',

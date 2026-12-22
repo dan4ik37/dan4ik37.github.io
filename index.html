@@ -16,11 +16,18 @@
      js/core/i18n.js по словарю api/_lib/i18n/<код>/spa.js → js/i18n/<код>.js, грузится только для своего языка). Выбор языка:
      переключатель → префикс адреса → язык браузера (не роботам). -->
 <link rel="alternate" hreflang="ru" href="https://www.dan4ik37.com/">
-<link rel="alternate" hreflang="en" href="https://www.dan4ik37.com/en/">
-<link rel="alternate" hreflang="uk" href="https://www.dan4ik37.com/uk/">
-<link rel="alternate" hreflang="kk" href="https://www.dan4ik37.com/kk/">
+<link rel="alternate" hreflang="en" href="https://www.dan4ik37.com/en">
+<link rel="alternate" hreflang="uk" href="https://www.dan4ik37.com/uk">
+<link rel="alternate" hreflang="kk" href="https://www.dan4ik37.com/kk">
+<link rel="alternate" hreflang="be" href="https://www.dan4ik37.com/be">
+<link rel="alternate" hreflang="uz" href="https://www.dan4ik37.com/uz">
+<link rel="alternate" hreflang="ky" href="https://www.dan4ik37.com/ky">
+<link rel="alternate" hreflang="tg" href="https://www.dan4ik37.com/tg">
+<link rel="alternate" hreflang="az" href="https://www.dan4ik37.com/az">
+<link rel="alternate" hreflang="hy" href="https://www.dan4ik37.com/hy">
+<link rel="alternate" hreflang="ka" href="https://www.dan4ik37.com/ka">
 <link rel="alternate" hreflang="x-default" href="https://www.dan4ik37.com/">
-<script>window.D37_SPA=1;window.D37_I18N_VER='2';</script>
+<script>window.D37_SPA=1;window.D37_I18N_VER='5';</script>
 <script src="/js/core/i18n.js"></script>
 <!-- canonical, og:url, заголовок, описание и noindex — у каждого раздела свои: ставит js/ui/router.js (D37Route.meta) -->
 <!-- Главный адрес — www.dan4ik37.com (старый dan4ik37.vercel.app тоже открывается). Копия на GitHub Pages (тот же репозиторий)
@@ -29,7 +36,7 @@
 <!-- 05.11.2026: первый кадр — сразу нужный раздел (карта = PAGES в js/ui/router.js, routes-test сверяет). Раньше до routerStart()
      (в самом конце страницы, после ~70 скриптов) на экране были ВСЕ разделы подряд, потом лишние пропадали — вёрстка прыгала (CLS: /chat 1,0,
      /play 0,26). Стиль d37Boot убирает роутер (showPage), JS не загрузился — остаётся только свой раздел. -->
-<script>(function(){try{var P={home:'hero,today,content,ad-mid,community,ad-top',about:'about,schedule,socials',donate:'donate,goalbar,leaderboard',poll:'poll',soundboard:'soundboard',clicker:'clicker',chat:'chat',profile:'profile-page',shorts:'shorts-page',ideas:'ideas-page',forum:'forum-page',lfg:'lfg-page',games:'games-page',shop:'shop-page',invite:'invite-page',ads:'ad-bottom,ads',adv:'adv-page',phone:'phone-page',photo:'photo-page',ai3d:'ai3d-page',hub:'hub-page'},p=location.pathname.split('/').filter(Boolean);if(/^(en|uk|kk)$/.test(p[0]))p.shift();var r=p[0]||'home',h=location.hash||'';if(h.indexOf('#/')===0&&h.length>2)r=h.slice(2).split(/[\/?]/)[0]||r;r=r==='play'?'games':r==='c'?'chat':r==='tools'&&p[1]==='3d'?'ai3d':r;if(!P.hasOwnProperty(r))r='home';document.documentElement.setAttribute('data-boot',r);var on=','+P[r]+',',css=[],k,a,i;for(k in P){a=P[k].split(',');for(i=0;i<a.length;i++)if(on.indexOf(','+a[i]+',')<0&&css.indexOf('#'+a[i])<0)css.push('#'+a[i]);}if(css.length){var s=document.createElement('style');s.id='d37Boot';s.textContent=css.join(',')+'{display:none!important}';document.head.appendChild(s);}}catch(e){}})();</script>
+<script>(function(){try{var P={home:'hero,today,content,ad-mid,community,ad-top',about:'about,schedule,socials',donate:'donate,goalbar,leaderboard',poll:'poll',soundboard:'soundboard',clicker:'clicker',chat:'chat',profile:'profile-page',shorts:'shorts-page',ideas:'ideas-page',forum:'forum-page',lfg:'lfg-page',games:'games-page',shop:'shop-page',invite:'invite-page',ads:'ad-bottom,ads',adv:'adv-page',phone:'phone-page',photo:'photo-page',ai3d:'ai3d-page',hub:'hub-page'},p=location.pathname.split('/').filter(Boolean);if(/^(en|uk|kk|be|uz|ky|tg|az|hy|ka)$/.test(p[0]))p.shift();var r=p[0]||'home',h=location.hash||'';if(h.indexOf('#/')===0&&h.length>2)r=h.slice(2).split(/[\/?]/)[0]||r;r=r==='play'?'games':r==='c'?'chat':r==='tools'&&p[1]==='3d'?'ai3d':r;if(!P.hasOwnProperty(r))r='home';document.documentElement.setAttribute('data-boot',r);var on=','+P[r]+',',css=[],k,a,i;for(k in P){a=P[k].split(',');for(i=0;i<a.length;i++)if(on.indexOf(','+a[i]+',')<0&&css.indexOf('#'+a[i])<0)css.push('#'+a[i]);}if(css.length){var s=document.createElement('style');s.id='d37Boot';s.textContent=css.join(',')+'{display:none!important}';document.head.appendChild(s);}}catch(e){}})();</script>
 <!-- Вход по ссылке: токены во фрагменте (#access_token… — письма Supabase и Google/Discord/Twitch/GitHub; #d37auth… — VK/Яндекс/Telegram),
      метку своего входа ?oa=… и ошибки входа в адресе забрать и СРАЗУ стереть из адреса — до Метрики (url: location.href) и рекламы.
      Разбирают js/features/auth-guard.js и social-login.js. Ответ Google на разрешение «👍 Лайк на YouTube» (state=ytl.…) — отдельно,
@@ -1249,7 +1256,7 @@ body.low .donation-alert-icon{animation:none}
 
 <!-- NAV -->
 <nav id="nav">
-  <a class="nav-logo" href="/">dan4ik37</a>
+  <a class="nav-logo" href="/" lang="en" translate="no">dan4ik37</a>
   <div class="nav-links" id="navLinks">
     <a href="/" data-route="home">Видео<span class="new-count" id="navNewCount" hidden></span></a>
     <a href="/shorts" data-route="shorts">⚡ Shorts</a>
@@ -1390,7 +1397,7 @@ body.low .donation-alert-icon{animation:none}
     </div>
   </div>
 
-  <h1 class="wordmark hx" data-text="dan4ik37" style="--d:.1s"><span class="wm">dan4ik37</span><span class="sr-only"> (Денчик37) — сайт стримера: видео, онлайн-игры с друзьями и чат</span></h1>
+  <h1 class="wordmark hx" data-text="DAN4IK37" style="--d:.1s"><span class="wm">dan4ik37</span><span class="sr-only"> (Денчик37) — сайт стримера: видео, онлайн-игры с друзьями и чат</span></h1>
 
   <p class="hero-sub hx" style="--d:.55s" aria-label="Игровые видео, прямые эфиры на Twitch, клипы и нарезки, мемы и общение в чате">
     <span class="eq" aria-hidden="true"><i></i><i></i><i></i></span>
@@ -1407,7 +1414,7 @@ body.low .donation-alert-icon{animation:none}
   <div class="hero-cta hx" style="--d:.75s">
     <a class="hero-btn is-live magnetic" id="heroLiveBtn" href="https://www.youtube.com/@Dan4ik37Yt/streams" target="_blank" rel="noopener" hidden><span class="hb-ic">●</span><span id="heroLiveBtnText">Смотреть эфир</span></a>
     <a data-ytsub class="hero-btn is-yt magnetic"  href="https://www.youtube.com/@Dan4ik37Yt?sub_confirmation=1" target="_blank" rel="noopener"><span class="hb-ic">▶</span>Подписаться на YouTube</a>
-    <a class="hero-btn is-tw magnetic"  href="https://www.twitch.tv/dan4ik37"      target="_blank" rel="noopener"><span class="hb-ic">◉</span>Twitch</a>
+    <a class="hero-btn is-tw magnetic"  href="https://www.twitch.tv/dan4ik37"      target="_blank" rel="noopener"><span class="hb-ic">◉</span><span lang="en" translate="no">Twitch</span></a>
     <a class="hero-btn is-don magnetic" href="https://www.donationalerts.com/r/dan4ik37" target="_blank" rel="noopener"><span class="hb-ic">💝</span>Донат</a>
   </div>
   <div class="hero-chips hx" style="--d:.85s">
@@ -2508,7 +2515,7 @@ body.low .donation-alert-icon{animation:none}
 </div>
 
 <footer>
-  <div class="footer-logo">dan4ik37</div>
+  <div class="footer-logo" lang="en" translate="no">dan4ik37</div>
   <!-- Доверие (AdSense, 14.11.2026): кто ведёт сайт, карта сайта, новости, контакты, данные и реклама — как в подвале серверных
        страниц (api/_lib/page.js TRUST_LINKS) -->
   <nav class="footer-links footer-trust" aria-label="О сайте">

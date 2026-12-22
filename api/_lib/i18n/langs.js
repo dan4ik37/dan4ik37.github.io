@@ -15,6 +15,13 @@ import ru from './ru/index.js';
 import en from './en/index.js';
 import kk from './kk/index.js';
 import uk from './uk/index.js';
+import be from './be/index.js';
+import uz from './uz/index.js';
+import ky from './ky/index.js';
+import tg from './tg/index.js';
+import az from './az/index.js';
+import hy from './hy/index.js';
+import ka from './ka/index.js';
 
 export const DEFAULT_LANG = 'ru';
 export const LANGS = [
@@ -22,6 +29,15 @@ export const LANGS = [
   { code: 'en', short: 'EN', name: 'English', hreflang: 'en', locale: 'en_US', ads: true, pack: en },
   { code: 'kk', short: 'KZ', name: 'Қазақша', hreflang: 'kk', locale: 'kk_KZ', ads: false, pack: kk },
   { code: 'uk', short: 'UA', name: 'Українська', hreflang: 'uk', locale: 'uk_UA', ads: true, pack: uk },
+  // 18.12 (owner: «белорусский, узбекский, киргизский, таджикский, азербайджанский, армянский и грузинский можно»). None of them is
+  // in AdSense's supported-language list (support.google.com/adsense/answer/9727, checked 18.12) → ads:false (no Google, Yandex/direct stay)
+  { code: 'be', short: 'BY', name: 'Беларуская', hreflang: 'be', locale: 'be_BY', ads: false, pack: be },
+  { code: 'uz', short: 'UZ', name: 'Oʻzbekcha', hreflang: 'uz', locale: 'uz_UZ', ads: false, pack: uz },
+  { code: 'ky', short: 'KG', name: 'Кыргызча', hreflang: 'ky', locale: 'ky_KG', ads: false, pack: ky },
+  { code: 'tg', short: 'TJ', name: 'Тоҷикӣ', hreflang: 'tg', locale: 'tg_TJ', ads: false, pack: tg },
+  { code: 'az', short: 'AZ', name: 'Azərbaycanca', hreflang: 'az', locale: 'az_AZ', ads: false, pack: az },
+  { code: 'hy', short: 'AM', name: 'Հայերեն', hreflang: 'hy', locale: 'hy_AM', ads: false, pack: hy },
+  { code: 'ka', short: 'GE', name: 'ქართული', hreflang: 'ka', locale: 'ka_GE', ads: false, pack: ka },
 ];
 
 const BY = Object.fromEntries(LANGS.map(l => [l.code, l]));

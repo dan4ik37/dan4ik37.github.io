@@ -1,0 +1,42 @@
+// Azerbaijani texts of /az/studio (api/_lib/routes/ugc.js studioPage). A key left out falls back to the Russian text in ugc.js.
+// Game titles and nicknames of players are their own content and stay as written.
+export default {
+  home: 'Ana səhifə',
+  games: 'Oyunlar',
+  crumb: 'Oyun Studiyası',
+  ldName: 'Oyun Studiyası — onlayn oyun konstruktoru',
+  title: 'Onlayn oyun konstruktoru — öz oyununu pulsuz yarat | Oyun Studiyası',
+  desc: 'Kodsuz onlayn öz oyununu yarat: qaçış, tutucu, uçuş, viktorina, kosmik döyüş. Öz qəhrəmanın, rənglərin və qaydaların — və dostlar üçün link. Və ya süni intellektlə öz kodunu yaz. Pulsuz.',
+  h1: 'Onlayn oyun konstruktoru: öz oyununu pulsuz yarat',
+  lead: 'Denchikin saytındakı Oyun Studiyası: şablon seç, öz qəhrəmanını, əşyalarını və rənglərini qoy — oyun hazırdır. Kod yoxdur, heç nə yükləmək lazım deyil, birbaşa brauzerdə, telefonda və ya kompüterdə. Kod yolu ilə də getmək olar: ideyanı təsvir et, süni intellekt oyunu yazır, Studiya isə onu işə salır.',
+  open: '🛠️ Studiyanı aç',
+  howH: 'Necə işləyir',
+  steps: [
+    ['Şablon seç', ' — və ya «Öz kodun + Sİ» rejimini.'],
+    ['Oyunu qur', ': qəhrəman, düşmənlər, bonuslar, rənglər, sürət, canlar, öz viktorina sualların.'],
+    ['Dostlarını çağır', ' link ilə və rekord uğrunda yarışın. Ən yaxşı oyunlar kataloqa düşür.'],
+  ],
+  tplH: 'Oyun şablonları',
+  templates: [
+    ['🏃', 'Qaçış', 'qaç, maneələrin üstündən tullan və sikkə yığ — brauzerdəki dinozavr kimi'],
+    ['🧺', 'Tutucu', 'düşən əşyaları tut, bombalardan yayın'],
+    ['🐤', 'Uçuş', 'sütunların arasından uç, Flappy Bird-dəki kimi'],
+    ['🐹', 'Vur-tut', 'deşiklərdən çıxanı vur — vaxta qarşı oyun'],
+    ['❓', 'Viktorina', 'öz sualların və cavabların: oyunlar, dostlar, yayım haqqında'],
+    ['🚀', 'Kosmik döyüş', 'gəmi özü atəş açır — sən onu düşmənlərdən yayındır'],
+  ],
+  topH: 'Oyunçuların populyar oyunları',
+  newH: 'Yeni oyunlar',
+  faqH: 'Suallar və cavablar',
+  faq: [
+    ['Proqramlaşdırmağı bacarmaq lazımdır?', 'Yox. Şablon seç — qaçış, tutucu, uçuş, vur-tut, viktorina və ya kosmik döyüş — və qəhrəmanı, əşyaları, rəngləri, sürəti və yazıları dəyiş. Oyun özü yığılır, hər dəyişikliyi dərhal görürsən.'],
+    ['Bu pulsuzdur?', 'Bəli, tamamilə. Oyunu saxlamaq və dostlarla link paylaşmaq üçün yalnız saytda hesab lazımdır. Daxil olmasan, oyun brauzerində saxlanır.'],
+    ['Süni intellektlə oyunu necə yaratmaq olar?', '«Öz kodun + Sİ» rejimində oyun ideyanı təsvir et və «Sİ üçün tapşırığı kopyala» düyməsini bas. Onu DeepSeek, GigaChat, Alisa və ya ChatGPT-yə yapışdır, cavabdakı kodu kopyala və Studiyaya yapışdır — oyun başlayır. Xəta olsa, Studiya Sİ-yə nə göndərməyi deyəcək.'],
+    ['Dostları oynamağa necə çağırım?', '«🔗 Dostlar üçün link» düyməsini bas — link kopyalanır. O, oyunu dərhal açır, rekordlar və «Dostunu çağır» isə yarışmağa imkan verir.'],
+    ['Oyun kataloqa necə düşür?', '«🌍 Kataloqa» düyməsini bas. Moderator oyunu yoxlayır (təhqir, böyüklər üçün məzmun və qumar olmamalıdır), sonra onu saytdakı bütün oyunçular görür.'],
+    ['Müəllif nə qazanır?', 'Saytın sikkələrini 🪙: başqa oyunçular sənin oyununu hər 10 dəfə oynadıqda bir sikkə alırsan (gündə 100-ə qədər). Sikkələri personajın üçün qəhrəmanlara, geyimə və aksessuarlara xərcləyirsən.'],
+  ],
+  joinH: 'Hazır oyunları oyna',
+  joinT: 'Orda, Arena, Şahmat, Durak, «5 hərf» və saytda daha 30-dan çox oyun — botlara qarşı və ya dostlarla onlayn.',
+  allGames: '🎮 Bütün oyunlar',
+};

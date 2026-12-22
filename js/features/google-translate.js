@@ -19,8 +19,8 @@ function loadGoogleTranslate(){
 // Наши языки (js/core/i18n.js, переведены людьми) — сверху списка; остальные — машинный перевод Google, как раньше.
 // Выбор нашего языка — D37I18n.set (адрес /en/…, без Google); выбор языка Google — сначала русская версия (Google переводит с неё).
 // chip label: UA / KZ for our uk / kk (UK reads as Britain), else the code (api/_lib/i18n/langs.js short)
-const langShort=c=>({uk:'UA',kk:'KZ'})[c]||String(c).split('-')[0].toUpperCase();
-const SITE_LANGS=[['ru','Русский'],['en','English'],['uk','Українська'],['kk','Қазақша']];
+const langShort=c=>({uk:'UA',kk:'KZ',be:'BY',uz:'UZ',ky:'KG',tg:'TJ',az:'AZ',hy:'AM',ka:'GE'})[c]||String(c).split('-')[0].toUpperCase();
+const SITE_LANGS=[['ru','Русский'],['en','English'],['uk','Українська'],['kk','Қазақша'],['be','Беларуская'],['uz','Oʻzbekcha'],['ky','Кыргызча'],['tg','Тоҷикӣ'],['az','Azərbaycanca'],['hy','Հայերեն'],['ka','ქართული']];
 function buildLangList(){
   const list=document.getElementById('langList');list.innerHTML='';
   const cur=window.D37I18n?D37I18n.code:'ru',gt=/googtrans=\/ru\/[^;]+/.test(document.cookie);

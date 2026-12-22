@@ -14,7 +14,7 @@ const tipsOf = g => [...g.tips, ...(g.tipsMore || [])];
 import { page } from './_lib/page.js';
 import { GAME_PAGES, HUB, scoreLabel } from './_lib/games-seo.js';
 import { GAME_AGE, ageBadge } from './_lib/age.js';
-import { langOf, pageLang, prefix, tr as S, DEFAULT_LANG } from './_lib/i18n/langs.js';
+import { langOf, pageLang, prefix, tr as S, DEFAULT_LANG, LANGS } from './_lib/i18n/langs.js';
 import { ARTICLES } from './_lib/articles.js';
 import { textFor } from './_lib/routes/articles.js';   // статья на языке страницы, только если уже выпущена (pub)   // /en/games…: тексты — i18n/<lang>/games*.js, подписи — ui.js 'g.*'
 // Возрастная метка игры (как GAMES[].age в js/features/games.js); причина — на языке страницы, если переведена
@@ -24,7 +24,7 @@ const textOf = (g, code) => code === DEFAULT_LANG ? g : { ...g, ...langOf(code).
 const pagesIn = code => code === DEFAULT_LANG ? GAME_PAGES : GAME_PAGES.filter(g => langOf(code)?.pack?.games?.PAGES?.[g.id]).map(g => textOf(g, code));
 const gUrl = (code, id) => `${prefix(code)}/games${id ? '/' + id : ''}`;
 // версии страницы на всех языках, где она есть (hreflang, переключатель)
-const altOf = id => Object.fromEntries([DEFAULT_LANG, 'en', 'kk', 'uk'].filter(c => c === DEFAULT_LANG || (id ? langOf(c)?.pack?.games?.PAGES?.[id] : langOf(c)?.pack?.games)).map(c => [c, gUrl(c, id)]));
+const altOf = id => Object.fromEntries(LANGS.map(l => l.code).filter(c => c === DEFAULT_LANG || (id ? langOf(c)?.pack?.games?.PAGES?.[id] : langOf(c)?.pack?.games)).map(c => [c, gUrl(c, id)]));
 const playUrl = (code, id) => `${prefix(code)}/play${id ? '/' + id : ''}`;   // раздел игр SPA; /en/play… — тот же раздел с английским интерфейсом
 
 // Картинки-превью — img/games/<id>.png (рисует img/games/_make-cards.py)

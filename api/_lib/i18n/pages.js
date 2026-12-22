@@ -8,7 +8,7 @@ import { GAME_PAGES } from '../games-seo.js';
 const has = (l, part) => l.code === DEFAULT_LANG || !!l.pack?.[part];
 // { ru: '/about', en: '/en/about' } for one page
 export function altsOf(path, part, ok = () => true){
-  return Object.fromEntries(LANGS.filter(l => has(l, part) && (l.code === DEFAULT_LANG || ok(l))).map(l => [l.code, prefix(l.code) + (path === '/' && l.code !== DEFAULT_LANG ? '/' : path)]));
+  return Object.fromEntries(LANGS.filter(l => has(l, part) && (l.code === DEFAULT_LANG || ok(l))).map(l => [l.code, prefix(l.code) + (path === '/' && l.code !== DEFAULT_LANG ? '' : path)]));
 }
 // every multi-language page: [{ alts, freq, prio }]
 export function sitePages(){

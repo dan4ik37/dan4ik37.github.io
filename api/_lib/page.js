@@ -86,7 +86,7 @@ export const SHARE_ADS = true;
 // Страница с другими языками (alt) получает hreflang и этот скрипт: выбран другой язык и у страницы он есть — сразу туда; ничего
 // не выбрано, страница русская без префикса, а браузер не на языке СНГ — английская версия. Роботов (Googlebot и др.) не уводим.
 // Тот же код — в <head> index.html (scripts/i18n-test.mjs сверяет). Выбор языка в шапке — ссылки data-setlang.
-export const LANG_HEAD = `<script>(function(){try{var A={},l=document.querySelectorAll('link[rel=alternate][hreflang]'),i,s=null;for(i=0;i<l.length;i++)A[l[i].hreflang]=l[i].href;var c=document.documentElement.lang||'ru',w;try{s=localStorage.getItem('d37_lang')}catch(e){}w=s;if(!w){if(c!=='ru'||/bot|crawl|spider|slurp|lighthouse|preview|headless/i.test(navigator.userAgent))return;var b=String(navigator.languages&&navigator.languages[0]||navigator.language||'').slice(0,2).toLowerCase();if(!b||/^(ru|be|ky|uz|tg|hy|az|ka)$/.test(b))return;w=/^(uk|kk)$/.test(b)?b:'en'}if(w!==c&&A[w])location.replace(A[w]+location.search+location.hash)}catch(e){}})()</script>`;
+export const LANG_HEAD = `<script>(function(){try{var A={},l=document.querySelectorAll('link[rel=alternate][hreflang]'),i,s=null;for(i=0;i<l.length;i++)A[l[i].hreflang]=l[i].href;var c=document.documentElement.lang||'ru',w;try{s=localStorage.getItem('d37_lang')}catch(e){}w=s;if(!w){if(c!=='ru'||/bot|crawl|spider|slurp|lighthouse|preview|headless/i.test(navigator.userAgent))return;var b=String(navigator.languages&&navigator.languages[0]||navigator.language||'').slice(0,2).toLowerCase();if(!b||b==='ru')return;w=/^(uk|kk|be|uz|ky|tg|az|hy|ka)$/.test(b)?b:'en'}if(w!==c&&A[w])location.replace(A[w]+location.search+location.hash)}catch(e){}})()</script>`;
 const SETLANG_JS = `<script>document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[data-setlang]');if(a)try{localStorage.setItem('d37_lang',a.getAttribute('data-setlang'))}catch(er){}});</script>`;
 // Ссылка-переключатель на другую версию страницы (в шапке): RU / EN
 function langSwitch(cur, alt){
@@ -151,7 +151,7 @@ ${ld ? `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Montserrat:wght@400;600;700;800&family=Oswald:wght@500;600&display=swap" rel="stylesheet">
-${AGE_HEAD}
+${/^(hy|ka)$/.test(L.code) ? '<link rel="stylesheet" href="/css/i18n-fonts.css">\n' : ''}${AGE_HEAD}
 ${THEME_HEAD}
 ${REF_HEAD}
 ${ERR_HEAD}
