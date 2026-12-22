@@ -15,6 +15,12 @@
 .n-link{color:var(--n-link);text-decoration:underline;text-underline-offset:.18em;text-decoration-thickness:1px}
 .n-link:hover{text-decoration-thickness:2px}
 .n-num{font-variant-numeric:tabular-nums}
+/* Текст не режется ни на одном языке: длинное слово переносится, заголовок меряется по своему блоку (cqi), а не по экрану */
+:is(.n-top,.n-foot,.n-tabbar,.n-main,.n-sheet,.n-toasts,.rd){overflow-wrap:break-word}
+.n-phead,.n-rowh{container-type:inline-size}
+.n-phead .n-h1{font-size:clamp(1.5rem,.95rem + 4.4cqi,var(--n-40))}
+.n-rowh .n-h2{font-size:clamp(1.125rem,.9rem + 1.6cqi,var(--n-28))}
+@media (max-width:480px){.n-h1,.n-h2{hyphens:auto}}
 :is(.n-top,.n-tabbar,.n-main,.n-sheet) [hidden],.n-btn[hidden],.n-layer[hidden]{display:none!important}
 
 .n-i{flex:none;display:block;width:1.25em;height:1.25em;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}

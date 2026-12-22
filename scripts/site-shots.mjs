@@ -38,6 +38,7 @@ const CUT = `(()=>{const out=[];for(const e of document.querySelectorAll('body *
   const c=getComputedStyle(e);if(c.visibility==='hidden'||c.display==='inline'||c.display==='none'||e.clientWidth<2||e.closest('.n-sr,[aria-hidden="true"],svg'))continue;const r=e.getBoundingClientRect();if(!r.width||!r.height||r.right<0||r.left>innerWidth)continue;
   const scroll=/auto|scroll/.test(c.overflowX+c.overflowY),dots=c.textOverflow==='ellipsis'||c.webkitLineClamp!=='none';let how='';
   if(!scroll&&!dots&&e.scrollWidth>e.clientWidth+1)how='+'+(e.scrollWidth-e.clientWidth)+'px';else if(!scroll&&!dots&&c.overflowY==='hidden'&&e.scrollHeight>e.clientHeight+3)how='v'+(e.scrollHeight-e.clientHeight)+'px';
+  if(!how&&dots&&e.scrollHeight>e.clientHeight+3&&!e.closest('[translate="no"],.is-news'))how='clamped';
   if(how)out.push(e.tagName.toLowerCase()+(e.id?'#'+e.id:'')+'.'+String(e.className.baseVal??e.className).split(' ')[0]+' '+how+' «'+e.textContent.trim().replace(/\\s+/g,' ').slice(0,44)+'»')}
   const D=document.documentElement;if(D.scrollWidth>innerWidth+1)out.unshift('PAGE sideways '+(D.scrollWidth-innerWidth)+'px');return out.slice(0,14)})()`;
 const rows = [];
