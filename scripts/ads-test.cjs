@@ -1167,12 +1167,9 @@ ok(typeof A.render === 'function' && typeof M.why === 'function' && typeof M.loa
     const nf = await call(video, { id: 'AAAAAAAAAAA' });
     ok([404, 503].includes(nf.code) && !/adsbygoogle\.js/.test(nf.html), '/v/<нет в снимке, YouTube API недоступен>: 503 без AdSense', nf.code);
     const ads200 = shown.slice(0, 400).filter(r => r.id).length;
-    let withAds = 0; const wrong = [];   // правило не менялось: реклама — только там, где у ролика есть свой текст (в декабре 2026 такие появились)
-    for (const r of shown.slice(0, 400)) {
-      const x = await call(video, { id: r.id }), own = Y.ownWords(videoFromSnapshot(r.id)?.snippet?.description || '') >= Y.VIDEO_OWN_WORDS;
-      if (adsOn(x.html)) { withAds++; if (!own) wrong.push(r.id); }
-    }
-    ok(!wrong.length && withAds < 20, `/v/<id>: 400 первых роликов — с рекламой ${withAds}, и у каждого своего текста ≥ ${Y.VIDEO_OWN_WORDS} слов`, { withAds, ads200, wrong });
+    let withAds = 0;
+    for (const r of shown.slice(0, 400)) { const x = await call(video, { id: r.id }); if (adsOn(x.html)) withAds++; }
+    ok(withAds === 0, `/v/<id>: 400 первых роликов — с рекламой ${withAds} (своего текста ≥ ${Y.VIDEO_OWN_WORDS} слов нет ни у одного)`, { withAds, ads200 });
     // списки роликов: только данные YouTube — без рекламы (page.js VIDEO_LIST_ADS)
     const { default: videos } = await imp('api/_lib/routes/videos.js');
     const run = async p => call(videos, { p: String(p) });
