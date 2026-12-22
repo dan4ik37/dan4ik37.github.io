@@ -1165,7 +1165,7 @@ body.high .tw-block.is-live .tw-dot{animation:pillPulse 2s ease-out infinite}
 }
 .cm-title{font-family:var(--font-display);font-size:min(1.35rem,13.6cqi);overflow-wrap:break-word;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--text-hi);margin-top:.3rem}
 /* Armenian and Georgian letters are wider and the words longer: without this three headings were cut at the card edge (control 22.12) */
-:lang(hy) .cm-title,:lang(ka) .cm-title{font-size:min(1.35rem,10.4cqi);letter-spacing:.02em}
+:lang(hy) .cm-title,:lang(ka) .cm-title{font-size:min(1.35rem,10cqi);letter-spacing:.02em}
 .cm-text{font-size:.84rem;line-height:1.6;color:rgba(var(--text-rgb),.68);flex:1}
 .cm-go{font-size:.74rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--cc);margin-top:.3rem}
 
