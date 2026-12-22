@@ -2,7 +2,7 @@
 // Данные даёт js/features/games.js (window.d37TodayTasks): что уже сыграно, помнит этот браузер, меняется в полночь по Москве.
 import { html, url } from '../html.js';
 import { icon } from '../icons.js';
-import { tr, plural } from '../kit.js';
+import { tr } from '../kit.js';
 
 export function initToday() {
   const list = document.getElementById('nhDay'), bar = document.getElementById('nhDayBar'), text = document.getElementById('nhDayText');
@@ -18,7 +18,7 @@ export function initToday() {
     const left = need.length - done;
     text.textContent = !done ? tr('Слово, филворд, судоку и тест: минут на десять. Меняются в полночь по Москве.')
       : !left ? tr('Всё сделано. Новые задания в полночь по Москве.')
-      : tr(plural(left, ['Осталось одно', 'Осталось два', 'Осталось три']));
+      : tr(['', 'Осталось одно', 'Осталось два', 'Осталось три'][left] || '');
   };
   // видео дня — в окне на месте, как остальные ролики
   list.addEventListener('click', e => {
