@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Страница не найдена — dan4ik37</title>
 <meta name="robots" content="noindex">
-<meta name="theme-color" content="#ff2d55">
+<meta name="theme-color" content="#0d1420">
 <link rel="icon" href="/favicon.ico" sizes="any">
 <script>
 // Vercel отдаёт эту страницу (со статусом 404) на любой несуществующий адрес. Разделы сайта — настоящие адреса (/chat, /forum,
@@ -20,35 +20,149 @@
   if (m && m[1] !== m[1].toLowerCase()) location.replace('/' + m[1].toLowerCase() + (m[2] || '') + location.search);
 })();
 </script>
+<script>(function(){try{var d=document.documentElement,D='dark',t=localStorage.getItem('d37_theme')||D;d.setAttribute('data-theme-def',D);if(t==='auto')t=matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';if(t==='light')d.setAttribute('data-theme','light')}catch(e){}})()</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800&family=Oswald:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/site/tokens.css">
+<link rel="stylesheet" href="/css/site/base.css">
+<link rel="stylesheet" href="/css/site/ui.css">
+<link rel="stylesheet" href="/css/site/shell.css">
 <style>
-:root{--bg:#08080e;--card:#111119;--line:rgba(255,255,255,.08);--text:#f0f0f8;--muted:#8d8daa;--accent:#ff2d55;--accent2:#ff6b35}
-*{box-sizing:border-box;margin:0;padding:0}
-body{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.2rem;padding:2rem 16px;text-align:center;
-  background:var(--bg);color:var(--text);font-family:Montserrat,system-ui,sans-serif;line-height:1.6;
-  background-image:radial-gradient(60% 40% at 10% 0%,rgba(255,45,85,.14),transparent 70%),radial-gradient(50% 40% at 95% 10%,rgba(145,71,255,.12),transparent 70%);background-repeat:no-repeat}
-.code{font-size:clamp(4rem,18vw,7rem);font-weight:800;line-height:1;background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;background-clip:text;color:transparent}
-h1{font-size:1.3rem}
-p{color:var(--muted);max-width:420px}
-.links{display:flex;flex-wrap:wrap;gap:.6rem;justify-content:center;max-width:520px}
-.links a{display:inline-flex;align-items:center;min-height:44px;padding:.55rem 1.1rem;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.04);
-  color:var(--text);text-decoration:none;font-weight:700;font-size:.85rem}
-.links a:hover{border-color:var(--accent)}
-.links a.main{background:linear-gradient(135deg,var(--accent),var(--accent2));border-color:transparent;color:#fff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--n-bg);color:var(--n-text);font-family:var(--n-font);-webkit-font-smoothing:antialiased}
+.nf{position:relative;overflow:hidden;display:grid;align-items:center;min-height:min(640px,calc(100vh - var(--n-tab-h)));padding:calc(var(--n-top-h) + 40px) 0 190px;
+  background:linear-gradient(180deg,var(--n-sky1),var(--n-sky2) 52%,var(--n-sky3) 92%)}
+.nf .n-read{position:relative;display:grid;gap:14px}
+.nf-no{margin:0;font:600 var(--n-64)/1 var(--n-font-title);color:var(--n-accent)}
+.nf .n-lead{color:var(--n-text)}
+.nf .n-btn:not(.is-main){background:var(--n-s1)}
+.nf svg.nf-land{position:absolute;left:0;right:0;bottom:-1px;width:100%;height:170px}
 </style>
 </head>
 <body>
-  <div class="code">404</div>
-  <h1>Такой страницы нет</h1>
-  <p>Возможно, ссылка с опечаткой или страницу убрали. Вот куда можно пойти:</p>
-  <div class="links">
-    <a class="main" href="/">🏠 На главную</a>
-    <a href="/videos">🎬 Все видео</a>
-    <a href="/games">🎮 Игры онлайн</a>
-    <a href="/chat">💬 Чат</a>
-    <a href="/forum">📋 Форум</a>
-    <a href="/vip">✨ VIP</a>
-    <a href="/sitemap">🗺 Карта сайта</a>
+<!-- Шапку, подвал и нижнюю панель сюда кладёт scripts/make-shell.mjs -->
+<!-- shell:skip -->
+<a class="n-skip" href="#n-main">Перейти к содержанию</a>
+<!-- /shell:skip -->
+<!-- shell:header -->
+<header class="n-top" id="nav">
+  <div class="n-top-in">
+    <a class="n-logo nav-logo" href="/" aria-label="dan4ik37 — на главную"><svg class="n-mark" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><path class="n-mark-p" d="M1 25.500C6 20.400 11 18 16 18s10 2.400 15 7.500V32H1z"/><path class="n-mark-m" d="M16 9v9.500"/><circle class="n-mark-g" cx="16" cy="7" r="5.500"/><circle class="n-mark-l" cx="16" cy="7" r="3"/></svg><b lang="en" translate="no">dan4ik<i>37</i></b></a>
+    <a class="n-live" href="https://www.youtube.com/channel/UCztYAfPrieiG6kI93yE-Hdg/streams" target="_blank" rel="noopener" data-live-link><i aria-hidden="true"></i>В эфире</a>
+    <nav class="n-nav nav-links" id="navLinks" aria-label="Разделы сайта">
+    <div class="n-nav-h"><b>Меню</b><button type="button" class="n-tool" data-action="menu-close" aria-label="Закрыть меню"><svg class="n-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
+    <div class="n-group" data-group="play">
+      <button type="button" class="n-group-b" data-action="nav-group" aria-expanded="false" aria-controls="n-pop-play"><svg class="n-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7.500 8h9a4.500 4.500 0 0 1 4.400 5.400l-.6 2.900a2.300 2.300 0 0 1-4.100.8L14.800 15H9.200l-1.400 2.100a2.300 2.300 0 0 1-4.100-.8l-.6-2.900A4.500 4.500 0 0 1 7.500 8z"/><path d="M8 10.300v2.700M6.650 11.650h2.700M15 11.700h.01M17.300 11.700h.01"/></svg><span>Играть</span><svg class="n-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6.500 9.500 5.500 5.500 5.500-5.500"/></svg></button>
+      <div class="n-pop" id="n-pop-play"><a href="/hub"><svg class="n-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7.500 8h9a4.500 4.500 0 0 1 4.400 5.400l-.6 2.900a2.300 2.300 0 0 1-4.100.8L14.800 15H9.200l-1.400 2.100a2.300 2.300 0 0 1-4.100-.8l-.6-2.900A4.500 4.500 0 0 1 7.500 8z"/><path d="M8 10.300v2.700M6.650 11.650h2.700M15 11.700h.01M17.300 11.700h.01"/></svg><span class="n-in"><b>Большие режимы</b><small>Гонки, арены и планета на нашем движке</small></span></a>
+        <a href="/play/world"><svg class="n-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="5.500"/><path d="M7 14.200C4 16.300 2.300 18 2.900 18.800c.9 1.200 6-1.300 11.300-5.500s8.900-8.500 7.900-9.700c-.6-.8-2.900.1-5.800 1.900"/></svg><span class="n-in"><b>Планета</b><small>Копай, строй и гуляй с друзьями</small></span></a>
+        <a href="/play"><svg class="n-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="4" y="4" width="16" height="16" rx="3.500"/><path d="M8.500 8.500h.01M15.500 8.500h.01M12 12h.01M8.500 15.500h.01M15.500 15.500h.01"/></svg><span class="n-in"><b>Мини-игры</b><small>Слова, шахматы, карты, аркады</small></span></a>
+        <a href="/play/words"><svg class="n-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="2.500" y="6.500" width="19" height="11" rx="2.500"/><path d="M6.500 10h.01M10 10h.01M13.500 10h.01M17 10h.01M8 14h8"/></svg><span class="n-in"><b>Слово дня</b><small>Пять букв, шесть попыток</small></span></a>
+        <a href="/games"><svg class="n-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 6.500h11M9 12h11M9 17.500h11M4.500 6.500h.01M4.500 12h.01M4.500 17.500h.01"/></svg><span class="n-in"><b>Правила и советы</b><small>Все игры: как играть и побеждать</small></span></a>
+        <a href="/quiz"><svg class="n-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 8h4.200a2.200 2.200 0 1 1 3.600 0H16v4.200a2.200 2.200 0 1 1 0 3.600V20H4z"/></svg><span class="n-in"><b>Тесты</b><small>Проверь, что помнишь об играх</small></span></a>
+        <a href="/invite"><svg class="n-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="9" cy="8.500" r="3.300"/><path d="M3 19.500c.4-3.700 2.600-5.700 6-5.700s5.600 2 6 5.700M15.500 5.600a3.300 3.300 0 0 1 0 5.900M17.300 14.200c2.200.6 3.400 2.400 3.700 5.300"/></svg><span class="n-in"><b>Позвать друзей</b><small>Ссылка, по которой вас найдут</small></span></a></div>
+    </div>
+    <div class="n-group" data-group="video">
+      <button type="button" class="n-group-b" data-action="nav-group" aria-expanded="false" aria-controls="n-pop-video"><svg class="n-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9.200v5.600l4.800-2.800z"/></svg><span>Видео</span><svg class="n-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6.500 9.500 5.500 5.500 5.500-5.500"/></svg></button>
+      <div class="n-pop" id="n-pop-video"><a href="/"><svg class="n-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9.200v5.600l4.800-2.800z"/></svg><span class="n-in"><b>Новые видео</b><small>Свежие ролики и записи стримов</small></span></a>
+        <a href="/shorts"><svg class="n-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M13.500 3 5.500 13.500H11L10 21l8.500-11H13z"/></svg><span class="n-in"><b>Shorts</b><small>Короткие ролики подряд</small></span></a>
+        <a href="/videos"><svg class="n-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 4.500h16v4.300H4zM5.500 8.800V19a.5.5 0 0 0 .5.500h12a.5.5 0 0 0 .5-.5V8.800M10 12.500h4"/></svg><span class="n-in"><b>Весь архив</b><small>Все видео канала по порядку</small></span></a>
+        <a href="/topics"><svg class="n-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 4.500h7.200l8.500 8.500a1.500 1.500 0 0 1 0 2.100l-4.600 4.600a1.500 1.500 0 0 1-2.100 0L4.500 11.200zM8.300 8.500h.01"/></svg><span class="n-in"><b>По играм</b><small>Выбери игру — покажем ролики</small></span></a>
+        <a href="/top"><svg class="n-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 4h8v5.500a4 4 0 0 1-8 0zM8 6H4.500c0 3 1.300 4.600 3.700 4.900M16 6h3.500c0 3-1.300 4.600-3.700 4.900M12 13.500V17M8.500 20h7M9.500 20c.2-2 1-3 2.500-3s2.300 1 2.500 3"/></svg><span class="n-in"><b>Самые популярные</b><small>Что смотрели чаще всего</small></span></a>
+        <a href="/history"><svg class="n-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 12a8 8 0 1 0 2.600-5.900L4 8.500M4 4.500v4h4M12 8v4.300l3 1.900"/></svg><span class="n-in"><b>История канала</b><small>С чего всё начиналось</small></span></a></div>
+    </div>
+    <div class="n-group" data-group="talk">
+      <button type="button" class="n-group-b" data-action="nav-group" aria-expanded="false" aria-controls="n-pop-talk"><svg class="n-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5.500 5h13A1.500 1.500 0 0 1 20 6.500v8a1.500 1.500 0 0 1-1.500 1.500H11l-4.500 4v-4h-1A1.500 1.500 0 0 1 4 14.500v-8A1.500 1.500 0 0 1 5.500 5z"/><path d="M8 9.200h8M8 12.200h5"/></svg><span>Общение</span><svg class="n-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6.500 9.500 5.500 5.500 5.500-5.500"/></svg></button>
+      <div class="n-pop" id="n-pop-talk"><a href="/chat"><svg class="n-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5.500 5h13A1.500 1.500 0 0 1 20 6.500v8a1.500 1.500 0 0 1-1.500 1.500H11l-4.500 4v-4h-1A1.500 1.500 0 0 1 4 14.500v-8A1.500 1.500 0 0 1 5.500 5z"/><path d="M8 9.200h8M8 12.200h5"/></svg><span class="n-in"><b>Чат</b><small>Общий чат и сообщества</small></span></a>
+        <a href="/forum"><svg class="n-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 5.500A1.500 1.500 0 0 1 5.500 4h8A1.500 1.500 0 0 1 15 5.500v5a1.500 1.500 0 0 1-1.500 1.500H8.500L5 14.800V12A1 1 0 0 1 4 11z"/><path d="M18 8.500h.5A1.500 1.500 0 0 1 20 10v5.500a1.500 1.500 0 0 1-1 1.400V20l-3.500-3H11a1.500 1.500 0 0 1-1.500-1.500V15"/></svg><span class="n-in"><b>Форум</b><small>Гайды и обсуждения</small></span></a>
+        <a href="/lfg"><svg class="n-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="9" cy="8.500" r="3.300"/><path d="M3 19.500c.4-3.700 2.600-5.700 6-5.700s5.600 2 6 5.700M15.500 5.600a3.300 3.300 0 0 1 0 5.900M17.300 14.200c2.200.6 3.400 2.400 3.700 5.300"/></svg><span class="n-in"><b>Тиммейты</b><small>Найди, с кем поиграть</small></span></a>
+        <a href="/ideas"><svg class="n-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9.300 16.500c-.2-1.300-.9-2.100-1.800-3.100a6 6 0 1 1 9 0c-.9 1-1.600 1.800-1.800 3.100zM9.800 19.500h4.400"/></svg><span class="n-in"><b>Идеи для видео</b><small>Предложи и проголосуй</small></span></a>
+        <a href="/poll"><svg class="n-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 19.500v-6M12 19.500v-15M19 19.500v-9.500M3 19.500h18"/></svg><span class="n-in"><b>Опрос</b><small>Что думают зрители</small></span></a>
+        <a href="/soundboard"><svg class="n-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500zM15.500 9a4.200 4.200 0 0 1 0 6M18.200 6.500a8 8 0 0 1 0 11"/></svg><span class="n-in"><b>Саундборд</b><small>Звуки со стримов</small></span></a>
+        <a href="/donate"><svg class="n-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 19.500C7 16 4 13 4 9.300A4.200 4.200 0 0 1 12 7.500a4.200 4.200 0 0 1 8 1.800c0 3.700-3 6.700-8 10.200z"/></svg><span class="n-in"><b>Топ донатеров</b><small>Кто поддержал стрим</small></span></a></div>
+    </div>
+    <div class="n-group" data-group="make">
+      <button type="button" class="n-group-b" data-action="nav-group" aria-expanded="false" aria-controls="n-pop-make"><svg class="n-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3.500 16.500 6v5L12 13.500 7.500 11V6zM7.500 11 3 13.500v5L7.500 21l4.500-2.500v-5M16.500 11l4.500 2.500v5L16.500 21 12 18.500M7.500 6 12 8.500 16.500 6M12 8.500v5"/></svg><span>Создать</span><svg class="n-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6.500 9.500 5.500 5.500 5.500-5.500"/></svg></button>
+      <div class="n-pop" id="n-pop-make"><a href="/studio"><svg class="n-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3.500 16.500 6v5L12 13.500 7.500 11V6zM7.500 11 3 13.500v5L7.500 21l4.500-2.500v-5M16.500 11l4.500 2.500v5L16.500 21 12 18.500M7.500 6 12 8.500 16.500 6M12 8.500v5"/></svg><span class="n-in"><b>Студия игр</b><small>Собери свой режим и позови играть</small></span></a>
+        <a href="/photo"><svg class="n-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3.500" y="4.500" width="17" height="15" rx="2.500"/><circle cx="9" cy="9.800" r="1.700"/><path d="m4 17 4.800-4 3.200 2.600 3.500-3.600 4.800 4.600"/></svg><span class="n-in"><b>Фоторедактор</b><small>Превью, мемы, надписи, слои</small></span></a>
+        <a href="/tools/nick"><svg class="n-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 4.500h7.200l8.500 8.500a1.500 1.500 0 0 1 0 2.100l-4.600 4.600a1.500 1.500 0 0 1-2.100 0L4.500 11.200zM8.300 8.500h.01"/></svg><span class="n-in"><b>Генератор ников</b><small>Придумает ник под игру</small></span></a>
+        <a href="/tools/fonts"><svg class="n-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 6.500V5h14v1.500M12 5v14M9.500 19h5"/></svg><span class="n-in"><b>Шрифты для ника</b><small>Необычные буквы — скопируй</small></span></a>
+        <a href="/tools/wheel"><svg class="n-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8.500"/><circle cx="12" cy="12" r="1.600"/><path d="M12 3.500v6.900M12 13.600v6.900M4.600 7.800l6 3.400M13.400 12.800l6 3.400M4.600 16.200l6-3.400M13.400 11.200l6-3.400"/></svg><span class="n-in"><b>Колесо фортуны</b><small>Свои варианты, честный выбор</small></span></a>
+        <a href="/tools/random"><svg class="n-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="4" y="4" width="16" height="16" rx="3.500"/><path d="M8.500 8.500h.01M15.500 8.500h.01M12 12h.01M8.500 15.500h.01M15.500 15.500h.01"/></svg><span class="n-in"><b>Случайные числа</b><small>Для розыгрышей и споров</small></span></a>
+        <a href="/tools/cps"><svg class="n-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 4.500 18.500 11l-5.300 1.700L11 18.500z"/><path d="m14 14 4.500 4.500"/></svg><span class="n-in"><b>CPS тест</b><small>Сколько кликов в секунду</small></span></a>
+        <a href="/tools/typing"><svg class="n-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="2.500" y="6.500" width="19" height="11" rx="2.500"/><path d="M6.500 10h.01M10 10h.01M13.500 10h.01M17 10h.01M8 14h8"/></svg><span class="n-in"><b>Тест печати</b><small>Скорость и ошибки</small></span></a></div>
+    </div>
+    <div class="n-group" data-group="read">
+      <button type="button" class="n-group-b" data-action="nav-group" aria-expanded="false" aria-controls="n-pop-read"><svg class="n-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 5.500h12.500V18a1.500 1.500 0 0 0 1.500 1.500H5.500A1.500 1.500 0 0 1 4 18zM16.500 9H20v9a1.500 1.500 0 0 1-3 0M7 9h6.500M7 12.300h6.500M7 15.600h4"/></svg><span>Журнал</span><svg class="n-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6.500 9.500 5.500 5.500 5.500-5.500"/></svg></button>
+      <div class="n-pop" id="n-pop-read"><a href="/news"><svg class="n-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 5.500h12.500V18a1.500 1.500 0 0 0 1.500 1.500H5.500A1.500 1.500 0 0 1 4 18zM16.500 9H20v9a1.500 1.500 0 0 1-3 0M7 9h6.500M7 12.300h6.500M7 15.600h4"/></svg><span class="n-in"><b>Новости</b><small>Дневник разработки сайта и игр</small></span></a>
+        <a href="/articles"><svg class="n-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 6.500C10.300 5 7.500 4.500 4 4.500v13c3.500 0 6.300.5 8 2 1.700-1.500 4.500-2 8-2v-13c-3.500 0-6.300.5-8 2zM12 6.500v13"/></svg><span class="n-in"><b>Статьи</b><small>Как устроен движок, гайды по играм</small></span></a>
+        <a href="/about"><svg class="n-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8.500"/><path d="M12 11v5M12 8h.01"/></svg><span class="n-in"><b>О Денчике</b><small>Кто ведёт канал и сайт</small></span></a>
+        <a href="/contacts"><svg class="n-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 10v4h3l9 4.500v-13L7 10zM7.500 14l1.300 5.500h2.500L10 15.200M19 9.500a3.800 3.800 0 0 1 0 5"/></svg><span class="n-in"><b>Контакты</b><small>Кому и куда написать</small></span></a>
+        <a href="/sitemap"><svg class="n-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 6.500h11M9 12h11M9 17.500h11M4.500 6.500h.01M4.500 12h.01M4.500 17.500h.01"/></svg><span class="n-in"><b>Карта сайта</b><small>Все страницы одним списком</small></span></a></div>
+    </div>
+    <div class="n-group nav-more" data-group="more">
+      <button type="button" class="n-group-b" data-action="nav-group" aria-expanded="false" aria-controls="navMorePanel"><svg class="n-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5.500 12h.01M12 12h.01M18.500 12h.01"/></svg><span>Ещё</span><svg class="n-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6.500 9.500 5.500 5.500 5.500-5.500"/></svg></button>
+      <div class="n-pop" id="navMorePanel"><a href="/profile"><svg class="n-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="8.300" r="3.800"/><path d="M4.800 20c.5-4 3.100-6.200 7.200-6.200s6.700 2.200 7.200 6.200"/></svg><span class="n-in"><b>Профиль</b><small>Уровень, друзья, достижения</small></span></a>
+        <a href="/ads"><svg class="n-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 10v4h3l9 4.500v-13L7 10zM7.500 14l1.300 5.500h2.500L10 15.200M19 9.500a3.800 3.800 0 0 1 0 5"/></svg><span class="n-in"><b>Реклама</b></span></a>
+        <a href="/adv"><svg class="n-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 10v4h3l9 4.500v-13L7 10zM7.500 14l1.300 5.500h2.500L10 15.200M19 9.500a3.800 3.800 0 0 1 0 5"/></svg><span class="n-in"><b>Разместить рекламу</b></span></a></div>
+    </div>
+    <div class="n-extra"><a href="/vip" class="nav-vip"><svg class="n-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 17.500 3 7.500l5 3.500 4-6 4 6 5-3.500-1 10zM4.500 20h15"/></svg><span class="n-in"><b>VIP</b></span></a><a href="/shop" class="nav-shop"><svg class="n-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7.500 5h9l4 5L12 20 3.500 10zM3.500 10h17M9.500 10 12 20l2.500-10L12 5z"/></svg><span class="n-in"><b>Магазин</b></span></a><a href="https://www.donationalerts.com/r/dan4ik37" class="nav-donate" target="_blank" rel="noopener"><svg class="n-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 19.500C7 16 4 13 4 9.300A4.200 4.200 0 0 1 12 7.500a4.200 4.200 0 0 1 8 1.800c0 3.700-3 6.700-8 10.200z"/></svg><span class="n-in"><b>Донат</b></span></a></div>
+    <button type="button" class="n-theme" data-action="theme"><svg class="n-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.600 5.600 7 7M17 17l1.400 1.400M18.400 5.600 17 7M7 17l-1.400 1.400"/></svg><svg class="n-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19.500 14.500A8 8 0 0 1 9.500 4.500a8 8 0 1 0 10 10z"/></svg><span class="n-th-l">Светлая тема</span><span class="n-th-d">Тёмная тема</span></button>
+    </nav>
+    <div class="n-tools">
+    
+    <a class="n-btn is-main n-sub" href="https://www.youtube.com/channel/UCztYAfPrieiG6kI93yE-Hdg?sub_confirmation=1" target="_blank" rel="noopener" title="Подписаться на канал — на YouTube"><svg class="n-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="2.800" y="5.500" width="18.400" height="13" rx="4"/><path d="M10.200 9.300v5.400l4.600-2.700z"/></svg><span>Подписаться</span></a>
+    <a class="n-me" href="/profile" data-me><svg class="n-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="8.300" r="3.800"/><path d="M4.800 20c.5-4 3.100-6.200 7.200-6.200s6.700 2.200 7.200 6.200"/></svg><span>Войти</span></a>
+    <a class="n-tool n-burger" href="/sitemap" data-action="menu" role="button" aria-label="Меню" aria-expanded="false" aria-controls="navLinks"><svg class="n-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 7h16M4 12h16M4 17h16"/></svg></a>
+    </div>
   </div>
-  <p style="margin-top:1.4rem;font-size:.8rem;opacity:.7"><a href="/about" style="color:inherit">О сайте</a> · <a href="/contacts" style="color:inherit">Контакты</a> · <a href="/privacy" style="color:inherit">Конфиденциальность</a></p>
+</header>
+<!-- /shell:header -->
+<main class="n-main nf" id="n-main" tabindex="-1">
+  <svg class="nf-land" viewBox="0 0 1440 170" preserveAspectRatio="xMidYMax slice" aria-hidden="true" focusable="false"><path fill="var(--n-h1)" d="M0 170V84L70 58 132 92 214 34 290 88 380 46 462 96 560 40 640 84 742 30 830 90 930 52 1010 96 1120 38 1204 86 1300 50 1372 88 1440 60V170z"/><path fill="var(--n-h3)" d="M0 170V118C120 92 240 96 360 116S610 138 730 116 980 84 1110 106 1330 136 1440 112V170z"/><path fill="var(--n-h4)" d="M0 170V148C180 130 330 132 500 146S840 160 1010 144 1290 130 1440 142V170z"/></svg>
+  <div class="n-read">
+    <p class="nf-no" aria-hidden="true">404</p>
+    <h1 class="n-h1">Такой страницы нет</h1>
+    <p class="n-lead">Возможно, ссылка с опечаткой или страницу убрали. Вот куда можно пойти:</p>
+    <div class="n-btns"><a class="n-btn is-main" href="/">На главную</a><a class="n-btn" href="/games">Игры онлайн</a><a class="n-btn" href="/videos">Все видео</a><a class="n-btn" href="/chat">Чат</a><a class="n-btn" href="/forum">Форум</a><a class="n-btn" href="/sitemap">Карта сайта</a></div>
+  </div>
+</main>
+<!-- shell:footer -->
+<footer class="n-foot n-layer" data-l="4">
+  <div class="n-wrap">
+    <div class="n-foot-top">
+      <div class="n-foot-brand">
+        <a class="n-logo" href="/"><svg class="n-mark" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><path class="n-mark-p" d="M1 25.500C6 20.400 11 18 16 18s10 2.400 15 7.500V32H1z"/><path class="n-mark-m" d="M16 9v9.500"/><circle class="n-mark-g" cx="16" cy="7" r="5.500"/><circle class="n-mark-l" cx="16" cy="7" r="3"/></svg><b lang="en" translate="no">dan4ik<i>37</i></b></a>
+        <p>Сайт стримера Денчика: видео, стримы, игры с друзьями и свой игровой движок.</p>
+        <nav class="n-social" aria-label="Соцсети"><a href="https://www.youtube.com/channel/UCztYAfPrieiG6kI93yE-Hdg" target="_blank" rel="noopener"><svg class="n-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="2.800" y="5.500" width="18.400" height="13" rx="4"/><path d="M10.200 9.300v5.400l4.600-2.700z"/></svg><span lang="en" translate="no">YouTube</span></a><a href="https://www.twitch.tv/dan4ik37" target="_blank" rel="noopener"><svg class="n-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 4h15v10l-4 4h-4l-3 3v-3H5zM11 8.500v4M15.500 8.500v4"/></svg><span lang="en" translate="no">Twitch</span></a><a href="https://t.me/+LE25p4pQojkyYjli" target="_blank" rel="noopener"><svg class="n-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20.500 4.500 3.500 11.300l5.300 2 2 6 3.300-4 4.400 3.200zM8.800 13.300l7-5.300"/></svg><span lang="en" translate="no">Telegram</span></a><a href="https://discord.gg/Z2Thp46WvR" target="_blank" rel="noopener"><svg class="n-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8.300 6.500C10.700 5.700 13.300 5.700 15.700 6.500l.8-1c1.700.4 2.900 1 3.700 1.700 1.200 3.300 1.700 6.200 1.500 9-1.400 1.300-2.900 2-4.700 2.300l-1-2c-2.700.9-5.300.9-8 0l-1 2c-1.800-.3-3.300-1-4.700-2.300-.2-2.800.3-5.700 1.500-9 .8-.7 2-1.300 3.700-1.700zM9 12.300h.01M15 12.300h.01"/></svg><span lang="en" translate="no">Discord</span></a><a href="https://vk.com/dan4ik37" target="_blank" rel="noopener"><svg class="n-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3.500 7.500c.4 5.800 3.500 9.300 9 9.300V7.500M12.500 12c2.700 0 4.600-1.700 5.600-4.500M12.500 12c3 0 5.200 1.800 6.200 4.800"/></svg><span>ВКонтакте</span></a><a href="https://www.tiktok.com/@.dan4ik37" target="_blank" rel="noopener"><svg class="n-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M13.500 4v10.800a3.600 3.600 0 1 1-3.600-3.600M13.500 4c.4 2.900 2.300 4.700 5.300 5"/></svg><span lang="en" translate="no">TikTok</span></a><a href="https://m.vkvideo.ru/@dan4ik37" target="_blank" rel="noopener"><svg class="n-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9.200v5.600l4.800-2.800z"/></svg><span>VK Видео</span></a><a href="https://www.donationalerts.com/r/dan4ik37" target="_blank" rel="noopener"><svg class="n-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 19.500C7 16 4 13 4 9.300A4.200 4.200 0 0 1 12 7.500a4.200 4.200 0 0 1 8 1.800c0 3.700-3 6.700-8 10.200z"/></svg><span>Донат</span></a></nav>
+      </div>
+      <div class="n-foot-cols">
+        <nav aria-label="Играть"><h2>Играть</h2><a href="/hub">Большие режимы</a><a href="/play">Мини-игры</a><a href="/games">Игры онлайн</a><a href="/play/words">Слово дня</a><a href="/quiz">Тесты</a><a href="/studio">Студия игр</a></nav>
+        <nav aria-label="Видео"><h2>Видео</h2><a href="/">Новые видео</a><a href="/shorts">Shorts</a><a href="/videos">Все видео</a><a href="/top">Самые популярные видео</a><a href="/topics">Игры канала</a><a href="/history">История канала</a></nav>
+        <nav aria-label="Общение"><h2>Общение</h2><a href="/chat">Чат</a><a href="/forum">Форум</a><a href="/ideas">Идеи для видео</a><a href="/lfg">Тиммейты</a><a href="/donate">Топ донатеров</a><a href="/vip">VIP</a><a href="/shop">Магазин</a></nav>
+        <nav aria-label="Инструменты"><h2>Инструменты</h2><a href="/photo">Фоторедактор</a><a href="/tools/photo">Фоторедактор онлайн</a><a href="/tools/nick">Генератор ников</a><a href="/tools/fonts">Шрифты для ника</a><a href="/tools/cps">CPS тест</a><a href="/tools/wheel">Колесо фортуны</a><a href="/tools/random">Генератор случайных чисел</a><a href="/tools/typing">Тест скорости печати</a></nav>
+      </div>
+    </div>
+    <nav class="n-foot-law foot-trust footer-trust" aria-label="О сайте"><a href="/about">О сайте и авторе</a><a href="/sitemap">Карта сайта</a><a href="/news">Дневник разработки</a><a href="/articles">Статьи</a><a href="/contacts">Контакты</a><a href="/privacy">Конфиденциальность</a><a href="/privacy#ads">Реклама и cookie</a><a href="/reklama">Реклама у Денчика</a><a href="/adv">Реклама на сайте</a><a href="/ads-terms">Правила рекламы</a><a href="/terms">Пользовательское соглашение</a><a href="/refund">Возврат</a></nav>
+    <div class="n-foot-end">
+      <span class="footer-age"><span class="age-mark" title="Сайт для 12+: игры, видео и разделы помечены своей меткой (0+…18+)">12+</span> Игры, видео и разделы помечены своей меткой — от 0+ до 18+</span>
+      <span>© 2026 dan4ik37 (Денчик37) · Все права защищены · <a href="mailto:dan4ik37k@gmail.com">dan4ik37k@gmail.com</a></span>
+      <button type="button" class="n-theme" data-action="theme"><svg class="n-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.600 5.600 7 7M17 17l1.400 1.400M18.400 5.600 17 7M7 17l-1.400 1.400"/></svg><svg class="n-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19.500 14.500A8 8 0 0 1 9.500 4.500a8 8 0 1 0 10 10z"/></svg><span class="n-th-l">Светлая тема</span><span class="n-th-d">Тёмная тема</span></button>
+      
+    </div>
+    <p class="n-foot-note"></p>
+  </div>
+</footer>
+<!-- /shell:footer -->
+<!-- shell:tabbar -->
+<nav class="n-tabbar" aria-label="Главные разделы">
+  <a href="/" class="n-tab"><span class="n-tab-i"><svg class="n-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 11 12 4l8 7v8.500a.5.5 0 0 1-.5.5H15v-6H9v6H4.500a.5.5 0 0 1-.5-.5z"/></svg></span><span class="bt-label">Главная</span></a>
+  <a href="/hub" class="n-tab"><span class="n-tab-i"><svg class="n-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7.500 8h9a4.500 4.500 0 0 1 4.400 5.400l-.6 2.900a2.300 2.300 0 0 1-4.100.8L14.800 15H9.200l-1.400 2.100a2.300 2.300 0 0 1-4.100-.8l-.6-2.900A4.500 4.500 0 0 1 7.500 8z"/><path d="M8 10.300v2.700M6.650 11.650h2.700M15 11.700h.01M17.300 11.700h.01"/></svg></span><span class="bt-label">Играть</span></a>
+  <a href="/videos" class="n-tab"><span class="n-tab-i"><svg class="n-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9.200v5.600l4.800-2.800z"/></svg></span><span class="bt-label">Видео</span></a>
+  <a href="/chat" class="n-tab"><span class="n-tab-i"><svg class="n-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5.500 5h13A1.500 1.500 0 0 1 20 6.500v8a1.500 1.500 0 0 1-1.500 1.500H11l-4.500 4v-4h-1A1.500 1.500 0 0 1 4 14.500v-8A1.500 1.500 0 0 1 5.500 5z"/><path d="M8 9.200h8M8 12.200h5"/></svg></span><span class="bt-label">Чат</span></a>
+  <a class="n-tab" href="/sitemap" data-action="menu" role="button"><span class="n-tab-i"><svg class="n-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 7h16M4 12h16M4 17h16"/></svg></span><span class="bt-label">Ещё</span></a>
+</nav>
+<!-- /shell:tabbar -->
+<script type="module" src="/js/site/shell-client.js"></script>
 </body>
 </html>

@@ -187,7 +187,8 @@ ${foreign && L.pack?.spa ? `<script src="/js/i18n/${esc(L.code)}.js" defer></scr
 // «О сайте» (данные, контакты, реклама) ведёт на русскую страницу с hreflang="ru".
 function shellOpts(code, url){
   const foreign = code !== DEFAULT_LANG, pack = langOf(code)?.pack || {};
-  const path = String(url || '').replace(SITE_URL, '').replace(/^\/(en|uk|kk)(?=\/|$)/, '').replace(/[?#].*$/, '') || (url ? '/' : '');
+  const own = foreign ? prefix(code) : '', full = String(url || '').replace(SITE_URL, '').replace(/[?#].*$/, '');
+  const path = (own && (full === own || full.startsWith(own + '/')) ? full.slice(own.length) : full) || (url ? '/' : '');
   return { path, lang: code, t: trText(code),
     link: it => (it.ext || !foreign ? { href: it.href } : it.langs && pack[it.langs] ? { href: prefix(code) + it.href } : null) };
 }
