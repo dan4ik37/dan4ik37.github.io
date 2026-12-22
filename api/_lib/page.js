@@ -195,7 +195,8 @@ function shellOpts(code, url){
 // Цель ссылки «Перейти к содержанию»: у <main> страницы — id n-main (своего id нет)
 const withMain = body => String(body).replace(/<main(?![^>]*\bid=)([^>]*)>/, '<main id="n-main" tabindex="-1"$1>');
 // Стили сайта: токены, основа, детали, оболочка. Те же файлы — в <head> index.html
-export const SITE_CSS = ['tokens', 'base', 'ui', 'shell'].map(f => `<link rel="stylesheet" href="/css/site/${f}.css">`).join('\n');
+export const SITE_CSS = ['tokens', 'base', 'ui', 'shell'].map(f => `<link rel="stylesheet" href="/css/site/${f}.css">`).join('\n')
+  + ['html', 'kit', 'icons', 'me'].map(f => `\n<link rel="modulepreload" href="/js/site/${f}.js">`).join('');   // то, что берёт shell-client.js: сразу, а не по цепочке
 
 export const CSS = `
 *{box-sizing:border-box;margin:0;padding:0}
