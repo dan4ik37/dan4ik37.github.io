@@ -1,0 +1,22 @@
+// Header, menu, tab bar, footer (js/site/menu.js, shell.js). spa — exact Russian text → translation: the app and server pages both use it.
+export default { spa: {
+  'dan4ik37 — на главную': 'dan4ik37 — home page', 'Закрыть меню': 'Close menu', 'Перейти к содержанию': 'Skip to content', 'Главные разделы': 'Main sections',
+  'Большие режимы': 'Big modes', 'Гонки, арены и планета на нашем движке': 'Races, arenas and a planet on our own engine',
+  'Копай, строй и гуляй с друзьями': 'Dig, build and explore with friends', 'Слова, шахматы, карты, аркады': 'Words, chess, cards, arcade',
+  'Пять букв, шесть попыток': 'Five letters, six tries', 'Правила и советы': 'Rules and tips', 'Все игры: как играть и побеждать': 'Every game: how to play and win',
+  'Проверь, что помнишь об играх': 'See what you remember about games', 'Позвать друзей': 'Invite friends', 'Ссылка, по которой вас найдут': 'A link that brings them to you',
+  'Новые видео': 'New videos', 'Свежие ролики и записи стримов': 'Recent videos and stream recordings', 'Короткие ролики подряд': 'Short clips, one after another',
+  'Весь архив': 'Full archive', 'Все видео канала по порядку': 'Every video of the channel in order', 'По играм': 'By game', 'Выбери игру — покажем ролики': 'Pick a game and see its videos',
+  'Самые популярные': 'Most popular', 'Что смотрели чаще всего': 'What people watched most', 'С чего всё начиналось': 'How it all started',
+  'Общение': 'Community', 'Общий чат и сообщества': 'Public chat and communities', 'Гайды и обсуждения': 'Guides and discussions', 'Найди, с кем поиграть': 'Find someone to play with',
+  'Предложи и проголосуй': 'Suggest and vote', 'Что думают зрители': 'What viewers think', 'Звуки со стримов': 'Sounds from the streams', 'Кто поддержал стрим': 'Who supported the stream',
+  'Собери свой режим и позови играть': 'Build your own mode and invite players', 'Превью, мемы, надписи, слои': 'Thumbnails, memes, captions, layers', 'Придумает ник под игру': 'Makes a nickname for your game',
+  'Необычные буквы — скопируй': 'Unusual letters, ready to copy', 'Свои варианты, честный выбор': 'Your options, a fair pick', 'Случайные числа': 'Random numbers', 'Для розыгрышей и споров': 'For draws and bets among friends',
+  'Сколько кликов в секунду': 'How many clicks per second', 'Скорость и ошибки': 'Speed and mistakes',
+  'Журнал': 'Journal', 'Дневник разработки сайта и игр': 'Development diary of the site and games', 'Как устроен движок, гайды по играм': 'How the engine works, game guides', 'О Денчике': 'About Denchik',
+  'Кто ведёт канал и сайт': 'Who runs the channel and the site', 'Кому и куда написать': 'Who to write to and where', 'Все страницы одним списком': 'All pages in one list',
+  'Уровень, друзья, достижения': 'Level, friends, achievements', 'Разместить рекламу': 'Advertise here', 'Светлая тема': 'Light theme', 'Тёмная тема': 'Dark theme', 'Главная': 'Home',
+  'Сайт стримера Денчика: видео, стримы, игры с друзьями и свой игровой движок.': 'The website of streamer Denchik: videos, streams, games with friends and our own game engine.',
+  'Соцсети': 'Social networks', 'Инструменты': 'Tools', 'Реклама на сайте': 'Advertising on the site', 'Подписаться на канал — на YouTube': 'Subscribe to the channel on YouTube', 'Подписаться': 'Subscribe',
+  'Все права защищены': 'All rights reserved',   'Магазин: кристаллы': 'Shop: crystals', 'Язык сайта': 'Site language', 'Найти язык': 'Find a language',
+} };

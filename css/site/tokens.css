@@ -1,0 +1,83 @@
+/* ═══ dan4ik37.com — ТОКЕНЫ («Планета Денчика», spec/SITE_NEXT.md §4) ═══
+   Один набор цветов, размеров и времени на весь сайт: приложение (index.html) и серверные страницы (api/_lib/page.js).
+   Тёмная тема — ночь на планете, светлая — день на том же месте. Тему ставит скрипт в <head> (localStorage d37_theme).
+   Новое пишем ТОЛЬКО на --n-*. Старые имена (--bg, --card, --accent…) внизу — те же цвета для ещё не переделанных разделов.
+   Контраст проверяет scripts/site-next-test.mjs: текст ≥ 4,5 на всех поверхностях, подписи — тоже. */
+
+:root{
+  /* шрифт: Oswald — только название страницы, остальное Montserrat */
+  --n-font:'Montserrat',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  --n-font-title:'Oswald','Arial Narrow',var(--n-font);
+  --n-12:.75rem;--n-14:.875rem;--n-16:1rem;--n-20:1.25rem;--n-28:1.75rem;--n-40:2.5rem;--n-64:4rem;
+  /* отступы — шаг 4 */
+  --n-1:4px;--n-2:8px;--n-3:12px;--n-4:16px;--n-5:20px;--n-6:24px;--n-8:32px;--n-10:40px;--n-12s:48px;--n-16s:64px;--n-24s:96px;
+  --n-r1:8px;--n-r2:14px;--n-r3:20px;--n-pill:999px;
+  --n-width:1200px;--n-read:720px;
+  --n-top-h:64px;--n-tab-h:0px;
+  /* движение: одна кривая, три длительности */
+  --n-ease:cubic-bezier(.2,.7,.2,1);--n-t1:120ms;--n-t2:200ms;--n-t3:320ms;
+  /* слои по высоте: шапка 500 и всё, что выше неё, — как было на сайте */
+  --n-z-top:500;--n-z-pop:510;--n-z-sheet:900;--n-z-toast:9500;
+}
+@media (max-width:900px){:root{--n-top-h:56px;--n-tab-h:60px}}
+
+/* ── НОЧЬ (по умолчанию) и «тёмные острова» — игры, телефон, студии, Shorts: там темно в обеих темах ── */
+:root,:root[data-theme="light"] :is(#gamesStage,.s3,.wld-edit,.ph,.pe,.pe-loading,.shorts-page,.hub-play){
+  --n-bg:#0d1420;--n-s1:#151e2d;--n-s2:#1e293b;
+  --n-line:#334257;--n-edge:#6c809c;
+  --n-text:#e8eef7;--n-muted:#a7b4c8;--n-link:#7cc0ff;
+  --n-accent:#ff8a80;--n-fill:#d3262b;--n-fill-h:#b81f24;--n-on-fill:#ffffff;
+  --n-ok:#5fd08a;--n-gold:#f2c14e;
+  --n-veil:rgba(5,9,16,.72);--n-tint:rgba(160,190,230,.08);--n-tint-h:rgba(160,190,230,.15);
+  --n-shadow:0 14px 36px rgba(2,6,14,.5);--n-shadow-s:0 2px 8px rgba(2,6,14,.35);
+  /* глубже по странице — глубже под землю: трава, почва, глина, порода */
+  --n-l1:#111b28;--n-l2:#14202b;--n-l3:#181f27;--n-l4:#1a1c22;
+  /* горизонт: небо сверху вниз, хребты от дальнего к ближнему, край атмосферы, свет */
+  --n-sky1:#0a1020;--n-sky2:#12233d;--n-sky3:#23456a;--n-air:#5fa8d8;
+  --n-h1:#1c3350;--n-h2:#16293f;--n-h3:#101f30;--n-h4:#0c1723;--n-star:#cfe2ff;--n-stem:#8496ad;
+  /* прежние имена */
+  --bg:#0d1420;--bg2:#121b29;--card:#151e2d;--border:rgba(150,178,216,.17);
+  --text:#e8eef7;--muted:#a7b4c8;
+  --fg-rgb:214,230,252;--bg-rgb:13,20,32;--panel:#1a2536;--panel-rgb:26,37,54;--text-rgb:232,238,247;
+  --text-hi:#fff;--on-accent:#fff;--line:rgba(150,178,216,.18);--line-hi:rgba(150,178,216,.34);
+  --accent-t:#ff8a80;--tw-t:#b795ff;--ok-t:#5fd08a;--gold-t:#f2c14e;--bad-t:#ff9a92;
+  --link:#7cc0ff;--gold-hi:#ffd87a;--ok-hi:#7fe0a3;--pink-t:#ffa39b;--gem-t:#cfeaff;
+  --sh-1:0 8px 24px rgba(2,6,14,.4);--sh-2:0 20px 50px rgba(2,6,14,.55);--scrim:rgba(5,9,16,.72);--input:#0f1826;
+  --ds-rail:#0a101a;--ds-side:#121b29;--ds-main:#0f1724;--ds-sic:#1e2a3d;--ds-me:#0c131e;--c-card:#182334;--c-pop:#1c283a;
+  --c-t1:#f1f5fb;--c-t2:#dde5f0;--c-t3:#d0d9e6;--c-t4:#c0cbdb;--c-link:#7cc0ff;--c-at:#a9c4ff;--c-atme:#fde68a;--c-new:#ff9a92;
+  --c-soft-bad:#ffd0cb;--c-soft-ok:#bff0d0;--c-warn:#fdba74;--c-voice:#5fd08a;--c-glink:#c4b5fd;--c-ev:#f2c14e;--c-sheet:#1a2536;--c-sheet-tx:#f1f5fb;
+}
+
+/* ── ДЕНЬ ── */
+:root[data-theme="light"]{
+  --n-bg:#eef3f6;--n-s1:#ffffff;--n-s2:#dfe8ee;
+  --n-line:#b9c8d2;--n-edge:#627583;
+  --n-text:#14202c;--n-muted:#465564;--n-link:#0b5cad;
+  --n-accent:#b01c22;--n-fill:#cc2229;--n-fill-h:#a81a20;--n-on-fill:#ffffff;
+  --n-ok:#17693a;--n-gold:#7a5200;
+  --n-veil:rgba(20,32,44,.5);--n-tint:rgba(30,60,90,.06);--n-tint-h:rgba(30,60,90,.12);
+  --n-shadow:0 14px 34px rgba(30,54,78,.18);--n-shadow-s:0 2px 8px rgba(30,54,78,.12);
+  --n-l1:#e6eee4;--n-l2:#ebe6da;--n-l3:#e4dccf;--n-l4:#d9d3ca;
+  --n-sky1:#a9d3ee;--n-sky2:#cfe7f4;--n-sky3:#f3f1e4;--n-air:#ffffff;
+  --n-h1:#a9c5cc;--n-h2:#86ac9a;--n-h3:#5f8c68;--n-h4:#4b7455;--n-star:transparent;--n-stem:#4a5a66;
+  --bg:#eef3f6;--bg2:#e2eaef;--card:#ffffff;--border:rgba(28,52,74,.15);
+  --text:#14202c;--muted:#465564;
+  --fg-rgb:24,48,72;--bg-rgb:238,243,246;--panel:#ffffff;--panel-rgb:255,255,255;--text-rgb:20,32,44;
+  --text-hi:#0a131c;--on-accent:#fff;--line:rgba(28,52,74,.15);--line-hi:rgba(28,52,74,.28);
+  --accent-t:var(--accent-ink,#b01c22);--tw-t:#6433b8;--ok-t:#17693a;--gold-t:#7a5200;--bad-t:#b01c22;
+  --link:#0b5cad;--gold-hi:#6b4700;--ok-hi:#17693a;--pink-t:#a81a4a;--gem-t:#0b5cad;
+  --sh-1:0 8px 22px rgba(30,54,78,.12);--sh-2:0 18px 44px rgba(30,54,78,.2);--scrim:rgba(20,32,44,.5);--input:#ffffff;
+  --ds-rail:#d9e3e9;--ds-side:#e8eff3;--ds-main:#ffffff;--ds-sic:#cfdce4;--ds-me:#dfe8ee;--c-card:#f3f7f9;--c-pop:#ffffff;
+  --c-t1:#101a24;--c-t2:#1b2835;--c-t3:#2a3845;--c-t4:#465564;--c-link:#0b5cad;--c-at:#3a49b8;--c-atme:#7a4b00;--c-new:#b01c22;
+  --c-soft-bad:#b01c22;--c-soft-ok:#17693a;--c-warn:#8a4a00;--c-voice:#17693a;--c-glink:#5f35b0;--c-ev:#7a5200;--c-sheet:#ffffff;--c-sheet-tx:#14202c;
+  color-scheme:light;
+}
+/* текст внутри тёмных островов: цвет наследуется уже посчитанным, поэтому задаём его заново */
+:where(:root[data-theme="light"]) :where(#gamesStage,.s3,.wld-edit,.ph,.pe,.pe-loading,.shorts-page,.hub-play){color-scheme:dark;color:var(--text)}
+
+/* Прежний акцент: одна краска вместо малинового с оранжевым. VIP-тема (profile.js applyThemeAccent) ставит свои --accent прямо
+   на <html> — она главнее, поэтому перекрашивает и новую шапку там, где стоит var(--accent) */
+:root{--accent:#ea4549;--accent2:#cf2c31;--yt:#e5383d;--tt:#ee1d52;--tw:#8f5bff;--vk:#2787f5;--tg:#2ea6de;--r:14px;
+  --font-display:var(--n-font-title);--font-brand:var(--n-font);
+  --ease-out:var(--n-ease);--ease-spring:var(--n-ease)}
+:root[data-theme="light"]{--accent:#cc2229;--accent2:#b01c22;--yt:#cc2229}

@@ -40,6 +40,9 @@ export function tr(code, key, ruText){
   const v = BY[code]?.pack?.ui?.[key];
   return v != null && v !== '' ? v : ruText;
 }
+// The same Russian-text dictionary the app uses (spa.js + next-*.js), for shared markup on server pages (js/site/shell.js, ui.js):
+// trText('en')('Играть') → 'Play'; no translation → the Russian text (scripts/site-next-test.mjs lists such strings).
+export const trText = code => { const T = code && code !== DEFAULT_LANG ? BY[code]?.pack?.spa?.texts : null; return T ? s => T[s] ?? s : s => s; };
 // Language of a server page from the URL prefix (vercel.json passes ?lang=<code> for /<code>/…): the default language, a known
 // language that has `part` (e.g. 'games') in its pack, or null (unknown language / no such part → the page answers 404).
 export function pageLang(q, part){

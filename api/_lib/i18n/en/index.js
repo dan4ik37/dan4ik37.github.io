@@ -1,9 +1,14 @@
 // English: UI strings + articles. A slug missing here simply has no English page (no hreflang, no sitemap line).
-import ui from './ui.js';
+import uiBase from './ui.js';
 import * as games from './games.js';
 import about from './about.js';     // /en/about
 import studio from './studio.js';   // /en/studio
-import * as spa from './spa.js';    // the app (index.html): /en/, /en/chat… (js/i18n/en.js)   // /en/games, /en/games/<id>
+import * as spaBase from './spa.js';    // the app (index.html): /en/, /en/chat… (js/i18n/en.js)   // /en/games, /en/games/<id>
+// Parts of the new site (spec/SITE_NEXT.md §3.5): each piece keeps its own strings in next-<piece>.js — { spa: {Russian: translation}, ui: {key: text} }.
+// A new part: one import here and its name in the list. Texts of the parts win over the old dictionary.
+import nextShell from './next-shell.js';
+import nextHome from './next-home.js';
+import { mergeParts } from '../next.js';
 import a1 from './a-svoy-dvizhok-na-rust.js';
 import a2 from './a-kak-rozhdaetsya-planeta.js';
 import a3 from './a-fizicheskaya-voda.js';
@@ -37,6 +42,7 @@ import b18 from './a-studiya-3d-gaid.js';
 import b19 from './a-ot-unity-k-rust.js';
 import b20 from './a-kak-my-proveryaem.js';
 
+const { ui, spa } = mergeParts(uiBase, spaBase, [nextShell, nextHome]);
 export default { ui, games, about, studio, spa, articles: {
   'svoy-dvizhok-na-rust': a1, 'kak-rozhdaetsya-planeta': a2, 'fizicheskaya-voda': a3, 'derevya-i-skorost': a4,
   '5-bukv-strategiya': a5, 'kletochki-gaid': a6, 'durak-gaid': a7, 'svoy-rezhim-v-studii': a8,

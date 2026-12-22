@@ -1,0 +1,42 @@
+/* ═══ ОСНОВА: сетка, текст, фокус, полосы «почвы». Классы n-… ═══ */
+.n-wrap{box-sizing:border-box;width:100%;max-width:calc(var(--n-width) + 48px);margin-inline:auto;padding-inline:24px}
+.n-read{box-sizing:border-box;width:100%;max-width:calc(var(--n-read) + 48px);margin-inline:auto;padding-inline:24px}
+@media (max-width:640px){.n-wrap,.n-read{padding-inline:16px}}
+.n-sec{padding-block:var(--n-12s)}
+@media (max-width:640px){.n-sec{padding-block:var(--n-8)}}
+
+.n-h1{margin:0;font:600 clamp(1.75rem,1.2rem + 2.2vw,var(--n-40))/1.15 var(--n-font-title);letter-spacing:0;text-transform:none;color:var(--n-text);text-wrap:balance}
+.n-h2{margin:0;font:800 clamp(var(--n-20),1.05rem + .9vw,var(--n-28))/1.2 var(--n-font);letter-spacing:-.01em;text-transform:none;color:var(--n-text);text-wrap:balance}
+.n-h3{margin:0;font:700 var(--n-16)/1.35 var(--n-font);letter-spacing:0;text-transform:none;color:var(--n-text)}
+.n-lead{margin:0;font:400 var(--n-16)/1.6 var(--n-font);color:var(--n-muted);max-width:62ch;text-wrap:pretty}
+.n-p{margin:0;font:400 var(--n-16)/1.65 var(--n-font);color:var(--n-text);max-width:68ch}
+.n-small{font:500 var(--n-14)/1.5 var(--n-font);color:var(--n-muted)}
+.n-tiny{font:500 var(--n-12)/1.4 var(--n-font);color:var(--n-muted)}
+.n-link{color:var(--n-link);text-decoration:underline;text-underline-offset:.18em;text-decoration-thickness:1px}
+.n-link:hover{text-decoration-thickness:2px}
+.n-num{font-variant-numeric:tabular-nums}
+
+.n-i{flex:none;display:block;width:1.25em;height:1.25em;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.n-sr{position:absolute!important;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
+.n-skip{position:fixed;left:12px;top:8px;z-index:calc(var(--n-z-toast) + 1);padding:12px 18px;border-radius:var(--n-r1);background:var(--n-s1);color:var(--n-text);
+  font:700 var(--n-14)/1.2 var(--n-font);text-decoration:none;border:1px solid var(--n-edge);transform:translateY(-200%);transition:transform var(--n-t2) var(--n-ease)}
+.n-skip:focus{transform:none}
+:is(.n-top,.n-foot,.n-tabbar,.n-main,.n-sheet,.n-toasts,.n-skip) :focus-visible,.n-skip:focus-visible{outline:3px solid var(--n-link);outline-offset:2px;border-radius:var(--n-r1)}
+
+/* Глубже по странице — глубже под землю. Раздел на «слое»: <section class="n-layer" data-l="1…4">. Верхний край — две волны
+   (маска, цвет — токен), поэтому обе темы рисует одна и та же картинка. */
+.n-layer{position:relative;--n-here:var(--n-l1);background:var(--n-here)}
+.n-layer[data-l="2"]{--n-here:var(--n-l2)}
+.n-layer[data-l="3"]{--n-here:var(--n-l3)}
+.n-layer[data-l="4"]{--n-here:var(--n-l4)}
+.n-layer::before,.n-layer::after{content:'';position:absolute;left:0;right:0;pointer-events:none;
+  -webkit-mask:var(--n-wave) repeat-x 0 100%/720px 100%;mask:var(--n-wave) repeat-x 0 100%/720px 100%}
+.n-layer::before{top:-25px;height:26px;background:var(--n-here);--n-wave:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 720 26' preserveAspectRatio='none'%3E%3Cpath d='M0 14C60 6 118 4 180 10s112 13 178 9 96-15 164-14 124 17 198 9V26H0z'/%3E%3C/svg%3E")}
+.n-layer::after{top:9px;height:14px;background:color-mix(in srgb,var(--n-here) 55%,var(--n-line));opacity:.55;
+  --n-wave:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 720 14' preserveAspectRatio='none'%3E%3Cpath d='M0 7C70 2 130 3 200 7s120 5 190 1 110-6 170-2 110 6 160 1v1.6C660 13 610 12 560 8.600s-100-1-170 2.400-130 3-190-1.400S70 5 0 8.600z'/%3E%3C/svg%3E")}
+
+@media (prefers-reduced-motion:reduce){
+  body:not(.high) :is(.n-top,.n-foot,.n-tabbar,.n-main,.n-sheet,.n-toasts,.n-skip),
+  body:not(.high) :is(.n-top,.n-foot,.n-tabbar,.n-main,.n-sheet,.n-toasts) *{transition-property:opacity!important;animation:none!important}
+}
+body.low :is(.n-top,.n-foot,.n-tabbar,.n-main,.n-sheet,.n-toasts) *{transition-property:opacity!important;animation:none!important;backdrop-filter:none!important}

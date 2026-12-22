@@ -1,0 +1,118 @@
+/* ═══ ДЕТАЛИ: кнопки, метки, карточки, ряды, пустые места, окна. Разметку делает js/site/ui.js и kit.js ═══ */
+
+/* Кнопка. Красная залитая (.is-main) — одна на блок; остальные спокойные. */
+.n-btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;box-sizing:border-box;min-height:44px;padding:10px 18px;border:1px solid var(--n-edge);border-radius:var(--n-r2);
+  background:transparent;color:var(--n-text);font:700 var(--n-14)/1.2 var(--n-font);letter-spacing:0;text-transform:none;text-decoration:none;text-align:center;cursor:pointer;
+  transition:background-color var(--n-t1) var(--n-ease),border-color var(--n-t1) var(--n-ease),color var(--n-t1) var(--n-ease),transform var(--n-t1) var(--n-ease)}
+.n-btn:hover{background:var(--n-tint-h);border-color:var(--n-text)}
+.n-btn:active{transform:translateY(1px)}
+.n-btn.is-main{background:var(--n-fill);border-color:var(--n-fill);color:var(--n-on-fill)}
+.n-btn.is-main:hover{background:var(--n-fill-h);border-color:var(--n-fill-h)}
+.n-btn.is-quiet{border-color:transparent;color:var(--n-link);padding-inline:12px}
+.n-btn.is-quiet:hover{background:var(--n-tint-h)}
+.n-btn.is-big{min-height:52px;padding:14px 26px;font-size:var(--n-16)}
+.n-btn:disabled,.n-btn[aria-disabled="true"]{opacity:.55;cursor:default;transform:none}
+.n-btns{display:flex;flex-wrap:wrap;gap:12px}
+
+.n-chip{display:inline-flex;align-items:center;gap:8px;box-sizing:border-box;min-height:32px;padding:4px 12px;border:1px solid var(--n-line);border-radius:var(--n-pill);background:var(--n-s1);
+  color:var(--n-text);font:600 var(--n-14)/1.2 var(--n-font);text-decoration:none;cursor:default}
+:is(a,button).n-chip{cursor:pointer;min-height:40px;transition:border-color var(--n-t1) var(--n-ease),background-color var(--n-t1) var(--n-ease)}
+:is(a,button).n-chip:hover{border-color:var(--n-edge);background:var(--n-s2)}
+.n-chip[aria-pressed="true"],.n-chip[aria-current]{border-color:var(--n-text);background:var(--n-text);color:var(--n-bg)}
+.n-chips{display:flex;flex-wrap:wrap;gap:8px}
+/* метка на картинке и в строке карточки */
+.n-tag{display:inline-flex;align-items:center;gap:6px;padding:3px 8px;border-radius:6px;background:var(--n-s2);color:var(--n-text);font:700 var(--n-12)/1.3 var(--n-font);white-space:nowrap}
+.n-tag.is-live{background:var(--n-fill);color:var(--n-on-fill)}
+.n-tag.is-gold{color:var(--n-gold)}
+
+.n-panel{box-sizing:border-box;padding:20px;border:1px solid var(--n-line);border-radius:var(--n-r3);background:var(--n-s1);color:var(--n-text)}
+.n-panel-h{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:12px}
+
+/* Заголовок страницы и раздела */
+.n-crumbs{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 12px;padding:0;list-style:none;font:500 var(--n-14)/1.4 var(--n-font);color:var(--n-muted)}
+.n-crumbs a{color:var(--n-link);text-decoration:none}
+.n-crumbs a:hover{text-decoration:underline}
+.n-crumbs li+li::before{content:'/';margin-right:6px;color:var(--n-edge)}
+.n-phead{display:grid;gap:12px;padding-block:var(--n-8) var(--n-6)}
+.n-phead .n-btns{margin-top:4px}
+.n-rowh{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:16px}
+.n-more{display:inline-flex;align-items:center;gap:6px;min-height:44px;color:var(--n-link);font:700 var(--n-14)/1.2 var(--n-font);text-decoration:none;white-space:nowrap}
+.n-more .n-i{transition:transform var(--n-t2) var(--n-ease)}
+.n-more:hover .n-i{transform:translateX(3px)}
+
+/* Ряд карточек: на ПК сетка, на телефоне лента вбок с «подглядыванием» следующей */
+.n-row{display:grid;gap:16px;grid-template-columns:repeat(var(--n-cols,4),minmax(0,1fr));margin:0;padding:0;list-style:none}
+.n-row>li{display:flex;min-width:0}
+@media (max-width:900px){
+  .n-row{--n-gut:24px;grid-auto-flow:column;grid-template-columns:none;grid-auto-columns:minmax(220px,38%);overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x proximity;
+    margin-inline:calc(var(--n-gut)*-1);padding:2px var(--n-gut) 10px;scroll-padding-inline:var(--n-gut);scrollbar-width:none}
+  .n-row::-webkit-scrollbar{display:none}
+  .n-row>li{scroll-snap-align:start}
+}
+@media (max-width:640px){.n-row{--n-gut:16px;grid-auto-columns:72%}.n-row.is-small{grid-auto-columns:44%}}
+.n-grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(min(100%,var(--n-min,260px)),1fr));margin:0;padding:0;list-style:none}
+.n-grid>li{display:flex;min-width:0}
+
+/* Карточка: картинка, название, строка фактов. Вся карточка — одна ссылка */
+.n-card{position:relative;display:flex;flex-direction:column;box-sizing:border-box;width:100%;min-width:0;border:1px solid var(--n-line);border-radius:var(--n-r2);background:var(--n-s1);color:var(--n-text);
+  text-decoration:none;overflow:hidden;transition:border-color var(--n-t2) var(--n-ease),transform var(--n-t2) var(--n-ease),box-shadow var(--n-t2) var(--n-ease)}
+.n-card:hover{border-color:var(--n-edge);transform:translateY(-3px);box-shadow:var(--n-shadow)}
+.n-pic{position:relative;display:block;aspect-ratio:16/9;background:var(--n-s2);overflow:hidden}
+.n-pic img{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover;transition:transform var(--n-t3) var(--n-ease)}
+.n-card:hover .n-pic img{transform:scale(1.03)}
+.n-pic .n-tag{position:absolute;left:8px;top:8px}
+.n-pic .n-dur{position:absolute;right:8px;bottom:8px;padding:2px 7px;border-radius:6px;background:rgba(8,12,20,.86);color:#fff;font:700 var(--n-12)/1.4 var(--n-font);font-variant-numeric:tabular-nums}
+.n-pic .n-seen{position:absolute;left:0;right:0;bottom:0;height:4px;background:rgba(8,12,20,.6)}
+.n-pic .n-seen i{display:block;height:100%;background:var(--n-fill)}
+.n-cbody{display:grid;gap:6px;align-content:start;padding:12px 14px 14px}
+.n-ct{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font:700 var(--n-14)/1.4 var(--n-font);overflow-wrap:anywhere}
+.n-cx{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;font:400 var(--n-14)/1.5 var(--n-font);color:var(--n-muted)}
+.n-cm{display:flex;flex-wrap:wrap;gap:2px 10px;font:500 var(--n-12)/1.5 var(--n-font);color:var(--n-muted)}
+/* крупная карточка: на ПК картинка слева, текст справа */
+.n-card.is-big .n-ct{font-size:var(--n-20);line-height:1.3;-webkit-line-clamp:3}
+.n-card.is-big .n-cbody{gap:10px;padding:18px 20px 20px}
+@media (min-width:900px){.n-card.is-wide{flex-direction:row}.n-card.is-wide .n-pic{flex:0 0 52%;aspect-ratio:16/9}.n-card.is-wide .n-cbody{align-content:center;padding:24px 28px}}
+/* игра без кадра: значок на своём цвете, а не чужая картинка */
+.n-pic.is-icon{display:grid;place-items:center;background:color-mix(in srgb,var(--n-c,var(--n-link)) 24%,var(--n-s2))}
+.n-pic.is-icon span{font-size:var(--n-40);line-height:1}
+.n-card.is-game-s .n-pic{aspect-ratio:5/3}
+
+/* Пустое место: что случилось и что нажать */
+.n-empty{display:grid;justify-items:center;gap:12px;box-sizing:border-box;padding:var(--n-8) 20px;border:1px dashed var(--n-edge);border-radius:var(--n-r3);text-align:center;color:var(--n-text)}
+.n-empty .n-small{max-width:44ch}
+.n-empty-p{color:var(--n-muted);font-size:var(--n-40)}
+.n-empty-p img{display:block;max-width:180px;height:auto}
+
+/* Заготовка на время загрузки: держит высоту, ничего не прыгает */
+.n-skel{display:block;border-radius:var(--n-r1);background:var(--n-s2);animation:n-skel 1.6s var(--n-ease) infinite alternate}
+@keyframes n-skel{to{opacity:.45}}
+.n-skel.is-line{height:1em;margin-block:.2em}
+.n-skel.is-pic{aspect-ratio:16/9;border-radius:0}
+
+/* Поле ввода */
+.n-field{display:grid;gap:6px;font:600 var(--n-14)/1.4 var(--n-font);color:var(--n-text)}
+.n-input{box-sizing:border-box;width:100%;min-height:44px;padding:10px 14px;border:1px solid var(--n-edge);border-radius:var(--n-r1);background:var(--n-s1);color:var(--n-text);font:500 var(--n-16)/1.4 var(--n-font)}
+.n-input::placeholder{color:var(--n-muted);opacity:1}
+
+/* Полоска выполнения */
+.n-bar{display:block;height:8px;border-radius:var(--n-pill);background:var(--n-s2);overflow:hidden}
+.n-bar i{display:block;height:100%;border-radius:inherit;background:var(--n-ok);transition:width var(--n-t3) var(--n-ease)}
+
+/* Окно: настоящий <dialog>; на телефоне — лист снизу */
+.n-sheet{box-sizing:border-box;width:min(520px,calc(100vw - 32px));max-height:min(86dvh,760px);margin:auto;padding:0;border:1px solid var(--n-line);border-radius:var(--n-r3);background:var(--n-s1);color:var(--n-text);
+  box-shadow:var(--n-shadow);overflow:auto;overscroll-behavior:contain;font:400 var(--n-16)/1.6 var(--n-font)}
+.n-sheet::backdrop{background:var(--n-veil)}
+.n-sheet[open]{animation:n-in var(--n-t2) var(--n-ease)}
+@keyframes n-in{from{opacity:0;transform:translateY(12px)}}
+.n-sheet-h{position:sticky;top:0;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 12px 8px 20px;background:var(--n-s1)}
+.n-sheet-b{padding:4px 20px 16px}
+.n-sheet-f{position:sticky;bottom:0;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:10px;padding:12px 20px calc(16px + env(safe-area-inset-bottom));background:var(--n-s1)}
+@media (max-width:640px){.n-sheet{width:100%;max-width:none;margin:auto 0 0;border-radius:var(--n-r3) var(--n-r3) 0 0;border-width:1px 0 0}.n-sheet-f .n-btn{flex:1 1 40%}}
+
+/* Короткие сообщения: по одному, над нижней панелью */
+.n-toasts{position:fixed;left:0;right:0;bottom:calc(var(--n-tab-h) + 16px + env(safe-area-inset-bottom));z-index:var(--n-z-toast);display:grid;justify-items:center;gap:8px;padding-inline:16px;pointer-events:none}
+.n-toast{display:flex;align-items:center;gap:12px;box-sizing:border-box;max-width:min(520px,100%);padding:12px 16px;border-radius:var(--n-r2);border:1px solid var(--n-edge);background:var(--n-s1);color:var(--n-text);
+  box-shadow:var(--n-shadow);font:600 var(--n-14)/1.4 var(--n-font);pointer-events:auto;animation:n-in var(--n-t2) var(--n-ease)}
+.n-toast.is-ok .n-i{color:var(--n-ok)}
+.n-toast.is-bad .n-i{color:var(--n-accent)}
+.n-toast button{min-height:36px;padding:6px 12px;border:0;border-radius:var(--n-r1);background:var(--n-tint-h);color:var(--n-link);font:700 var(--n-14)/1.2 var(--n-font);cursor:pointer}

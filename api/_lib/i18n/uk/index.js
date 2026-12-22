@@ -1,10 +1,15 @@
 // Українська: інтерфейс сайту (ui, games, about, studio, spa — застосунок index.html: /uk/, /uk/chat…) + перекладені статті.
 // Решти статей українською поки немає — для них немає сторінки, hreflang і рядка в sitemap; посилання ведуть на російську версію.
-import ui from './ui.js';
+import uiBase from './ui.js';
 import * as games from './games.js';   // /uk/games, /uk/games/<id>
 import about from './about.js';        // /uk/about
 import studio from './studio.js';      // /uk/studio
-import * as spa from './spa.js';       // застосунок: /uk/, /uk/chat… (js/i18n/uk.js)
+import * as spaBase from './spa.js';       // застосунок: /uk/, /uk/chat… (js/i18n/uk.js)
+// Parts of the new site (spec/SITE_NEXT.md §3.5): each piece keeps its own strings in next-<piece>.js — { spa: {Russian: translation}, ui: {key: text} }.
+// A new part: one import here and its name in the list. Texts of the parts win over the old dictionary.
+import nextShell from './next-shell.js';
+import nextHome from './next-home.js';
+import { mergeParts } from '../next.js';
 import a1 from './a-svoy-dvizhok-na-rust.js';
 import a5 from './a-5-bukv-strategiya.js';
 import a8 from './a-svoy-rezhim-v-studii.js';
@@ -31,6 +36,7 @@ import b18 from './a-studiya-3d-gaid.js';
 import b19 from './a-ot-unity-k-rust.js';
 import b20 from './a-kak-my-proveryaem.js';
 
+const { ui, spa } = mergeParts(uiBase, spaBase, [nextShell, nextHome]);
 export default { ui, games, about, studio, spa, articles: { 'svoy-dvizhok-na-rust': a1, '5-bukv-strategiya': a5, 'svoy-rezhim-v-studii': a8,
   'shahmaty-gaid': b1, 'shashki-gaid': b2, 'nardy-gaid': b3, 'odna-uno-gaid': b4, 'pasyansy-gaid': b5, 'balda-gaid': b6, 'filvord-i-goroda': b7, 'krokodil-gaid': b8, 'podzemye-gaid': b9, 'kubomir-gaid': b10, 'nabegi-gaid': b11, 'igry-dlya-strima': b12, 'derevo-ot-semechka': b13, 'zhurnal-sobytiy': b14, 'brosok-i-ballistika': b15, 'razrusheniya': b16, 'odin-dvizhok-vse-ustroystva': b17, 'studiya-3d-gaid': b18, 'ot-unity-k-rust': b19, 'kak-my-proveryaem': b20,
 } };
