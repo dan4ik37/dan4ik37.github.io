@@ -580,7 +580,7 @@ const onlyRateErrs = (errs, code, nWant) => { const r = errs.filter(e => new Reg
     }
 
     // ═══ ПОДПИСКА (ytlike-2, владелец 26.11: «а с подпиской так можно сделать? Как с лайками») ═══
-    const CH = 'UCztYAfPrieiG6kI93yE-Hdg', CH_URL = 'https://www.youtube.com/@Dan4ik37Yt';
+    const CH = 'UCztYAfPrieiG6kI93yE-Hdg', CH_URL = 'https://www.youtube.com/@Dan4ik37';
     const SUBBTN = '#modal .modal-act-yt', HERO = '.hero-btn.is-yt';
     const subTxt = sel => `(document.querySelector(${JSON.stringify(sel)})?.textContent || '')`;
     const SUBBED = sel => `/✓ Ты подписан/.test(${subTxt(sel)})`;
@@ -616,7 +616,7 @@ const onlyRateErrs = (errs, code, nWant) => { const r = errs.filter(e => new Reg
         const auth = G.J.filter(x => x[0] === 'auth').map(x => x[1]);
         ok(auth.length === 1 && auth[0].scope === SCOPE && auth[0].response_type === 'token' && auth[0].include_granted_scopes === 'true' && auth[0].client_id === CID && /^ytl\./.test(auth[0].state || ''), 'тот же экран разрешения Google: одно право youtube.force-ssl', auth);
         const ins = G.J.filter(x => x[0] === 'subInsert'), lst = G.J.filter(x => x[0] === 'subList');
-        ok(ins.length === 1 && ins[0][2]?.snippet?.resourceId?.channelId === CH && ins[0][2].snippet.resourceId.kind === 'youtube#channel' && ins[0][1].part === 'snippet' && ins[0][3] && ins[0][4] === 'POST', 'subscriptions.insert ОДИН раз: канал @Dan4ik37Yt, токен в заголовке', ins);
+        ok(ins.length === 1 && ins[0][2]?.snippet?.resourceId?.channelId === CH && ins[0][2].snippet.resourceId.kind === 'youtube#channel' && ins[0][1].part === 'snippet' && ins[0][3] && ins[0][4] === 'POST', 'subscriptions.insert ОДИН раз: канал @Dan4ik37, токен в заголовке', ins);
         ok(lst.length >= 1 && lst.every(x => x[1].mine === 'true' && x[1].forChannelId === CH && x[2]) && G.J.findIndex(x => x[0] === 'subList') < G.J.findIndex(x => x[0] === 'subInsert'), 'сначала subscriptions.list (mine, только этот канал), потом insert', lst);
         const back = await c.ev(`({ open: document.getElementById('modal').classList.contains('open'), vid: modalVidId, src: document.querySelector('#mVid iframe')?.getAttribute('src') || '', path: location.pathname, hash: location.hash, toast: ${TOAST} })`);
         ok(back.open && back.vid === V3 && /[?&]start=42(&|$)/.test(back.src), 'тот же ролик с 42-й секунды', back);

@@ -75,7 +75,7 @@ function openVid(id,title,date,views,start){
   const pageLink = document.getElementById('mPage'); if (pageLink) pageLink.href = '/v/' + id;
   document.getElementById('mTitle').textContent=title;
   const meta = document.getElementById('mMeta'), vo = (typeof allVids !== 'undefined' ? allVids : []).find(x => x.id === id);
-  meta.textContent=`YouTube · @Dan4ik37Yt${date?' · '+date:''}`;
+  meta.textContent=`YouTube · @Dan4ik37${date?' · '+date:''}`;
   const vs = document.createElement('span'); vs.id = 'mVs';
   vs.textContent = (views ? ' · 👁 ' + views : '') + (vo?.likes ? ' · 👍 ' + vo.likes : '');
   meta.append(vs);

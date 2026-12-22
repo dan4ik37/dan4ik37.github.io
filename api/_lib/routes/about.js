@@ -34,7 +34,7 @@ export default async function handler(req, res) {
   const subs = ch ? num(ch.subscriberCount) : '', views = ch ? fmtCount(ch.viewCount) : '', count = ch ? num(ch.videoCount) : num(vids.length);
 
   if (code !== DEFAULT_LANG) return foreignAbout(res, code, { ch, vids, games, since: ch?.publishedAt || '', count, subs, views });
-  const lead = `dan4ik37 (читается «Денчик37») — русскоязычный ютубер и стример, автор игрового YouTube-канала ${ch?.title || 'Dan4ik37'} (${ch?.handle || '@dan4ik37yt'}).`
+  const lead = `dan4ik37 (читается «Денчик37») — русскоязычный ютубер и стример, автор игрового YouTube-канала ${ch?.title || 'Dan4ik37'} (${ch?.handle || '@dan4ik37'}).`
     + (since ? ` Канал ведётся с ${since}: ${count} видео, ${subs} подписчиков и ${views} просмотров (данные YouTube на ${today}).` : '');
   const faq = [
     ['Кто такой dan4ik37?', lead],
@@ -47,7 +47,7 @@ export default async function handler(req, res) {
   ];
   const ld = { '@context': 'https://schema.org', '@graph': [
     { '@type': 'ProfilePage', url, name: 'Кто такой dan4ik37', inLanguage: 'ru', dateModified: new Date().toISOString().slice(0, 10), mainEntity: { '@id': SITE + '/#person' } },
-    { '@type': 'Person', '@id': SITE + '/#person', name: 'dan4ik37', alternateName: ['Денчик37', 'Dan4ik37', ch?.handle || '@dan4ik37yt'], url: SITE + '/',
+    { '@type': 'Person', '@id': SITE + '/#person', name: 'dan4ik37', alternateName: ['Денчик37', 'Dan4ik37', ch?.handle || '@dan4ik37'], url: SITE + '/',
       image: ch?.thumb || SITE + '/icon-512.png', description: lead, jobTitle: 'Ютубер и стример', knowsLanguage: 'ru',
       sameAs: SOCIAL.map(s => s[1]),
       ...(ch ? { agentInteractionStatistic: { '@type': 'InteractionCounter', interactionType: 'https://schema.org/FollowAction', userInteractionCount: +ch.subscriberCount } } : {}) },
@@ -61,7 +61,7 @@ export default async function handler(req, res) {
   <h1>Кто такой dan4ik37 (Денчик37) и что есть на сайте</h1>
   <p class="lead">${esc(lead)}</p>
   <dl class="ab-facts">
-    ${fact('YouTube-канал', `<a href="${YT_CHANNEL}" target="_blank" rel="noopener">${esc(ch?.title || 'Dan4ik37')} · ${esc(ch?.handle || '@dan4ik37yt')}</a>`)}
+    ${fact('YouTube-канал', `<a href="${YT_CHANNEL}" target="_blank" rel="noopener">${esc(ch?.title || 'Dan4ik37')} · ${esc(ch?.handle || '@dan4ik37')}</a>`)}
     ${fact('На YouTube с', esc(since))}
     ${fact('Видео', esc(count))}
     ${fact('Подписчики', esc(subs))}
@@ -141,8 +141,11 @@ function foreignAbout(res, code, { ch, vids, games, since, count, subs, views })
   const loc = L.hreflang, url = SITE + P + '/about';
   const dt = d => new Date(d).toLocaleDateString(loc, { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/Moscow' });
   const n = v => Number(v || 0).toLocaleString(loc);
+  const short = v => new Intl.NumberFormat(loc, { notation: 'compact', maximumFractionDigits: 1 }).format(+v || 0);
   const fill = (str, o) => String(str).replace(/\{(\w+)\}/g, (m, k) => o[k] != null ? String(o[k]) : m);
-  const V = { title: ch?.title || 'Dan4ik37', handle: ch?.handle || '@dan4ik37yt', since: since ? dt(since) : '', count, subs, views, today: dt(Date.now()),
+  const V = { title: ch?.title || 'Dan4ik37', handle: ch?.handle || '@dan4ik37', since: since ? dt(since) : '', today: dt(Date.now()),
+    // числа — по правилам языка страницы (раньше на /en/about стояло «8,1 млн views»)
+    count: ch ? n(ch.videoCount) : n(vids.length), subs: ch ? n(ch.subscriberCount) : '', views: ch ? short(ch.viewCount) : '',
     games: GAME_PAGES.length, quizzes: QUIZZES.length, tools: TOOLS.length };
   const lead = fill(A.lead, V) + (since ? ' ' + fill(A.leadStats, V) : '');
   const latin = games.map(x => x.t.name.replace(/\s*\([^)]*[\u0400-\u04FF][^)]*\)/g, '')).filter(x => !/[\u0400-\u04FF]/.test(x)).slice(0, 8);

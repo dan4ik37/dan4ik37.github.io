@@ -10,7 +10,7 @@
 // /api/live не ответил — смотрим статус Twitch из twitch.js (window.__twLive), иначе — «Новое видео». Откат: HERO_LIVE = false.
 (function(){
   const HERO_LIVE = true;
-  const YT_STREAMS = 'https://www.youtube.com/@Dan4ik37Yt/streams';
+  const YT_STREAMS = 'https://www.youtube.com/@Dan4ik37/streams';
   const TW = 'https://www.twitch.tv/dan4ik37';
   const box = document.getElementById('heroLive');
   if (!HERO_LIVE || !box) return;

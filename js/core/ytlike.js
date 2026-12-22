@@ -30,7 +30,7 @@
 // ('ytsub'), те же запасные пути и строки. Кнопки — свои ссылки «▶ Подписаться на YouTube» с меткой data-ytsub в разметке (главная, окно
 // ролика, Shorts, раздел видео) — нажатие ловится здесь. subscriptions.list?mine=true&forChannelId=<канал> (1 ед.) → «✓ Ты подписан»;
 // subscriptions.insert (50 ед.) — только если list сказал «не подписан» (уже подписан — insert не зовём). Отписки с сайта НЕТ: второе
-// нажатие на «✓ Ты подписан» открывает канал. Канал @Dan4ik37Yt = UCztYAfPrieiG6kI93yE-Hdg (og:url страницы youtube.com/@Dan4ik37Yt
+// нажатие на «✓ Ты подписан» открывает канал. Канал @Dan4ik37 = UCztYAfPrieiG6kI93yE-Hdg (og:url страницы youtube.com/@Dan4ik37
 // и ссылки подписки в описаниях роликов самого канала, api/_lib/video-details.js). Наград за подписку нет (III.F); «на YouTube» в надписи.
 // КОММЕНТАРИЙ (ytlike-3, владелец 26.11: «можно ли сделать комменты от ютуба») — та же система: флаг, право youtube.force-ssl (Google
 // discovery: commentThreads.insert и comments.insert его требуют), экран Google, токен, D37Intent ('ytcmt'), запасные пути. Окно
@@ -52,8 +52,8 @@
   const TOK = 'd37_ytl_tok', ST = 'd37_ytl_state', NO = 'd37_ytl_no', LINK = 'd37_ytl_link', QUOTA = 'd37_ytl_quota';
   const COST = { rate: 50, getRating: 1, subInsert: 50, subList: 1, cmtInsert: 50, replyInsert: 50 };
   const PATH = { rate: 'videos/rate', getRating: 'videos/getRating', subInsert: 'subscriptions', subList: 'subscriptions', cmtInsert: 'commentThreads', replyInsert: 'comments' };
-  // подписка: канал @Dan4ik37Yt; SUB — ключ подписки там, где у лайка id ролика (state, ответ Google, linkNext, paintId)
-  const CHANNEL = 'UCztYAfPrieiG6kI93yE-Hdg', CH_URL = 'https://www.youtube.com/@Dan4ik37Yt', SUB = 'sub';
+  // подписка: канал @Dan4ik37; SUB — ключ подписки там, где у лайка id ролика (state, ответ Google, linkNext, paintId)
+  const CHANNEL = 'UCztYAfPrieiG6kI93yE-Hdg', CH_URL = 'https://www.youtube.com/@Dan4ik37', SUB = 'sub';
   // только свои кнопки (метка data-ytsub в разметке index.html и shorts.js), не любая ссылка с sub_confirmation=1: ссылка в чате
   // (/v/<id>?sub_confirmation=1, чужой канал) — обычная ссылка, нажатие на неё не подписывает (проверка 26.11). Откат — добавить
   // к правилу и ссылки, в адресе которых есть sub_confirmation=1 (как было до 27.11).

@@ -27,7 +27,7 @@ async function dailyPick() {
 export default async function handler(req, res) {
   res.setHeader('Content-Type', 'application/json; charset=utf-8');
   try {
-    const [ch, cs, list] = await Promise.all([getChannel(), getChannelStats(), getUploads(COUNT)]);
+    const [ch, cs, list] = await Promise.all([getChannel(), getChannelStats().catch(() => null), getUploads(COUNT)]);
     const top = list.slice(0, COUNT);
     const fresh = new Map();
     for (let i = 0; i < top.length; i += 50) {
@@ -51,7 +51,7 @@ export default async function handler(req, res) {
       channelId: ch.id,
       at: at || new Date().toISOString(), snapAt: SNAPSHOT_AT,
       daily,
-      stats: { subs: +cs.subscriberCount || 0, views: +cs.viewCount || 0, vids: +cs.videoCount || 0 },
+      stats: cs ? { subs: +cs.subscriberCount || 0, views: +cs.viewCount || 0, vids: +cs.videoCount || 0 } : null,   // цифры канала не ответили — ролики всё равно отдаём
       vids,
     }));
   } catch (e) {

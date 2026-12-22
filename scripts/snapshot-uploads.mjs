@@ -17,7 +17,7 @@ const api = async path => {
   return r.json();
 };
 
-const ch = await api('channels?part=contentDetails&forHandle=' + encodeURIComponent('@Dan4ik37Yt'));
+const ch = await api('channels?part=contentDetails&id=UCztYAfPrieiG6kI93yE-Hdg');
 const uploads = ch.items[0].contentDetails.relatedPlaylists.uploads;
 const rows = [];
 let page = '';

@@ -9,7 +9,10 @@ import { SNAPSHOT, SNAPSHOT_AT } from './uploads-snapshot.js';
 import { DETAILS_JSON } from './video-details.js';
 
 const KEY = process.env.YT_API_KEY || 'AIzaSyA0dK2a1YG_s54zG-zapYgjycIempCvHp0';
-const HANDLE = '@Dan4ik37Yt';
+// Канал — по постоянному id, а не по имени: имя @… владелец может сменить (22.12.2026 так и вышло: @Dan4ik37Yt → 404, и сайт остался
+// без роликов), id остаётся навсегда. Список загрузок — тот же id с UU вместо UC.
+export const CHANNEL_ID = 'UCztYAfPrieiG6kI93yE-Hdg';
+export const UPLOADS_ID = 'UU' + CHANNEL_ID.slice(2);
 const API = 'https://www.googleapis.com/youtube/v3/';
 
 export const SITE = 'https://www.dan4ik37.com';   // канонический адрес сайта (canonical, sitemap, share). YouTube API ниже шлёт Referer на старый адрес — ключ YouTube может быть привязан к нему — не менять без проверки в Google Cloud
@@ -40,15 +43,8 @@ export async function api(path) {
   return r.json();
 }
 
-// { id, uploads } канала
-export function getChannel() {
-  return cached('channel', 24 * 3600e3, async () => {
-    const d = await api(`channels?part=contentDetails&forHandle=${encodeURIComponent(HANDLE)}`);
-    const it = d.items?.[0];
-    if (!it) throw new Error('Канал не найден');
-    return { id: it.id, uploads: it.contentDetails.relatedPlaylists.uploads };
-  });
-}
+// { id, uploads } канала — без запроса к YouTube: одним походом меньше и не ломается от смены имени канала
+export const getChannel = async () => ({ id: CHANNEL_ID, uploads: UPLOADS_ID });
 
 // Полные данные одного ролика (или null, если нет / чужой канал)
 export function getVideo(id) {
@@ -166,10 +162,10 @@ export function relatedVideos(cur, list, n = 8) {
 // Статистика канала для медиакита: { subscriberCount, viewCount, videoCount, publishedAt, thumb }
 export function getChannelStats() {
   return cached('chstats', 6 * 3600e3, async () => {
-    const d = await api(`channels?part=statistics,snippet&forHandle=${encodeURIComponent(HANDLE)}`);
+    const d = await api(`channels?part=statistics,snippet&id=${CHANNEL_ID}`);
     const it = d.items?.[0];
     if (!it) throw new Error('Канал не найден');
-    return { ...it.statistics, publishedAt: it.snippet.publishedAt, thumb: it.snippet.thumbnails?.high?.url || '', title: it.snippet.title || 'Dan4ik37', handle: it.snippet.customUrl || '@dan4ik37yt' };
+    return { ...it.statistics, publishedAt: it.snippet.publishedAt, thumb: it.snippet.thumbnails?.high?.url || '', title: it.snippet.title || 'Dan4ik37', handle: it.snippet.customUrl || '@dan4ik37' };
   });
 }
 // Просмотры и длительность роликов (до 50 id за запрос, 1 ед. квоты): [{ id, viewCount, likeCount, duration, at }]

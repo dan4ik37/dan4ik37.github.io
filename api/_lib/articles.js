@@ -38,7 +38,7 @@ export const ARTICLES = [
     links: ['/chat', '/forum', '/about#safety', '/privacy', 'https://discord.gg/Z2Thp46WvR'], related: ['strimy-i-sajt', 'svoy-rezhim-v-studii'] },
   { slug: 'strimy-i-sajt', date: '2026-12-14', tag: 'community',
     shots: [{ src: '/img/articles/home.webp', w: 1280, h: 720 }],
-    links: ['/', '/about', 'https://www.twitch.tv/dan4ik37', 'https://www.youtube.com/@Dan4ik37Yt'], related: ['soobshchestvo-sajta', '5-bukv-strategiya'] },
+    links: ['/', '/about', 'https://www.twitch.tv/dan4ik37', 'https://www.youtube.com/@Dan4ik37'], related: ['soobshchestvo-sajta', '5-bukv-strategiya'] },
   // round 2 (adscontent2, 18.12.2026): game guides, engine devlogs, Studio 3D, behind the scenes. Russian goes out first; the other
   // languages follow in batches (critic 18.12: 80 pages on one day looks like scaled content) — pub: { <lang>: day } hides that
   // version until the day and then shows it with that date (routes/articles.js textFor). Move a batch = change its dates here.

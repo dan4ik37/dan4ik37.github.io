@@ -11,7 +11,7 @@ function statsLoaded(){
 }
 function statsError(){
   const note=document.getElementById('statsNote');
-  if(note){ note.hidden=false; note.innerHTML='Цифры канала сейчас недоступны · <a href="https://www.youtube.com/@Dan4ik37Yt" target="_blank" rel="noopener">открыть канал →</a>'; }
+  if(note){ note.hidden=false; note.innerHTML='Цифры канала сейчас недоступны · <a href="https://www.youtube.com/@Dan4ik37" target="_blank" rel="noopener">открыть канал →</a>'; }
   // Иначе skeleton-шиммер крутился бы бесконечно, раз countUp() так и не вызовется
   ['s-subs','s-views','s-vids'].forEach(id=>{
     const el=document.getElementById(id);
@@ -30,7 +30,6 @@ function loadCache(){try{const c=JSON.parse(localStorage.getItem(CACHE_KEY));if(
 // ═══════════════════════════════════════
 async function ytFetch(url){
   try{const r=await fetch(url);if(r.ok)return r.json()}catch(e){}
-  try{const r=await fetch('https://api.allorigins.win/get?url='+encodeURIComponent(url));const d=await r.json();return JSON.parse(d.contents)}catch(e){}
   return null;
 }
 
@@ -189,7 +188,7 @@ function renderFeatured(v){
 }
 function openFeaturedVid(){
   if(featuredVid) openVid(featuredVid.id,featuredVid.title,featuredVid.date,featuredVid.views);
-  else window.open('https://www.youtube.com/@Dan4ik37Yt/videos','_blank','noopener');
+  else window.open('https://www.youtube.com/@Dan4ik37/videos','_blank','noopener');
 }
 function filterVids(query){
   videoSearchQuery = query.trim().toLowerCase();
@@ -251,9 +250,8 @@ async function loadYT(){
     if(d?.vids?.length){
       if(d.channelId) channelId=d.channelId;
       if(d.daily){ window.__d37Daily=d.daily; window.dispatchEvent(new Event('d37:daily')); }
-      const st=d.stats||{subs:0,views:0,vids:0};
-      countUp('s-subs',st.subs);countUp('s-views',st.views);countUp('s-vids',st.vids);
-      statsLoaded();
+      const st=d.stats||null;   // цифры канала не пришли, а ролики есть — показываем ролики, а не ноль подписчиков
+      if(st){countUp('s-subs',st.subs);countUp('s-views',st.views);countUp('s-vids',st.vids);statsLoaded();}else statsError();
       const rawVids=d.vids.map(v=>({id:v.id,title:v.title,thumb:v.thumb,date:new Date(v.ts).toLocaleDateString('ru-RU'),views:v.views?fmt(v.views):'',viewsN:v.views||0,ts:v.ts,likes:v.likes?fmt(v.likes):'',duration:formatYtDuration(v.duration),...(v.snap?{snap:1}:{})}));
       newestVids=rawVids.sort((a,b)=>b.ts-a.ts);
       ytDataAt=Date.parse(d.at)||Date.now(); ytDataSnap=rawVids.some(v=>v.snap)?String(d.snapAt||''):'';
@@ -267,7 +265,7 @@ async function loadYT(){
     }
   }catch(e){ /* сервер недоступен — ниже напрямую из YouTube API */ }
   try{
-    const ch=await ytFetch(`https://www.googleapis.com/youtube/v3/channels?part=contentDetails,statistics&forHandle=${YT_HANDLE}&key=${YT_KEY}`);
+    const ch=await ytFetch(`https://www.googleapis.com/youtube/v3/channels?part=contentDetails,statistics&id=${YT_CH_ID}&key=${YT_KEY}`);
     if(!ch?.items?.length)throw new Error('Канал не найден');
     channelId=ch.items[0].id;
     const stats=ch.items[0].statistics;
@@ -328,12 +326,12 @@ function showFallback(){
   const chId = channelId || '';
   const playlistSrc = chId
     ? `https://www.youtube.com/embed/videoseries?list=UU${chId.slice(2)}&rel=0&modestbranding=1`
-    : `https://www.youtube.com/embed?listType=user_uploads&list=Dan4ik37Yt&rel=0&modestbranding=1`;
+    : `https://www.youtube.com/embed?listType=user_uploads&list=Dan4ik37&rel=0&modestbranding=1`;
   grid.innerHTML = `
     <div class="err-box" style="grid-column:1/-1">
       <strong>📡 Список видео сейчас не загрузился</strong>
       Ниже — плеер со всеми роликами канала прямо с YouTube.
-      <br><a href="https://www.youtube.com/@Dan4ik37Yt/videos" target="_blank" style="color:var(--yt)">Все видео на YouTube →</a>
+      <br><a href="https://www.youtube.com/@Dan4ik37/videos" target="_blank" style="color:var(--yt)">Все видео на YouTube →</a>
     </div>
     <div style="grid-column:1/-1;border-radius:var(--r);overflow:hidden;background:var(--card);border:1px solid var(--border)">
       <div style="position:relative;padding-bottom:56.25%">
@@ -342,8 +340,8 @@ function showFallback(){
           allow="accelerometer;autoplay;clipboard-write;encrypted-media;gyroscope;picture-in-picture"></iframe>
       </div>
       <div style="padding:.8rem 1rem;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.5rem">
-        <span style="font-size:.74rem;color:var(--muted)">Последние видео @Dan4ik37Yt</span>
-        <a href="https://www.youtube.com/@Dan4ik37Yt" target="_blank" class="yt-sub" style="font-size:.72rem;padding:.45rem 1rem">▶ Открыть канал</a>
+        <span style="font-size:.74rem;color:var(--muted)">Последние видео @Dan4ik37</span>
+        <a href="https://www.youtube.com/@Dan4ik37" target="_blank" class="yt-sub" style="font-size:.72rem;padding:.45rem 1rem">▶ Открыть канал</a>
       </div>
     </div>`;
 }
