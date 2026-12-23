@@ -111,7 +111,7 @@
       <div class="fl-mid"><aside class="fl-shelf" aria-label="Что поставить"></aside>
         <main class="fl-view"><canvas class="fl-cv" aria-label="Поле игры"></canvas>
           <div class="fl-hud" aria-live="off"></div><div class="fl-say" role="status" aria-live="polite" data-no-i18n></div>
-          <div class="fl-hands" hidden></div>
+          <div class="fl-hands" hidden></div><div class="fl-demo-t">Бот показывает путь. Нажми любую кнопку движения — и дальше играешь ты.</div>
           <div class="fl-zoom"></div><div class="fl-tip" role="status" aria-live="polite" hidden></div>
           <div class="fl-end" hidden></div><div class="fl-load" role="status"><i></i><span>Загружаем движок…</span></div></main>
         <aside class="fl-side" aria-label="Настройки"></aside></div>
@@ -320,10 +320,36 @@
       return `<div class="fl-head">${many ? '' : st.icon(items[oneIcon(o.b, o.v.what)]?.i ?? 0)}<b>${many ? `Выбрано: ${s.many}` : esc(nameOf(o.id, o.b))}</b><span class="fl-gap"></span><button type="button" class="fl-ib" data-a="copy" aria-label="Копия" title="Копия (Ctrl+D)">${ic('copy')}</button><button type="button" class="fl-ib" data-a="del" aria-label="Удалить" title="Удалить (Del)">${ic('trash')}</button></div>
         ${many ? '<p class="fl-note">Двигай их вместе мышкой или стрелками.</p>' : `${k.hint ? `<p class="fl-note">${esc(k.hint)}</p>` : ''}${o.kg != null ? thing(o) : ''}${k.params.map(p => field(p, o.v[p.id], 'o:' + o.id)).join('')}<button type="button" class="fl-btn ghost wide" data-a="here">${ic('play', 1)}<span>Играть отсюда</span></button>`}`;
     }
+    // бот проходит игру теми же руками, что человек: можно ли дойти до финиша и как (движок: solve.rs)
+    function checkHtml(){
+      const c = st.check || {};
+      if (c.on) return `<div class="fl-chk"><span>Бот ищет путь к финишу…</span><progress max="1" value="${c.part.toFixed(3)}"></progress><button type="button" class="fl-link" data-a="uncheck">Остановить</button></div>`;
+      if (c.found === 'way') return `<div class="fl-chk ok"><b>Пройти можно</b><span>Боту хватило ${Math.round(c.sec)} с</span><button type="button" class="fl-btn" data-a="show">${ic('play', 1)}<span>Показать путь</span></button></div>`;
+      if (c.found === 'no') return `<div class="fl-chk no"><b>Бот не нашёл пути</b><span>Дальше всего он дошёл туда, где красный круг. Посмотри, что там мешает.</span><button type="button" class="fl-btn ghost" data-a="check">Проверить ещё раз</button></div>`;
+      return `<button type="button" class="fl-btn ghost wide" data-a="check">${ic('bot')}<span>Можно ли её пройти?</span></button>`;
+    }
+    const checkDraw = () => { const e = st.q('.fl-chkbox'); if (e) e.innerHTML = checkHtml(); };
+    function check(){
+      if (!F.call({ do: 'check' }).ok) return;
+      const c = st.check = { on: true, part: 0, rev: F.info[22] }; checkDraw();
+      let n = 6, drawn = 0;
+      const go = () => {
+        if (!st.alive() || st.check !== c || !c.on) return;
+        if (F.playing || document.hidden) { requestAnimationFrame(go); return; }
+        const t0 = performance.now(), r2 = F.call({ do: 'checking', n }), ms = performance.now() - t0;
+        n = Math.max(1, Math.min(400, Math.round(n * Math.min(2, 11 / Math.max(1, ms)))));
+        if (!r2.ok) { st.check = null; checkDraw(); return; }
+        if (r2.found === 'looking') { c.part = r2.part; const p = st.q('.fl-chk progress'); if (p && t0 - drawn > 200) { p.value = c.part; drawn = t0; } requestAnimationFrame(go); return; }
+        c.on = false; c.found = c.rev === F.info[22] ? r2.found : ''; c.sec = r2.sec; checkDraw();
+        if (c.found) st.tip(c.found === 'way' ? 'Пройти можно. Жёлтый след — путь бота.' : 'Бот не нашёл пути к финишу.', c.found !== 'way');
+      };
+      requestAnimationFrame(go);
+    }
     function sideGame(){
       const s = st.s, set = F.kit.settings, g = (l, t, open) => `<details${open ? ' open' : ''}><summary>${t}</summary>${l.map(id => field(set.find(p => p.id === id), s.set[id], 'g:' + id)).join('')}</details>`;
       const known = ['speed', 'jump', 'air', 'wall', 'push', 'arms', 'legs', 'skin', 'suit', 'lives', 'limit', 'need', 'pull', 'show'], more = set.filter(p => !known.includes(p.id)).map(p => p.id);
       return `<span class="fl-l">Где это происходит</span><div class="fl-looks">${F.kit.looks.map(([id, ru]) => `<button type="button" class="fl-look${s.look === id ? ' on' : ''}" data-look="${id}"><i class="l-${id}"></i><span>${esc(ru)}</span></button>`).join('')}</div>
+        <div class="fl-chkbox">${checkHtml()}</div>
         ${s.hints.length ? `<ul class="fl-hints">${s.hints.map(h => `<li>${esc(h)}</li>`).join('')}</ul>` : ''}
         ${g(['speed', 'jump', 'air', 'wall', 'push'], 'Как бегает герой', true)}${g(['lives', 'need', 'limit', 'pull', ...more], 'Правила', true)}${g(['skin', 'suit', 'arms', 'legs'], 'Как выглядит герой', false)}
         <details><summary>Поле</summary>${field({ id: 'w', ru: 'Ширина', type: 'num', min: F.kit.limits.w[0], max: F.kit.limits.w[1], step: 1, unit: 'бл' }, s.w, 'z:w')}${field({ id: 'h', ru: 'Высота', type: 'num', min: F.kit.limits.h[0], max: F.kit.limits.h[1], step: 1, unit: 'бл' }, s.h, 'z:h')}${field(set.find(p => p.id === 'show'), s.set.show, 'g:show')}</details>
@@ -375,6 +401,7 @@
     // ── состояние → кнопки ──
     F.on.ui = () => {
       const s = st.s = F.call({ do: 'state' }); st.rev = F.info[22];
+      if (st.check && st.check.rev !== st.rev) { st.check = null; checkDraw(); }   // игра изменилась — ответ бота устарел
       if (st.iconsOf !== s.look + s.view) sheet();
       const nm = st.q('.fl-name'); if (document.activeElement !== nm) nm.value = s.name;
       st.el.querySelectorAll('[data-tool]').forEach(b => { const on = b.dataset.tool === s.tool; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); });
@@ -390,16 +417,17 @@
 
     // ── играть в том же окне ──
     const draw = hud(st);
-    F.on.play = draw;
+    F.on.play = i => { draw(i); if (!i[24] && st.el.classList.contains('fl-demo')) st.el.classList.remove('fl-demo'); };
     F.on.over = (v, i) => ended(st, v, i, '<button type="button" class="fl-btn ghost" data-a="play"><span>В редактор</span></button>');
     const play = at => {
       if (F.playing) {
-        F.stop(); st.el.dataset.mode = 'edit'; st.q('.fl-end').hidden = true; st.q('.fl-hands').hidden = true; F.on.words('');
+        F.stop(); st.el.dataset.mode = 'edit'; st.el.classList.remove('fl-demo'); st.q('.fl-end').hidden = true; st.q('.fl-hands').hidden = true; F.on.words('');
         const b = st.q('.fl-go'); b.classList.remove('stop'); b.innerHTML = `${ic('play', 1)}<span>Играть</span>`; b.blur();
         F.on.ui(); return;
       }
       st.save(); document.activeElement?.blur?.(); closePop();
-      F.play(at || {}); st.el.dataset.mode = 'play'; st.q('.fl-end').hidden = true; st.q('.fl-hands').hidden = !touchy();
+      if (at?.show) { const r2 = F.play({ do: 'show' }); if (!r2.ok) { st.tip(r2.error, true); return; } st.el.classList.add('fl-demo'); } else F.play(at || {});
+      st.el.dataset.mode = 'play'; st.q('.fl-end').hidden = true; st.q('.fl-hands').hidden = !touchy();
       const b = st.q('.fl-go'); b.classList.add('stop'); b.innerHTML = `${ic('stop', 1)}<span>Стоп</span>`;
     };
     st.play = play;
@@ -442,6 +470,7 @@
     const acts = {
       undo: () => F.call({ do: 'undo' }), redo: () => F.call({ do: 'redo' }), play: () => play(), share: () => share(st, file), popx: closePop,
       in: () => F.zoom(1.35), out: () => F.zoom(1 / 1.35), home: () => F.call({ do: 'look', at: 'home' }), all: () => F.call({ do: 'look', at: 'all' }), grid: () => F.call({ do: 'tool', grid: !st.s.grid }),
+      check, uncheck: () => { st.check = null; checkDraw(); }, show: () => play({ show: true }),
       del: removeSel, copy: copySel, here: () => { const o = st.s.sel[0]; if (o) play({ x: o.x, y: o.y + 0.6 }); },
       lawadd: () => run([{ op: 'law', when: fresh('when', 'coins').v && { b: 'coins', ...fresh('when', 'coins').v }, do: [{ b: 'say', ...fresh('do', 'say').v }] }]),
       lawdel: b => run([{ op: 'law', i: +b.dataset.n, delete: true }]),

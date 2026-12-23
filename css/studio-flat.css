@@ -136,6 +136,21 @@
 .fl-link:hover{text-decoration:underline}
 .fl-row{display:flex;gap:8px;flex-wrap:wrap}
 
+/* бот проверяет, можно ли пройти */
+.fl-chkbox{margin:2px 0 8px}
+.fl-chkbox .fl-btn.wide{margin-top:0}
+.fl-chk{display:flex;flex-direction:column;align-items:flex-start;gap:6px;padding:11px 12px;border-radius:12px;background:var(--bg2);font-size:12px;color:var(--mu)}
+.fl-chk b{font-size:14px;color:var(--tx)}
+.fl-chk.ok b{color:#8fdcab}
+.fl-chk.no b{color:#ffb4a8}
+.fl-chk .fl-link{padding:0}
+.fl-chk progress{appearance:none;width:100%;height:5px;border:0;border-radius:3px;overflow:hidden;background:var(--bg3)}
+.fl-chk progress::-webkit-progress-bar{background:var(--bg3)}
+.fl-chk progress::-webkit-progress-value{background:var(--ac)}
+.fl-chk progress::-moz-progress-bar{background:var(--ac)}
+.fl-demo-t{display:none;position:absolute;left:50%;bottom:18px;transform:translateX(-50%);width:max-content;max-width:calc(100% - 24px);padding:9px 15px;border-radius:12px;background:rgba(16,18,26,.82);color:#fff;font-weight:600;text-align:center;pointer-events:none;z-index:4}
+.fl-demo .fl-demo-t{display:block}
+
 /* поверх поля */
 .fl-zoom{position:absolute;right:10px;bottom:10px;display:flex;gap:2px;padding:3px;border-radius:12px;background:rgba(26,29,36,.88)}
 .fl-zoom .fl-ib{width:34px;height:34px}
