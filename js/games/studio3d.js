@@ -278,7 +278,7 @@ Players.PlayerAdded.Connect(player => {
         <span class="s3-grow"></span>
         <span class="s3-pinfo" hidden></span>
         <div class="s3-dd s3-staff" hidden><button type="button" data-a="menu:mod" title="Модели на проверке">🛡</button></div>
-        <button type="button" data-a="mp:test" title="Проверить мир вдвоём: вторая вкладка или друг заходят по ссылке">👥<span> Тест вдвоём</span></button>
+        <button type="button" data-a="mp:test" title="Позвать друга в этот мир: ссылка скопируется сама, он войдёт, пока ты играешь">👥<span> Тест вдвоём</span></button>
         <button type="button" data-a="publish" class="s3-pubbtn" title="Выложить мир — по ссылке или в каталог">📤<span> Выложить</span></button>
         <span class="gs-s3"><button type="button" data-gs-set title="Настройки: графика, звук, управление, камера" aria-label="Настройки">⚙️</button>${window.D37Full ? window.D37Full.btn('.s3', { esc: false }) : ''}</span>
         <button type="button" class="s3-play" data-a="play">▶ Играть</button>
@@ -2205,7 +2205,7 @@ Players.PlayerAdded.Connect(player => {
   function mpTest(){
     const ed = ED; if (!ed || ed.player || ed.mp) return;
     if (!ed.playing) startPlay();
-    if (mpOpen(newRoomCode(), 'test')) { msg('👥 Комната открыта — «↗ Вторая вкладка» или ссылку другу', true); print('👥 Тест вдвоём: ' + mpLink(ED.mp), 'sys'); }
+    if (mpOpen(newRoomCode(), 'test')) { mpCopyLink('👥 Ссылка для друга скопирована: он войдёт в твой мир, пока ты играешь'); print('👥 Тест вдвоём: ' + mpLink(ED.mp), 'sys'); }
   }
   function mpCopyLink(text){
     const mp = ED?.mp; if (!mp) return;
