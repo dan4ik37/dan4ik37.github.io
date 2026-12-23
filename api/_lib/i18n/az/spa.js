@@ -2917,6 +2917,7 @@ export const texts = {
   "Идея для видео — dan4ik37": "Video ideyası — dan4ik37",
   "Ввод": "Daxil et",   // «5 букв» Enter key label
   // 24.12: the studio's 2D games (js/games/studio-flat.js; the shelf, the cards and the settings come from the engine's own list: crates/d37-flat kit.rs)
+  "Толкни валун в колодец: лёд его не удержит.": "Qaya parçasını quyuya it: buz onu saxlaya bilməz.",
   "Блоки ломаются от удара": "Bloklar zərbədən qırılır",
   "Валун пробьёт лёд, доски и кирпич. Земля и песок удар гасят.": "Qaya parçası buzu, taxtanı və kərpici dəlib keçir. Torpaq və qum zərbəni udur.",
   "Переделать по-своему": "Öz istədiyim kimi dəyişmək",

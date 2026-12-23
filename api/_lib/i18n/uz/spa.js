@@ -2917,6 +2917,7 @@ export const texts = {
   "Идея для видео — dan4ik37": "Video gʻoyasi — dan4ik37",
   "Ввод": "Kiritish",   // «5 букв» Enter key label
   // 24.12: the studio's 2D games (js/games/studio-flat.js; the shelf, the cards and the settings come from the engine's own list: crates/d37-flat kit.rs)
+  "Толкни валун в колодец: лёд его не удержит.": "Xarsangtoshni quduqqa itar: muz uni ushlab turolmaydi.",
   "Блоки ломаются от удара": "Bloklar zarbadan sinadi",
   "Валун пробьёт лёд, доски и кирпич. Земля и песок удар гасят.": "Xarsangtosh muz, taxta va gʻishtni yorib oʻtadi. Tuproq va qum zarbani yutadi.",
   "Переделать по-своему": "Oʻzimcha oʻzgartirish",
