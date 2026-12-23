@@ -20,7 +20,7 @@
     const top = (c, o = .95) => new T.MeshBasicMaterial({ color: c, depthTest: false, depthWrite: false, transparent: true, opacity: o, toneMapped: false, fog: false });
     const hitMat = new T.MeshBasicMaterial({ transparent: true, opacity: 0, depthTest: false, depthWrite: false, colorWrite: false });
     const own = [hitMat];
-    const mk = (geo, mat, parent) => { const m = new T.Mesh(geo, mat); m.renderOrder = 999; parent.add(m); own.push(geo); if (mat !== hitMat) own.push(mat); return m; };
+    const mk = (geo, mat, parent) => { const m = new T.Mesh(geo, mat); m.renderOrder = 999; m.layers.enable(31);   /* слой 31 — «поверх» (Студия на нашем движке рисует только его) */ parent.add(m); own.push(geo); if (mat !== hitMat) own.push(mat); return m; };
     const G = { mode: null, target: null, snap: 1, rsnap: 15, dragging: false, changed: false, hot: null, k: 1 };
 
     // ── Двигать: стрелки ──
@@ -162,6 +162,7 @@
     G.up = () => { const ch = G.changed; D = null; G.dragging = false; G.changed = false; return ch; };
     G.handleAt = ray => !!pickHandle(ray);   // ручка под пальцем/прицелом — без подсветки и захвата
     G.dispose = () => { R.scene.remove(root); own.forEach(x => x.dispose?.()); };
+    G.root = root;
     return G;
   };
 })();

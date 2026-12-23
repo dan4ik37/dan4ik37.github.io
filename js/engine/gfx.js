@@ -138,7 +138,7 @@
     fog: { density: .15, height: 0, sun: .6, color: '' },
     grade: 'neutral', bloom: 1, exposure: 0,
     water: { color: '', clarity: .55, foam: .6 },
-    shadow: { soft: .35 },
+    shadow: { soft: .35, clouds: false },   // clouds: «Тень облаков на сцене» (только движок; по умолчанию нет)
     // «Трассировка лучей» мира: сила отражений (у игроков, у кого она включена) и мокрые поверхности (для всех)
     rt: { refl: 1, wet: 0 },
   };
@@ -155,7 +155,7 @@
       grade: E.GRADES[d.grade] ? d.grade : WG.grade,
       bloom: cl(num(d.bloom, WG.bloom), 0, 2.5), exposure: cl(num(d.exposure, WG.exposure), -1, 1),
       water: { color: isHex(w.color) ? w.color.toLowerCase() : '', clarity: cl(num(w.clarity, WG.water.clarity), 0, 1), foam: cl(num(w.foam, WG.water.foam), 0, 1) },
-      shadow: { soft: cl(num(sh.soft, WG.shadow.soft), 0, 1) },
+      shadow: { soft: cl(num(sh.soft, WG.shadow.soft), 0, 1), clouds: sh.clouds === true },
       rt: { refl: cl(num(rt.refl, WG.rt.refl), 0, 2), wet: cl(num(rt.wet, WG.rt.wet), 0, 1) },
     };
   };

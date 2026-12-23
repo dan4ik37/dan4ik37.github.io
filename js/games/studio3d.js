@@ -291,10 +291,13 @@ Players.PlayerAdded.Connect(player => {
   }
 
   // ═══ Запуск редактора ═══
+  // studio-eng: ПКМ-щелчок — меню у мыши (откат: false)
+  const CTX_RMB = true;
   function start(){
     const E = window.D37E, ed = ED, q = ed.q, view = q('.s3-view');
     E.lang('js', { examples: EXAMPLES, ai: AI_TASK, placeholder: '// Код скрипта. script.Parent — объект, в котором лежит скрипт.\n// Нажми «📚 Примеры», чтобы вставить готовый.' });
-    const R = ed.R = E.renderer(view);
+    // studio-eng S1: мир рисует наш движок под прозрачным холстом (studio3d-d37.js engineView), здесь — стрелки и рамка
+    const R = ed.R = E.renderer(view, { alpha: !!E.studioD37?.wantView?.() });
     R.r.domElement.classList.add('s3-gl');
     const ph = ed.ph = new E.Phys({ ground: 0 });
     const TR = ed.TR = E.terrain(R, ph, { size: 192, n: 129 });
@@ -315,7 +318,7 @@ Players.PlayerAdded.Connect(player => {
     ed.ground.rotation.x = -PI / 2; ed.ground.receiveShadow = true; ed.ground.position.y = -.01;
     R.worldUV(ed.ground, 3 * E.UNIT); R.scene.add(ed.ground);
     const G = ed.G = E.gizmo(R);
-    ed.boxHelper = new R.T.Box3Helper(new R.T.Box3(), new R.T.Color('#38bdf8')); ed.boxHelper.visible = false; ed.boxHelper.renderOrder = 997; ed.boxHelper.material.depthTest = false; ed.boxHelper.material.toneMapped = false; R.scene.add(ed.boxHelper);
+    ed.boxHelper = new R.T.Box3Helper(new R.T.Box3(), new R.T.Color('#38bdf8')); ed.boxHelper.visible = false; ed.boxHelper.renderOrder = 997; ed.boxHelper.material.depthTest = false; ed.boxHelper.material.toneMapped = false; ed.boxHelper.layers.enable(31); R.scene.add(ed.boxHelper);
     ed.ray = new R.T.Raycaster();
     E.models.remote = fetchRemoteModel;
     // мир: выложенный (режим игрока), комната «Тест вдвоём» (мир придёт от хозяина), последний свой или новый «площадка»
@@ -411,12 +414,13 @@ Players.PlayerAdded.Connect(player => {
     if (data.terrain) { const ok = await ed.TR.fromJSON(data.terrain); if (!ok) ed.TR.setEnabled(data.terrain.enabled !== false); } else ed.TR.setEnabled(false);
     if (ed.ground) ed.ground.visible = !ed.TR.enabled;
     if (data.cam) Object.assign(ed.cam, data.cam);
-    ed.hist = []; ed.fut = []; select(null); renderTree(); ed.dirty = false;
+    ed.hist = []; ed.fut = []; select(null); renderTree(); ed.dirty = false; ext('opened');
   }
 
   // ── История (отменить/вернуть): снимок объектов перед каждым действием ──
-  function pushHist(){ const ed = ED; ed.hist.push(JSON.stringify(ed.SC.toJSON().objects)); if (ed.hist.length > 80) ed.hist.shift(); ed.fut = []; }
+  function pushHist(label){ if (extAny('hist', label || '')) return; const ed = ED; ed.hist.push(JSON.stringify(ed.SC.toJSON().objects)); if (ed.hist.length > 80) ed.hist.shift(); ed.fut = []; }
   function undo(redo){
+    if (extAny('undo', !!redo)) return;   // studio-eng S4: история правок — в движке (studio3d-d37.js)
     const ed = ED, from = redo ? ed.fut : ed.hist, to = redo ? ed.hist : ed.fut;
     if (!from.length) return;
     to.push(JSON.stringify(ed.SC.toJSON().objects));
@@ -479,6 +483,7 @@ Players.PlayerAdded.Connect(player => {
   function insertPoint(){
     // перед камерой: куда смотрит центр экрана (деталь, ландшафт) или 14 м вперёд
     const ed = ED, T = ed.R.T, cam = ed.R.camera;
+    const ep = extAny('insertPoint', ed.G.snap || 1); if (ep) return ep;   // studio-eng S4: по лучу движка
     ed.ray.setFromCamera(new T.Vector2(0, 0), cam);
     const hit = ed.SC.pick(ed.ray);
     const o = ed.ray.ray.origin, d = ed.ray.ray.direction;
@@ -588,7 +593,7 @@ Players.PlayerAdded.Connect(player => {
       if (ctrl && k === 'KeyS') { e.preventDefault(); save(); return; }
       if (k === 'Delete' || k === 'Backspace') { e.preventDefault(); remove(); return; }
       if (k === 'Digit1') setTool('select'); else if (k === 'Digit2') setTool('move'); else if (k === 'Digit3') setTool('scale'); else if (k === 'Digit4') setTool('rotate');
-      else if (k === 'KeyF') focusSel();
+      else if (k === 'KeyF') { if (!extAny('focus')) focusSel(); }   // studio-eng S3: F — камерой движка, если она есть
       else if (k === 'Escape') { closeMenu(); select(null); }
       if (['KeyW', 'KeyA', 'KeyS', 'KeyD', 'KeyQ', 'KeyE', 'ShiftLeft', 'ShiftRight', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(k)) { ed.keys.add(k); e.preventDefault(); }
     };
@@ -614,7 +619,7 @@ Players.PlayerAdded.Connect(player => {
       if (e.button === 2 || e.button === 1) { p.mode = 'look'; return; }
       const ray = rayAt(e.clientX, e.clientY);
       if (ed.panel === 'terrain' && ed.TR.enabled) { p.mode = 'brush'; ed.brushOn = true; ed.brushStart = true; return; }
-      if (ed.G.down(ray)) { p.mode = 'gizmo'; pushHist(); return; }
+      if (ed.G.down(ray)) { p.mode = 'gizmo'; pushHist('drag'); return; }
       const hit = pickAt(ray, e.altKey);
       p.hit = hit; p.add = e.ctrlKey || e.shiftKey || e.metaKey;
       p.mode = hit && hit.obj === ed.sel && ed.selSet.size <= 1 && !p.add && ed.tool === 'move' && ed.sel.cls !== 'Model' ? 'dragPart' : e.pointerType === 'touch' ? 'look' : 'click';
@@ -645,17 +650,26 @@ Players.PlayerAdded.Connect(player => {
       const p = ptrs.get(e.pointerId); if (!p) return;
       ptrs.delete(e.pointerId);
       if (ptrs.size < 2) ed.pinch = 0;
-      if (p.mode === 'gizmo') { if (!ed.G.up()) ed.hist.pop(); else tutStep('move'); renderProps(); updateGizmo(); return; }
-      if (p.mode === 'brush') { ed.brushOn = false; markDirty(); return; }
-      if (p.mode === 'dragPart') { if (p.moved) { renderProps(); updateGizmo(); } else select(p.hit.obj); return; }
+      if (p.mode === 'gizmo') { if (!ed.G.up()) ed.hist.pop(); else tutStep('move'); ext('dragEnd'); renderProps(); updateGizmo(); return; }
+      // studio-eng: ПКМ без поворота камеры — меню у мыши (копия, удалить, цвет, свойства, группа, 🔒…; studio3d-touch.js)
+      if (CTX_RMB && p.mode === 'look' && p.btn === 2 && !p.moved && e.type === 'pointerup') {
+        const hit = pickAt(rayAt(e.clientX, e.clientY), e.altKey);
+        if (hit && !ed.selSet.has(hit.obj)) { select(hit.obj); renderTree(); }
+        extAny('ctxMenu', e.clientX, e.clientY, !!hit);
+        return;
+      }
+      if (p.mode === 'brush') { ed.brushOn = false; ext('brushUp'); markDirty(); return; }
+      if (p.mode === 'dragPart') { if (p.moved) { ext('dragEnd'); renderProps(); updateGizmo(); } else select(p.hit.obj); return; }
       if ((p.mode === 'click' || (p.mode === 'look' && p.type === 'touch')) && !p.moved && e.type === 'pointerup') { if (p.hit || !p.add) select(p.hit ? p.hit.obj : null, p.add); renderTree(); }
     };
     canvas.addEventListener('pointerup', up); canvas.addEventListener('pointercancel', up);
+    // studio-eng S3: двойной щелчок — камера к точке под мышью (камера движка; без неё — ничего, как было)
+    canvas.addEventListener('dblclick', e => { if (ed.playing) return; if (extAny('dblclick', e)) e.preventDefault(); });
     canvas.addEventListener('wheel', e => { if (ed.playing) return; e.preventDefault(); if (extAny('wheel', e)) return; if (ed.panel === 'terrain' && e.shiftKey) { ed.brush.r = Math.max(2, Math.min(30, ed.brush.r * (e.deltaY > 0 ? .9 : 1.1))); renderProps(); return; } flyMove(0, 0, e.deltaY > 0 ? -2.5 : 2.5); }, { passive: false });
     // тащим деталь по поверхностям (как в Roblox)
     function dragPart(ray, p){
       const o = ed.sel; if (!o?.pos) return;
-      if (!p.started) { pushHist(); p.started = true; }
+      if (!p.started) { pushHist('drag'); p.started = true; }
       if (extAny('dragPart', o, ray)) { updateGizmo(); return; }   // «🧲 на поверхность» — со стенами и поворотом (studio3d-tools.js)
       const meshes = [];
       for (const x of ed.SC.all()) if (x._mesh && x !== o) meshes.push(x._mesh);
@@ -733,7 +747,7 @@ Players.PlayerAdded.Connect(player => {
       const b = ed.brush, opt = { ch: b.ch };
       if (ed.brushStart) { ed.brushTarget = ed.TR.sample(ed.brushPt.x, ed.brushPt.z); ed.brushStart = false; }
       opt.target = ed.brushTarget;
-      ed.TR.brush(b.tool, ed.brushPt.x, ed.brushPt.z, b.r, b.s, dt, opt);
+      if (!extAny('brush', b.tool, ed.brushPt.x, ed.brushPt.z, b.r, b.s, dt, opt)) ed.TR.brush(b.tool, ed.brushPt.x, ed.brushPt.z, b.r, b.s, dt, opt);   // studio-eng S4: кисть в движке
     }
   }
   function editFrame(dt){
@@ -742,6 +756,8 @@ Players.PlayerAdded.Connect(player => {
     cam.position.set(c.x, c.y, c.z);
     cam.rotation.set(-c.pitch, c.yaw, 0, 'YXZ');
     ed.G.update();
+    // studio-eng S1: картинка — наш движок (studio3d-d37.js): здесь только камера, стрелки и рамка выделения поверх
+    if (ed.overlay) { cam.updateMatrixWorld(); ext('editFrame', dt); ed.overlay(dt); return; }
     ed.FX.update(dt);
     ed.NPC.frame(dt, performance.now() / 1000, cam.position);
     window.D37E.models.animate?.(dt, cam);   // модели со скелетом (ближние — каждый кадр, дальние — реже)
@@ -2332,7 +2348,7 @@ Players.PlayerAdded.Connect(player => {
   const STUDIO_API = {
     get ed(){ return ED; }, q: s => ED?.q(s), get slot(){ return ED?.q('.s3-ext') || null; },
     insert: (cls, props) => insert(cls, props), select: (o, add) => select(o, add), setSel: list => setSel(list), selected: () => ED ? selList() : [],
-    pushHist: () => pushHist(), markDirty: () => markDirty(), refresh: () => { renderTree(); renderProps(); updateGizmo(); },
+    pushHist: label => pushHist(label), markDirty: () => markDirty(), refresh: () => { renderTree(); renderProps(); updateGizmo(); },
     msg: (t, ok) => msg(t, ok), print: (t, kind) => print(t, kind), setBottom: b => setBottom(b), showCode: o => showCode(o),
     playing: () => !!ED?.playing,
     // Ядро редактора для своего ввода (пальцы, геймпад, виды): луч, выбор, стрелки, перетаскивание, камера, команды
@@ -2341,13 +2357,16 @@ Players.PlayerAdded.Connect(player => {
       centerRay(){ const ed = ED; ed.ray.setFromCamera(new ed.R.T.Vector2(0, 0), ed.R.camera); return ed.ray; },
       pick: (ray, alt) => pickAt(ray, alt),
       gizmoHover: ray => ED.G.hover(ray),
-      gizmoDown(ray){ if (!ED.G.down(ray)) return false; pushHist(); return true; },
+      gizmoDown(ray){ if (!ED.G.down(ray)) return false; pushHist('drag'); return true; },
       gizmoDrag(ray){ const r = ED.G.drag(ray); if (r && ED.sel) applyTransform(r); return !!r; },
-      gizmoUp(){ const ch = ED.G.up(); if (!ch) ED.hist.pop(); else tutStep('move'); renderProps(); updateGizmo(); return ch; },
+      gizmoUp(){ const ch = ED.G.up(); if (!ch) ED.hist.pop(); else tutStep('move'); ext('dragEnd'); renderProps(); updateGizmo(); return ch; },
+      // studio-eng S2: стрелки в движке — шаг перетаскивания ({pos, rot, size}, как G.drag) и конец (были ли изменения)
+      applyXf(r){ if (r && ED.sel) applyTransform(r); },
+      gizmoDone(ch){ if (!ch) ED.hist.pop(); else tutStep('move'); ext('dragEnd'); renderProps(); updateGizmo(); },
       dragPart: (ray, st) => ED.dragPart(ray, st),
-      dragEnd(st){ if (st?.started) { renderProps(); updateGizmo(); } },
+      dragEnd(st){ if (st?.started) { ext('dragEnd'); renderProps(); updateGizmo(); } },
       fly: (dx, dy, dz) => flyMove(dx, dy, dz),
-      focus: () => focusSel(),
+      focus: () => { if (!extAny('focus')) focusSel(); },   // studio-eng S3: двойной тап и «Показать» — камерой движка, если она есть
       tool: t => { if (t) setTool(t); return ED.tool; },
       undo: redo => undo(!!redo),
       duplicate: () => duplicate(), remove: () => remove(), group: () => groupSel(), ungroup: () => ungroupSel(),

@@ -54,7 +54,7 @@
       <div class="s3g-row">Цвет тумана <input type="color" data-k="fog.color" value="${esc(G.fog.color || '#9fb4cc')}"><button type="button" class="s3g-auto" data-a="fog.auto">${G.fog.color ? 'авто' : '✓ авто (небо)'}</button></div>
       <h4>Свет</h4>
       ${rng('brightness', 'Солнце', 0, 2.5, .05, L.brightness)}${rng('ambient', 'Свет неба', 0, 2.5, .05, L.ambient)}${rng('exposure', 'Экспозиция', -1, 1, .05, G.exposure)}
-      ${chk('shadows', 'Тени', L.shadows !== false)}${rng('shadow.soft', 'Мягкость теней', 0, 1, .01, G.shadow.soft)}
+      ${chk('shadows', 'Тени', L.shadows !== false)}${chk('shadow.clouds', '☁ Тень облаков на сцене', G.shadow.clouds === true)}${rng('shadow.soft', 'Мягкость теней', 0, 1, .01, G.shadow.soft)}
       <h4>Цвет кадра</h4>
       <label>Цветокоррекция<select data-k="grade">${grades}</select></label>
       ${rng('bloom', 'Свечение (неон, солнце)', 0, 2.5, .05, G.bloom)}

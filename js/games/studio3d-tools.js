@@ -229,7 +229,7 @@
     if (b0.isEmpty()) return;
     for (let k = 1; k < arr.n; k++) {
       const s = stepOf(k, arr.d, arr.turn), bb = b0.clone().translate(new T.Vector3(...s));
-      const h = new T.Box3Helper(bb, new T.Color('#4ade80')); h.material.depthTest = false; h.material.toneMapped = false; h.renderOrder = 995;
+      const h = new T.Box3Helper(bb, new T.Color('#4ade80')); h.material.depthTest = false; h.material.toneMapped = false; h.renderOrder = 995; h.layers.enable(31);
       e.R.scene.add(h); arr.boxes.push(h);
     }
   }
