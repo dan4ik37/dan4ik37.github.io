@@ -12,6 +12,8 @@ program), `STUDIO_FLAT_LINK` (a game inside the link).
 - **Addresses.** `flat/new/<ready id>`, `flat/open/<project>`, `flat/play/<id>` (saved on the site through the arena functions `ugc_arena_*`,
   no SQL of its own), `/play/studio/flat/g#<0|1><base64url>`: the whole game after the hash, it never reaches the server. Such a game is
   not checked by anybody, the page says so.
+- **Blocks break by the blow** (setting `crash`): `phys.rs` `tear()` = what the shared material table needs to break a cubic metre over the share
+  of the blow the block takes; no numbers of its own. Broken cells travel in the state (`Sim::broken`), go back with the rewind.
 - **Foreign files are never trusted.** Names and signs go to the page only by `textContent` or `esc()`; the engine bounds sizes, numbers and
   the count of things and answers what it repaired.
 - **Ready games** are ordinary files (`crates/d37-flat/games/*.json`), the cards are `READY` in `studio-flat.js` + `img/studio/flat/<id>.webp`.
