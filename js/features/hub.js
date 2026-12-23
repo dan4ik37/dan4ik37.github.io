@@ -934,7 +934,7 @@
         root: ui.stage, scene: entryScene || MODES[mode] || 'valley', rawSize: +(info && info.wasm_raw) || 0, gl: st.gl || g === 'gl',
         // ORACLE шаг 1: тяжёлые файлы — сначала с нашего сервера (HUB_ASSETS, js/core/config.js), запасной — эта папка
         assetBase: (typeof HUB_ASSETS === 'string' && /^https:\/\/[a-z0-9.-]+$/i.test(HUB_ASSETS) && /^\/[a-z0-9\/_-]*\/$/i.test(game.base)) ? HUB_ASSETS + game.base : '',
-        quality: g === 'max' || g === 'mid' || g === 'low' ? g : touchDev() ? 'low' : '', session: sessionMsg(), look, save: save && save.bytes, wardrobe: mode === 'wardrobe',
+        quality: g === 'max' || g === 'mid' || g === 'low' ? g : touchDev() ? 'low' : '', session: sessionMsg(), look, save: save && save.bytes, wardrobe: mode === 'wardrobe', round: Object.hasOwn(SOLO, opt),   // игра с раундом стоит, пока её закрывает загрузочный экран
         newWorld: opt === 'new' && !trip, skipTribe: opt === 'tribe' && !trip, trip: trip || undefined, spawn: opt === 'home' || opt === 'orbit' ? opt : 'last', arena: opt === 'klet' ? 'klet' : isolated && !entryScene ? opt : '',
         world: ROOMS[opt] ? 'main' : shared && !NET_URL && (navigator.hardwareConcurrency || 2) >= 2 ? 'worker' : undefined,   // общая планета без сервера — в Worker, как и свой мир (движок с join сам взял бы поток страницы)
           modeText: opt === 'umode' ? arenaText() : undefined,   // ep39: файл арены со страницы арены (кто без него — получит из комнаты)   // T-174: комната — мир в потоке страницы, как у общих миров движка (ключ возврата set_rejoin_key доходит до мира)
