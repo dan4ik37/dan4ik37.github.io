@@ -629,7 +629,7 @@ ${JSON.stringify(f)}`;
   }
 
   // вошёл по просьбе «сохранить на сайте» — окно «Другу» открывается само
-  window.D37Intent?.on?.('flat_save', a => { const id = String(a?.id || ''); if (S?.pid === id) S.q('.fl-share')?.click(); else if (projects().some(p => p.id === id)) location.hash = '#/games/studio/flat/open/' + id; });
+  window.D37Intent?.on?.('flat_save', a => { const id = String(a?.id || ''); if (S?.pid === id) S.q('.fl-share')?.click(); else if (projects().some(p => p.id === id)) (window.D37Route ? window.D37Route.go('#/games/studio/flat/open/' + id) : (location.hash = '#/games/studio/flat/open/' + id)); });
 
   // Готовые игры для карточек главной студии: id — из движка (games/*.json), сверяет scripts/studio-flat-test.cjs
   const READY = [

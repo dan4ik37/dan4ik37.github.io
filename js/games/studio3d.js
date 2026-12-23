@@ -251,7 +251,7 @@ Players.PlayerAdded.Connect(player => {
         <button type="button" data-a="add:Script" title="Скрипт в выбранный объект">📜<span> Скрипт</span></button>
         <span class="s3-sep"></span>
         <button type="button" data-panel="terrain" title="Ландшафт">⛰<span> Земля</span></button><button type="button" data-panel="light" title="Освещение">☀<span> Свет</span></button>
-        <span class="s3-ext"></span>
+        <div class="s3-dd s3-extdd"><button type="button" data-a="more" title="Ещё инструменты" aria-expanded="false">⋯<span> Ещё</span></button><div class="s3-ext"></div></div>
         <span class="s3-grow"></span>
         <span class="s3-pinfo" hidden></span>
         <div class="s3-dd s3-staff" hidden><button type="button" data-a="menu:mod" title="Модели на проверке">🛡</button></div>
@@ -272,10 +272,11 @@ Players.PlayerAdded.Connect(player => {
       </div>
       <div class="s3-menu" hidden></div>
       <div class="s3-loading">🧱 Загружаем студию…</div>`;
+    box.classList.add('s3-minB');   // выводить ещё нечего: пустая панель не занимает четверть экрана
     document.body.appendChild(box);
     document.documentElement.classList.add('s3-open');
     const q = s => box.querySelector(s);
-    ED = { box, q, tool: 'move', sel: null, panel: 'props', hist: [], fut: [], placeId: null, dirty: false, keys: new Set(), cam: { x: 18, y: 14, z: 22, yaw: .7, pitch: .45 }, brush: { tool: 'raise', r: 7, s: 1.2, ch: 0 }, out: [], playing: null, player: null, pubId: null, remoteAuthors: new Map(), selSet: new Set() };
+    ED = { box, q, tool: 'move', sel: null, panel: 'props', hist: [], fut: [], placeId: null, dirty: false, keys: new Set(), cam: { x: 18, y: 14, z: 22, yaw: .7, pitch: .45 }, brush: { tool: 'raise', r: 7, s: 1.2, ch: 0 }, out: [], playing: null, player: null, pubId: null, remoteAuthors: new Map(), selSet: new Set(), quietB: true };
     const pm = mpParam(gapi?.param);
     if (pm.playId) { ED.playId = pm.playId; ED.roomCode = pm.room; box.classList.add('s3-player'); }
     else if (pm.join) { ED.joinCode = pm.join; box.classList.add('s3-player'); }
@@ -392,6 +393,8 @@ Players.PlayerAdded.Connect(player => {
     const o = ED.q('.s3-out'), d = document.createElement('div');
     d.className = 's3-ol ' + (kind || ''); d.textContent = text;
     o.appendChild(d); while (o.children.length > 200) o.firstChild.remove();
+    // первая строка вывода открывает панель сама; закрыл человек — больше не открываем (ошибки открывают её через setBottom)
+    if (ED.quietB && ED.playing) { ED.quietB = false; ED.box.classList.remove('s3-minB'); }
     o.scrollTop = o.scrollHeight;
   }
   function markDirty(){ if (!ED || ED.player) return; ED.dirty = true; }
@@ -809,7 +812,18 @@ Players.PlayerAdded.Connect(player => {
     m.style.left = Math.max(4, Math.min(bb.width - 230, b.left - bb.left)) + 'px'; m.style.top = (b.bottom - bb.top + 4) + 'px';
     m.hidden = false;
   }
-  function closeMenu(){ const m = ED?.q('.s3-menu'); if (m) m.hidden = true; }
+  function closeMenu(){ const m = ED?.q('.s3-menu'); if (m) m.hidden = true; moreMenu(null); }
+  // «Ещё»: кнопки расширений списком (кладут себя в .s3-ext сами); null — закрыть. Щелчок по любой из них закрывает список
+  function moreMenu(b){
+    const d = ED?.q('.s3-extdd'); if (!d) return;
+    const on = !!b && !d.classList.contains('on'), l = d.querySelector('.s3-ext'), bt = d.querySelector('[data-a="more"]');
+    if (on) { const r = bt.getBoundingClientRect(), o = ED.box.getBoundingClientRect(); ED.q('.s3-menu').hidden = true; l.style.top = Math.round(r.bottom + 6) + 'px'; l.style.left = Math.round(Math.min(r.left, o.right - 268)) + 'px'; }
+    d.classList.toggle('on', on); bt.setAttribute('aria-expanded', String(on));
+    if (on) {
+      l.onclick = () => setTimeout(() => moreMenu(null), 0);
+      ED.box.addEventListener('pointerdown', function off(e){ if (d.contains(e.target)) return; ED?.box?.removeEventListener('pointerdown', off, true); if (d.isConnected && d.classList.contains('on')) moreMenu(null); }, true);
+    }
+  }
 
   // ═══ Сервер (ugc.sql): выложить мир и свои модели, открыть чужой мир ═══
   const sb = () => (typeof sbClient !== 'undefined' && sbClient) || null;
@@ -1038,6 +1052,7 @@ Players.PlayerAdded.Connect(player => {
   function act(a, b){
     const ed = ED;
     if (extAny('act', a, b)) return;   // кнопки расширений (data-a)
+    if (a === 'more') { moreMenu(b); return; }
     if (a.startsWith('menu:')) { const m = ed.q('.s3-menu'); if (!m.hidden && ed.menuFor === a) { closeMenu(); return; } ed.menuFor = a; openMenu(a.slice(5), b); return; }
     if (a === 'exit') { exitStudio(); return; }
     if (a === 'e2menu') { s3Menu(); return; }
@@ -1060,7 +1075,7 @@ Players.PlayerAdded.Connect(player => {
     else if (a === 'like') likePlace();
     else if (a === 'toggleLeft') ed.box.classList.toggle('s3-showL');
     else if (a === 'toggleRight') ed.box.classList.toggle('s3-showR');
-    else if (a === 'toggleBottom') ed.box.classList.toggle('s3-minB');
+    else if (a === 'toggleBottom') { ed.quietB = false; ed.box.classList.toggle('s3-minB'); }
     else if (a === 'ai') { const ta = ed.q('.s3-ta'), L = langOf(ed.codeFor), what = prompt('Что должен делать скрипт? (например: «дверь открывается, когда у игрока 5 монет»)'); if (!what) return; const task = (L.ai || AI_TASK) + what + '\nОтвет — только код скрипта.'; navigator.clipboard?.writeText(task).then(() => { msg('Задание скопировано — вставь в ИИ, а его ответ — сюда', true); ed.q('.s3-ai').hidden = false; }, () => prompt('Скопируй задание:', task)); ta.focus(); }
     else if (a === 'wasm') pickWasm();
     else if (a === 'compile') compileScript();

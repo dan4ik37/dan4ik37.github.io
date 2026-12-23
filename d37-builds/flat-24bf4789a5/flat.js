@@ -278,6 +278,7 @@
     Object.assign(F, {
       play(a = {}){ blur(); const r = call({ do: 'play', ...a }); if (r.ok) { F.playing = true; over = 0; ui = -1; S.wake(); canvas.focus?.({ preventScroll: true }); } return r; },
       again(){ blur(); over = 0; return call({ do: 'again' }); },
+      zoom(k){ W.fl_zoom(k, 0, 0); },   // the middle of the picture stays where it is
       stop(){ blur(); F.playing = false; ui = -1; return call({ do: 'stop' }); },
       // картинка кадра: рисуем кадр ещё раз в тот же холст и сразу читаем (буфер не хранится между кадрами)
       shot(w = 480, h = 270, type = 'image/webp', q = 0.82){
