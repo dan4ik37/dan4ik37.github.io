@@ -129,7 +129,7 @@ function offer(hero) {
 }
 
 export function start() {
-  const l = D.createElement('link'); l.rel = 'stylesheet'; l.href = new URL('../../css/site/newyear.css', import.meta.url).href;
+  const l = D.createElement('link'); l.rel = 'stylesheet'; l.href = '/css/site/newyear.css';
   l.addEventListener('load', () => {
     const top = D.querySelector('.n-top');
     if (top) { const g = D.createElement('div'); g.className = 'ny-lights'; g.setAttribute('aria-hidden', 'true'); top.append(g); }

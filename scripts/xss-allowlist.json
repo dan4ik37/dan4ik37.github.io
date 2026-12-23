@@ -779,7 +779,8 @@
    "c": "const",
    "n": "значок подсказки из списка HOUSE (константа в этом же файле)",
    "xs": [
-    "ic"
+    "ic",
+    "pick.length > 1 && art ? `<img src=\"/img/hub/art/${esc(art)}.webp\" wid"
    ]
   },
   {
@@ -792,6 +793,7 @@
     "esc(spaHref(href))"
    ]
   },
+  {"f": "js/core/ad-places.js", "fn": "house", "k": "markup:style", "c": "const", "n": "цвета подсказки из списка HOUSE (константа в этом же файле)", "xs": ["esc(bg)"]},
   {
    "f": "js/core/age.js",
    "fn": "settingsRow",

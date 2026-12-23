@@ -535,7 +535,7 @@
     const pool = HOUSE.slice(), pick = [];
     while (pick.length < Math.min(n, pool.length)) pick.push(pool.splice(Math.floor(Math.random() * pool.length), 1)[0]);
     c.className = c.className.replace(/\bd37-ad\b/g, '').trim() + ' d37-house' + (pick.length > 1 ? ' d37-house-n' : '');
-    c.innerHTML = pick.map(([ic, t, d, href, art, bg]) => `<a href="${esc(spaHref(href))}"${pick.length > 1 ? ` style="background:linear-gradient(140deg,${bg})"` : ''}><span class="d37-house-ic">${pick.length > 1 && art ? `<img src="/img/hub/art/${art}.webp" width="220" height="220" alt="" loading="lazy" decoding="async">` : ic}</span><b>${esc(t)}</b><small>${esc(d)}</small><span class="d37-house-go">Открыть →</span></a>`).join('');
+    c.innerHTML = pick.map(([ic, t, d, href, art, bg]) => `<a href="${esc(spaHref(href))}"${pick.length > 1 ? ` style="background:linear-gradient(140deg,${esc(bg)})"` : ''}><span class="d37-house-ic">${pick.length > 1 && art ? `<img src="/img/hub/art/${esc(art)}.webp" width="220" height="220" alt="" loading="lazy" decoding="async">` : ic}</span><b>${esc(t)}</b><small>${esc(d)}</small><span class="d37-house-go">Открыть →</span></a>`).join('');
   }
   let io = null;
   const lazyFns = new WeakMap();

@@ -103,8 +103,12 @@ html[data-live] .n-live{display:inline-flex}
 .n-me img{width:26px;height:26px;margin-left:-6px;border-radius:50%;object-fit:cover}
 .n-me.is-admin .n-i{color:var(--n-gold)}.n-me.is-mod .n-i{color:var(--tw-t)}.n-me:is(.is-helper,.logged-in) .n-i{color:var(--n-ok)}
 .n-sub{min-height:40px;padding:8px 14px}
-.n-langs{display:inline-flex;gap:2px}
-.n-langs a{display:inline-flex;align-items:center;min-height:40px;padding:0 9px;border-radius:var(--n-r1);color:var(--n-text);font:700 var(--n-12)/1 var(--n-font)}
+/* языки серверных страниц: одна кнопка, список открывается без скрипта (<details>), ссылки остаются в разметке */
+.n-langs{position:relative}
+.n-langs>summary{list-style:none;color:var(--n-text)}.n-langs>summary::-webkit-details-marker{display:none}
+.n-langs[open]>summary{background:var(--n-tint-h)}
+.n-langs-in{position:absolute;right:0;top:calc(100% + 9px);z-index:var(--n-z-pop);display:grid;grid-template-columns:1fr 1fr;gap:2px;width:280px;padding:8px;border:1px solid var(--n-line);border-radius:var(--n-r2);background:var(--n-s1);box-shadow:var(--n-shadow)}
+.n-langs a{display:flex;align-items:center;min-height:40px;padding:0 10px;border-radius:var(--n-r1);color:var(--n-text);font:600 var(--n-14)/1.2 var(--n-font);text-decoration:none}
 .n-langs a:hover{background:var(--n-tint-h)}
 .n-burger{display:none!important}
 

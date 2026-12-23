@@ -66,7 +66,7 @@ export function header({ path = '/', lang = 'ru', langs = [], app = false, t = s
     <button type="button" id="globalAuthBtn" class="n-me global-auth-btn" data-action="auth" title="Войти"><span id="globalAuthIcon">${icon('user')}</span><span id="globalAuthLabel">Войти</span></button>
     <button type="button" class="n-tool n-burger" id="burger" data-action="menu" aria-label="Открыть меню" aria-expanded="false" aria-controls="navLinks">${icon('menu')}</button>`
     : html`
-    ${langs.length ? html`<span class="n-langs">${langs.map(l => html`<a class="lang-sw" href="${url(l.href)}" hreflang="${l.hreflang}" lang="${l.code}" data-setlang="${l.code}" title="${l.name}">${l.short}</a>`)}</span>` : ''}
+    ${langs.length ? html`<details class="n-langs"><summary class="n-tool lang-btn" aria-label="${t('Язык сайта')}">${icon('globe')}</summary><span class="n-langs-in">${langs.map(l => html`<a class="lang-sw" href="${url(l.href)}" hreflang="${l.hreflang}" lang="${l.code}" data-setlang="${l.code}" title="${l.name}">${l.name}</a>`)}</span></details>` : ''}
     <a class="n-btn is-main n-sub" href="${YT_SUB_URL}" target="_blank" rel="noopener" title="${t('Подписаться на канал — на YouTube')}">${icon('youtube')}<span>${t('Подписаться')}</span></a>
     ${(l => l && html`<a class="n-me" href="${url(l.href)}" data-me>${icon('user')}<span>${t('Войти')}</span></a>`)(link({ href: '/profile', langs: 'spa' }))}
     <a class="n-tool n-burger" href="/sitemap" data-action="menu" role="button" aria-label="${t('Меню')}" aria-expanded="false" aria-controls="navLinks">${icon('menu')}</a>`;
