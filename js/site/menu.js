@@ -10,7 +10,7 @@ import { SOCIAL, DONATE } from './links.js';
 export const GROUPS = [
   { id: 'play', name: 'Играть', icon: 'gamepad', items: [
     { href: '/hub', name: 'Большие режимы', note: 'Гонки, арены и планета на нашем движке', icon: 'gamepad', app: 'hub', langs: 'spa', hub: 'on' },
-    { href: '/play/world', name: 'Планета', note: 'Копай, строй и гуляй с друзьями', icon: 'planet', app: 'world', langs: 'spa' },
+    { href: '/hub/mode/e-play', name: 'Планета', note: 'Копай, строй и гуляй с друзьями', icon: 'planet', langs: 'spa' },   // планета движка; /play/world — это старый «Мир Денчика»
     { href: '/play', name: 'Мини-игры', note: 'Слова, шахматы, карты, аркады', icon: 'dice', app: 'games', langs: 'spa' },
     { href: '/play/words', name: 'Слово дня', note: 'Пять букв, шесть попыток', icon: 'keyboard', langs: 'spa' },
     { href: '/games', name: 'Правила и советы', note: 'Все игры: как играть и побеждать', icon: 'list', langs: 'games' },
