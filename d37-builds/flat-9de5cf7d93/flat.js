@@ -154,7 +154,7 @@
     };
     const kit = call({ do: 'kit' });
     if (!kit.ok) throw new Error('kit');
-    // буквы: 16 в ряд, клетка — 1.3 высоты буквы (draw.rs LETTERS)
+    // буквы: kit.row в ряд, клетка — 1.3 высоты буквы (draw.rs LETTERS)
     const FACE = o.font || "Montserrat, 'Segoe UI', Arial, sans-serif", CELL = 64, EM = CELL / 1.3;
     try { await Promise.race([document.fonts?.load?.(`800 ${EM}px ${FACE}`, 'АбвABC'), new Promise(r => setTimeout(r, 1500))]); } catch (e) {}
     const sheet = document.createElement('canvas'), chars = [...kit.letters];

@@ -245,7 +245,7 @@
     st.q('.fl-zoom').innerHTML = `<button type="button" class="fl-ib" data-a="in" aria-label="Приблизить" title="Приблизить">${ic('plus')}</button><button type="button" class="fl-ib" data-a="out" aria-label="Отдалить" title="Отдалить">${ic('minus')}</button><button type="button" class="fl-ib" data-a="home" aria-label="К герою" title="К герою">${ic('home')}</button><button type="button" class="fl-ib" data-a="all" aria-label="Всё поле" title="Всё поле">${ic('all')}</button><button type="button" class="fl-ib" data-a="grid" aria-label="Сетка" title="Сетка">${ic('grid')}</button>`;
     if (!text && !ready) { fail(st, 'Этого проекта нет в этом браузере.'); return; }
     const F = await start(st, () => editor(root, pid, ready)); if (!F) return;
-    const r = ready ? F.call({ do: 'ready', id: (F.ready.find(x => x.id === ready) || F.ready[0]).id }) : F.call({ do: 'open', text });
+    const r = ready ? readyGame(F, ready) : F.call({ do: 'open', text });
     if (!r.ok) { fail(st, 'Движок не принял файл: ' + r.error); return; }
     if (r.say?.length) st.tip(r.say.join(' '), true, 9000);
     st.el.dataset.mode = 'edit'; st.tab = 'game'; st.rev = 0;
@@ -641,11 +641,23 @@ ${JSON.stringify(f)}`;
   // вошёл по просьбе «сохранить на сайте» — окно «Другу» открывается само
   window.D37Intent?.on?.('flat_save', a => { const id = String(a?.id || ''); if (S?.pid === id) S.q('.fl-share')?.click(); else if (projects().some(p => p.id === id)) (window.D37Route ? window.D37Route.go('#/games/studio/flat/open/' + id) : (location.hash = '#/games/studio/flat/open/' + id)); });
 
+  // Готовая игра — обычный файл. Её название и надписи написаны по-русски; человеку с другим языком она открывается уже на его языке,
+  // и дальше это его собственные слова: он их правит, а мы больше не трогаем.
+  function readyGame(F, id){
+    const r = F.call({ do: 'ready', id: (F.ready.find(x => x.id === id) || F.ready[0]).id }), tr = window.D37I18n?.tr;
+    if (!r.ok || !tr) return r;
+    const f = F.call({ do: 'file' }).file; let n = 0;
+    const put = (o, k) => { if (typeof o?.[k] !== 'string') return; const t = tr(o[k]); if (t && t !== o[k]) { o[k] = t.slice(0, k === 'name' ? 40 : 120); n++; } };
+    put(f, 'name'); for (const o of f.objects || []) put(o, 'text'); for (const l of f.laws || []) for (const d of l.do || []) put(d, 'text');
+    return n ? F.call({ do: 'open', file: f }) : r;
+  }
+
   // Готовые игры для карточек главной студии: id — из движка (games/*.json), сверяет scripts/studio-flat-test.cjs
   const READY = [
     { id: 'winter', name: 'Снежная гора', line: 'Вид сбоку. Толкай ящик на кнопку, катайся на платформе, лети с ветром.' },
     { id: 'garden', name: 'Тайный сад', line: 'Вид сверху. Найди ключи, прикати валун на кнопку, берегись зверей.' },
     { id: 'moonjump', name: 'Прыжок на луне', line: 'Вид сбоку. Тяжесть втрое слабее: прыжки длинные, до платформ надо долететь.' },
+    { id: 'pair', name: 'Вдвоём в пещере', line: 'Вид сбоку. Один держит кнопку, другой идёт дальше. Одному помогут ящики.' },
     { id: 'empty-side', name: 'Пустое поле, вид сбоку', line: 'Земля, старт и финиш. Остальное придумаешь сам.' },
     { id: 'empty-above', name: 'Пустое поле, вид сверху', line: 'Ровный луг. Построй дом, лабиринт или город.' },
   ];

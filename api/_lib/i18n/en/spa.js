@@ -2885,6 +2885,18 @@ export const texts = {
   "Идея для видео — dan4ik37": "Video idea — dan4ik37",
   "Ввод": "Enter",   // «5 букв» Enter key label
   // 24.12: the studio's 2D games (js/games/studio-flat.js; the shelf, the cards and the settings come from the engine's own list: crates/d37-flat kit.rs)
+  "Вдвоём в пещере": "Two in a Cave",
+  "Вид сбоку. Один держит кнопку, другой идёт дальше. Одному помогут ящики.": "Side view. One holds the button, the other goes on. If you are alone, the crates will help.",
+  "Вдвоём: один стоит на кнопке, другой идёт дальше. Один? Помогут ящики.": "Two of you: one stands on the button, the other goes on. Alone? The crates will help.",
+  "Красной кнопке нужно 110 кг: двое — или ящик и ты на нём.": "The red button needs 110 kg: two people, or a crate with you on top.",
+  "Пещера обыскана до последней монетки!": "You searched the cave down to the last coin!",
+  "Ключ открывает дверь своего цвета. Пробел — рывок.": "A key opens the door of its colour. Space is a dash.",
+  "Валун весит тонну, но он круглый: его можно покатить на кнопку.": "The boulder weighs a tonne, but it is round: you can roll it onto the button.",
+  "Тяжесть здесь в три раза слабее. Держи прыжок — и лети!": "Gravity here is three times weaker. Hold the jump and fly!",
+  "Беги стрелками, прыгай пробелом. Ещё раз пробел — прыжок в воздухе.": "Run with the arrows, jump with Space. Space again jumps in the air.",
+  "Кнопке нужно 80 кг, а в тебе 60. Подтолкни к ней ящик!": "The button needs 80 kg and you weigh 60. Push the crate onto it!",
+  "Сильный ветер снизу поднимет тебя через пропасть.": "A strong wind from below will lift you over the gap.",
+  "Все большие запасы найдены!": "You found all the big stores!",
   "Вдвоём": "Two players",
   "Вдвоём за одним компьютером": "Two players on one computer",
   "Первый: A, D и пробел. Второй: стрелки и Enter.": "First player: A, D and Space. Second player: arrows and Enter.",

@@ -2917,6 +2917,18 @@ export const texts = {
   "Идея для видео — dan4ik37": "Video ideyası — dan4ik37",
   "Ввод": "Daxil et",   // «5 букв» Enter key label
   // 24.12: the studio's 2D games (js/games/studio-flat.js; the shelf, the cards and the settings come from the engine's own list: crates/d37-flat kit.rs)
+  "Вдвоём в пещере": "Mağarada iki nəfər",
+  "Вид сбоку. Один держит кнопку, другой идёт дальше. Одному помогут ящики.": "Yandan görünüş. Biri düyməni basılı saxlayır, o biri irəli gedir. Təksənsə, yeşiklər kömək edəcək.",
+  "Вдвоём: один стоит на кнопке, другой идёт дальше. Один? Помогут ящики.": "İki nəfər: biri düymədə durur, o biri irəli gedir. Təksən? Yeşiklər kömək edəcək.",
+  "Красной кнопке нужно 110 кг: двое — или ящик и ты на нём.": "Qırmızı düyməyə 110 kq lazımdır: iki nəfər — ya da yeşik və üstündə sən.",
+  "Пещера обыскана до последней монетки!": "Mağara son qəpiyə qədər axtarıldı!",
+  "Ключ открывает дверь своего цвета. Пробел — рывок.": "Açar öz rəngindəki qapını açır. Boşluq — sıçrayış.",
+  "Валун весит тонну, но он круглый: его можно покатить на кнопку.": "Qaya parçası bir ton ağırlığındadır, amma yumrudur: onu düymənin üstünə diyirləmək olar.",
+  "Тяжесть здесь в три раза слабее. Держи прыжок — и лети!": "Burada cazibə üç dəfə zəifdir. Tullanışı basılı saxla və uç!",
+  "Беги стрелками, прыгай пробелом. Ещё раз пробел — прыжок в воздухе.": "Oxlarla qaç, boşluqla tullan. Bir də boşluq — havada tullanış.",
+  "Кнопке нужно 80 кг, а в тебе 60. Подтолкни к ней ящик!": "Düyməyə 80 kq lazımdır, sən isə 60-san. Yeşiyi ona tərəf itələ!",
+  "Сильный ветер снизу поднимет тебя через пропасть.": "Aşağıdan əsən güclü külək səni uçurumun üstündən keçirəcək.",
+  "Все большие запасы найдены!": "Bütün böyük ehtiyatlar tapıldı!",
   "Вдвоём": "İki nəfər",
   "Вдвоём за одним компьютером": "Bir kompüterdə iki nəfər",
   "Первый: A, D и пробел. Второй: стрелки и Enter.": "Birinci: A, D və boşluq. İkinci: oxlar və Enter.",

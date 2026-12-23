@@ -2917,6 +2917,18 @@ export const texts = {
   "Идея для видео — dan4ik37": "Video gʻoyasi — dan4ik37",
   "Ввод": "Kiritish",   // «5 букв» Enter key label
   // 24.12: the studio's 2D games (js/games/studio-flat.js; the shelf, the cards and the settings come from the engine's own list: crates/d37-flat kit.rs)
+  "Вдвоём в пещере": "Gʻorda ikki kishi",
+  "Вид сбоку. Один держит кнопку, другой идёт дальше. Одному помогут ящики.": "Yon tomondan koʻrinish. Biri tugmani bosib turadi, ikkinchisi davom etadi. Yolgʻiz boʻlsang, qutilar yordam beradi.",
+  "Вдвоём: один стоит на кнопке, другой идёт дальше. Один? Помогут ящики.": "Ikki kishi: biri tugmada turadi, ikkinchisi davom etadi. Yolgʻizmisan? Qutilar yordam beradi.",
+  "Красной кнопке нужно 110 кг: двое — или ящик и ты на нём.": "Qizil tugmaga 110 kg kerak: ikki kishi — yoki quti va uning ustida sen.",
+  "Пещера обыскана до последней монетки!": "Gʻor oxirgi tangagacha koʻzdan kechirildi!",
+  "Ключ открывает дверь своего цвета. Пробел — рывок.": "Kalit oʻz rangidagi eshikni ochadi. Probel — sakrab oʻtish.",
+  "Валун весит тонну, но он круглый: его можно покатить на кнопку.": "Xarsangtosh bir tonna keladi, lekin u yumaloq: uni tugmaga dumalatsa boʻladi.",
+  "Тяжесть здесь в три раза слабее. Держи прыжок — и лети!": "Bu yerda tortishish uch baravar kuchsiz. Sakrashni bosib tur va uch!",
+  "Беги стрелками, прыгай пробелом. Ещё раз пробел — прыжок в воздухе.": "Strelkalar bilan yugur, probel bilan sakra. Yana probel — havoda sakrash.",
+  "Кнопке нужно 80 кг, а в тебе 60. Подтолкни к ней ящик!": "Tugmaga 80 kg kerak, sen esa 60 kilosan. Unga qutini itar!",
+  "Сильный ветер снизу поднимет тебя через пропасть.": "Pastdan esgan kuchli shamol seni jar ustidan olib oʻtadi.",
+  "Все большие запасы найдены!": "Barcha katta zaxiralar topildi!",
   "Вдвоём": "Ikki kishi",
   "Вдвоём за одним компьютером": "Bitta kompyuterda ikki kishi",
   "Первый: A, D и пробел. Второй: стрелки и Enter.": "Birinchi: A, D va probel. Ikkinchi: strelkalar va Enter.",
