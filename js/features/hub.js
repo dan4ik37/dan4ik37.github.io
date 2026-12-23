@@ -717,6 +717,8 @@
   function toast(t, ms){ if (!ui) return; const x = el('div', 'hub-gtoast', t); ui.box.appendChild(x); setTimeout(() => x.remove(), ms || 3200); }
   const EVENTS = { net_join: '🤝 Ты в общем мире — все, кто зашёл по этой ссылке, рядом', landed: '🛬 Приземлился! Теперь можно гулять и плавать', wade: '🌊 Вброд по воде', swim: '🏊 Плывёшь — пробел вверх', dive: '🤿 Нырнул!', orbit: '🚀 Снова на орбите' };
   const PHASES = { wasm: 'Загружаем движок', gpu: 'Готовим видеокарту', world: 'Строим мир' };
+  // что движок делает прямо сейчас, пока строится мир (p.step от страницы движка; старая сборка его не шлёт)
+  const STEPS = { feet: 'Строим землю под ногами', ring: 'Строим землю вокруг', shaders: 'Готовим картинку' };
   function buildUi(mode){
     // долина: своя строка подсказок движка вверху — полоса сайта над картинкой, не поверх неё
     const box = el('div', 'hub-play' + (mode === 'play' ? ' hub-game' : ''));
@@ -823,12 +825,12 @@
   }
   function progress(p){
     if (!ui) return;
-    // три этапа на одной полосе: движок 0–60 %, видеокарта 60–70 %, планета 70–100 %
+    // три этапа на одной полосе: движок 0–45 %, видеокарта 45–55 %, мир 55–99 % (он самый долгий, движок обычно уже скачан)
     const k = p.total > 0 ? Math.max(0, Math.min(1, p.done / p.total)) : (p.phase === 'wasm' ? 0.3 : 0.5);
-    const v = p.phase === 'wasm' ? k * 60 : p.phase === 'gpu' ? 60 + k * 10 : 70 + k * 29;
+    const v = p.phase === 'wasm' ? k * 45 : p.phase === 'gpu' ? 45 + k * 10 : 55 + k * 44;
     ui.barI.style.width = v.toFixed(1) + '%';
-    ui.pct.textContent = Math.round(v) + '%' + (p.phase === 'wasm' && p.total > 0 ? ' · ' + (p.done / 1048576).toFixed(1) + ' из ' + (p.total / 1048576).toFixed(1) + ' МБ' : '');
-    ui.ph.textContent = p.phase === 'world' && (st.opt === 'klet2' || st.opt === 'hole2' || st.opt === 'umode' || SOLO[st.opt]) ? 'Готовим арену' : p.phase === 'world' && st.opt === 'board' ? 'Готовим стол' : PHASES[p.phase] || '…';
+    ui.pct.textContent = Math.round(v) + '%' + (p.phase === 'wasm' && p.total > 0 ? ' · ' + (p.done / 1048576).toFixed(1) + ' из ' + (p.total / 1048576).toFixed(1) + ' МБ' : p.step && p.step !== 'feet' && p.left > 0 ? ' · осталось ' + p.left : '');
+    ui.ph.textContent = p.phase === 'world' && (st.opt === 'klet2' || st.opt === 'hole2' || st.opt === 'umode' || SOLO[st.opt]) ? 'Готовим арену' : p.phase === 'world' && st.opt === 'board' ? 'Готовим стол' : (p.phase === 'world' && STEPS[p.step]) || PHASES[p.phase] || '…';
   }
   function showError(code, msg){
     if (!ui) return;
