@@ -47,7 +47,7 @@
     { id: 'kolesoboy', icon: '🚗', title: 'Колесобой — пре-демо', sub: 'Пре-демо: машины и мяч на настоящей планете — с ботами, а в комнате — с друзьями', href: '/hub/play/kolesoboy', cls: 'hub-t-mini' },   // 19.12 владелец: «выложить, но написать пре-демо»
     { id: 'pzh', icon: '💣', title: 'Пж Зарегай 2 — пре-демо', sub: 'Пре-демо: раунды «заложи / обезвредь» с оружием — один против ботов', href: '/hub/play/pzh', cls: 'hub-t-mini' },
     { id: 'mini', icon: '🎲', title: 'Мини-игры', sub: 'Шахматы, «5 букв», дурак, клеточки и ещё 50 игр', href: '/play', cls: 'hub-t-mini' },
-    { id: 'invite', icon: '📍', title: 'Позвать друга', sub: 'Скинь ссылку — играйте на одной планете (скоро вместе)', act: 'invite', cls: 'hub-t-invite' },
+    { id: 'invite', icon: '📍', title: 'Позвать друга', sub: 'Ссылка с кодом — и вы на одной планете', act: 'invite', cls: 'hub-t-invite' },
     { id: 'howto', icon: '🎓', title: 'Как играть', sub: 'Кнопки на телефоне и на ПК', act: 'howto', cls: 'hub-t-howto' },
     { id: 'gfx', icon: '✨', title: 'Графика', sub: '', act: 'gfx', cls: 'hub-t-gfx' },
     { id: 'save', icon: '💾', title: 'Сохранение', sub: 'Пока пусто — начни игру', act: 'save', cls: 'hub-t-save' },
@@ -86,7 +86,24 @@
   async function idbPut(k, v){
     MEM.set(k, v);
     const d = await db(); if (!d) return false;
-    return new Promise(res => { try { const t = d.transaction('saves', 'readwrite'); t.objectStore('saves').put(v, k); t.oncomplete = () => res(true); t.onerror = () => res(false); } catch (e) { res(false); } });
+    return new Promise(res => { try { const t = d.transaction('saves', 'readwrite'); t.objectStore('saves').put(v, k); t.oncomplete = () => res(true); t.onerror = t.onabort = () => res(false); } catch (e) { res(false); } });   // fix-first 22.12: «места нет» — это abort без error
+  }
+  // fix-first 22.12: прочитать ключи → решить → записать ОДНОЙ транзакцией (обрыв или вторая вкладка не портят ни мир, ни копии).
+  // plan([значения]) → Map/массив [ключ, значение | null — удалить] или null. → { ok — записано на диск, mem — базы нет, живёт до закрытия вкладки }
+  async function idbTx(keys, plan){
+    const d = await db();
+    if (!d) { const out = plan(keys.map(k => MEM.get(k) ?? null)); if (out) for (const [k, v] of out) { if (v == null) MEM.delete(k); else MEM.set(k, v); } return { ok: false, mem: true }; }
+    return new Promise(res => {
+      let er = '';
+      try {
+        const t = d.transaction('saves', 'readwrite'), s = t.objectStore('saves'), got = new Array(keys.length).fill(null);
+        let left = keys.length;
+        const run = () => { try { const out = plan(got); if (out) for (const [k, v] of out) { if (v == null) s.delete(k); else s.put(v, k); } } catch (e) { er = String(e && e.message || e); try { t.abort(); } catch (x) {} } };
+        keys.forEach((k, i) => { const r = s.get(k); r.onsuccess = () => { got[i] = r.result ?? null; if (!--left) run(); }; });
+        t.oncomplete = () => res({ ok: true });
+        t.onerror = t.onabort = () => res({ ok: false, error: er || String(t.error && t.error.name || 'abort') });
+      } catch (e) { res({ ok: false, error: String(e && e.message || e) }); }
+    });
   }
 
   // ═══ Облако (js/core/cloud.js грузится по требованию; гостю не нужно) ═══
@@ -109,7 +126,9 @@
   // 19.12 пре-демо: режимы движка на своей сцене — один против ботов (не комнаты); мир игрока не читают и не сохраняют
   const SOLO = { kolesoboy: { title: '🚗 Колесобой — пре-демо', lt: 'Открываем «Колесобой» (пре-демо)' }, pzh: { title: '💣 Пж Зарегай 2 — пре-демо', lt: 'Открываем «Пж Зарегай 2» (пре-демо)' } };
   const SAVES = (m, opt) => !!SLOT[m] && !Object.hasOwn(ROOMS, opt) && !Object.hasOwn(SOLO, opt);
-  const slot = () => (st.mode === 'play' && EXTRA_WORLDS[st.opt]?.slot) || SLOT[st.mode] || WORLD;
+  const ownSlot = () => (st.mode === 'play' && EXTRA_WORLDS[st.opt]?.slot) || SLOT[st.mode] || WORLD;
+  // fix-first 22.12: общая планета (?join=<КОД>) — чужое состояние: у каждого своя запись «<слот>-shared», свой мир она не затирает
+  const slot = () => ownSlot() + (st.shared ? '-shared' : '');
   const SPAWNS = { home: 1, orbit: 1, new: 1, tribe: 1, large: 1, random: 1, klet: 1, klet2: 1, hole2: 1, umode: 1, board: 1, kolesoboy: 1, pzh: 1 };   // board — настольные игры движка (R-LATE-1204-01, первая — крестики-нолики; ENGINE_BOARD)   // hole2 — «Чёрная дыра 2» движка с комнатами, как klet2 (T-176 S3)
   // ep39: файл арены, который страница арены положила перед переходом в комнату (эта вкладка, не старше 30 минут)
   const arenaText = () => { try { const a = JSON.parse(sessionStorage.getItem('d37_umode_file') || 'null'); return a && typeof a.text === 'string' && a.text.length <= 65536 && Date.now() - (+a.t || 0) < 1800000 ? a.text : undefined; } catch (e) { return undefined; } };
@@ -119,6 +138,8 @@
   // (и /play/d37?join=<КОД>) открывает мир с этим кодом. NET_URL — адрес сервера (wss://…: сайт на https); '' — сервер ещё
   // не включён: игра идёт в своём мире и говорит об этом. Откат — NET_URL = ''.
   const NET_URL = '';
+  // fix-first 22.12: копии сохранений (js/features/hub-saves.js: до 5 на мир, испорченное не затирается); нет файла — одна запись, как раньше
+  const RING = root.D37HubSaves ? root.D37HubSaves.make({ tx: idbTx, ok: okSave }) : null;
   // T-166: какая игра (пакет данных /d37-config/games/<id>.json) и на каком движке. Канал stable = HUB_ENGINE (/d37/), preview =
   // /d37-preview/; engine.build — закреплённая сборка (ищется в stable, preview, /d37-builds/<id>/; нет — stable и отчёт).
   const CFG_DIR = '/d37-config/';
@@ -176,6 +197,15 @@
   const JOIN_RE = /^[A-HJKMNP-Z2-9]{6}$/;   // как CODE_ALPHABET сервера: без I, L, O, 0, 1
   const joinCode = () => { try { const c = String(new URLSearchParams(location.search).get('join') || '').trim().toUpperCase(); return JOIN_RE.test(c) ? c : ''; } catch (e) { return ''; } };
   const newJoinCode = () => { const A = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789', b = new Uint8Array(6); try { crypto.getRandomValues(b); } catch (e) { for (let i = 0; i < 6; i++) b[i] = Math.random() * 256 | 0; } return Array.from(b, x => A[x % A.length]).join(''); };
+  // fix-first 22.12: код своей общей планеты — один и тот же сутки (второе «Позвать друга» не уводит позванных раньше на другую планету)
+  const CODE_KEY = 'd37_world_code', CODE_MS = 24 * 3600000;
+  function worldCode(fresh){
+    let c = null; try { c = JSON.parse(localStorage.getItem(CODE_KEY) || 'null'); } catch (e) {}
+    const age = c ? Date.now() - +c.t : NaN;
+    const code = !fresh && c && JOIN_RE.test(String(c.c)) && age >= 0 && age < CODE_MS ? c.c : newJoinCode();
+    try { localStorage.setItem(CODE_KEY, JSON.stringify({ c: code, t: Date.now() })); } catch (e) {}
+    return code;
+  }
   // «Путь» от клетки до космоса: шаги (как в движке, assets/game/hub/path.ron) и где игрок — из байтов сохранения (раздел progress
   // мира: «(v:1,stage:S,era:E,…»); стадия 0 клетка, 1 существо, 2 человек; эпоха E0..E7 → шаг пути
   const PATH = [['🦠', 'Клетка'], ['🐟', 'Существо'], ['🔥', 'Племя'], ['🏡', 'Посёлок'], ['🏰', 'Город'], ['🏭', 'Заводы'], ['🚀', 'Космос']];
@@ -207,7 +237,10 @@
 
   // ═══ Состояние ═══
   const st = { gen: 0, active: false, mode: '', h: null, starting: false, t0: 0, playBase: 0, cloudVer: null, lastCloud: 0, saves: 0, cloudSaves: 0, look: null,
-    lastLook: '', status: '', events: [], errors: [], build: null, lookT: 0, saveBusy: false, gl: false };
+    lastLook: '', status: '', events: [], errors: [], build: null, lookT: 0, saveBusy: false, gl: false,
+    // fix-first 22.12: shared — играем на общей планете; first — первая запись за запуск; pin — мир сменился целиком (новый / перелёт / переезд);
+    // hold — ничего не записывать (движок не открыл сохранение); refused — он сказал об этом при старте; refusals — сколько раз подряд
+    shared: '', first: true, pin: '', hold: false, refused: false, refusals: 0, saveP: null, cloudBusy: false, note: '', badSaid: false };
 
   function lookNow(){
     const s = S(); if (!s) return { body: 'girl', text: '' };
@@ -240,35 +273,65 @@
   const playSeconds = () => st.playBase + (st.t0 ? (performance.now() - st.t0) / 1000 : 0);
   async function saveWorld(why){
     const h = st.h;
-    if (!h || !SAVES(st.mode, st.opt) || st.saveBusy || st.crashed) return false;   // T-166: после вылета последнее хорошее сохранение не трогаем
+    if (!h || !SAVES(st.mode, st.opt) || st.crashed || st.hold) return false;   // T-166: после вылета последнее хорошее сохранение не трогаем
+    // fix-first 22.12: выход, пока пишется прошлое, — дождаться и записать последнее (раньше выход в этот миг терял его)
+    if (st.saveBusy) { if (why !== 'exit') return false; await st.saveP; if (st.h !== h || st.saveBusy || st.hold) return false; }
     const bytes = h.save();
     if (!okSave(bytes)) return false;
-    st.saveBusy = true;
+    const W = slot(), shared = !!st.shared, rec = { bytes, at: Date.now(), gt: Math.round(playSeconds()), cloud: null };
+    let done; st.saveBusy = true; st.saveP = new Promise(r => { done = r; });
+    let put;
+    try { put = await putSave(W, rec); } catch (e) { put = { ok: false, error: e && e.message }; } finally { st.saveBusy = false; done(); }
+    if (!rec.cloud) rec.cloud = { on: false, ver: null, dirty: true };
+    if (!put.ok) {   // не записалось: не говорим «сохранено»; вошёл — мир ещё может уйти в облако
+      if (!put.mem) report('save-db', put.error);
+      status(put.mem ? 'Этот браузер не хранит сохранения — мир живёт до закрытия вкладки' : 'Не записалось: браузер не дал места');
+      if (!st.badSaid) { st.badSaid = true; toast((put.mem ? '⚠️ Этот браузер не хранит сохранения (приватное окно?)' : '⚠️ Мир не записался: в браузере кончилось место') + (me() ? '' : ' — войди, и мир будет в облаке'), 9000); }
+    } else { st.saves++; st.savedAt = rec.at; st.first = false; st.pin = ''; st.badSaid = false; }
+    if (shared) { if (put.ok) status('Общая планета: копия сохранена в этом браузере'); return put.ok; }
+    return await cloudSave(W, rec, why, put.ok) || put.ok;
+  }
+  // запись в браузер: с копиями (RING), без файла копий — одна запись, как раньше
+  async function putSave(W, rec){
+    if (RING) return RING.put(W, rec, { first: st.first, why: st.pin, mine: st.savedAt });
+    const prev = await idbGet(W);
+    rec.cloud = Object.assign({ on: false, ver: null }, prev && prev.cloud, { dirty: true });
+    return { ok: await idbPut(W, rec) };
+  }
+  // …и в облако (вошёл): отдельно от записи в браузер — пока файл уходит, игра сохраняется дальше
+  async function cloudSave(W, rec, why, local){
+    const say = t => { if (local) status(t); };
     try {
-      const W = slot(), prev = await idbGet(W);
-      const gt = Math.round(playSeconds());
-      const rec = { bytes, at: Date.now(), gt, cloud: Object.assign({ on: false, ver: null }, prev && prev.cloud, { dirty: true }) };
-      await idbPut(W, rec);
-      st.saves++;
       const u = me();
-      if (!u) { status('Сохранено в браузере · войди — мир будет и в облаке'); return true; }
-      if (why !== 'exit' && Date.now() - st.lastCloud < 25000) { status('Сохранено'); return true; }
+      if (!u) { say('Сохранено в браузере · войди — мир будет и в облаке'); return false; }
+      if (st.cloudBusy || (why !== 'exit' && Date.now() - st.lastCloud < 25000)) { say('Сохранено'); return false; }
       const C = await cloud();
-      if (!C || !C.available()) { status('Сохранено в браузере'); return true; }
+      if (!C || !C.available()) { say('Сохранено в браузере'); return false; }
+      st.cloudBusy = true;
       st.lastCloud = Date.now();
-      const base = Number.isInteger(rec.cloud.ver) ? rec.cloud.ver : null;
+      const bytes = rec.bytes, gt = rec.gt;
+      const known = !local && st.cloudVer && st.cloudVer.w === W ? st.cloudVer.ver : rec.cloud.ver;   // в браузер не записалось — версию облака помним сами
+      const base = Number.isInteger(known) ? known : null;
       const name = Object.values(EXTRA_WORLDS).find(world => world.slot === W)?.title
         || (W === WORLD ? 'Планета D37' : 'Творческий мир D37');
       const r = await C.put(GAME, W, { name, data: bytes, gt, base });
       if (r && r.ok) {
-        rec.cloud = { on: true, ver: r.ver, dirty: false };
-        await idbPut(W, rec);
+        // пока файл уходил, игра могла сохраниться ещё раз: отмечаем версию облака у того, что лежит сейчас, а не пишем старое поверх
+        st.cloudVer = { w: W, ver: r.ver };
+        await idbTx([W], ([cur]) => {
+          if (!cur) return null;
+          // !local: здесь лежит мир старее облачного — не помечаем его «новее», иначе в следующий раз он затёр бы облако
+          const n = Object.assign({}, cur, { cloud: local ? { on: true, ver: r.ver, dirty: cur.at !== rec.at } : Object.assign({}, cur.cloud, { on: true, dirty: false }) }); delete n.chosen;
+          return [[W, n]];
+        });
         st.cloudSaves++;
         status('☁️ Сохранено в облаке');
-      } else status(r && r.reason === 'conflict' ? 'В облаке мир новее (другое устройство) — зайди в игру заново' : 'Сохранено в браузере (облако: ' + (r && r.reason || 'нет связи') + ')');
-      return true;
+        return true;
+      }
+      say(r && r.reason === 'conflict' ? 'В облаке мир новее (другое устройство) — зайди в игру заново' : 'Сохранено в браузере (облако: ' + (r && r.reason || 'нет связи') + ')');
+      return false;
     } catch (e) { report('save', e && e.message); return false; }
-    finally { st.saveBusy = false; }
+    finally { st.cloudBusy = false; }
   }
   // T-166: только целое сохранение движка (D37S v1: «D37S», версия, разделы, контрольная сумма FNV-1a в конце) — пустое, обрезанное
   // или испорченное (вылет посреди записи) не заменяет прошлое
@@ -280,10 +343,21 @@
     return sum === h;
   }
   // Какое сохранение взять при входе в игру: облако новее и здесь не менялось — облачное; поменялись оба — новее по времени игры
+  // fix-first 22.12: испорченное движку не отдаём (он начал бы пустой мир и записал его поверх): откладываем и берём последнюю целую
+  // копию; испорченный файл облака не берём; версия, которую не выбрали, остаётся в копиях
+  const dayText = t => new Date(t).toLocaleString('ru-RU', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
   async function pickSave(){
-    let local = null;
+    let local = null, hurt = false;
     const W = slot();
     try { local = await idbGet(W); } catch (e) {}
+    const full = r => !!(r && r.bytes && r.bytes.length);
+    if (full(local) && !okSave(local.bytes)) {
+      report('save-bad', W + ' ' + local.bytes.length);
+      hurt = true;
+      local = RING ? await RING.setAside(W, 'bad') : null;
+      if (full(local) && !okSave(local.bytes)) local = null;   // записать не вышло: лежит как лежало, движку не отдаём
+      st.note = full(local) ? '⚠️ Последнее сохранение повреждено — открыта копия: ' + dayText(local.at) : '⚠️ Сохранение повреждено, целой копии нет. Оно не удалено: «Сохранение» → «Прошлые сохранения»';
+    }
     if (!me()) return local;
     const C = await cloud();
     if (!C || !C.available()) return local;
@@ -292,15 +366,22 @@
       if (!L || !L.ok) return local;
       const row = (L.list || []).find(r => r.world === W) || null;
       const how = C.resolve(local && local.cloud, row);
-      const takeCloud = row && (how === 'down' || !local || (how === 'conflict' && (+row.gt || 0) > (+(local && local.gt) || 0)));
+      const rowAt = row ? Date.parse(row.at) || 0 : 0;
+      const mine = !!(local && local.chosen && rowAt <= local.chosen);   // игрок сам начал заново / вернул копию уже после записи в облако
+      const takeCloud = row && !mine && (how === 'down' || !full(local) || (how === 'conflict' && (+row.gt || 0) > (+local.gt || 0)) || (hurt && rowAt > (+local.at || 0)));
       if (takeCloud) {
         const bytes = await C.get(GAME, row);
+        if (!okSave(bytes)) { report('cloud-bad', W + ' ' + (bytes && bytes.length)); status('Копия в облаке повреждена — открыт мир из этого браузера'); return local; }
         const rec = { bytes, at: Date.now(), gt: +row.gt || 0, cloud: { on: true, ver: row.ver, dirty: false } };
-        await idbPut(W, rec);
+        if (RING) await RING.replace(W, rec, { why: how === 'conflict' ? 'cloud' : '' }); else await idbPut(W, rec);
+        if (hurt) st.note = '☁️ Сохранение в браузере повреждено — мир взят из облака';
         status('☁️ Мир взят из облака');
         return rec;
       }
-      if (local && row && how === 'conflict') { local.cloud = { on: true, ver: row.ver, dirty: true }; await idbPut(W, local); }   // оставили этот — он и уйдёт в облако
+      if (local && row && how === 'conflict') {   // оставили этот — он и уйдёт в облако; облачный — в копии (не дольше 8 с, игру не держим)
+        if (RING) await Promise.race([C.get(GAME, row).then(b => RING.stash(W, { bytes: b, at: rowAt || Date.now(), gt: +row.gt || 0 }, 'cloud')).catch(() => {}), new Promise(r => setTimeout(r, 8000))]);
+        local.cloud = { on: true, ver: row.ver, dirty: true }; await idbPut(W, local);
+      }
       return local;
     } catch (e) { report('cloud', e && e.message); return local; }
   }
@@ -483,15 +564,25 @@
       if (has) {
         const fresh = el('button', 'hub-btn hub-btn3', 'Начать заново'); fresh.type = 'button';
         fresh.addEventListener('click', async () => {
-          if (!confirm('Начать заново? Долина, вещи и постройки ' + (rec.cloud && rec.cloud.on ? '(и в облаке) ' : '') + 'удалятся, вернуть их будет нельзя.')) return;
-          await idbPut(WORLD, null);
+          if (!confirm('Начать заново? ' + (RING ? 'Нынешний мир уйдёт в прошлые сохранения этого браузера — его можно вернуть' + (rec.cloud && rec.cloud.on ? ' (в облаке он удалится).' : '.')
+            : 'Долина, вещи и постройки ' + (rec.cloud && rec.cloud.on ? '(и в облаке) ' : '') + 'удалятся, вернуть их будет нельзя.'))) return;
+          if (RING) { const r = await RING.reset(WORLD); if (!r.ok && !r.mem) { toastMenu('Не получилось: в браузере нет места'); return; } } else await idbPut(WORLD, null);
           if (me() && rec.cloud && rec.cloud.on) { const C = await cloud(); try { C && C.available() && await C.del(GAME, WORLD); } catch (e) {} }
           close(); redraw(); toastMenu('Готово — нажми «Новый мир», он начнётся с клетки');
         });
         row.appendChild(fresh);
       }
+      if (RING) { const back = el('button', 'hub-btn hub-btn3', '⏪ Вернуть прошлое сохранение'); back.type = 'button'; back.dataset.act = 'copies'; back.addEventListener('click', copiesSheet); row.appendChild(back); }   // fix-first 22.12
       box.appendChild(row);
     });
+  }
+  // fix-first 22.12: «Прошлые сохранения» — копии всех своих миров и общей планеты (её можно открыть как свой мир)
+  function copiesSheet(){
+    const worlds = [{ slot: WORLD, label: 'Твоя планета' }, { slot: SLOT.creative, label: 'Творческий режим' }];
+    for (const w of Object.values(EXTRA_WORLDS)) worlds.push({ slot: w.slot, label: w.label });
+    worlds.push({ slot: WORLD, from: WORLD + '-shared', head: true, label: 'Общая планета → твой мир' });
+    for (const w of Object.values(EXTRA_WORLDS)) worlds.push({ slot: w.slot, from: w.slot + '-shared', head: true, label: w.label + ' (общая) → твоя' });
+    return root.D37HubSaves.sheet(RING, { el, sheet, fmtMin, toast: toastMenu, redraw }, worlds);
   }
   // F2-снимки (ep9-left): галерея на этом устройстве — последние 12 кадров из IndexedDB; открыть крупно, удалить. Ничего не скачивается.
   // `host` — куда положить лист (меню платформы или открытая игра); без него — меню.
@@ -551,10 +642,28 @@
   }
   async function invite(e){
     e && e.preventDefault && e.preventDefault();
-    const url = (root.D37Route ? D37Route.abs('/hub/play') : location.origin + '/hub/play');
-    const text = 'Залетай на мою планету в новом движке dan4ik37!';
-    try { if (navigator.share) { await navigator.share({ title: 'Планета D37', text, url }); return; } } catch (er) { if (er && er.name === 'AbortError') return; }
-    try { await navigator.clipboard.writeText(url); toastMenu('Ссылка скопирована — отправь другу'); } catch (er) { toastMenu(url); }
+    const abs = p => (root.D37Route ? D37Route.abs(p) : location.origin + p);
+    const send = async (url, text) => {
+      try { if (navigator.share) { await navigator.share({ title: 'Планета D37', text, url }); return; } } catch (er) { if (er && er.name === 'AbortError') return; }
+      try { await navigator.clipboard.writeText(url); toastMenu('Ссылка скопирована — отправь другу'); } catch (er) { toastMenu(url); }
+    };
+    if (!sharedOn()) { await send(abs('/hub/play'), 'Попробуй планету D37 на новом движке dan4ik37!'); return; }   // общих миров сейчас нет — просто ссылка на игру
+    // fix-first 22.12: раньше ссылка была без кода — друг попадал в СВОЙ мир. Теперь код общей планеты: по нему движок обоих открывает одну
+    // планету, а мир держит тот, кто зашёл первым
+    sheet('📍 Позвать друга', (box, close) => {
+      box.appendChild(el('p', 'hub-sheet-p', 'По этой ссылке ты и друзья (до 4 человек) окажетесь на одной общей планете. Зайди туда и сам: мир держит тот, кто зашёл первым, пока он в игре.'));
+      const cr = el('div', 'jn-code'), code = el('b', 'jn-codev hub-icode', worldCode());
+      cr.append(el('span', 'jn-codel', 'Код планеты'), code); box.appendChild(cr);
+      const path = () => '/hub/play?join=' + code.textContent, row = el('div', 'hub-er');
+      const cp = el('button', 'hub-btn', navigator.share ? '🔗 Отправить ссылку' : '🔗 Скопировать ссылку'); cp.type = 'button'; cp.dataset.act = 'send';
+      cp.addEventListener('click', () => send(abs(path()), 'Залетай ко мне на планету в новом движке dan4ik37!'));
+      const go = el('button', 'hub-btn hub-btn3', '▶ Зайти и ждать друга'); go.type = 'button'; go.dataset.act = 'go';
+      go.addEventListener('click', () => { close(); if (root.D37Route) D37Route.go(path()); else location.href = path(); });
+      const nw = el('button', 'hub-btn hub-btn3', '🔄 Другой код'); nw.type = 'button'; nw.title = 'Новая общая планета: по старой ссылке к тебе уже не попадут';
+      nw.addEventListener('click', () => { code.textContent = worldCode(true); });
+      row.append(cp, go, nw); box.appendChild(row);
+      box.appendChild(el('p', 'hub-sheet-p hub-muted', 'Твой собственный мир при этом не меняется — он ждёт по кнопке «Играть». Копия общей планеты останется в «Сохранение» → «Вернуть прошлое сохранение».'));
+    });
   }
   // перерисовать то, что открыто в /hub: меню или страницу игры (лист «Сохранение» открывается и там, и там)
   function redraw(){ const prm = typeof currentRouteParam === 'function' ? String(currentRouteParam() || '') : ''; if (/^mode\//.test(prm) && !st.active) render(prm); else renderMenu(); }
@@ -574,7 +683,7 @@
     ui.stat.classList.add('on'); clearTimeout(ui.statT);
     ui.statT = setTimeout(() => ui && ui.stat && ui.stat.classList.remove('on'), float ? 2000 : 3500);
   }
-  function toast(t){ if (!ui) return; const x = el('div', 'hub-gtoast', t); ui.box.appendChild(x); setTimeout(() => x.remove(), 3200); }
+  function toast(t, ms){ if (!ui) return; const x = el('div', 'hub-gtoast', t); ui.box.appendChild(x); setTimeout(() => x.remove(), ms || 3200); }
   const EVENTS = { net_join: '🤝 Ты в общем мире — все, кто зашёл по этой ссылке, рядом', landed: '🛬 Приземлился! Теперь можно гулять и плавать', wade: '🌊 Вброд по воде', swim: '🏊 Плывёшь — пробел вверх', dive: '🤿 Нырнул!', orbit: '🚀 Снова на орбите' };
   const PHASES = { wasm: 'Загружаем движок', gpu: 'Готовим видеокарту', world: 'Строим мир' };
   function buildUi(mode){
@@ -725,10 +834,13 @@
     sub = ROOMS[opt] ? String(sub || '') : '';
     if (st.active && st.mode === mode && st.opt === opt && (st.sub || '') === sub && (st.join || '') === (mode === 'play' ? joinCode() : '')) return;   // W11: другой код — другой мир
     if (st.active) await close('switch');
+    const jc = mode === 'play' ? joinCode() : '';   // W11: общий мир по коду
+    // fix-first 22.12: на общую планету свой мир не берём (иначе у хозяина и друга планеты разные) и в свой слот её не пишем (slot())
+    const shared = jc && !Object.hasOwn(ROOMS, opt) && !Object.hasOwn(SOLO, opt) && sharedOn() ? jc : '';
     // новый мир поверх сохранённого — только с согласия (иначе — продолжить свой)
-    if (opt === 'new' || opt === 'tribe') {
+    if ((opt === 'new' || opt === 'tribe') && !shared) {
       const old = await idbGet(WORLD).catch(() => null);
-      if (old && old.bytes && old.bytes.length && !confirm('Начать новый мир? Твой мир (' + fmtMin(old.gt) + ' в игре) заменится новым при первом сохранении.')) opt = '';
+      if (old && old.bytes && old.bytes.length && !confirm('Начать новый мир? Твой мир (' + fmtMin(old.gt) + ' в игре) ' + (RING ? 'уйдёт в прошлые сохранения: «Сохранение» → «Вернуть прошлое сохранение».' : 'заменится новым при первом сохранении.'))) opt = '';
     }
     st.opt = opt; st.sub = sub;
     // cellexit: выход из клетки попросил новую планету (travelTo) — этот запуск открывает её как новый мир
@@ -752,10 +864,10 @@
     st.game = { id: game.id, channel: game.channel, build: String(info.id || ''), base: game.base, note: game.note, config: '' };
     st.crashed = false;
     const fresh = opt === 'new' || opt === 'tribe';
-    const save = SAVES(mode, opt) && !fresh && !trip ? await pickSave() : null;
+    Object.assign(st, { shared, first: true, hold: false, refused: false, note: '', pin: shared ? '' : trip ? 'travel' : fresh ? 'new' : '' });
+    const save = SAVES(mode, opt) && !fresh && !trip && !shared ? await pickSave() : null;
     if (gen !== st.gen || !st.active || !ui) { if (gen === st.gen) st.starting = false; return; }   // ушли со страницы, пока ждали
     st.playBase = save && +save.gt || 0;
-    const jc = mode === 'play' ? joinCode() : '';   // W11: общий мир по коду
     st.join = jc;
     let host;
     try {
@@ -772,9 +884,9 @@
         assetBase: (typeof HUB_ASSETS === 'string' && /^https:\/\/[a-z0-9.-]+$/i.test(HUB_ASSETS) && /^\/[a-z0-9\/_-]*\/$/i.test(game.base)) ? HUB_ASSETS + game.base : '',
         quality: g === 'max' || g === 'mid' || g === 'low' ? g : touchDev() ? 'low' : '', session: sessionMsg(), look, save: save && save.bytes, wardrobe: mode === 'wardrobe',
         newWorld: opt === 'new' && !trip, skipTribe: opt === 'tribe' && !trip, trip: trip || undefined, spawn: opt === 'home' || opt === 'orbit' ? opt : 'last', arena: opt === 'klet' ? 'klet' : isolated && !entryScene ? opt : '',
-        world: ROOMS[opt] ? 'main' : undefined,
+        world: ROOMS[opt] ? 'main' : shared && !NET_URL && (navigator.hardwareConcurrency || 2) >= 2 ? 'worker' : undefined,   // общая планета без сервера — в Worker, как и свой мир (движок с join сам взял бы поток страницы)
           modeText: opt === 'umode' ? arenaText() : undefined,   // ep39: файл арены со страницы арены (кто без него — получит из комнаты)   // T-174: комната — мир в потоке страницы, как у общих миров движка (ключ возврата set_rejoin_key доходит до мира)
-        join: !isolated && jc && NET_URL ? { url: NET_URL, code: jc } : null,   // W11 «Играть вместе»
+        join: !isolated && jc && NET_URL ? { url: NET_URL, code: jc } : shared ? { code: shared } : null,   // W11 «Играть вместе»; без url — только планета этого кода (случайная планета у всех одна)
         onProgress: progress, onMessage: onMsg, fullscreenEl: ui.box,   // F11 игры — на весь экран вместе с полосой сайта
         // T-166: слои настроек (общий файл → файл игры → строка site_config по флагу; ?tune= движок добавит сам), перечитываются при
         // возврате во вкладку и раз в 5 минут
@@ -791,37 +903,79 @@
       report('start', msg); st.errors.push(msg);
       showError('start', msg);
     } finally { st.starting = false; }
+    if (st.refused && gen === st.gen && st.h) saveRefused();
+  }
+  // fix-first 22.12: движок не открыл сохранение (целое, но не читается) и начал пустой мир. Пустой никуда не пишем: то сохранение — в копии,
+  // запускаем с прошлой копией; не открылись и они (две подряд) — играем в новом, старые лежат в «Прошлых сохранениях»
+  async function saveRefused(){
+    st.refused = false;
+    if (!RING || !SAVES(st.mode, st.opt) || st.shared) { st.hold = false; return; }
+    const { mode, opt, sub, gen } = st, again = ++st.refusals <= 2;
+    let head = null;
+    try { head = await RING.setAside(slot(), 'refused', { blank: !again }); } catch (e) { report('save-aside', e && e.message); return; }   // не отложилось — и не пишем поверх (hold)
+    if (gen !== st.gen || !st.active) return;
+    const lost = head && head.bytes && head.bytes.length;
+    if (again && lost) {
+      toast('⚠️ Сохранение не открылось — беру прошлую копию', 6000);
+      await close('refused');
+      await open(mode, opt === 'new' || opt === 'tribe' ? '' : opt, sub);
+      toast('⏪ Открыта прошлая копия: ' + dayText(head.at) + '. Остальные — «Сохранение» → «Прошлые сохранения»', 8000);
+      return;
+    }
+    st.hold = false; st.first = true; st.pin = 'refused';   // не отложилось сейчас — первая же запись положит его в копии
+    toast('⚠️ Сохранение не открылось, целых копий нет. Оно не удалено: «Сохранение» → «Прошлые сохранения»', 9000);
+  }
+  // не вышло войти на общую планету — открываем свой мир (в этот запуск он не загружался)
+  function ownWorld(){
+    if (!st.active || !st.shared || st.hold) return;
+    st.hold = true;
+    const { mode, opt, sub, gen } = st;
+    toast('Не получилось войти на общую планету — открываем твой мир', 5000);
+    setTimeout(async () => {
+      if (gen !== st.gen || !st.active) return;
+      try { history.replaceState(history.state, '', location.pathname); } catch (e) {}
+      await close('join'); await open(mode, opt, sub);
+    }, 1500);
   }
   // lane N (N4): общий мир без сервера игр — /hub/play?join=<КОД>: есть хозяин с этим кодом → входим к нему (его движок считает мир),
   // нет → хозяин я (позвавший открывает ссылку первым). Без P2P или со старым движком — честная причина. Откат — P2P_WORLD = false.
   const P2P_WORLD = true;
+  const sharedOn = () => !!NET_URL || !!(P2P_WORLD && root.D37JoinP2P && root.D37JoinP2P.on());
   function p2pWorld(){
     const P = root.D37JoinP2P, gen = st.gen;
-    if (!P2P_WORLD || !P || !P.on()) { toast('🌍 Общие миры скоро — пока играешь в своём мире'); return; }
+    if (!st.shared || !P || !P.on()) { toast('🌍 Общие миры скоро — пока играешь в своём мире'); return; }
     let n = 0;
     const go = () => {
       if (gen !== st.gen || !st.active) return;
       if (!st.h) { if (++n < 50) setTimeout(go, 100); return; }
-      P.enter(st.h, { game: 'world', code: st.join }, { world: true, toast }).catch(e => { report('p2p-world', e && e.message); toast('Не получилось войти в общий мир — играешь в своём'); });
+      // onFail — причина до первого байта от хозяина (join-p2p.js): в общем мире ещё не были
+      P.enter(st.h, { game: 'world', code: st.join }, { world: true, toast, onFail: () => { if (gen === st.gen) ownWorld(); } })
+        .then(okk => {
+          const s = P.state && P.state(); if (gen !== st.gen) return;
+          if (okk === false) { if (!(s && s.failed === 'reload')) ownWorld(); }
+          else if (s && s.host) toast('🌍 Общая планета ' + st.join + ' открыта: друзья заходят по твоей ссылке, пока ты в игре', 6000);
+        })
+        .catch(e => { report('p2p-world', e && e.message); if (gen === st.gen) ownWorld(); });
     };
     go();
   }
   function onMsg(m){
     if (!m || typeof m.t !== 'string') return;
     if (m.t === 'loaded' && st.join && !NET_URL) p2pWorld();
-    if (m.t === 'mode') { if (J() && m.data) J().onMode(m.data); return; }   // T-174: где игрок (presence) — друзьям и в список
+    if (m.t === 'mode') { if (m.data) { if (J()) J().onMode(m.data); else if (m.data.kind === 'meta' && root.D37ModeRecords) root.D37ModeRecords.onMeta(m.data, toast); } return; }   // T-174: где игрок (presence) — друзьям и в список; meta — рекорды и достижения режимов
     if (m.t === 'loaded' && st.h && J()) J().loaded(st.h);
     if (m.t === 'travel') { travelTo(m.to); return; }
     if (m.t === 'loaded' && st.tripNew) { st.tripNew = false; saveWorld('travel'); }   // cellexit: новая планета сразу — «Продолжить»
+    if (m.t === 'loaded' && st.note) { toast(st.note, 9000); st.note = ''; }   // fix-first 22.12: открыта копия / сохранение повреждено
     if (m.t === 'loaded') { st.ready = true; if (ui) ui.load.hidden = true; ym('d37_ready'); if (st.opt === 'new') toast('🦠 Новый мир: ты — клетка в приливной луже'); else if (st.opt === 'tribe') toast('🔥 Племя: собирай, строй, зови людей'); }
     else if (m.t === 'look_changed') onLook(m);
     else if (m.t === 'wardrobe' && m.on === false && st.mode === 'wardrobe') leave('wardrobe');
     else if (m.t === 'save_ready') saveWorld(String(m.why || ''));
     else if (m.t === 'exit') leave(st.mode);   // пауза игры (Esc) → «НА САЙТ»
     else if (m.t === 'shot') keepShot(m);      // F2 — снимок в галерею
-    else if (m.t === 'event') { st.events.push(String(m.code)); if (EVENTS[m.code]) toast(EVENTS[m.code]); }
-    else if (m.t === 'resumed') { st.resumed = m.summary || null; if (m.summary && SAVES(st.mode, st.opt)) toast(st.mode === 'play' ? (st.opt === 'orbit' ? '🚀 Твой мир внизу — зажми O, чтобы приземлиться' : st.opt === 'home' ? '🏕 Ты дома, в лагере' : '▶ Твой мир: всё, что построил, на месте') : '▶ Продолжаем с того места, где ты был'); }
-    else if (m.t === 'error' && m.code === 'join') { st.errors.push('join: ' + String(m.msg || '')); report('join', m.msg); if (ROOMS[st.opt] && J()) J().joinError(); else toast('Не получилось войти в общий мир — играешь в своём'); }
+    else if (m.t === 'event') { st.events.push(String(m.code)); if (m.code === 'migrated_home') st.pin = 'moved'; if (EVENTS[m.code]) toast(EVENTS[m.code]); }
+    else if (m.t === 'resumed') { st.resumed = m.summary || null; st.refusals = 0; if (m.summary && SAVES(st.mode, st.opt)) toast(st.mode === 'play' ? (st.opt === 'orbit' ? '🚀 Твой мир внизу — зажми O, чтобы приземлиться' : st.opt === 'home' ? '🏕 Ты дома, в лагере' : '▶ Твой мир: всё, что построил, на месте') : '▶ Продолжаем с того места, где ты был'); }
+    else if (m.t === 'error' && m.code === 'join') { st.errors.push('join: ' + String(m.msg || '')); report('join', m.msg); if (ROOMS[st.opt] && J()) J().joinError(); else if (st.shared) ownWorld(); else toast('Не получилось войти в общий мир — играешь в своём'); }
     else if (m.t === 'config') { if (st.game && m.report) st.game.config = String(m.report.line || '').slice(0, 160); if (m.report && m.report.warnings && !m.live) report('config', String(m.report.line || '')); }
     else if (m.t === 'error' && m.crash) {
       // T-166: движок упал и сам показал сообщение с «Перезагрузить»; отчёт — с текстом паники, сборкой, настройками, режимом мира и
@@ -835,6 +989,7 @@
     else if (m.t === 'error') {
       st.errors.push(String(m.code) + ': ' + String(m.msg || ''));
       report(String(m.code).replace(/[^a-z_-]/gi, '').slice(0, 20) || 'x', m.msg);
+      if (m.code === 'save' && SAVES(st.mode, st.opt) && !st.shared) { st.hold = true; st.refused = true; if (!st.starting && st.h) saveRefused(); }   // fix-first 22.12: пустой мир вместо сохранения не пишем поверх него
       if (m.code === 'frame' || m.code === 'worker-result') { st.crashed = true; showError('start', m.msg); }   // старый движок без своего экрана
     }
     // ready приходит после первого кадра; экран загрузки уходит на loaded (или через 25 с — планета видна и так)
@@ -860,6 +1015,7 @@
     else if (st.join && root.D37JoinP2P) { try { root.D37JoinP2P.leave(); } catch (e) {} }   // lane N4: из общего мира без сервера   // вышел сам — из комнаты (обрыв и перезагрузка — место держится, см. join.js)
     try { h && h.dispose(); } catch (e) {}
     st.h = null; st.active = false; st.ready = false; st.mode = ''; st.opt = ''; st.t0 = 0; st.gen++;
+    st.shared = ''; st.hold = false; st.refused = false; if (why !== 'refused') st.refusals = 0;
     if (document.fullscreenElement) { try { document.exitFullscreen(); } catch (e) {} }
     if (ui) { ui.box.remove(); ui = null; }
     document.body.classList.remove('hub-on', 'e2-calm');
@@ -965,6 +1121,6 @@
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', navOn); else navOn();
   }
   root.renderHubPage = render;
-  root.D37Hub = { TILES, PATH, open, close, render, invite, newJoinCode, joinCode, saveWorld, pickSave, lookNow, fmtMin, pathStep, debugLine, okSave, resolveGame, get active(){ return st.active; }, _st: st, _idb: { get: idbGet, put: idbPut },
-    v2: V2, _ui: { sheet, howto, gfxPick, gfxNow, saveSheet, shotsSheet, pathPanel, fillSpawn, toast: toastMenu, WORLD, EXTRA_WORLDS, join: J } };
+  root.D37Hub = { TILES, PATH, open, close, render, invite, newJoinCode, worldCode, sharedOn, joinCode, saveWorld, pickSave, lookNow, fmtMin, pathStep, debugLine, okSave, resolveGame, get active(){ return st.active; }, _st: st, _idb: { get: idbGet, put: idbPut }, _saves: RING,
+    v2: V2, _ui: { sheet, howto, gfxPick, gfxNow, saveSheet, copiesSheet, shotsSheet, pathPanel, fillSpawn, toast: toastMenu, WORLD, EXTRA_WORLDS, join: J } };
 })();

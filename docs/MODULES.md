@@ -381,7 +381,7 @@ Scripts listed by games but missing on disk: undefined.
 
 ## 3. RPC and SQL
 
-53 SQL files in the root (applied by the owner by hand; verify with skill d37-sql-verify), 871 functions, 357 names called from js/ or api/ (`.rpc('x')`, any `*rpc*('x')` wrapper such as rpc / sbRpc / rpcOk / pushRpc, or `/rpc/x`).
+53 SQL files in the root (applied by the owner by hand; verify with skill d37-sql-verify), 871 functions, 358 names called from js/ or api/ (`.rpc('x')`, any `*rpc*('x')` wrapper such as rpc / sbRpc / rpcOk / pushRpc, or `/rpc/x`).
 
 | SQL file | Functions | Tables created |
 |---|---|---|
@@ -971,8 +971,8 @@ Scripts listed by games but missing on disk: undefined.
 | friend_limit | economy.sql, premium.sql, progression.sql | — (no call by name in js/ or api/: server-side, trigger, or the name is built at run time) |
 | friends_online | community.sql | js/features/phone.js |
 | game_family | economy.sql | — (no call by name in js/ or api/: server-side, trigger, or the name is built at run time) |
-| game_result | economy.sql, games.sql | js/features/games.js, js/games/mir-war.js |
-| game_score_cap | games-more.sql, games.sql | — (no call by name in js/ or api/: server-side, trigger, or the name is built at run time) |
+| game_result | economy.sql, games.sql | js/features/games.js, js/features/mode-records.js, js/games/mir-war.js |
+| game_score_cap | games-more.sql, games.sql | js/features/mode-records.js |
 | game_top | games.sql | js/features/games.js, js/features/modepage.js |
 | game_top_week | games.sql | js/features/games.js |
 | game_win_xp | games-more.sql, games.sql | — (no call by name in js/ or api/: server-side, trigger, or the name is built at run time) |
@@ -1317,7 +1317,7 @@ Called but not defined in any root .sql (built-in, removed, or a typo — check)
 
 ## 4. Tests
 
-scripts/ci-run.cjs runs 170 entries (= GitHub Actions on push; `--e2e` adds the Chrome ones). Heavy runs (the full CI, Chrome e2e with CPU ×4, perf) take M:\d37\claude-tmp\HEAVY.lock first (M:\d37\d37-core\spec\HEAVY_LOCK.md).
+scripts/ci-run.cjs runs 171 entries (= GitHub Actions on push; `--e2e` adds the Chrome ones). Heavy runs (the full CI, Chrome e2e with CPU ×4, perf) take M:\d37\claude-tmp\HEAVY.lock first (M:\d37\d37-core\spec\HEAVY_LOCK.md).
 
 | CI entry | Flags |
 |---|---|
@@ -1346,6 +1346,7 @@ scripts/ci-run.cjs runs 170 entries (= GitHub Actions on push; `--e2e` adds the 
 | pay-test.cjs | — |
 | referral-test.cjs | — |
 | economy-test.cjs | — |
+| fix-first-test.cjs | t 60 s |
 | community-test.cjs | — |
 | wt-sim-test.cjs | — |
 | files-test.cjs | — |
@@ -1492,4 +1493,4 @@ scripts/ci-run.cjs runs 170 entries (= GitHub Actions on push; `--e2e` adds the 
 | t145-e2e.cjs | args pc terra, e2e, t 900 s |
 | t145-e2e.cjs | args pc kubomir, e2e, t 900 s |
 
-Test / e2e / perf scripts NOT in the CI list (39; run by hand when their area changes): ailod-bench.cjs, ailod-e2e.cjs, anim-e2e.cjs, arcade-e2e.cjs, board-e2e.cjs, build-reload-test.cjs, climate-e2e.cjs, economy-sim.cjs, hub2-e2e.cjs, hub2-live-e2e.cjs, hud2-e2e.cjs, i18n-test.mjs, iogames-e2e.cjs, iogames-online-e2e.cjs, kubomir-coop-e2e.cjs, kubomir-e2e.cjs, kubomir-look-e2e.cjs, kubomir-qol-e2e.cjs, make-raid-sim.mjs, n-e2e.cjs, n4-e2e.cjs, planet-perf.cjs, podzem-fire-e2e.cjs, podzem-sim.cjs, podzem-support-e2e.cjs, raid-e2e.cjs, room-net-e2e.cjs, studio-d37-e2e.cjs, studio-d37-host-test.cjs, studio-fire-e2e.cjs, sw-game-test.cjs, t141-e2e.cjs, t160-e2e.cjs, t165-e2e.cjs, t167-e2e.cjs, t174-e2e.cjs, t175-e2e.cjs, world-perf.cjs, ytcomments-test.cjs.
+Test / e2e / perf scripts NOT in the CI list (40; run by hand when their area changes): ailod-bench.cjs, ailod-e2e.cjs, anim-e2e.cjs, arcade-e2e.cjs, board-e2e.cjs, build-reload-test.cjs, climate-e2e.cjs, economy-sim.cjs, fix-first-e2e.cjs, hub2-e2e.cjs, hub2-live-e2e.cjs, hud2-e2e.cjs, i18n-test.mjs, iogames-e2e.cjs, iogames-online-e2e.cjs, kubomir-coop-e2e.cjs, kubomir-e2e.cjs, kubomir-look-e2e.cjs, kubomir-qol-e2e.cjs, make-raid-sim.mjs, n-e2e.cjs, n4-e2e.cjs, planet-perf.cjs, podzem-fire-e2e.cjs, podzem-sim.cjs, podzem-support-e2e.cjs, raid-e2e.cjs, room-net-e2e.cjs, studio-d37-e2e.cjs, studio-d37-host-test.cjs, studio-fire-e2e.cjs, sw-game-test.cjs, t141-e2e.cjs, t160-e2e.cjs, t165-e2e.cjs, t167-e2e.cjs, t174-e2e.cjs, t175-e2e.cjs, world-perf.cjs, ytcomments-test.cjs.

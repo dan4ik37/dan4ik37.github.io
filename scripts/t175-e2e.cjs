@@ -113,7 +113,7 @@ async function chrome({ phone, theme, adult, uid, inject = true, block = true })
   await send('Page.enable'); await send('Runtime.enable'); await send('Network.enable');
   await send('Page.setDownloadBehavior', { behavior: 'deny' });
   // наружу — ничего: сервер владельца (RT / TURN) и STUN закрыты
-  if (block) await send('Network.setBlockedURLs', { urls: ['*130.61.75.73*', '*stun.l.google.com*', '*stun.cloudflare.com*'] });
+  if (block) await send('Network.setBlockedURLs', { urls: ['*130.61.75.73*', '*stun.l.google.com*', '*stun.cloudflare.com*', ...(process.env.D37_BLOCK || '').split(',').filter(Boolean)] });   // D37_BLOCK=*supabase.co* — закрыть и базу
   if (phone) {
     await send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 2, mobile: true });
     await send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 });
