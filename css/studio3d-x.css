@@ -235,3 +235,16 @@
 /* крупнее на сенсорных экранах и в «большом» режиме */
 .s3-in-touch .s3x-sheet button,.s3-in-pad .s3x-sheet button{min-height:42px}
 @media (prefers-reduced-motion: reduce){.s3x-ring,.s3x-count{animation:none}}
+
+/* ── Значки панели линиями (studio3d.js LINE) ── */
+.s3-ln{width:19px;height:19px;flex:none;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;vertical-align:-4px}
+[data-a=more]>.s3-ln{stroke-width:3.4}
+.s3-ph>.s3-ln,.s3-btabs .s3-ln{width:16px;height:16px;opacity:.8;vertical-align:-3px}
+.s3-compact .s3-top .s3-ln{width:22px;height:22px}
+/* панель спокойная: у кнопок нет рамок, фон — только под мышью и у выбранного */
+.s3 .s3-top :is(button:not(.on):not(.s3-play):not([class*="e2-"]),.s3-snap,.s3-rsnap){background:transparent;border-color:transparent}
+.s3 .s3-top button:not(.on):not(.s3-play):not([class*="e2-"]):hover{background:#3f434f}
+.s3 .s3-top select:is(.s3-snap,.s3-rsnap):hover{background:#3f434f}
+.s3 .s3-top select option{background:#23252d}
+.s3 .s3-top .s3-ext button{border-color:transparent}
+.s3:not(.s3-compact) .s3-top button{min-height:32px}

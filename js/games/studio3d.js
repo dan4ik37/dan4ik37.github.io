@@ -224,6 +224,29 @@ Players.PlayerAdded.Connect(player => {
   // ═══ Экран ═══
   let root = null, api = null, ED = null;
 
+  // ── Значки панели: линии 24×24 цвета текста, те же, что в 2D-редакторе (studio-flat.js). Разноцветные эмодзи остались внутри меню ──
+  const LINE = {
+    exit: 'M15 5l-7 7 7 7', file: 'M4 19V6h6l2 2h8v11z', undo: 'M9 7L4 12l5 5M4 12h10a6 6 0 016 6', redo: 'M15 7l5 5-5 5M20 12H10a6 6 0 00-6 6',
+    select: 'M6 3l12 9-6 1.2L15 20l-2.6 1L9.6 14 6 18z', move: 'M12 3v18M3 12h18M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3', scale: 'M5 19L19 5M12 5h7v7M12 19H5v-7', rotate: 'M20 12a8 8 0 11-2.500-5.800M20 3v5h-5',
+    part: 'M12 3l8 4.500v9L12 21l-8-4.500v-9zM4 7.500l8 4.500 8-4.500M12 12v9', prefab: 'M12 3l5 7h-3l4 6H6l4-6H7zM12 16v5', models: 'M12 3l4 7H8zM4 14h7v7H4zM17.500 14a3.500 3.500 0 110 7 3.500 3.500 0 010-7z', script: 'M8 7l-5 5 5 5M16 7l5 5-5 5M14 5l-4 14',
+    terrain: 'M2 19l6.500-11 4 6 2.500-3.500L22 19z', light: 'M12 8a4 4 0 100 8 4 4 0 000-8zM12 2v2.500M12 19.500V22M2 12h2.500M19.500 12H22M5 5l1.800 1.800M17.200 17.200L19 19M19 5l-1.800 1.800M6.800 17.200L5 19',
+    more: 'M5 12h.01M12 12h.01M19 12h.01', shield: 'M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z', two: 'M8 11a3 3 0 100-6 3 3 0 000 6M3 19c0-3 2-5 5-5s5 2 5 5M16.500 11a2.500 2.500 0 100-5M16 14c3 0 5 2 5 5', publish: 'M12 16V4M7 9l5-5 5 5M4 16v4h16v-4',
+    props: 'M4 7h9M17 7h3M4 17h3M11 17h9M15 5v4M9 15v4', tree: 'M4 5h16M9 12h11M9 19h11M4 5v14M4 12h2M4 19h2', out: 'M4 5h16v14H4zM8 9l3 3-3 3M13 15h4',
+  };
+  const line = n => `<svg class="s3-ln" viewBox="0 0 24 24" aria-hidden="true"><path d="${LINE[n]}"/></svg>`;
+  const LINE_AT = { '[data-a=exit]': 'exit', '[data-a="menu:file"]': 'file', '[data-a=undo]': 'undo', '[data-a=redo]': 'redo', '[data-tool=select]': 'select', '[data-tool=move]': 'move', '[data-tool=scale]': 'scale', '[data-tool=rotate]': 'rotate',
+    '[data-a="menu:part"]': 'part', '[data-a="menu:prefab"]': 'prefab', '[data-a="menu:models"]': 'models', '[data-a="add:Script"]': 'script', '[data-panel=terrain]': 'terrain', '[data-panel=light]': 'light', '[data-a=more]': 'more', '[data-a="menu:mod"]': 'shield',
+    '[data-a="mp:test"]': 'two', '[data-a=publish]': 'publish', '[data-gs-set]': 'props', '.s3-left .s3-ph': 'tree', '.s3-rtitle': 'props', '[data-b=out]': 'out', '[data-b=code]': 'script' };
+  // знак в начале надписи (эмодзи или символ) заменяется линией, слова остаются как были
+  function calmIcons(box){
+    for (const [sel, n] of Object.entries(LINE_AT)) for (const e of box.querySelectorAll(`.s3-top ${sel},.s3-main ${sel},.s3-btabs ${sel}`)) {
+      const w = [...e.childNodes].find(c => c.nodeType === 3 && c.nodeValue.trim());
+      if (e.querySelector(':scope>.s3-ln') || !w) continue;
+      w.nodeValue = w.nodeValue.replace(/^[^\p{L}]+/u, ''); w.before(document.createRange().createContextualFragment(line(n)));
+      if (!w.nodeValue) w.remove();
+    }
+  }
+
   function mount(el, gapi){
     root = el; api = gapi;
     const E = window.D37E;
@@ -272,6 +295,7 @@ Players.PlayerAdded.Connect(player => {
       </div>
       <div class="s3-menu" hidden></div>
       <div class="s3-loading">🧱 Загружаем студию…</div>`;
+    calmIcons(box);
     box.classList.add('s3-minB');   // выводить ещё нечего: пустая панель не занимает четверть экрана
     document.body.appendChild(box);
     document.documentElement.classList.add('s3-open');
@@ -1094,7 +1118,7 @@ Players.PlayerAdded.Connect(player => {
   function setPanel(p){
     const ed = ED; ed.panel = p;
     ed.box.querySelectorAll('[data-panel]').forEach(b => b.classList.toggle('on', b.dataset.panel === p));
-    ed.q('.s3-rtitle').textContent = p === 'terrain' ? '⛰ Земля' : p === 'light' ? '☀ Освещение' : '⚙ Свойства';
+    ed.q('.s3-rtitle').innerHTML = p === 'terrain' ? line('terrain') + 'Земля' : p === 'light' ? line('light') + 'Освещение' : line('props') + 'Свойства';
     if (p !== 'terrain') ed.TR.cursor(null);
     ed.box.classList.add('s3-showR');
     renderProps();
