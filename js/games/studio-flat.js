@@ -292,7 +292,7 @@
 
     // ── правая панель ──
     const kindOf = (l, b) => F.kit[l].find(k => k.id === b);
-    const nameOf = (id, b) => { const k = kindOf('kinds', b), n = /\d+$/.exec(id); return `${k?.ru || b}${n ? ' ' + n[0] : ''}`; };
+    const nameOf = (id, b) => { const k = kindOf('kinds', b), n = /\d+$/.exec(id); return `${window.D37I18n?.tr ? window.D37I18n.tr(k?.ru || b) : k?.ru || b}${n ? ' ' + n[0] : ''}`; };
     // поле одного параметра; path — куда писать (data-f); значения меняет один обработчик ниже
     function field(p, v, path){
       const id = 'fl-' + path.replace(/[^a-z0-9]/gi, '-'), hint = p.hint ? `<small>${esc(p.hint)}</small>` : '';
