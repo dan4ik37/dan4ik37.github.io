@@ -1,0 +1,32 @@
+// Look lane 03.12 (GLASS): a plank wall with a clear window and five tinted panes between the camera and the sunlit
+// camp, two free glass blocks in front — the view through glass, the coloured light behind it (owner: «солнце должно
+// проходить только через прозрачное … чем темнее — тем больше света поглотило»).
+(
+    version: 0,
+    name: "stand_look_glass",
+    seed: 37,
+    terrain: (radius: 1),
+    sun: (azimuth_deg: 0, elevation_deg: 45),
+    cameras: {},
+    planet: (
+        profile: "home",
+        at: (29.0, 80.36),
+        altitude: 0,
+        yaw_deg: 0,
+        pitch_deg: -6,
+        time: 1930,
+    ),
+    game: (spawn: Home, hints: false, radius: 48, forest: 0.4),
+    start: [
+        "game build kit hut ~0 ~14", "game build place campfire ~2 ~0 ~10", "game weather set clear 12", "time 15:30",
+        "game blocks fill planks ~-6 ~0 ~6 ~6 ~3 ~6",
+        "game blocks fill glass ~-5 ~1 ~6 ~-2 ~2 ~6",
+        "game blocks fill glass_amber ~1 ~1 ~6 ~1 ~2 ~6",
+        "game blocks fill glass_red ~2 ~1 ~6 ~2 ~2 ~6",
+        "game blocks fill glass_green ~3 ~1 ~6 ~3 ~2 ~6",
+        "game blocks fill glass_blue ~4 ~1 ~6 ~4 ~2 ~6",
+        "game blocks fill glass_dark ~5 ~1 ~6 ~5 ~2 ~6",
+        "game blocks place glass ~-2 ~0 ~3",
+        "game blocks place glass_amber ~3 ~0 ~3",
+    ],
+)

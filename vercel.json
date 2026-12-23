@@ -144,6 +144,15 @@
       ]
     },
     {
+      "source": "/d37-builds/:path*",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        }
+      ]
+    },
+    {
       "source": "/(.*)",
       "headers": [
         {

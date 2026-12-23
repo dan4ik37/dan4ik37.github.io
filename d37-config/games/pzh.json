@@ -2,9 +2,10 @@
   "format": 1,
   "id": "pzh",
   "title": "Пж Зарегай 2 — пре-демо",
-  "scene": "pzh_s1a",
+  "scene": "pzh_lesopilka",
   "engine": {
-    "channel": "stable"
+    "channel": "stable",
+    "build": "cf406e42cd"
   },
   "values": {}
 }

@@ -1,0 +1,12 @@
+{
+  "format": 1,
+  "kind": "scene",
+  "id": "studio",
+  "title": "Студия 3D",
+  "note": "lane S 04.12 (owner: a mode must not be created through the tribe): a «Студия 3D» world is its own scene — the stage's small region of ground under it, the person, and only the systems the world itself needs (the body's movement and the studio world). No evolution, tribe, creative palette, weather, animals, hotbar or compass; the studio page draws its own HUD.",
+  "world": { "src": "region", "radius_m": 320 },
+  "systems": ["progress", "abilities", "studio"],
+  "controls": ["move", "look", "jump", "act", "use", "pointer"],
+  "hud": ["toasts", "pause"],
+  "nature": false
+}

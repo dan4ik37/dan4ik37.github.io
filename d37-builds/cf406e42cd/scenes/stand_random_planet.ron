@@ -1,0 +1,17 @@
+// Repeatable sample of a randomly generated v3 planet, starting in orbit.
+(
+    version: 0,
+    name: "stand_random_planet",
+    seed: 20261128,
+    terrain: (radius: 1),
+    sun: (azimuth_deg: 0, elevation_deg: 45),
+    cameras: {},
+    planet: (
+        profile: "world_random_v3@20261128",
+        at: (20.0, 40.0),
+        altitude: 2500000,
+        yaw_deg: 0,
+        pitch_deg: -88,
+        time: 2070,
+    ),
+)

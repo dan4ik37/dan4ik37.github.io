@@ -12,10 +12,16 @@ const site = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 // --preview: в папку d37-preview/ (предварительный канал: /d37-preview/ и игры с "engine": { "channel": "preview" }); основная
 // сборка d37/ и таблица ключей d37-config/keys.json при этом не трогаются.
 const PREVIEW = process.argv.includes('--preview');
-const OUT_NAME = PREVIEW ? 'd37-preview' : 'd37';
-const engine = path.resolve(process.argv.slice(2).find((a) => !a.startsWith('--')) || 'M:/d37/d37-engine');
+// --pin <игра[,игра…]>: сборка только для этих игр — d37-builds/<id>/, и её id пишется в d37-config/games/<игра>.json ("engine": { "build" });
+// остальные игры остаются на d37/. Сборки в d37-builds/, которые больше не держит ни одна игра, удаляются.
+const PIN = process.argv.includes('--pin') ? String(process.argv[process.argv.indexOf('--pin') + 1] || '') : '';
+if (PIN && !/^[a-z0-9_]{1,32}(,[a-z0-9_]{1,32})*$/.test(PIN)) { console.error('engine-import: --pin <игра>'); process.exit(1); }
+const OTHER = PREVIEW || !!PIN;
+let OUT_NAME = PREVIEW ? 'd37-preview' : PIN ? 'd37-builds/.new' : 'd37';
+const engine = path.resolve(process.argv.slice(2).find((a) => !a.startsWith('--') && a !== PIN) || 'M:/d37/d37-engine');
 const dist = path.join(engine, 'dist', 'web');
-const out = path.join(site, OUT_NAME);
+let out = path.join(site, OUT_NAME);
+if (PIN) fs.rmSync(out, { recursive: true, force: true });
 const die = (m) => { console.error('engine-import: ' + m); process.exit(1); };
 for (const f of ['d37_web.js', 'd37_web_bg.wasm', 'd37-page.js', 'd37-terrain-worker.js', 'index.html', 'LICENSES.txt']) if (!fs.existsSync(path.join(dist, f))) die(`${dist}/${f} нет — сначала pack.cmd в движке`);
 const hostSrc = [path.join(dist, 'engine-host.js'), path.join(engine, 'web', 'engine-host.js')].find((f) => fs.existsSync(f));
@@ -37,25 +43,29 @@ for (const f of fs.readdirSync(dist)) if (fs.statSync(path.join(dist, f)).isDire
 copy(hostSrc, 'engine-host.js');
 // ORACLE шаг 1: d37_web_bg.wasm.br — brotli-11 ЭТОГО wasm, при каждом импорте заново (старый .br рядом с новым wasm отдал бы
 // чужую сборку). Его отдаёт наш сервер game.dan4ik37.com (Caddy precompressed: ≈7 МБ вместо ≈10 МБ gzip); Vercel его не трогает.
-{
+if (!PIN) {
   const zlib = await import('node:zlib');
   const br = zlib.brotliCompressSync(wasm, { params: { [zlib.constants.BROTLI_PARAM_QUALITY]: 11, [zlib.constants.BROTLI_PARAM_LGWIN]: 24, [zlib.constants.BROTLI_PARAM_SIZE_HINT]: wasm.length } });
   fs.writeFileSync(path.join(out, 'd37_web_bg.wasm.br'), br);
   copied['d37_web_bg.wasm.br'] = br.length;
   console.log(`engine-import: d37_web_bg.wasm.br ${(br.length / 1048576).toFixed(2)} МБ (brotli-11)`);
 }
+const id = crypto.createHash('sha256').update(wasm).update(glue).update(fs.readFileSync(hostSrc)).digest('hex').slice(0, 10);
+if (PIN) {   // папка получает имя сборки
+  const to = path.join(site, 'd37-builds', id);
+  fs.rmSync(to, { recursive: true, force: true }); fs.renameSync(out, to); OUT_NAME = 'd37-builds/' + id; out = to;
+}
 // тестовая страница открывается и как /d37 (без «/» в конце): свои файлы она ищет относительно <base href="/d37/">
 const idx = path.join(out, 'index.html');
 let html = fs.readFileSync(idx, 'utf8');
 if (!/<base href=/.test(html)) { html = html.replace(/(<meta charset="utf-8">\r?\n)/, '$1<base href="/' + OUT_NAME + '/">\n'); fs.writeFileSync(idx, html); }
-const id = crypto.createHash('sha256').update(wasm).update(glue).update(fs.readFileSync(hostSrc)).digest('hex').slice(0, 10);
 const bridge = +((/export const BRIDGE = (\d+)/.exec(fs.readFileSync(hostSrc, 'utf8')) || [])[1] || 0);
 // T-166: таблица ключей настроек этой сборки — d37-config/keys.json (её читает scripts/engine-config-test.cjs) и справочник
 // d37-config/REFERENCE.md; оба делает сам wasm (config_dump_json / config_dump_md), руками не правим. Сборка без EP14-config — пропуск.
 // Все игры переходят на новый движок этим одним импортом в d37/ (их файлы в /d37-config/ не трогаются); вернуть одну игру — строка
 // "engine": { "channel": "preview" } или { "build": "<id>" } в её /d37-config/games/<id>.json (docs/D37_CONFIG.md).
 let configBuild = 0;
-if (!PREVIEW && /export function config_dump_json\b/.test(glue)) {
+if (!OTHER && /export function config_dump_json\b/.test(glue)) {
   const { pathToFileURL } = await import('node:url');
   const mod = await import(pathToFileURL(path.join(out, 'd37_web.js')).href);
   await mod.default({ module_or_path: wasm });
@@ -70,3 +80,14 @@ if (!PREVIEW && /export function config_dump_json\b/.test(glue)) {
 const info = { id, bridge, config_build: configBuild, wasm_raw: wasm.length, made: new Date().toISOString(), files: copied };
 fs.writeFileSync(path.join(out, 'build.json'), JSON.stringify(info, null, 1) + '\n');
 console.log(`engine-import: ${OUT_NAME}/ ← ${dist} (id ${id}, мост v${bridge}, wasm ${(wasm.length / 1048576).toFixed(2)} МБ, файлов ${Object.keys(copied).length})`);
+if (PIN) {
+  const dir = path.join(site, 'd37-config', 'games'), read = (n) => JSON.parse(fs.readFileSync(path.join(dir, n), 'utf8'));
+  for (const one of PIN.split(',')) {
+    const g = read(one + '.json');
+    g.engine = { channel: 'stable', build: id };
+    fs.writeFileSync(path.join(dir, one + '.json'), JSON.stringify(g, null, 2) + '\n');
+  }
+  const held = new Set(fs.readdirSync(dir).filter((n) => n.endsWith('.json')).map((n) => (read(n).engine || {}).build).filter(Boolean));
+  for (const n of fs.readdirSync(path.join(site, 'd37-builds'))) if (/^[0-9a-f]{6,16}$/.test(n) && !held.has(n)) fs.rmSync(path.join(site, 'd37-builds', n), { recursive: true, force: true });
+  console.log(`engine-import: ${PIN} — на сборке ${id}, остальные игры на своих`);
+}

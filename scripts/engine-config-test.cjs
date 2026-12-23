@@ -3,7 +3,7 @@
 // config_check (сборка с EP14-config) — самим wasm движка; иначе — по таблице ключей d37-config/keys.json (её делает
 // `d37 config dump --json`, обновляет scripts/engine-import.mjs) по тем же правилам (crates/d37-app/src/config.rs).
 // Файл не проходит, если: не JSON, нет "format": 1, сборка вне min_build..max_build, неизвестный ключ, не число, число вне диапазона,
-// неизвестное поле. Файл игры ещё: id = имя файла, engine.channel — stable / preview, engine.build — id сборки, сцена есть в d37/scenes.
+// неизвестное поле. Файл игры ещё: id = имя файла, engine.channel — stable / preview, engine.build — id сборки (лежит в d37-builds/), сцена есть в её scenes.
 // И сам проверяющий проверен: заведомо плохие примеры должны падать. Запуск: node scripts/engine-config-test.cjs [--engine <папка сборки>]
 const fs = require('fs');
 const path = require('path');
@@ -75,7 +75,14 @@ function jsCheck(table, text) {
       const e = g.engine || {};
       ok(e.channel === undefined || e.channel === 'stable' || e.channel === 'preview', rel + ': engine.channel — stable или preview');
       ok(e.build === undefined || /^[0-9a-f]{6,16}$/.test(String(e.build)), rel + ': engine.build — id сборки (hex)');
-      ok(!g.scene || fs.existsSync(path.join(root, 'd37', 'scenes', g.scene + '.ron')), rel + ': сцена ' + g.scene + ' есть в d37/scenes');
+      // своя сборка игры (engine.build; scripts/engine-import.mjs --pin) обязана лежать в d37-builds/<id>/ целиком, и сцена ищется в ней
+      const pin = String(g.engine && g.engine.build || ''), own = pin ? path.join('d37-builds', pin) : 'd37';
+      if (pin) {
+        let info = null; try { info = JSON.parse(fs.readFileSync(path.join(root, own, 'build.json'), 'utf8')); } catch (e) { info = null; }
+        ok(!!info && info.id === pin, rel + ': сборка ' + pin + ' есть в d37-builds/ и это она');
+        ok(!!info && Object.entries(info.files).every(([f, n]) => { try { return f === 'index.html' || fs.statSync(path.join(root, own, f)).size === n; } catch (e) { return false; } }), rel + ': все файлы сборки ' + pin + ' на месте');
+      }
+      ok(!g.scene || fs.existsSync(path.join(root, own, 'scenes', g.scene + '.ron')), rel + ': сцена ' + g.scene + ' есть в ' + own.replace(/\\/g, '/') + '/scenes');
     }
   }
   // справочник сделан из той же таблицы

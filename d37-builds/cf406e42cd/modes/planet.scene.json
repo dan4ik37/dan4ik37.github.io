@@ -1,0 +1,12 @@
+{
+  "format": 1,
+  "kind": "scene",
+  "id": "planet",
+  "title": "Планета",
+  "note": "lane C 03.12: the whole planet game is one mode among others — every system, every control, the whole HUD (as before).",
+  "world": { "src": "planet" },
+  "systems": ["*"],
+  "controls": ["*"],
+  "hud": ["*"],
+  "nature": true
+}

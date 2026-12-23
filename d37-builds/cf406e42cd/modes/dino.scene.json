@@ -1,0 +1,17 @@
+{
+  "format": 1,
+  "kind": "scene",
+  "id": "dino",
+  "title": "Когтезуб",
+  "note": "lane C 03.12: the creature (Когтезуб) on its own valley region — land, plants and animals, the fight; no cell, weather, digging, building or planet HUD. Animals spawn only on resident ground, at the surface plus their clearance.",
+  "world": { "src": "region", "radius_m": 96 },
+  "systems": ["progress", "biomes", "vitals", "fauna", "hub", "combat", "modespawn"],
+  "controls": ["move", "look", "jump", "act", "use", "guard", "pointer"],
+  "hud": ["prompt", "hub", "notes", "toasts", "fight", "pause"],
+  "nature": true,
+  "spawn": [
+    { "what": "deer", "n": 3, "ring_m": 18 },
+    { "what": "wolf", "n": 2, "ring_m": 26 },
+    { "what": "bear", "n": 1, "ring_m": 34 }
+  ]
+}
