@@ -2917,6 +2917,8 @@ export const texts = {
   "Идея для видео — dan4ik37": "Video ideyası — dan4ik37",
   "Ввод": "Daxil et",   // «5 букв» Enter key label
   // 24.12: the studio's 2D games (js/games/studio-flat.js; the shelf, the cards and the settings come from the engine's own list: crates/d37-flat kit.rs)
+  "Переделать по-своему": "Öz istədiyim kimi dəyişmək",
+  "В браузере нет места для ещё одной игры.": "Brauzerdə daha bir oyun üçün yer yoxdur.",
   "Вдвоём в пещере": "Mağarada iki nəfər",
   "Вид сбоку. Один держит кнопку, другой идёт дальше. Одному помогут ящики.": "Yandan görünüş. Biri düyməni basılı saxlayır, o biri irəli gedir. Təksənsə, yeşiklər kömək edəcək.",
   "Вдвоём: один стоит на кнопке, другой идёт дальше. Один? Помогут ящики.": "İki nəfər: biri düymədə durur, o biri irəli gedir. Təksən? Yeşiklər kömək edəcək.",

@@ -173,10 +173,13 @@
       k.hidden = !k.firstChild;
     };
   }
+  const END_STILL = 1000;
   function ended(st, over, i, extra){
     const e = st.q('.fl-end'), win = over > 0;
     e.innerHTML = `<div class="fl-card"><h3>${win ? 'Победа!' : 'Не получилось'}</h3><p><span>Время</span> <b>${clock(i[15])}</b> · <span>Монеты</span> <b>${i[12]}</b></p><div class="fl-row"><button type="button" class="fl-btn go" data-e="again">${ic('again')}<span>Ещё раз</span></button>${extra || ''}</div>${win ? '' : '<small>Держи <kbd>R</kbd> — время пойдёт назад, и ты исправишь ошибку.</small>'}</div>`;
-    e.hidden = false; setTimeout(() => { if (st.alive()) e.querySelector('[data-e=again]')?.focus({ preventScroll: true }); }, 50);
+    // победитель ещё держит прыжок, второй жмёт Enter: первую секунду клавиши карточку не закрывают
+    const b = e.querySelector('[data-e=again]'); b.addEventListener('keydown', k => { if (k.repeat) k.preventDefault(); });
+    e.hidden = false; st.endAt = performance.now(); setTimeout(() => { if (st.alive() && b.isConnected && !e.hidden) b.focus({ preventScroll: true }); }, END_STILL);
   }
   // Двое за одним компьютером: второй входит в идущую игру и выходит из неё одной кнопкой, играть заново не нужно
   const TWO = 'Вдвоём за одним компьютером';
@@ -209,7 +212,7 @@
     const draw = hud(st);
     F.on.play = draw; F.hands = false; st.el.dataset.mode = 'play'; F.call({ do: 'look' });
     const go = () => { st.waiting = false; st.q('.fl-end').hidden = true; F.play({}); st.q('.fl-hands').hidden = !touchy(); if (!st.counted) { st.counted = true; o.played?.(); } };
-    F.on.over = (v, i) => ended(st, v, i, '<a class="fl-btn ghost" href="#/games/studio">Сделать свою игру</a>');
+    F.on.over = (v, i) => ended(st, v, i, o.remix ? '<button type="button" class="fl-btn ghost" data-e="mine">Переделать по-своему</button>' : '<a class="fl-btn ghost" href="#/games/studio">Сделать свою игру</a>');
     // первая картинка — сама игра; играть начинаем по нажатию (иначе браузер не даёт звук)
     F.play({}); F.call({ do: 'pause', on: true }); st.waiting = true;
     const e = st.q('.fl-end');
@@ -219,7 +222,10 @@
     e.hidden = false; e.querySelector('button').focus({ preventScroll: true });
     st.on(st.el, 'click', ev => {
       const b = ev.target.closest('[data-e],[data-a]'); if (!b) return;
-      if (b.dataset.e) go(); else common(st, b.dataset.a, b);
+      if (b.dataset.e === 'mine') {   // копия — в этом браузере, игра друга остаётся его
+        const f = F.call({ do: 'file' }).file, pid = newId(); if (F.playing) F.stop();
+        if (saveProject(pid, { name: f.name, look: f.look, view: f.view }, JSON.stringify(f))) { setUrl('#/games/studio/flat/open/' + pid); editor(root, pid); } else st.tip('В браузере нет места для ещё одной игры.', true);
+      } else if (b.dataset.e) go(); else common(st, b.dataset.a, b);
     });
     window.__flat = st;
   }
@@ -252,20 +258,20 @@
     window.__flat = st;
 
     // ── сохранение: само, через полсекунды после перемены ──
-    let saveT = 0, saved = ready ? '' : text;
-    const saveNow = quiet => {
+    // Готовая игра, в которой ещё ничего не меняли, проектом не становится: иначе «Мои игры» забиты нетронутыми копиями
+    let saveT = 0, kept = !ready, saved = ready ? JSON.stringify(F.call({ do: 'file' }).file) : text;
+    const saveNow = (quiet, keep) => {
       clearTimeout(saveT); saveT = 0;
       if (!st.F) return false;
       const f = F.call({ do: 'file' }); if (!f.ok) return false;
-      const now = JSON.stringify(f.file); if (now === saved) return true;
-      const ok = saveProject(pid, { name: f.file.name, look: f.file.look, view: f.file.view }, now); if (ok) saved = now;
+      const now = JSON.stringify(f.file); if (now === saved && (kept || !keep)) return true;
+      const ok = saveProject(pid, { name: f.file.name, look: f.file.look, view: f.file.view }, now); if (ok) { saved = now; if (!kept) { kept = true; if (st.alive()) setUrl('#/games/studio/flat/open/' + pid); } }
       // картинка проекта — сама игра, без сетки
       if (ok && !F.playing) { const g = st.s ? st.s.grid : true; if (g) F.call({ do: 'tool', grid: false }); try { localStorage.setItem(PIC(pid), F.shot(320, 180)); } catch (e) {} if (g) { F.call({ do: 'tool', grid: true }); F._step(0); } }
       if (!quiet) { const s = st.q('.fl-saved'); if (s) { s.textContent = ok ? 'Сохранено' : 'Не сохранилось: в браузере нет места'; s.classList.toggle('bad', !ok); s.classList.add('on'); setTimeout(() => s.classList.remove('on'), 1600); } }
       return ok;
     };
-    st.save = () => saveNow(true);
-    if (ready) { if (saveNow(true)) setUrl('#/games/studio/flat/open/' + pid); else st.tip('В браузере нет места: игра не сохранится. Скачай её файлом.', true, 9000); }
+    st.save = keep => saveNow(true, keep);
     const later = () => { clearTimeout(saveT); saveT = setTimeout(() => saveNow(false), 700); };
     st.on(window, 'pagehide', () => st.save());
 
@@ -509,7 +515,7 @@
       if (!st.alive()) return;
       const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(e.target?.tagName || '') && !['range', 'checkbox', 'color'].includes(e.target.type), mod = e.ctrlKey || e.metaKey;
       if (e.key === 'Escape') { if (!pop.hidden) closePop(); else if (F.playing) play(); else if (st.s.many) F.call({ do: 'pick', ids: [] }); else tool('pick'); e.preventDefault(); return; }
-      if (F.playing) { if (e.code === 'KeyP' && !typing) { play(); e.preventDefault(); } if (e.key === 'Enter' && !st.q('.fl-end').hidden && e.target.tagName !== 'BUTTON') { st.q('[data-e=again]')?.click(); e.preventDefault(); } return; }
+      if (F.playing) { if (e.code === 'KeyP' && !typing) { play(); e.preventDefault(); } if (e.key === 'Enter' && !e.repeat && !st.q('.fl-end').hidden && performance.now() - st.endAt > END_STILL && e.target.tagName !== 'BUTTON') { st.q('[data-e=again]')?.click(); e.preventDefault(); } return; }
       if (typing || !pop.hidden) return;
       const k = e.code;
       if (mod && k === 'KeyZ') { F.call({ do: e.shiftKey ? 'redo' : 'undo' }); e.preventDefault(); }
@@ -558,7 +564,7 @@ ${JSON.stringify(f)}`;
   // ═══ «Другу»: ссылка с игрой внутри — сразу; короткая ссылка и «Игры игроков» — через сайт (функции «Арены») ═══
   const linkOn = () => { try { return typeof STUDIO_FLAT_LINK === 'undefined' || !!STUDIO_FLAT_LINK; } catch (e) { return true; } };
   async function share(st, file){
-    st.save();
+    st.save(true);
     const A = window.D37StudioArena?.site, f = file(), p = projects().find(x => x.id === st.pid) || {};
     st.openPop(`<h3>Позови друга</h3>
       ${linkOn() ? `<p class="fl-note">Игра лежит прямо в ссылке: друг откроет её без входа и сразу играет.</p><div class="fl-copy"><input type="text" readonly aria-label="Ссылка на игру" data-no-i18n value="…"><button type="button" class="fl-btn go" data-s="copy">Скопировать</button></div><p class="fl-note fl-long" hidden>Ссылка длинная, не в каждый чат поместится. Сохрани игру на сайте — ссылка станет короткой.</p>` : ''}
@@ -609,7 +615,7 @@ ${JSON.stringify(f)}`;
     if (a === 'new') editor(root, newId(), b || 'empty-side');
     else if (a === 'open' && /^[a-z0-9]{4,24}$/.test(b || '')) editor(root, b);
     else if (a === 'g' && linkOn()) {
-      guest(root, { load: async () => ({ text: await unpack(inUrl(b)) }) });
+      guest(root, { remix: true, load: async () => ({ text: await unpack(inUrl(b)) }) });
       if (S) S.on(window, 'hashchange', () => { if (S && inUrl('')) mount(root, 'g'); });   // в той же вкладке открыли другую ссылку
     }
     else if (a === 'play' && b) {
