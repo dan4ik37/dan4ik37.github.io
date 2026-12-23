@@ -1,0 +1,33 @@
+// speed lane (03.12; renamed from stand_cell_exit in train-1203, lane E owns that name): the CELL-STAGE exit — a new cell life in real water, enough parts for the lines, the exit's
+// picture cards open (`--ticks 0`); later ticks after `game cell exit pick …` show the pull-back (see
+// scenarios/cell2_transition.ron for the whole sequence).
+(
+    version: 0,
+    name: "stand_cell_exit_cards",
+    seed: 37,
+    terrain: (radius: 1),
+    sun: (azimuth_deg: 0, elevation_deg: 45),
+    cameras: {},
+    planet: (
+        profile: "home",
+        at: (29.0, 80.36),
+        altitude: 0,
+        yaw_deg: 250,
+        pitch_deg: -8,
+        time: 1800,
+    ),
+    game: (spawn: Home, hints: false, radius: 72, forest: 0.5),
+    start: [
+        "time 11:00",
+        "game progress new",
+        "wait 30",
+        "game cell dna 400",
+        "game cell buy flagellum",
+        "game cell buy eye",
+        "game cell buy cilia",
+        "game cell dna 400",
+        "game cell buy chloroplast",
+        "wait 10",
+        "game cell exit cards force",
+    ],
+)

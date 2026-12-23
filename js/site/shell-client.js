@@ -52,6 +52,22 @@ D.addEventListener('keydown', e => {
   }
 });
 
+// ── шапка всегда в одну строку: вход, эфир, алмазы и язык меняют ширину кусков, поэтому место меряем, а не угадываем ──
+const extra = nav?.querySelector('.n-extra'), tools = D.querySelector('.n-tools'), FIT = ['n-fit1', 'n-fit2', 'n-fit3', 'n-fit4'];
+if (extra && tools && groups.length) {
+  const right = el => el.getBoundingClientRect().right, left = el => el.getBoundingClientRect().left;
+  const roomy = () => {
+    const names = right(groups.at(-1)), icons = extra.lastElementChild;
+    return icons.offsetWidth ? left(tools) - right(icons) >= 14 && left(extra) - names >= 10 : left(tools) - names >= 10;
+  };
+  const fit = () => {
+    H.classList.remove(...FIT);
+    if (wide.matches) for (const c of FIT) { if (roomy()) break; H.classList.add(c); }
+  };
+  const ro = new ResizeObserver(fit);
+  [nav, tools, ...groups].forEach(el => ro.observe(el));
+}
+
 // ── тема ──
 onAction('theme', () => {
   const light = H.getAttribute('data-theme') !== 'light', v = light ? 'light' : 'dark';

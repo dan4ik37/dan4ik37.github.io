@@ -50,7 +50,7 @@ html[data-live] .n-live{display:inline-flex}
   html:not(.n-js) .n-group:is(:hover,:focus-within) .n-pop{visibility:visible;opacity:1;transform:none}   /* скрипт ещё не пришёл — меню уже работает */
   .n-group[data-group="make"] .n-pop{width:560px;grid-template-columns:1fr 1fr}
   .n-group[data-group="more"] .n-pop{width:260px}
-  .n-extra{display:flex;align-items:center;gap:2px;margin-left:auto}
+  .n-extra{display:flex;align-items:center;gap:2px;margin-inline:auto 8px}
   .n-extra a{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 9px;border-radius:var(--n-r1);color:var(--n-text);font:700 var(--n-14)/1 var(--n-font);white-space:nowrap}
   .n-extra a:hover{background:var(--n-tint-h)}
   .n-extra .nav-vip{color:var(--n-gold)}
@@ -73,10 +73,22 @@ html[data-live] .n-live{display:inline-flex}
 @media (min-width:1000px) and (max-width:1039px){.n-extra a{min-width:28px}}
 /* окно приложения с кнопками Windows в шапке: места меньше, чем ширина окна, — тоже только значки */
 @media (min-width:1000px){
-  html.app-wco .n-extra .n-in{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-  html.app-wco .n-extra a{min-width:36px;justify-content:center;padding:0}
-  html.app-wco .n-group-b{padding:0 6px}
-  html.app-wco .n-group-b .n-i:last-child{display:none}
+  html:is(.app-wco,.n-fit1) .n-extra .n-in{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  html:is(.app-wco,.n-fit1) .n-extra a{min-width:36px;justify-content:center;padding:0}
+  html:is(.app-wco,.n-fit2) .n-group-b{padding:0 6px}
+  html:is(.app-wco,.n-fit2) .n-group-b .n-i:last-child{display:none}
+  html:is(.app-wco,.n-fit2) .n-group-b::after{left:6px;right:6px}
+  /* места всё равно мало (вход, эфир, длинный язык): «В эфире» — одна точка, имя короче, отступы меньше (js/site/shell-client.js, fit) */
+  html.n-fit3 .n-live{gap:0;width:32px;padding:0;justify-content:center;font-size:0}
+  html.n-fit3 .n-me{max-width:112px;padding:0 10px}
+  html.n-fit3 .n-top-in{gap:6px}
+  html.n-fit3 .n-nav{margin-left:4px}
+  html.n-fit3 .n-extra{gap:0}
+  html.n-fit3 .n-extra a{min-width:30px}
+  html.n-fit3 .n-tools{gap:0}
+  html.n-fit3 .n-group-b{padding:0 4px}
+  /* последнее: значки VIP, магазина и доната уходят из строки, они есть в подвале и в меню «Ещё» */
+  html.n-fit4 .n-extra{display:none}
 }
 
 /* справа */

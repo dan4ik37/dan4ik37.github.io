@@ -1,0 +1,17 @@
+// planet-morning (R-LATE-1223-05): the first thing the owner sees. The home planet, world 37, on the bank of the river
+// «Сосновка» (the place of scenarios/kit/w37.scene.ron), at seven in the morning of a midsummer day under a clear sky.
+// date_ms is the date the SUN keeps (28 April = the middle of the planet's first summer): without it the sun follows the
+// scenes' default winter date and sets at 15:45 in a green summer. A day lasts 40 minutes, the light of this one about 27.
+(
+    version: 0, name: "planet_morning", seed: 37,
+    terrain: (radius: 1), sun: (azimuth_deg: 0, elevation_deg: 45), cameras: {},
+    planet: (
+        profile: "home@37", at: (49.288821403, 76.853179792), altitude: 0, yaw_deg: 16.111, pitch_deg: -6,
+        time: 1388, date_ms: 1777403828571,
+        views: {
+            "shore": (lat: 49.288821403, lon: 76.853179792, altitude: 2, yaw_deg: 16.111, pitch_deg: -8),
+        },
+    ),
+    game: (spawn: Last, hints: false, radius: 72, forest: 0.5),
+    start: ["game weather season summer", "game weather set clear 24"],
+)

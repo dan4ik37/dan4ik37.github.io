@@ -1,0 +1,25 @@
+// fix-pickup (owner 02.12): a shovel dropped onto the grass in a forest, right in front of the character. The prompt must
+// read «[ЛКМ] ВЗЯТЬ: ДЕРЕВЯННАЯ ЛОПАТА», not «РВАТЬ: ТРАВА»; holding the action takes the shovel.
+(
+    version: 0,
+    name: "stand_pickup_grass",
+    seed: 37,
+    terrain: (radius: 1),
+    sun: (azimuth_deg: 0, elevation_deg: 45),
+    cameras: {},
+    planet: (
+        profile: "home",
+        at: (29.0, 80.36),
+        altitude: 0,
+        yaw_deg: 90,
+        pitch_deg: -20,
+        time: 1930,
+    ),
+    game: (spawn: Home, hints: false, radius: 24),
+    start: [
+        "time 11:30",
+        "game give shovel_wood 1",
+        "game inv drop p0 1",
+        "game step 0.5 0",
+    ],
+)

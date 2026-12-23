@@ -2,9 +2,10 @@
   "format": 1,
   "id": "kolesoboy",
   "title": "Колесобой — пре-демо",
-  "scene": "kolesoboy_s1a",
+  "scene": "kolesoboy_s1_w1001",
   "engine": {
-    "channel": "stable"
+    "channel": "stable",
+    "build": "7b9a96a53e"
   },
   "values": {}
 }
