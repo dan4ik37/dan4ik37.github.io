@@ -190,7 +190,9 @@
 
 /* кнопки для пальцев */
 .fl-hands{position:absolute;inset:0;pointer-events:none;z-index:3}
-.fl-stick{position:absolute;left:22px;bottom:calc(22px + env(safe-area-inset-bottom));width:124px;height:124px;border-radius:50%;background:rgba(16,18,26,.34);border:2px solid rgba(255,255,255,.28);pointer-events:auto;touch-action:none}
+.fl-stick{position:absolute;left:22px;bottom:calc(22px + env(safe-area-inset-bottom));width:124px;height:124px;border-radius:50%;background:rgba(16,18,26,.34);border:2px solid rgba(255,255,255,.28);pointer-events:none;opacity:.72;transition:opacity .15s}
+.fl-stick.on{opacity:1}
+.fl-zone{position:absolute;left:0;top:76px;bottom:0;width:48%;pointer-events:auto;touch-action:none}
 .fl-stick i{position:absolute;left:50%;top:50%;width:54px;height:54px;margin:-27px 0 0 -27px;border-radius:50%;background:rgba(255,255,255,.62)}
 .fl-hands .fl-b{position:absolute;padding:0;border-radius:50%;border:2px solid rgba(255,255,255,.34);background:rgba(16,18,26,.42);color:#fff;pointer-events:auto;touch-action:none;display:flex;align-items:center;justify-content:center;line-height:1}
 .fl-hands .fl-b.on{background:rgba(255,255,255,.4)}

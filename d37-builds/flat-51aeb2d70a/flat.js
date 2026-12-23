@@ -315,8 +315,9 @@
       // кнопки для пальцев: слева — круг, справа — прыжок и «назад во времени». box — слой поверх холста
       controls(box, T = x => x){
         box.classList.add('fl-touch');
-        box.innerHTML = '<div class="fl-stick"><i></i></div><button type="button" class="fl-b fl-jump"></button><button type="button" class="fl-b fl-back"></button>';
-        const st = box.querySelector('.fl-stick'), nub = st.firstChild, J = box.querySelector('.fl-jump'), R = box.querySelector('.fl-back');
+        // круг встаёт под большой палец, где бы он ни лёг на левой половине, и возвращается на место, когда палец убран
+        box.innerHTML = '<div class="fl-zone"></div><div class="fl-stick"><i></i></div><button type="button" class="fl-b fl-jump"></button><button type="button" class="fl-b fl-back"></button>';
+        const zone = box.querySelector('.fl-zone'), st = box.querySelector('.fl-stick'), nub = st.firstChild, J = box.querySelector('.fl-jump'), R = box.querySelector('.fl-back');
         J.setAttribute('aria-label', T('Прыжок')); J.textContent = '⤒'; R.setAttribute('aria-label', T('Назад во времени')); R.textContent = '⟲';
         let id = null, c = null;
         const mv = e => {
@@ -324,9 +325,16 @@
           nub.style.transform = `translate(${x * 34}px,${y * 34}px)`;
           touch.x = Math.abs(x) > 0.22 ? (Math.abs(x) > 0.55 ? Math.sign(x) : x) : 0; touch.y = Math.abs(y) > 0.45 ? -y : 0;
         };
-        const end = e => { if (e.pointerId !== id) return; id = null; touch.x = touch.y = 0; nub.style.transform = ''; };
-        st.addEventListener('pointerdown', e => { id = e.pointerId; try { st.setPointerCapture(id); } catch (er) {} const b = st.getBoundingClientRect(); c = [b.left + b.width / 2, b.top + b.height / 2]; mv(e); e.preventDefault(); S.wake(); });
-        st.addEventListener('pointermove', e => { if (e.pointerId === id) mv(e); }); st.addEventListener('pointerup', end); st.addEventListener('pointercancel', end);
+        const end = e => { if (e.pointerId !== id) return; id = null; touch.x = touch.y = 0; nub.style.transform = st.style.transform = ''; st.classList.remove('on'); };
+        zone.addEventListener('pointerdown', e => {
+          if (id !== null) return;
+          id = e.pointerId; try { zone.setPointerCapture(id); } catch (er) {}
+          st.style.transform = ''; const b = st.getBoundingClientRect(), v = box.getBoundingClientRect(), r = b.width / 2;
+          c = [Math.max(v.left + r * 0.8, e.clientX), Math.min(v.bottom - r * 0.8, e.clientY)];
+          st.style.transform = `translate(${c[0] - b.left - r}px,${c[1] - b.top - r}px)`; st.classList.add('on');
+          mv(e); e.preventDefault(); S.wake();
+        });
+        zone.addEventListener('pointermove', e => { if (e.pointerId === id) mv(e); }); zone.addEventListener('pointerup', end); zone.addEventListener('pointercancel', end); zone.addEventListener('contextmenu', no);
         for (const [b, k] of [[J, 'j'], [R, 'b']]) {
           b.addEventListener('pointerdown', e => { touch[k] = true; b.classList.add('on'); try { b.setPointerCapture(e.pointerId); } catch (er) {} e.preventDefault(); S.wake(); });
           for (const n of ['pointerup', 'pointercancel']) b.addEventListener(n, () => { touch[k] = false; b.classList.remove('on'); });
