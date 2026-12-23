@@ -77,6 +77,8 @@ a.nh-status:hover{text-decoration:underline;text-underline-offset:.2em}
 .nh-back{background:var(--n-l1)}
 .nh-back .n-wrap{padding-block:24px 0}
 .nh-back[hidden]{display:none}
+/* «С возвращением» открыто — волна стоит над ним, а не над видео: иначе она закрывала бы нижний край карточки */
+#home-back:not([hidden])~#content::before,#home-back:not([hidden])~#content::after{display:none}
 .nh-back-in{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;padding:16px 20px;border:1px solid var(--n-line);border-radius:var(--n-r2);background:var(--n-s1)}
 .nh-back-in>p{margin:0;flex:1 1 240px;font:500 var(--n-14)/1.5 var(--n-font);color:var(--n-muted)}
 .nh-back-in>p b{display:block;font:800 var(--n-16)/1.35 var(--n-font);color:var(--n-text)}
