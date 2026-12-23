@@ -176,13 +176,19 @@
     report('pin', 'games/' + id + ' не прочитан');
     return t;
   }
+  // То же для любого обещания: ждём не дольше ms ЖИВОГО времени страницы; ответ, который пришёл, пока страница стояла, не теряется
+  const within = (p, ms) => new Promise(res => {
+    let left = Math.ceil(ms / HUB_ASK.step);
+    const done = v => { clearInterval(iv); res(v); }, iv = setInterval(() => { if (--left < 0) done(null); }, HUB_ASK.step);
+    Promise.resolve(p).then(done, () => done(null));
+  });
   // строка владельца site_config 'engine_config' (тот же формат, что у файлов) — мгновенно, без выкладки; только по флагу
   async function siteLayer(){
     if (!cfgLive()) return null;
     try {
       if (typeof sbClient === 'undefined' || !sbClient) return null;
       const q = sbClient.from('site_config').select('value').eq('key', 'engine_config').maybeSingle();
-      const r = await Promise.race([q, new Promise(res => setTimeout(() => res(null), 1500))]);
+      const r = await within(q, 1500);
       const v = r && r.data && r.data.value;
       return typeof v === 'string' && v.length < 65536 ? v : null;
     } catch (e) { return null; }
@@ -838,7 +844,7 @@
     e.appendChild(row);
   }
   async function canRun3d(){
-    try { if (navigator.gpu) { const a = await Promise.race([navigator.gpu.requestAdapter(), new Promise(r => setTimeout(() => r(null), 600))]); if (a) return true; } } catch (e) {}
+    try { if (navigator.gpu) { if (await within(navigator.gpu.requestAdapter(), 1500)) return true; } } catch (e) {}
     try { const c = document.createElement('canvas'); const g = c.getContext('webgl2'); if (g) { const x = g.getExtension('WEBGL_lose_context'); x && x.loseContext(); return true; } } catch (e) {}
     return false;
   }
@@ -850,9 +856,27 @@
     // мир для взрослых — только с надёжной проверкой возраста (поставщика ещё нет): пока у всех детский
     return { uid: u && /^[A-Za-z0-9-]{1,64}$/.test(String(u.id)) ? String(u.id) : null, nick: String(p && p.nick || (u ? 'игрок' : 'Гость')).slice(0, 40), realm: 'kids', band, staff: role === 'admin' || role === 'moderator' };
   }
+  // 24.12 (R-LATE-1224-02): движок до сих пор сам, без спроса, вдвое уменьшал картинку и на ПК, а после одного замера во время загрузки
+  // навсегда записывал игроку «Низкую». Застрявших освобождаем один раз — перед запуском любой сборки, и старой /d37/ тоже («Клеточки»,
+  // арены). Правило то же, что freeOnce в engine-host.js новых сборок (пометка общая — d37.settings.free1):
+  // «Низкая» — у выбора игры есть её пометка (.measured, picked: low); без пометки или при любом другом качестве выбор сделал игрок — не
+  // трогаем. Уменьшение («Чёткость сама по FPS») — игра записывала его той же строкой, что и игрок, отличить нельзя: на ПК снимаем один
+  // раз, включит снова — останется. На телефоне остаётся. Обе старые пометки ставим, чтобы старая сборка не сделала это заново.
+  function freePicture(store, phone){
+    const K = 'd37.settings', text = store.getItem(K) || '';
+    if (store.getItem(K + '.free1')) return false;
+    let picked = ''; try { picked = JSON.parse(store.getItem(K + '.measured') || '{}').picked || ''; } catch (e) {}
+    const low = picked === 'low' && /^\s*gfx\.preset\s*=\s*low\s*(#.*)?$/m.test(text);
+    const shrunk = !phone && !!store.getItem(K + '.dynres1') && /^\s*gfx\.dynamic_res\s*=\s*(on|true|1|yes)\s*(#.*)?$/mi.test(text);
+    if (low || shrunk) store.setItem(K, text.split('\n').filter(l => !(low && /^\s*gfx\.(preset|base|cover|distance|bloom|look)\s*=/.test(l)) && !(shrunk && /^\s*gfx\.dynamic_res\s*=/.test(l))).join('\n'));
+    store.setItem(K + '.free1', '1');
+    if (!phone) store.setItem(K + '.dynres1', '1');
+    if (!store.getItem(K + '.measured') || low) store.setItem(K + '.measured', '{"fps":0,"picked":"auto","by":"free1"}');
+    return low || shrunk;
+  }
   async function buildInfo(){
     if (st.build) return st.build;
-    try { const r = await fetch(BASE() + 'build.json', { cache: 'no-cache' }); if (r.ok) st.build = await r.json(); } catch (e) {}
+    try { const t = await getText(BASE() + 'build.json', 6000); if (t) st.build = JSON.parse(t); } catch (e) {}
     return st.build || {};
   }
 
@@ -903,6 +927,7 @@
     } catch (e) { report('import', e && e.message); showError('import', e); st.starting = false; return; }
     if (gen !== st.gen || !st.active || !ui) return;
     try {
+      try { freePicture(localStorage, touchDev()); } catch (e) {}
       const look = lookNow(), g = gfxNow().id;
       st.look = look;
       const h = await host.start({
@@ -966,7 +991,10 @@
   }
   // lane N (N4): общий мир без сервера игр — /hub/play?join=<КОД>: есть хозяин с этим кодом → входим к нему (его движок считает мир),
   // нет → хозяин я (позвавший открывает ссылку первым). Без P2P или со старым движком — честная причина. Откат — P2P_WORLD = false.
-  const P2P_WORLD = true;
+  // 24.12: ВЫКЛЮЧЕНО до новой сборки движка. «Запустить сервер» останавливал игру у каждого, кто его нажимал («cannot recursively acquire
+  // mutex» в p2p_host_world, контроль 23.12: 2 из 2). Кнопок общего мира нет, ссылка ?join= открывает свой мир и говорит об этом.
+  // Починят в движке — true (комнаты режимов этим не затронуты).
+  const P2P_WORLD = false;
   const sharedOn = () => !!NET_URL || !!(P2P_WORLD && root.D37JoinP2P && root.D37JoinP2P.on());
   function p2pWorld(){
     const P = root.D37JoinP2P, gen = st.gen;
@@ -1019,8 +1047,9 @@
       if (m.code === 'save' && SAVES(st.mode, st.opt) && !st.shared) { st.hold = true; st.refused = true; if (!st.starting && st.h) saveRefused(); }   // fix-first 22.12: пустой мир вместо сохранения не пишем поверх него
       if (m.code === 'frame' || m.code === 'worker-result') { st.crashed = true; showError('start', m.msg); }   // старый движок без своего экрана
     }
-    // ready приходит после первого кадра; экран загрузки уходит на loaded (или через 25 с — планета видна и так)
-    if (m.t === 'ready' && ui) setTimeout(() => { if (ui) ui.load.hidden = true; }, 25000);
+    // ready приходит после первого кадра; экран загрузки уходит на loaded — его новые сборки присылают, когда мир стоит (земля, вода, первые
+    // деревья). 24.12: запасной срок был 25 с — на занятом компьютере он открывал пустоту раньше, чем появлялась земля
+    if (m.t === 'ready' && ui) { const gen = st.gen; setTimeout(() => { if (ui && gen === st.gen) ui.load.hidden = true; }, 60000); }
   }
   // F2 в игре: снимки (PNG) — в галерею на этом устройстве, последние 12 (IndexedDB, ключ 'shots'); ничего не скачивается.
   // Первая версия: показать галерею в меню платформы — следующим шагом.

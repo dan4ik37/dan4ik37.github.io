@@ -116,7 +116,9 @@ function site(o = {}){
   }
   ctx.D37JoinP2P = { on: () => o.p2p !== false, enter: async (h, t, opt) => { ctx.__enter = { h, t, opt }; return o.enter ? o.enter(h, t, opt) : true; }, leave(){}, state: () => ({ failed: o.failed || '' }), list: async () => [], diagLine: () => '' };
   vm.createContext(ctx);
-  const load = f => { const p = path.join(SITE, f); if (!fs.existsSync(p)) return false; let s = fs.readFileSync(p, 'utf8'); if (f.endsWith('hub.js')) { const n = s.replace('await import(', 'await __import('); if (n === s) throw new Error('hub.js: нет «await import(»'); s = n; } vm.runInContext(s, ctx, { filename: f }); return true; };
+  const load = f => { const p = path.join(SITE, f); if (!fs.existsSync(p)) return false; let s = fs.readFileSync(p, 'utf8'); if (f.endsWith('hub.js')) { const n = s.replace('await import(', 'await __import('); if (n === s) throw new Error('hub.js: нет «await import(»');
+    // общий мир на сайте может быть выключен (P2P_WORLD, 24.12): его правила проверяем включённым, а выключенный — своим разделом
+    s = n.replace(/const P2P_WORLD = (?:true|false);/, 'const P2P_WORLD = ' + (o.p2pWorld !== false) + ';'); if (!s.includes('const P2P_WORLD = ' + (o.p2pWorld !== false) + ';')) throw new Error('hub.js: нет P2P_WORLD'); } vm.runInContext(s, ctx, { filename: f }); return true; };
   for (const f of ['js/features/hub-saves.js', 'js/features/hub.js', 'js/features/mode-records.js', 'js/features/join.js']) load(f);
   const H = ctx.D37Hub;
   const S = { ctx, H, clock, ls, idb, host, world, starts, toasts, reports, rpc, shares, confirms, events, go, doc, page: doc._page,
@@ -220,6 +222,16 @@ const findBtn = (S, re) => S.doc.body.querySelectorAll('button').find(b => re.te
     ok(ja && jb && ja.code === jb.code && ja.code === (code || 'ABCDEF'), 'движок обоих получает один код планеты', { ja, jb });
     ok(a.starts[0] && !(a.starts[0].save && a.starts[0].save.length), 'в общую планету свой мир не подсовывается (иначе у хозяина другая планета)');
     ok(a.starts[0] && a.starts[0].world === 'worker', 'мир считается в Worker, как и раньше', a.starts[0] && a.starts[0].world);
+  });
+  await sec('shared', 'общий мир выключен (P2P_WORLD = false): ссылка с кодом открывает свой мир с сохранением и говорит об этом', async () => {
+    const S = site({ scene: 'world_random', p2pWorld: false });
+    ok(S.H.sharedOn() === false, 'сайт знает, что общего мира нет');
+    await S.H._idb.put('planet', { bytes: save('мой мир 40 часов'), at: 1, gt: 144000 });
+    await S.open('/hub/play?join=ABCDEF'); await tick();
+    const st = S.starts[0] || {};
+    ok(!st.join && textOf(st.save) === 'мой мир 40 часов', 'движок получает свой мир, а не код (сервер мира не запускается)', { join: st.join });
+    S.shares.length = 0; await S.H.invite(); await tick();
+    ok(/\/hub\/play$/.test(String((S.shares[0] || {}).url || '')), '«Позвать друга» даёт ссылку на игру без кода', S.shares);
   });
   await sec('shared', 'общая планета не затирает свой мир', async () => {
     const S = site();

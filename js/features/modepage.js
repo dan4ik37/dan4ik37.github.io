@@ -178,9 +178,12 @@
         play.className = 'md-btn md-solo'; play.textContent = pl.bots ? '🤖 Один, с ботом' : '▶ Открыть игру';
         acts.append(mp, mk, play);
       } else if (m.id === 'e-play') {   // главный мир: свой мир и рядом — «Играть с людьми» (сервер для друзей или для всех)
-        const mp = mpBtn('Создай сервер из своего мира или войди к другу по коду'); mp.classList.add('md-play-2');
-        mp.addEventListener('click', worldSheet);
-        acts.append(play, mp);
+        acts.append(play);
+        if (sharedWorld()) {   // общий мир сейчас работает (hub.js P2P_WORLD); нет — кнопки нет, а не «нажал и вылетел»
+          const mp = mpBtn('Создай сервер из своего мира или войди к другу по коду'); mp.classList.add('md-play-2');
+          mp.addEventListener('click', worldSheet);
+          acts.append(mp);
+        }
       } else if (pl && pl.via === 'duel' && window.D37SiteRooms) {   // игра на одного, но можно соревноваться с другом
         const du = el('button', 'md-btn md-duel', '⚔️ Соревнование с другом'); du.type = 'button'; du.title = 'Одна и та же партия у обоих — у кого больше очков. Ссылку для друга покажет игра';
         du.addEventListener('click', () => go('#/games/' + m.id + '/' + window.D37SiteRooms.newCode()));
@@ -195,7 +198,7 @@
       const pill = (cls, t) => stats.appendChild(el('span', 'md-stat ' + cls, t));
       if (JN) { const mx = (D37Join.GAMES[m.join] || {}).max || 8; pill('md-stat-mp', '👥 ' + (mx > 8 ? '8 игроков (можно до ' + mx + ')' : 'До ' + mx + ' игроков') + ' · с ботами'); }   // «Играть с людьми» и «Создать сервер» ставят 8 (join.js); больше — только если хозяин выберет сам
       else if (SR) pill('md-stat-mp', '👥 До ' + (pl.max || 2) + ' игроков' + (pl.bots ? ' · есть бот' : ''));
-      else if (m.id === 'e-play') pill('md-stat-mp', '👥 Один или с людьми (до 4)');
+      else if (m.id === 'e-play') { if (sharedWorld()) pill('md-stat-mp', '👥 Один или с людьми (до 4)'); else pill('md-stat-solo', '👤 Пока для одного игрока'); }
       else if (m.id === 'e-creative' || (pl && pl.via === 'solo')) pill('md-stat-solo', '👤 Для одного игрока');
       else if (pl && pl.via === 'duel') { pill('md-stat-solo', '👤 Для одного игрока'); pill('md-stat-duel', '⚔️ Можно соревноваться с другом'); }
       else if (pl && pl.via === 'own') pill('md-stat-mp', '👥 ' + (pl.note || 'Можно играть вместе'));
@@ -408,6 +411,7 @@
   }
   // главный мир: лист «Играть с людьми» — свой сервер (код и ссылка, по ссылке или виден всем) или вход по коду друга
   const WORLD_CODE = /^[A-HJKMNP-Z2-9]{6}$/;
+  const sharedWorld = () => { try { return !!window.D37Hub.sharedOn(); } catch (e) { return false; } };
   // «Все — виден в списке» у мира НЕ предлагаем: у хозяина общего мира пока нет способа убрать или заблокировать зашедшего (в движке
   // для мира этого нет) и нет выбора возраста — чужой человек мог бы зайти в мир ребёнка и менять его. Поэтому только по коду и ссылке.
   function worldSheet(){

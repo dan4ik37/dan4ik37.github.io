@@ -221,7 +221,7 @@
       if (!gid) return;
       let text, go;
       // W11: у каждого приглашения свой общий мир — код в ссылке (сервер миров сам проверяет детский / взрослый мир)
-      if (gid === 'hub') { const jc = window.D37Hub?.newJoinCode?.(); go = '/hub/play' + (jc ? '?join=' + jc : ''); text = `🎮 Играем вместе в «Долину D37» — заходите! ${SITE}${go}`; }
+      if (gid === 'hub') { const jc = window.D37Hub?.sharedOn?.() && window.D37Hub.newJoinCode?.(); go = '/hub/play' + (jc ? '?join=' + jc : ''); text = `🎮 Играем вместе в «Долину D37» — заходите! ${SITE}${go}`; }
       else {
         const g = GAMES.find(x => x.id === gid); if (!g) return;
         const code = window.GameRoom?.newCode?.() || Math.random().toString(36).slice(2, 8);
