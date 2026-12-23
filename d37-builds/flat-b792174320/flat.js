@@ -138,6 +138,8 @@
     };
   }
 
+  // один человек — любые из этих кнопок; двое рядом: первому буквы и пробел, второму стрелки и Enter
+  const KEYS2 = { ArrowLeft: 'l', ArrowRight: 'r', ArrowUp: 'u', ArrowDown: 'd', Enter: 'j', NumpadEnter: 'j', Numpad0: 'j', ShiftRight: 'j' };
   const KEYS = { ArrowLeft: 'l', KeyA: 'l', ArrowRight: 'r', KeyD: 'r', ArrowUp: 'u', KeyW: 'u', ArrowDown: 'd', KeyS: 'd', Space: 'j', KeyR: 'b' };
 
   async function open(canvas, o = {}){
@@ -166,7 +168,7 @@
     const S = sounds();
     const F = {
       kit: kit.kit, shelf: kit.shelf, ready: kit.ready, call, on: {}, sound: S, canvas, info: new Float32Array(40), playing: false, frames: 0, ms: 0,
-      hands: true, players: 1,
+      hands: true, near: 1,
     };
     const info = () => new Float32Array(W.memory.buffer, W.fl_ptr(2), 40);
     // ── размер холста ──
@@ -178,27 +180,34 @@
     };
     const ro = typeof ResizeObserver === 'function' ? new ResizeObserver(fit) : null; ro?.observe(canvas); fit();
     // ── ввод игры ──
-    const held = new Set(), touch = { x: 0, y: 0, j: false, b: false };
+    const held = new Set(), held2 = new Set(), touch = { x: 0, y: 0, j: false, b: false };
+    const which = e => { const two = F.near > 1 && KEYS2[e.code]; return two ? [held2, two] : [held, KEYS[e.code]]; };
     const typing = e => /^(INPUT|TEXTAREA|SELECT)$/.test(e.target?.tagName || '') || e.target?.isContentEditable;
     const key = (e, down) => {
-      const k = KEYS[e.code];
+      const [h, k] = which(e);
       if (!F.playing || !k || typing(e) || e.ctrlKey || e.metaKey || e.altKey) return;
-      if (down) held.add(k); else held.delete(k);
+      // (на карточке конца игры Enter нажимает кнопку, а не прыгает)
+      if (over && k === 'j' && e.target?.tagName === 'BUTTON') return;
+      if (down) h.add(k); else h.delete(k);
       e.preventDefault();
     };
-    const kd = e => key(e, true), ku = e => { const k = KEYS[e.code]; if (k) held.delete(k); key(e, false); }, blur = () => { held.clear(); touch.x = touch.y = 0; touch.j = touch.b = false; };
+    const kd = e => key(e, true), ku = e => { const [h, k] = which(e); if (k) h.delete(k); key(e, false); }, blur = () => { held.clear(); held2.clear(); touch.x = touch.y = 0; touch.j = touch.b = false; };
     window.addEventListener('keydown', kd); window.addEventListener('keyup', ku); window.addEventListener('blur', blur);
+    const wish = h => ({ x: (h.has('r') ? 1 : 0) - (h.has('l') ? 1 : 0), y: (h.has('u') ? 1 : 0) - (h.has('d') ? 1 : 0), j: h.has('j'), b: h.has('b') });
     function pad(){
-      let x = (held.has('r') ? 1 : 0) - (held.has('l') ? 1 : 0), y = (held.has('u') ? 1 : 0) - (held.has('d') ? 1 : 0), j = held.has('j'), b = held.has('b');
-      if (touch.x || touch.y) { x = touch.x; y = touch.y; }
-      j = j || touch.j; b = b || touch.b;
-      let g = null; try { g = [...(navigator.getGamepads?.() || [])].find(Boolean); } catch (e) {}
-      if (g) {
+      const w = [wish(held)]; for (let i = 1; i < F.near; i++) w.push(i === 1 ? wish(held2) : wish(new Set()));
+      if (touch.x || touch.y) { w[0].x = touch.x; w[0].y = touch.y; }
+      w[0].j ||= touch.j; w[0].b ||= touch.b;
+      // геймпады: один — у того, кто играет один, или у второго; больше одного — по порядку, каждый своему
+      let gs = []; try { gs = [...(navigator.getGamepads?.() || [])].filter(Boolean); } catch (e) {}
+      gs.forEach((g, n) => {
+        const p = w[gs.length === 1 && F.near > 1 ? 1 : n]; if (!p) return;
         const ax = Math.abs(g.axes[0]) > 0.25 ? g.axes[0] : 0, ay = Math.abs(g.axes[1]) > 0.35 ? -g.axes[1] : 0, B = i => !!g.buttons[i]?.pressed;
-        if (ax || ay || B(12) || B(13) || B(14) || B(15)) { x = ax || (B(15) ? 1 : 0) - (B(14) ? 1 : 0); y = ay || (B(12) ? 1 : 0) - (B(13) ? 1 : 0); }
-        j = j || B(0); b = b || B(2);
-      }
-      W.fl_pad(0, x, y, j ? 1 : 0, b ? 1 : 0);
+        if (ax || ay || B(12) || B(13) || B(14) || B(15)) { p.x = ax || (B(15) ? 1 : 0) - (B(14) ? 1 : 0); p.y = ay || (B(12) ? 1 : 0) - (B(13) ? 1 : 0); }
+        p.j ||= B(0); p.b ||= B(2);
+      });
+      for (let i = w.length - 1; i > 0; i--) W.fl_pad(i, w[i].x, w[i].y, w[i].j ? 1 : 0, 0);
+      W.fl_pad(0, w[0].x, w[0].y, w[0].j ? 1 : 0, w.some(p => p.b) ? 1 : 0);
     }
     // ── рука редактора: мышь рисует, правая / средняя кнопка и два пальца двигают поле, колесо приближает ──
     const pts = new Map(); let pan = null, pinch = null, space = false;
@@ -278,6 +287,7 @@
     Object.assign(F, {
       play(a = {}){ blur(); const r = call({ do: 'play', ...a }); if (r.ok) { F.playing = true; over = 0; ui = -1; S.wake(); canvas.focus?.({ preventScroll: true }); } return r; },
       again(){ blur(); over = 0; return call({ do: 'again' }); },
+      beside(n){ blur(); F.near = Math.max(1, Math.min(4, n | 0)); return call({ do: 'near', n: F.near }); },   // сколько человек за этим экраном
       zoom(k){ W.fl_zoom(k, 0, 0); },   // the middle of the picture stays where it is
       stop(){ blur(); F.playing = false; ui = -1; return call({ do: 'stop' }); },
       // картинка кадра: рисуем кадр ещё раз в тот же холст и сразу читаем (буфер не хранится между кадрами)

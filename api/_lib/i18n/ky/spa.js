@@ -2917,6 +2917,10 @@ export const texts = {
   "Идея для видео — dan4ik37": "Видео үчүн идея — dan4ik37",
   "Ввод": "Киргизүү",   // «5 букв» Enter key label
   // 24.12: the studio's 2D games (js/games/studio-flat.js; the shelf, the cards and the settings come from the engine's own list: crates/d37-flat kit.rs)
+  "Вдвоём": "Экөөлөп",
+  "Вдвоём за одним компьютером": "Бир компьютерде экөөлөп",
+  "Первый: A, D и пробел. Второй: стрелки и Enter.": "Биринчи: A, D жана боштук. Экинчи: жебелер жана Enter.",
+  "Первый: W A S D и пробел. Второй: стрелки и Enter.": "Биринчи: W A S D жана боштук. Экинчи: жебелер жана Enter.",
   "Пусто": "Бош",
   "Земля": "Жер",
   "Камень": "Таш",

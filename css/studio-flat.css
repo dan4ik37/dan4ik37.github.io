@@ -37,6 +37,10 @@
 .fl-btn.stop{background:var(--stop)}
 .fl-btn.stop:hover{background:#e25555}
 .fl-btn.wide{width:100%;margin-top:10px}
+.fl-two{display:none}
+.fl[data-mode=play] .fl-two{display:inline-flex}
+.fl-two.on{background:color-mix(in srgb,var(--ac) 26%,var(--bg3))}
+.fl-two svg{width:20px;height:20px}
 .fl-btn.big{min-height:48px;padding:0 26px;font-size:16px}
 .fl-go{min-width:112px;margin-left:4px}
 .fl-title{font-size:15px;font-weight:700;margin:0 8px 0 4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}

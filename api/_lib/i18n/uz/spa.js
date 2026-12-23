@@ -2917,6 +2917,10 @@ export const texts = {
   "Идея для видео — dan4ik37": "Video gʻoyasi — dan4ik37",
   "Ввод": "Kiritish",   // «5 букв» Enter key label
   // 24.12: the studio's 2D games (js/games/studio-flat.js; the shelf, the cards and the settings come from the engine's own list: crates/d37-flat kit.rs)
+  "Вдвоём": "Ikki kishi",
+  "Вдвоём за одним компьютером": "Bitta kompyuterda ikki kishi",
+  "Первый: A, D и пробел. Второй: стрелки и Enter.": "Birinchi: A, D va probel. Ikkinchi: strelkalar va Enter.",
+  "Первый: W A S D и пробел. Второй: стрелки и Enter.": "Birinchi: W A S D va probel. Ikkinchi: strelkalar va Enter.",
   "Пусто": "Bo'sh",
   "Земля": "Yer",
   "Камень": "Tosh",

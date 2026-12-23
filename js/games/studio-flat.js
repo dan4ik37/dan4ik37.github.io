@@ -26,7 +26,7 @@
     plus: 'M12 5v14M5 12h14', minus: 'M5 12h14', home: 'M4 11l8-7 8 7M6 10v9h12v-9', all: 'M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5', grid: 'M4 4h16v16H4zM4 9.300h16M4 14.700h16M9.300 4v16M14.700 4v16',
     link: 'M10 14a4 4 0 006 0l3-3a4 4 0 00-6-6l-1 1M14 10a4 4 0 00-6 0l-3 3a4 4 0 006 6l1-1', play: 'M7 4l13 8-13 8z', stop: 'M6 6h12v12H6z', copy: 'M8 8h11v12H8zM5 16V4h11', trash: 'M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13M10 11v6M14 11v6',
     full: 'M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5', sound: 'M4 10v4h4l5 4V6L8 10zM16 9a4 4 0 010 6M18.500 6.500a8 8 0 010 11', mute: 'M4 10v4h4l5 4V6L8 10zM16 10l5 5M21 10l-5 5', again: 'M20 12a8 8 0 11-2.500-5.800M20 4v5h-5', close: 'M6 6l12 12M18 6L6 18',
-    bot: 'M5 9h14v10H5zM12 9V5M9 13.500v1M15 13.500v1M2.500 12v4M21.500 12v4', time: 'M12 7v5l3 2M21 12a9 9 0 11-18 0 9 9 0 0118 0z', heart: 'M12 20S4 15 4 9a4 4 0 018-1.500A4 4 0 0120 9c0 6-8 11-8 11z', more: 'M4 7h9M17 7h3M4 17h3M11 17h9M15 5v4M9 15v4',
+    bot: 'M5 9h14v10H5zM12 9V5M9 13.500v1M15 13.500v1M2.500 12v4M21.500 12v4', time: 'M12 7v5l3 2M21 12a9 9 0 11-18 0 9 9 0 0118 0z', heart: 'M12 20S4 15 4 9a4 4 0 018-1.500A4 4 0 0120 9c0 6-8 11-8 11z', two: 'M8 11a3 3 0 100-6 3 3 0 000 6M3 19c0-3 2-5 5-5s5 2 5 5M16.500 11a2.500 2.500 0 100-5M16 14c3 0 5 2 5 5', more: 'M4 7h9M17 7h3M4 17h3M11 17h9M15 5v4M9 15v4',
   };
   const ic = (n, fill) => `<svg viewBox="0 0 24 24" aria-hidden="true"${fill ? ' class="f"' : ''}><path d="${I[n]}"/></svg>`;
   const TOOLS = [['pick', 'Выбрать и двигать', 'V'], ['paint', 'Рисовать блоками', 'B'], ['erase', 'Стереть', 'E'], ['rect', 'Прямоугольник', 'R'], ['fill', 'Залить', 'F'], ['hand', 'Двигать поле', 'H']];
@@ -161,12 +161,12 @@
     const p = s => h.querySelector(s), bar = p('s');
     return i => {
       const t = i[16] >= 0 ? Math.ceil(i[16]) : Math.floor(i[15]);
-      const now = [i[12], i[13], i[14], t, i[18]].join();
+      const now = [i[12], i[13], i[14], i[26], i[27], i[28], t, i[18]].join();
       bar.style.transform = `scaleX(${i[17].toFixed(2)})`;
       if (now === was) return; was = now;
       p('.fl-h-coin b').textContent = i[13] > 0 ? `${i[12]} / ${i[13]}` : String(i[12]);
       p('.fl-h-coin').classList.toggle('ok', i[13] > 0 && i[12] >= i[13]);
-      p('.fl-h-life').hidden = i[14] < 0; p('.fl-h-life b').textContent = String(i[14]);
+      p('.fl-h-life').hidden = i[14] < 0; p('.fl-h-life b').textContent = [i[14], i[26], i[27], i[28]].filter(v => v >= 0).join(' · ');
       p('.fl-h-time b').textContent = clock(t); p('.fl-h-time').classList.toggle('low', i[16] >= 0 && i[16] < 10);
       const k = p('.fl-h-keys'); k.textContent = '';
       ['red', 'yellow', 'green', 'blue'].forEach((c, n) => { if (i[18] & (1 << n)) { const e = document.createElement('i'); e.className = 'key'; e.style.background = KEYCOL[c]; k.appendChild(e); } });
@@ -178,13 +178,22 @@
     e.innerHTML = `<div class="fl-card"><h3>${win ? 'Победа!' : 'Не получилось'}</h3><p><span>Время</span> <b>${clock(i[15])}</b> · <span>Монеты</span> <b>${i[12]}</b></p><div class="fl-row"><button type="button" class="fl-btn go" data-e="again">${ic('again')}<span>Ещё раз</span></button>${extra || ''}</div>${win ? '' : '<small>Держи <kbd>R</kbd> — время пойдёт назад, и ты исправишь ошибку.</small>'}</div>`;
     e.hidden = false; setTimeout(() => { if (st.alive()) e.querySelector('[data-e=again]')?.focus({ preventScroll: true }); }, 50);
   }
+  // Двое за одним компьютером: второй входит в идущую игру и выходит из неё одной кнопкой, играть заново не нужно
+  const TWO = 'Вдвоём за одним компьютером';
+  const twoBtn = () => touchy() ? '' : `<button type="button" class="fl-btn ghost fl-two" data-a="two" aria-pressed="false" title="${TWO}">${ic('two')}<span>Вдвоём</span></button>`;
+  function two(st, on){
+    st.F.beside(on ? 2 : 1); st.el.classList.remove('fl-demo');
+    for (const b of st.root.querySelectorAll('.fl-two')) { b.setAttribute('aria-pressed', String(on)); b.classList.toggle('on', on); }
+    st.tip(on ? (st.F.call({ do: 'state' }).view === 'above' ? 'Первый: W A S D и пробел. Второй: стрелки и Enter.' : 'Первый: A, D и пробел. Второй: стрелки и Enter.') : '', false, 8000);
+    st.F.canvas.focus({ preventScroll: true });
+  }
   const soundBtn = F => `<button type="button" class="fl-ib" data-a="sound" aria-label="Звук" title="Звук">${ic(F?.sound.on === false ? 'mute' : 'sound')}</button>`;
 
   // ═══ Игра друга ═══
   async function guest(root, o){
     const st = shell(root, { play: true });
     const top = st.q('.fl-top');
-    top.innerHTML = `<a class="fl-ib" href="#/games/studio" aria-label="В студию" title="В студию">${ic('back')}</a><b class="fl-title" data-no-i18n></b><span class="fl-mark"></span><span class="fl-gap"></span><span class="fl-acts"></span>${soundBtn()}<button type="button" class="fl-ib" data-a="full" aria-label="На весь экран" title="На весь экран">${ic('full')}</button>`;
+    top.innerHTML = `<a class="fl-ib" href="#/games/studio" aria-label="В студию" title="В студию">${ic('back')}</a><b class="fl-title" data-no-i18n></b><span class="fl-mark"></span><span class="fl-gap"></span><span class="fl-acts"></span>${twoBtn()}${soundBtn()}<button type="button" class="fl-ib" data-a="full" aria-label="На весь экран" title="На весь экран">${ic('full')}</button>`;
     const F = await start(st, () => guest(root, o)); if (!F) return;
     let text, row = null;
     try { ({ text, row } = await o.load()); } catch (e) { if (st.alive()) fail(st, String(e?.say || 'Игра в ссылке испорчена: скопируй ссылку целиком.')); return; }
@@ -216,6 +225,7 @@
   }
   function common(st, a, b){
     if (a === 'sound') { const on = !st.F.sound.on; st.F.sound.on = on; try { localStorage.setItem('d37_flat_sound', JSON.stringify(on)); } catch (e) {} b.innerHTML = ic(on ? 'sound' : 'mute'); return true; }
+    if (a === 'two') { two(st, st.F.near < 2); return true; }
     if (a === 'full') { if (document.fullscreenElement) document.exitFullscreen?.(); else st.el.requestFullscreen?.().catch(() => {}); return true; }
     return false;
   }
@@ -229,7 +239,7 @@
       <input class="fl-name" type="text" maxlength="40" aria-label="Название игры" data-no-i18n>
       <button type="button" class="fl-ib" data-a="undo" aria-label="Отменить" title="Отменить (Ctrl+Z)">${ic('undo')}</button><button type="button" class="fl-ib" data-a="redo" aria-label="Вернуть" title="Вернуть (Ctrl+Y)">${ic('redo')}</button>
       <span class="fl-sep"></span><span class="fl-tools" role="toolbar" aria-label="Инструменты">${TOOLS.map(([t, n, k]) => `<button type="button" class="fl-ib" data-tool="${t}" aria-label="${n}" title="${n} (${k})">${ic(t)}</button>`).join('')}<button type="button" class="fl-ib fl-side-b" data-a="side" aria-label="Настройки и правила" title="Настройки и правила">${ic('more')}</button></span>
-      <span class="fl-gap"></span><span class="fl-saved" role="status"></span>${soundBtn()}
+      <span class="fl-gap"></span><span class="fl-saved" role="status"></span>${twoBtn()}${soundBtn()}
       <button type="button" class="fl-btn ghost fl-share" data-a="share">${ic('link')}<span>Другу</span></button>
       <button type="button" class="fl-btn go fl-go" data-a="play">${ic('play', 1)}<span>Играть</span></button>`;
     st.q('.fl-zoom').innerHTML = `<button type="button" class="fl-ib" data-a="in" aria-label="Приблизить" title="Приблизить">${ic('plus')}</button><button type="button" class="fl-ib" data-a="out" aria-label="Отдалить" title="Отдалить">${ic('minus')}</button><button type="button" class="fl-ib" data-a="home" aria-label="К герою" title="К герою">${ic('home')}</button><button type="button" class="fl-ib" data-a="all" aria-label="Всё поле" title="Всё поле">${ic('all')}</button><button type="button" class="fl-ib" data-a="grid" aria-label="Сетка" title="Сетка">${ic('grid')}</button>`;
