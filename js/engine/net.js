@@ -300,7 +300,7 @@
   function session(o){
     const tr = o.transport, scene = o.scene;
     const now = o.now || (() => (root.performance ? root.performance.now() : Date.now()));
-    const extra = (o.extra || []).slice(0, 16);
+    const extra = (o.extra || []).slice(0, 24);
     const repl = o.replicate || (obj => obj.cls !== 'Script');
     const IN = Object.assign({ near: 48, farMax: 2000, charFar: 160 }, o.interest || {});
     const U = E.UNIT || 2.1 / 1.8, GRAV = o.gravity || 20 * U;
