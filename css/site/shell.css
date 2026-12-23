@@ -56,7 +56,7 @@ html[data-live] .n-live{display:inline-flex}
   .n-extra .nav-vip{color:var(--n-gold)}
   .n-extra .n-i{width:18px;height:18px}
 }
-@media (min-width:1000px) and (max-width:1279px){
+@media (min-width:1000px) and (max-width:1439px){
   .n-top-in{padding-inline:16px}
   .n-group-b{padding:0 7px}
   .n-group-b::after{left:7px;right:7px}
@@ -70,6 +70,7 @@ html[data-live] .n-live{display:inline-flex}
   .n-extra{gap:0}
   .n-extra a{min-width:36px}
 }
+@media (min-width:1000px) and (max-width:1039px){.n-extra a{min-width:28px}}
 
 /* справа */
 .n-tools{display:flex;align-items:center;gap:4px;flex:none;margin-left:auto}
