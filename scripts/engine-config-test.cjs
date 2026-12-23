@@ -100,7 +100,7 @@ function jsCheck(table, text) {
       '/d37-config/games/wardrobe.json': '{"format":1,"id":"wardrobe","engine":{"build":"cccccc3333"}}',
     };
     const reports = [];
-    const ctx = { console, setTimeout, clearTimeout, Math, JSON, Uint8Array, Promise, HUB_ENGINE: '/d37/',
+    const ctx = { console, setTimeout, clearTimeout, setInterval, clearInterval, Math, JSON, Uint8Array, Promise, HUB_ENGINE: '/d37/',
       fetch: async (u) => { const t = files[String(u).split('?')[0]]; return { ok: t != null, status: t != null ? 200 : 404, text: async () => t, json: async () => JSON.parse(t) }; },
       d37Err: (w, e) => reports.push(w + ': ' + (e && e.message)) };
     ctx.globalThis = ctx;
@@ -120,6 +120,36 @@ function jsCheck(table, text) {
     ok(kl.base === '/d37-preview/' && kl.channel === 'pin' && kl.build.id === 'bbbbbb2222', 'hub resolveGame: закреплённая сборка найдена в preview');
     ok(wr.base === '/d37/' && /cccccc3333/.test(wr.note) && reports.some((r) => /pin/.test(r)), 'hub resolveGame: закреплённой сборки нет — stable и отчёт');
     ok(none.base === '/d37/' && none.text === null && none.channel === 'stable', 'hub resolveGame: игры без файла — stable, без слоя');
+    // 24.12: занятый компьютер (страница стоит 3 с после запроса) и сбой связи не должны молча открывать старый движок
+    {
+      files['/d37-builds/dddddd4444/build.json'] = '{"id":"dddddd4444","bridge":1}';
+      files['/d37-config/games/pzh.json'] = '{"format":1,"id":"pzh","engine":{"build":"dddddd4444"}}';
+      const src = fs.readFileSync(process.env.D37_HUB_SRC || path.join(root, 'js', 'features', 'hub.js'), 'utf8');
+      let down = 0;
+      const mem = new Map(), said = [];
+      const c2 = { console, setTimeout, clearTimeout, setInterval, clearInterval, Math, JSON, Uint8Array, Promise, AbortController, HUB_ENGINE: '/d37/',
+        localStorage: { getItem: (k) => (mem.has(k) ? mem.get(k) : null), setItem: (k, x) => { mem.set(k, String(x)); }, removeItem: (k) => { mem.delete(k); } },
+        fetch: (u, o) => new Promise((res, rej) => setTimeout(() => {   // как в браузере: ответ пришёл, но читают его уже после таймеров
+          const dead = () => o && o.signal && o.signal.aborted;
+          if (dead() || (down > 0 && /games\//.test(u) && down--)) { rej(new Error('сеть')); return; }
+          const t = files[String(u).split('?')[0]];
+          setTimeout(() => (dead() ? rej(new Error('снят')) : res({ ok: t != null, status: t != null ? 200 : 404, text: async () => t, json: async () => JSON.parse(t) })), 5);
+        }, 5)),
+        d37Err: (w, e) => said.push(w + ': ' + (e && e.message)) };
+      c2.globalThis = c2;
+      vm.createContext(c2);
+      vm.runInContext(src, c2);
+      const H2 = c2.D37Hub, ask = H2.resolveGame('pzh');
+      const t0 = Date.now(); while (Date.now() - t0 < 3000) { /* страница стоит */ }
+      const slow = await ask;
+      ok(slow.base === '/d37-builds/dddddd4444/' && slow.channel === 'pin', 'hub resolveGame: страница стояла 3 с — всё равно новая сборка');
+      down = 2;
+      const shaky = await H2.resolveGame('pzh');
+      ok(shaky.base === '/d37-builds/dddddd4444/' && down === 0, 'hub resolveGame: два сбоя связи подряд — третья попытка находит сборку');
+      down = 9;
+      const gone = await H2.resolveGame('pzh');
+      ok(gone.base === '/d37-builds/dddddd4444/' && said.some((r) => /прошлый/.test(r)), 'hub resolveGame: файл игры не прочитан — берётся прошлый, с отчётом');
+    }
   }
   console.log(`engine-config-test: ${checks - fails}/${checks} ок (проверка: ${how}, файлов ${files.length})`);
   process.exit(fails ? 1 : 0);

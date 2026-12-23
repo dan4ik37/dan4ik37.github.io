@@ -146,10 +146,35 @@
   const CHANNELS = { stable: () => BASE(), preview: () => '/d37-preview/' };
   const gameId = (mode, opt) => EXTRA_WORLDS[opt]?.scene || (opt === 'klet' ? 'klet' : ROOMS[opt] || SOLO[opt] ? opt : mode === 'play' ? 'valley' : mode === 'planet' ? 'creative' : mode);
   const cfgLive = () => { try { return typeof HUB_CONFIG_LIVE !== 'undefined' && !!HUB_CONFIG_LIVE; } catch (e) { return false; } };
-  async function getText(url, ms){
+  // 24.12: срок ожидания считается только пока страница жива. Раньше это был один setTimeout: при занятом компьютере (страница стояла
+  // 3 с) он срабатывал первым и выбрасывал уже пришедший ответ — закреплённая сборка «не находилась», и игра молча открывалась на
+  // старом движке. Сбой связи пробуем ещё дважды; «нет файла» (404) — сразу null. HUB_ASK — для теста.
+  const HUB_ASK = { step: 250, pause: [300, 900] };
+  async function askText(url, ms){
     const ctl = typeof AbortController === 'function' ? new AbortController() : null;
-    const to = setTimeout(() => { try { ctl && ctl.abort(); } catch (e) {} }, ms || 2500);
-    try { const r = await fetch(url, { cache: 'no-cache', signal: ctl ? ctl.signal : undefined }); return r.ok ? await r.text() : null; } catch (e) { return null; } finally { clearTimeout(to); }
+    let left = Math.ceil((ms || 2500) / HUB_ASK.step);
+    const iv = setInterval(() => { if (--left <= 0) { clearInterval(iv); try { ctl && ctl.abort(); } catch (e) {} } }, HUB_ASK.step);
+    try { const r = await fetch(url, { cache: 'no-cache', signal: ctl ? ctl.signal : undefined }); return r.ok ? await r.text() : r.status >= 500 ? undefined : null; } catch (e) { return undefined; } finally { clearInterval(iv); }
+  }
+  async function getText(url, ms){
+    for (let i = 0; ; i++) {
+      const t = await askText(url, ms);
+      if (t !== undefined) return t;
+      if (i >= HUB_ASK.pause.length) return null;
+      await new Promise(res => setTimeout(res, HUB_ASK.pause[i]));
+    }
+  }
+  // последний прочитанный файл игры: сеть подвела — берём его, а не старый движок
+  const PACK_KEY = 'd37_pack_';
+  async function packText(id){
+    const t = await getText(CFG_DIR + 'games/' + id + '.json', 6000);
+    try {
+      if (t) { JSON.parse(t); if (t.length < 16384) localStorage.setItem(PACK_KEY + id, t); return t; }
+      const old = localStorage.getItem(PACK_KEY + id);
+      if (old) { report('pin', 'games/' + id + ' не прочитан — прошлый'); return old; }
+    } catch (e) { return t; }
+    report('pin', 'games/' + id + ' не прочитан');
+    return t;
   }
   // строка владельца site_config 'engine_config' (тот же формат, что у файлов) — мгновенно, без выкладки; только по флагу
   async function siteLayer(){
@@ -163,12 +188,12 @@
     } catch (e) { return null; }
   }
   async function buildAt(base){
-    const t = await getText(base + 'build.json', 3000);
+    const t = await getText(base + 'build.json', 6000);
     try { const b = t && JSON.parse(t); return b && /^[0-9a-f]{6,16}$/.test(String(b.id || '')) ? b : null; } catch (e) { return null; }
   }
   // пакет игры + выбор движка: { id, text (файл игры или null), base, build, channel, pin, note }
   async function resolveGame(id){
-    const [text, stable, site] = await Promise.all([getText(CFG_DIR + 'games/' + id + '.json'), buildInfo(), siteLayer()]);
+    const [text, stable, site] = await Promise.all([packText(id), buildInfo(), siteLayer()]);
     let pack = null; try { pack = text ? JSON.parse(text) : null; } catch (e) { pack = null; }
     const eng = pack && pack.engine && typeof pack.engine === 'object' ? pack.engine : {};
     const channel = CHANNELS[eng.channel] ? eng.channel : 'stable';
