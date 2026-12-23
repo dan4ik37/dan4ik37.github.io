@@ -810,7 +810,7 @@
     const g = st.game; if (!g) return '';
     // lane N (N0): строка последней попытки войти в комнату (политика, TURN, ICE, сборки, причина) — в F3
     let net = ''; try { net = (ROOMS[st.opt] || st.join) && root.D37JoinP2P && root.D37JoinP2P.diagLine ? root.D37JoinP2P.diagLine() : ''; } catch (e) {}
-    return 'игра ' + g.id + ' · движок ' + (g.build || '?') + ' · ' + g.channel + (g.note ? ' (' + g.note + ')' : '') + (g.config ? ' · ' + g.config : '') + (net ? ' · ' + net : '');
+    return 'игра ' + g.id + ' · движок ' + (g.build || '?') + ' · ' + g.channel + (g.note ? ' (' + g.note + ')' : '') + (g.config ? ' · ' + g.config : '') + (net ? ' · ' + net : '') + (st.crash ? ' · вылет: ' + st.crash : '');
   }
   const touchDev = () => { try { return matchMedia('(pointer: coarse)').matches; } catch (e) { return false; } };
   function toggleFull(box){
@@ -998,7 +998,7 @@
   const sharedOn = () => !!NET_URL || !!(P2P_WORLD && root.D37JoinP2P && root.D37JoinP2P.on());
   function p2pWorld(){
     const P = root.D37JoinP2P, gen = st.gen;
-    if (!st.shared || !P || !P.on()) { toast('🌍 Общие миры скоро — пока играешь в своём мире'); return; }
+    if (!st.shared || !P || !P.on()) { toast('🔧 Игра с друзьями на планете сейчас чинится, вот твой мир', 8000); return; }
     let n = 0;
     const go = () => {
       if (gen !== st.gen || !st.active) return;
@@ -1013,6 +1013,17 @@
         .catch(e => { report('p2p-world', e && e.message); if (gen === st.gen) ownWorld(); });
     };
     go();
+  }
+  // запасной срок экрана загрузки: секунды, в которые игра рисовала кадры. Закрытое другим окном окно кадров не получает (visibilityState при
+  // этом «visible»): по часам срок выходил, и игрок возвращался в пустоту
+  function screenLimit(gen, left){
+    let was = -1;
+    const iv = setInterval(() => {
+      if (!ui || gen !== st.gen || ui.load.hidden) { clearInterval(iv); return; }
+      const n = st.h && st.h.state ? st.h.state.frames : undefined;
+      if (n !== undefined && n === was) return;
+      was = n; if (--left <= 0) { clearInterval(iv); ui.load.hidden = true; }
+    }, 1000);
   }
   function onMsg(m){
     if (!m || typeof m.t !== 'string') return;
@@ -1037,7 +1048,8 @@
       // последними строками журнала (errlog берёт до 400 знаков на запись: журнал — второй записью); сохранение после вылета не пишем
       st.crashed = true;
       const c = m.crash;
-      st.errors.push(String(m.code) + ': ' + String(c.panic || m.msg || ''));
+      st.crash = (String(m.code) + ': ' + String(c.panic || m.msg || '')).slice(0, 300);   // причина остаётся читаемой: debugLine (F3) и «Перезагрузить» её не стирает
+      st.errors.push(st.crash);
       report('crash:' + String(m.code).replace(/[^a-z_-]/gi, '').slice(0, 20), String(c.panic || m.msg || '').slice(0, 220) + ' | b=' + String(c.build || '').slice(0, 16) + ' cfg=' + String(c.config || '').slice(0, 8) + ' rules=' + String(c.rules || '').slice(0, 8) + ' w=' + String(c.world || '').slice(0, 8) + ' ' + String(c.backend || '').slice(0, 12) + ' g=' + (st.game ? st.game.id + '/' + st.game.channel : ''));
       report('crashlog', (Array.isArray(c.log) ? c.log : []).slice(-20).map(String).join(' ⏎ ').slice(-380));
     }
@@ -1049,7 +1061,7 @@
     }
     // ready приходит после первого кадра; экран загрузки уходит на loaded — его новые сборки присылают, когда мир стоит (земля, вода, первые
     // деревья). 24.12: запасной срок был 25 с — на занятом компьютере он открывал пустоту раньше, чем появлялась земля
-    if (m.t === 'ready' && ui) { const gen = st.gen; setTimeout(() => { if (ui && gen === st.gen) ui.load.hidden = true; }, 60000); }
+    if (m.t === 'ready' && ui) screenLimit(st.gen, 60);
   }
   // F2 в игре: снимки (PNG) — в галерею на этом устройстве, последние 12 (IndexedDB, ключ 'shots'); ничего не скачивается.
   // Первая версия: показать галерею в меню платформы — следующим шагом.

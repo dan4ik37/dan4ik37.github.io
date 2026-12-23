@@ -43,6 +43,15 @@ const block = ms => { const t = Date.now(); while (Date.now() - t < ms); };
   ok(await within(new Promise(() => {}), 60) === null, 'ответа нет — срок кончается');
   ok(await within(Promise.reject(new Error('x')), 60) === null, 'сбой — null, а не падение');
   ok(!/Promise\.race\(\[(?:q|navigator\.gpu)/.test(hub), 'в hub.js больше нет голых сроков у настроек и видеокарты');
+  { // экран загрузки: срок идёт только по секундам, в которые игра рисовала кадры
+    const src = cut(/  function screenLimit\(gen, left\)\{[\s\S]*?\n  }\n/), beats = [];
+    const ui = { load: { hidden: false } }, st = { gen: 1, h: { state: { frames: 0 } } };
+    new Function('ui', 'st', 'setInterval', 'clearInterval', src + 'screenLimit(1, 60);')(ui, st, f => (beats.push(f), 1), () => { beats.length = 0; });
+    const sec = (n, draws) => { for (let i = 0; i < n && beats.length; i++) { if (draws) st.h.state.frames += 60; beats[0](); } };
+    sec(1, true); sec(600, false); const kept = !ui.load.hidden; sec(58, true); const kept2 = !ui.load.hidden; sec(1, true);
+    ok(kept && kept2 && ui.load.hidden, 'окно закрыто 10 минут (кадров нет): экран загрузки ждёт; 60 с кадров — уходит');
+  }
+  ok(/' · вылет: ' \+ st\.crash/.test(hub), 'причина вылета остаётся в строке отладки');
   const p2p = /const P2P_WORLD = (true|false);/.exec(hub);
   ok(!!p2p && /if \(sharedWorld\(\)\) \{/.test(read('js/features/modepage.js')), 'кнопка общего мира видна только при P2P_WORLD (сейчас ' + (p2p && p2p[1]) + ')');
   console.log(`page-sharp-test: ${n - bad}/${n} ок`);

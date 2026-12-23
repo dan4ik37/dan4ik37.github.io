@@ -230,6 +230,9 @@ const findBtn = (S, re) => S.doc.body.querySelectorAll('button').find(b => re.te
     await S.open('/hub/play?join=ABCDEF'); await tick();
     const st = S.starts[0] || {};
     ok(!st.join && textOf(st.save) === 'мой мир 40 часов', 'движок получает свой мир, а не код (сервер мира не запускается)', { join: st.join });
+    ok(S.doc.body.textContent.includes('Игра с друзьями на планете сейчас чинится, вот твой мир'), 'и это сказано игроку одной простой строкой, а не молча', S.doc.body.textContent.slice(-200));
+    S.host.emit({ t: 'error', code: 'world-worker', msg: 'x', crash: { panic: 'no world frame for 20 s', log: [] } });
+    ok(/вылет: world-worker: no world frame for 20 s/.test(S.H.debugLine()), 'причина вылета читается в строке отладки', S.H.debugLine());
     S.shares.length = 0; await S.H.invite(); await tick();
     ok(/\/hub\/play$/.test(String((S.shares[0] || {}).url || '')), '«Позвать друга» даёт ссылку на игру без кода', S.shares);
   });
