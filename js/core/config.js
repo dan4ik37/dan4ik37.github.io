@@ -127,7 +127,7 @@ const STUDIO_SHARE = true;
 // «сайт её не проверял»). Откат — STUDIO_FLAT = false (главная и студия как без него; игры в браузере людей остаются).
 const STUDIO_FLAT = true;
 const STUDIO_FLAT_LINK = true;
-const HUB_FLAT = STUDIO_FLAT ? '/d37-builds/flat-61a634847e/' : '';
+const HUB_FLAT = STUDIO_FLAT ? '/d37-builds/flat-daf5b69ebe/' : '';
 // «Студия 3D» на нашем движке (EDITOR_ONE S7 / S8, js/games/studio3d-d37.js): мир, которому хватает движка (проверяет сам движок —
 // канал HUB_ENGINE, /d37/), по «▶ Играть» играется на нашем движке D37; «🪟 Рядом» — тот же мир справа на нашем движке; ярлык в верхней
 // панели говорит, на каком движке мир. Редактор, кнопки и урок — те же; файлы миров не меняются. Откат — STUDIO_D37 = false.
