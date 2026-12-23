@@ -1,6 +1,6 @@
 ## The Studio's 2D games (`#/games/studio/flat/…`, `js/games/studio-flat.js`), from 24.12.2026
 Order: R-LATE-1223-24, owner 23.12: «надо наш движок сделать и для 2 д игр нормальным». Flags in `js/core/config.js`: `STUDIO_FLAT` (false = off), `HUB_FLAT` (folder of the
-program, empty = off), `STUDIO_FLAT`, `STUDIO_FLAT_LINK` (a game inside the link).
+program), `STUDIO_FLAT_LINK` (a game inside the link).
 
 - **Where things live.** Rules, contact, weights, picture, the editor's actions and the check of a file: the engine's crate `crates/d37-flat`
   (engine repository). Its small program is packed here as `d37-builds/flat-<hash>/flat.wasm + flat.js` (`node scripts/flat-pack.mjs <wasm> <site>`
