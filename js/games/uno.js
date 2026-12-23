@@ -324,7 +324,7 @@
     const keep = root.querySelector('.un-hand')?.scrollLeft || 0;   // рука шире экрана — прокрутку не сбрасываем
     root.innerHTML = `<div class="un">
         <div class="un-opps">${others.map(o => `<div class="un-opp${P.turn === o.i ? ' turn' : ''}">
-            ${o.bot ? '<span class="un-av">🤖</span>' : o.look && window.D37Char ? `<img class="un-av" alt="" src="${window.D37Char.img(o.look, 56)}">` : '<span class="un-av">🙂</span>'}
+            ${o.bot ? '<span class="un-av">🤖</span>' : '<span class="un-av">🙂</span>'}
             <b>${esc(o.nick)}</b><span class="un-cnt"><i class="un-mini"></i>×${esc(o.n)}</span>${o.n === 1 && o.said ? '<i class="un-said">Одна!</i>' : ''}</div>`).join('')}</div>
         <div class="un-table">
           <button type="button" class="uc c-back un-deck${S.arm ? ' gk-armed' : ''}" data-act="draw"${myTurn && P.drew == null ? '' : ' disabled'} aria-label="${S.arm ? 'Точно взять карту?' : 'Взять карту'}"><span class="uc-c un-logo-t">${S.arm ? 'Взять?' : 'Одна!'}</span><small>${esc(P.deckN)}</small></button>

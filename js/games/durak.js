@@ -365,7 +365,7 @@
     const keep = root.querySelector('.un-hand')?.scrollLeft || 0;
     root.innerHTML = `<div class="un dkg">
         <div class="un-opps">${others.map(o => `<div class="un-opp${(P.defender === o.i || (!P.table.length && P.attacker === o.i)) && !P.over ? ' turn' : ''}${o.out ? ' out' : ''}">
-            ${o.bot ? '<span class="un-av">🤖</span>' : o.look && window.D37Char ? `<img class="un-av" alt="" src="${window.D37Char.img(o.look, 56)}">` : '<span class="un-av">🙂</span>'}
+            ${o.bot ? '<span class="un-av">🤖</span>' : '<span class="un-av">🙂</span>'}
             <b>${esc(o.nick)}</b><span class="un-cnt">${o.out ? '✅ вышел' : `<i class="un-mini"></i>×${esc(o.n)}`}</span>
             <i class="dk-role">${P.defender === o.i ? '🛡️' : P.attacker === o.i ? '⚔️' : ''}</i></div>`).join('')}</div>
         <div class="dk-mid">

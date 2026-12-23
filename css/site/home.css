@@ -19,7 +19,7 @@
 html[data-live] .nh-lamp{fill:var(--n-fill)}
 html[data-live] .nh-glow{fill:color-mix(in srgb,var(--n-fill) 34%,transparent);transform-origin:720px 154px;animation:n-glow 2.4s ease-in-out infinite}
 html[data-live] .nh-ray{fill:color-mix(in srgb,var(--n-fill) 13%,transparent)}
-/* единственное живое движение на странице: дальние хребты медленно плывут; ушли с экрана — стоят (js/site/home/index.js) */
+/* дальние хребты медленно плывут; ушли с экрана — стоят (js/site/home/index.js) */
 @keyframes nh-drift{to{transform:translateX(18px)}}
 .nh-hero.is-seen :is(.nh-1,.nh-2){animation:nh-drift 38s ease-in-out infinite alternate}
 .nh-hero.is-seen .nh-2{animation-direction:alternate-reverse;animation-duration:52s}
@@ -162,6 +162,7 @@ a.vtitle:hover{text-decoration:underline;text-underline-offset:.2em}
 #ad-mid,#ad-top{max-width:none;margin:0;padding:0 max(24px,calc((100vw - 1200px)/2))}
 #ad-mid{background:var(--n-l1)}
 #ad-top{background:var(--n-l3)}
+:is(#ad-mid,#ad-top):has(.d37-house-n){padding-block:20px 56px}   /* свои карточки вместо рекламы: волна следующего раздела их не режет */
 @media (max-width:640px){#ad-mid,#ad-top{padding-inline:16px}}
 
 /* ── 4. Игры ── */
@@ -248,3 +249,16 @@ body[data-route="home"] :is(#today,#community,#content){max-width:none;padding:0
 .vmeta [data-vs="likes"]{white-space:nowrap}
 @media (max-width:760px){.vmeta [data-vs="likes"]{display:none}}
 body.is-authed #nhJoin{display:none}
+
+/* ── Движение (владелец 23.12.2026: «сайту не хватает движения, всё статично»). Карточки приподнимаются, когда до них доматывают
+   (сам браузер, без скрипта; не умеет — просто стоят на месте), картинка игры подпрыгивает под мышью, горизонт чуть следует за ней. ── */
+@media (prefers-reduced-motion:no-preference){
+  @supports ((animation-timeline:view()) and (animation-range:entry)){
+    @keyframes nh-rise{from{opacity:.15;translate:0 42px}}
+    body:not(.low) :is(.nh-play-grid>li,.nh-day>li,.nh-back-in,.n-main .n-rowh){animation:nh-rise auto ease-out backwards;animation-timeline:view();animation-range:entry 0% entry 85%}
+  }
+  @keyframes nh-hop{30%{transform:translateY(-9px) rotate(-5deg)}60%{transform:translateY(0) rotate(4deg)}}
+  body:not(.low) .n-card:hover .is-art img{animation:nh-hop .6s var(--n-ease)}
+  body:not(.low) .nh-hero :is(.nh-disc,.nh-1,.nh-2,.nh-3){transition:translate .7s ease-out}
+  .nh-disc{translate:calc(var(--n-px,0)*-16px) 0}.nh-1{translate:calc(var(--n-px,0)*-5px) 0}.nh-2{translate:calc(var(--n-px,0)*-9px) 0}.nh-3{translate:calc(var(--n-px,0)*-14px) 0}
+}

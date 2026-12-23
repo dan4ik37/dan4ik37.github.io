@@ -526,16 +526,16 @@
   // feed(список, { place, every, start, max, row, cls, titles }) — после каждой every-й карточки (начиная со start-й), не
   // последней в списке; row — на всю строку сетки (у мелких карточек). titles — названия роликов: есть «азартные» — без
   // рекламы во всём списке. Реклама грузится, только когда карточка подъезжает к экрану; нет рекламы — своя подсказка.
-  const HOUSE = [['🧟', 'Орда', 'Выживи 10 минут против орды монстров', '/play/horde'], ['🌍', 'Мир Денчика', 'Онлайн-мир в 3D: кафе, столики, свой дом', '/play/world'],
-    ['🔤', 'Слово дня', 'Угадай слово из 5 букв — новое каждый день', '/play/words'], ['🧱', 'Студия 3D', 'Построй свой мир со скриптами, как в Roblox', '/play/studio3d'],
-    ['✨', 'VIP', 'Цветной ник, стикеры и сайт без рекламы', '/vip']];
+  const HOUSE = [['🧟', 'Орда', 'Выживи 10 минут против орды монстров', '/play/horde', 'horde', '#5b1a22,#a8323a'], ['🌍', 'Мир Денчика', 'Онлайн-мир в 3D: кафе, столики, свой дом', '/play/world', 'world', '#0f4a3c,#1d8a5f'],
+    ['🔤', 'Слово дня', 'Угадай слово из 5 букв — новое каждый день', '/play/words', 'words', '#5c4210,#a87a1c'], ['🧱', 'Студия 3D', 'Построй свой мир со скриптами, как в Roblox', '/play/studio3d', 'studio3d', '#6b2f12,#b85c22'],
+    ['✨', 'VIP', 'Цветной ник, стикеры и сайт без рекламы', '/vip', '', '#3b1f66,#7446b5']];
   const spaHref = h => h[0] === '#' && location.pathname !== '/' && location.pathname !== '/index.html' ? '/' + h : h;
   // n — сколько подсказок (разных) в одном месте: высокое место (≥ 200 px) — три в ряд, а не одна посреди пустоты
   function house(c, n = 1){
     const pool = HOUSE.slice(), pick = [];
     while (pick.length < Math.min(n, pool.length)) pick.push(pool.splice(Math.floor(Math.random() * pool.length), 1)[0]);
     c.className = c.className.replace(/\bd37-ad\b/g, '').trim() + ' d37-house' + (pick.length > 1 ? ' d37-house-n' : '');
-    c.innerHTML = pick.map(([ic, t, d, href]) => `<a href="${esc(spaHref(href))}"><span class="d37-house-ic">${ic}</span><b>${esc(t)}</b><small>${esc(d)}</small><span class="d37-house-go">Открыть →</span></a>`).join('');
+    c.innerHTML = pick.map(([ic, t, d, href, art, bg]) => `<a href="${esc(spaHref(href))}"${pick.length > 1 ? ` style="background:linear-gradient(140deg,${bg})"` : ''}><span class="d37-house-ic">${pick.length > 1 && art ? `<img src="/img/hub/art/${art}.webp" width="220" height="220" alt="" loading="lazy" decoding="async">` : ic}</span><b>${esc(t)}</b><small>${esc(d)}</small><span class="d37-house-go">Открыть →</span></a>`).join('');
   }
   let io = null;
   const lazyFns = new WeakMap();
@@ -878,7 +878,11 @@ html.d37-ads-debug .d37-ad{outline:2px dashed #22d3ee;outline-offset:3px}
 .d37-house-ic{font-size:2rem;line-height:1}.d37-house small{color:var(--muted,#8d8daa);font-size:.76rem}
 .d37-house-go{font-size:.74rem;font-weight:800;color:var(--accent,#ff2d55)}
 .d37-house.d37-solo{border:1px solid var(--border,var(--line,rgba(var(--fg-rgb),.14)));border-radius:18px;background:rgba(var(--fg-rgb),.025);margin-left:auto;margin-right:auto;overflow:hidden;text-align:center}
-.d37-house-n a{flex:1 1 0;min-width:0;padding:.8rem .45rem}.d37-house-n small{font-size:.7rem}
+.d37-house.d37-house-n{gap:16px;border:0!important;border-radius:0!important;background:none!important;overflow:visible!important}
+.d37-house-n a{flex:1 1 0;min-width:0;box-sizing:border-box;padding:16px 12px 18px;border-radius:16px;color:#fff;overflow:hidden;transition:transform .2s ease,box-shadow .2s ease}
+.d37-house-n a:hover{transform:translateY(-4px);box-shadow:0 14px 30px rgba(0,0,0,.35)}.d37-house-n b{font-size:1.1rem}.d37-house-n small{color:rgba(255,255,255,.88);font-size:.8rem}.d37-house-n .d37-house-go{color:#fff;margin-top:.3rem}
+.d37-house-n .d37-house-ic{font-size:4.4rem;transition:transform .35s ease}.d37-house-n .d37-house-ic img{display:block;width:clamp(64px,11vw,136px);height:auto}.d37-house-n a:hover .d37-house-ic{transform:rotate(-5deg) scale(1.08)}
+@media(max-width:640px){.d37-house.d37-house-n{gap:8px}.d37-house-n a{padding:10px 6px}.d37-house-n b{font-size:.86rem}.d37-house-n small{display:none}}
 .d37-rail{position:absolute;z-index:3}
 .d37-rail-in{position:absolute;top:0;left:0;width:100%}
 .d37-rail .d37-ad{margin:0;max-width:none;min-height:600px}

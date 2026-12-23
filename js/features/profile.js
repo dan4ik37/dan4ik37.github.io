@@ -112,9 +112,11 @@ function guestsLimitFor(role, profile){
 
 // Персонаж из гардероба (js/core/avatar.js) — стоит рядом с аватаркой. Свой — всегда (ведёт в гардероб),
 // чужой — если он его собрал (char_looks в coins.sql; до запуска SQL чужих не видно)
+// Старый 2D-персонаж снят с сайта (владелец 23.12.2026: «этого чубрика наконец убрать»); новый придёт с гардеробом движка — R-LATE-1121-08
+const OLD_CHAR = false;
 async function renderProfileChar(uid, isOwn){
   const holder = document.getElementById('profileAvatarImg')?.parentElement;
-  if (!holder || !window.D37Char) return;
+  if (!holder || !window.D37Char || !OLD_CHAR) return;
   let el = document.getElementById('profileChar');
   if (!el) { el = document.createElement('a'); el.id = 'profileChar'; el.className = 'pf-char'; el.innerHTML = '<img alt="Персонаж">'; holder.appendChild(el); }
   el.hidden = true;

@@ -34,6 +34,8 @@ D.addEventListener('input', e => { if (e.target.dataset?.input === 'vid-search')
 // ── хребты плывут, только пока горизонт на экране ──
 const hero = D.getElementById('hero');
 if (hero && 'IntersectionObserver' in W) new IntersectionObserver(l => hero.classList.toggle('is-seen', l[0].isIntersecting)).observe(hero);
+// …и чуть следуют за мышью: дальнее — меньше, ближнее — больше (css/site/home.css, --n-px от −1 до 1)
+if (hero && W.matchMedia?.('(pointer: fine)').matches) hero.addEventListener('pointermove', e => hero.style.setProperty('--n-px', (e.clientX / W.innerWidth * 2 - 1).toFixed(2)), { passive: true });
 
 // Другой язык: карточки статей запечены по-русски (scripts/make-home.mjs). Есть перевод и он уже вышел — показываем его,
 // нет — карточки нет; не осталось ни одной — раздела нет (лента новостей ведётся только по-русски).

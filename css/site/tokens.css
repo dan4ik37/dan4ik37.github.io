@@ -21,6 +21,19 @@
 }
 @media (max-width:999px){:root{--n-top-h:56px;--n-tab-h:60px}}
 
+/* ── НОВЫЙ ГОД (html.ny ставит js/site/shell-client.js; вид — css/site/newyear.css): снег, ели и свой цвет у каждого раздела ── */
+html.ny:not([data-theme="light"]){
+  --n-l1:#0e2340;--n-l2:#0f332f;--n-l3:#2c1a38;--n-l4:#101a2e;
+  --ny-c1:#16304f;--ny-b1:#3c6390;--ny-c2:#174540;--ny-b2:#37776c;--ny-c3:#3a2449;--ny-b3:#74528a;
+  --n-sky1:#071022;--n-sky2:#15325f;--n-sky3:#4a7fae;--n-air:#a6dcff;
+  --n-h1:#466a92;--n-h2:#7698bd;--n-h3:#a9c4de;--n-h4:#d6e6f6;--ny-t2:#2b5750;--ny-t3:#1d4a42;--ny-t4:#123a33;--ny-snow:#eaf4ff;
+}
+html.ny[data-theme="light"]{
+  --n-l1:#e3eefa;--n-l2:#dff0e8;--n-l3:#f5e4ea;--n-l4:#d9e4f0;
+  --ny-c1:#ffffff;--ny-b1:#b0c9e3;--ny-c2:#ffffff;--ny-b2:#9fccba;--ny-c3:#ffffff;--ny-b3:#dcb1c2;
+  --n-h1:#b7cfe6;--n-h2:#cfe0f0;--n-h3:#e4eef8;--n-h4:#ffffff;--ny-t2:#5d8f80;--ny-t3:#3f7a69;--ny-t4:#2a6353;--ny-snow:#ffffff;
+}
+
 /* ── НОЧЬ (по умолчанию) и «тёмные острова» — игры, телефон, студии, Shorts: там темно в обеих темах ── */
 :root,:root[data-theme="light"] :is(#gamesStage,.s3,.wld-edit,.ph,.pe,.pe-loading,.shorts-page,.hub-play){
   --n-bg:#0d1420;--n-s1:#151e2d;--n-s2:#1e293b;

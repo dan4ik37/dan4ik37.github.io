@@ -291,12 +291,11 @@ function renderGamesMe(){
   box.hidden = false;
   // T-163: гардероб — лёгкий гардероб платформы (только персонаж, без мира); раздел платформы выключен — старый редактор
   const W = (typeof HUB_ON === 'undefined' || HUB_ON) ? '/hub/wardrobe' : '/play/wardrobe';
-  box.innerHTML = `<a class="gm-me-char" href="${W}" title="Мой персонаж — гардероб" aria-label="Мой персонаж"><canvas width="112" height="112"></canvas></a>
+  box.innerHTML = `<a class="gm-me-char" href="${W}" title="Мой персонаж — гардероб" aria-label="Мой персонаж"><svg class="n-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 8.500V7.300a2 2 0 1 0-2-2M12 8.500l8.300 6.200a1.300 1.300 0 0 1-.8 2.300h-15a1.300 1.300 0 0 1-.8-2.300z"/></svg></a>
     <div class="gm-me-body"><b>Мой персонаж</b><span>🪙 <b class="js-coins">${Number(D37Coins.coins()).toLocaleString('ru')}</b> монет${window.D37Gems?.isOn() ? ` · <a class="gm-gems" href="/shop" title="Магазин кристаллов">💎 <b class="js-gems">${D37Gems.num(D37Gems.balance())}</b></a>` : ''}</span></div>
     ${D37Coins.canDaily() ? '<button type="button" class="gm-me-btn" onclick="gamesDailyBonus(this)">🎁 Бонус дня</button>' : ''}
     ${window.D37AdPlaces?.coinOffer?.('hub') || ''}
     <a class="gm-me-btn ghost" href="${W}">🎭 Гардероб</a>`;
-  D37Char.draw(box.querySelector('canvas').getContext('2d'), D37Char.look(), 56, 106, 88, { t: 0 });
 }
 async function gamesDailyBonus(btn){
   btn.disabled = true;
@@ -1076,9 +1075,4 @@ async function renderGamesTop(){
       <span class="gm-top-score">${esc(gameBestLabel(g.id, r.best_score))}</span>
     </li>`).join('') + `<div class="gm-top-note">${esc(g.title)}: ${esc(g.topLabel)}</div>`;
   if (typeof xpQueueBadges === 'function') xpQueueBadges();
-  // персонажи из гардероба — рядом с ником (у кого собран)
-  window.D37Char?.looksOf(data.map(r => r.user_id)).then(m => list.querySelectorAll('li[data-uid]').forEach(li => {
-    const look = m[li.dataset.uid];
-    if (look && !li.querySelector('.gm-top-char')) li.querySelector('.gm-top-nick')?.insertAdjacentHTML('beforebegin', `<img class="gm-top-char" alt="" src="${D37Char.img(look, 40)}">`);
-  }));
 }

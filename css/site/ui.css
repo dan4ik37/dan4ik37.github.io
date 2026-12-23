@@ -77,7 +77,7 @@
 @media (min-width:900px){.n-card.is-wide{flex-direction:row}.n-card.is-wide .n-pic{flex:0 0 52%;aspect-ratio:16/9}.n-card.is-wide .n-cbody{align-content:center;padding:24px 28px}}
 /* игра без кадра: значок на своём цвете, а не чужая картинка */
 .n-pic.is-icon{display:grid;place-items:center;background:color-mix(in srgb,var(--n-c,var(--n-link)) 24%,var(--n-s2))}
-.n-pic.is-icon span{font-size:var(--n-40);line-height:1}
+.n-pic.is-icon span:not(.n-tag){font-size:var(--n-40);line-height:1}
 .n-pic.is-icon .n-i{width:44px;height:44px;color:color-mix(in srgb,var(--n-c,var(--n-link)) 60%,var(--n-text))}
 .n-pic.is-art img{inset:10% 0;height:80%;object-fit:contain}
 .n-card.is-game-s .n-pic{aspect-ratio:5/3}

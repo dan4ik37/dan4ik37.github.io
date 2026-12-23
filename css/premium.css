@@ -1674,7 +1674,7 @@ body.high .profile-avatar-glow.lv-frame-5,body.high .profile-avatar-glow.lv-fram
 /* ── Мой персонаж и гардероб (js/core/avatar.js, js/games/wardrobe.js) ── */
 .gm-me{display:flex;align-items:center;gap:.8rem;margin:0 0 1rem;padding:.6rem .9rem;border-radius:16px;background:linear-gradient(135deg,rgba(155,109,255,.16),rgba(255,111,181,.1));border:1px solid rgba(155,109,255,.35)}
 .gm-me[hidden]{display:none}
-.gm-me-char{flex:none;width:56px;height:56px;display:block}
+.gm-me-char{flex:none;width:56px;height:56px;display:grid;place-items:center;border-radius:14px;background:rgba(155,109,255,.28);color:var(--text)}.gm-me-char .n-i{width:32px;height:32px}
 .gm-me-char canvas{width:56px;height:56px;display:block}
 .gm-me-body{flex:1;min-width:0;display:flex;flex-direction:column;gap:.1rem;font-size:.8rem;color:var(--muted)}
 .gm-me-body>b{color:var(--text);font-size:.92rem}

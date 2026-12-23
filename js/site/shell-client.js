@@ -106,3 +106,10 @@ async function look() {
 W.addEventListener('d37:live', e => beacon(e.detail));   // приложение: hero-live.js уже спросил — второй раз не спрашиваем
 if (!app || D.body.dataset.route !== 'home') setTimeout(look, 1200);
 setInterval(look, TTL);
+
+// ── Новый год: 15 декабря – 14 января по часам игрока (?ny=1 / ?ny=0 — показать или спрятать в любой день) ──
+const nyAsk = new URLSearchParams(location.search).get('ny'), nyDay = (d => d.getMonth() * 100 + d.getDate())(new Date());
+if (nyAsk ? nyAsk === '1' : (nyDay >= 1115 || nyDay <= 14) && W.D37Settings?.get?.('holidays') !== false) {
+  H.classList.add('ny');
+  import('./holiday.js').then(m => m.start()).catch(() => H.classList.remove('ny'));
+}

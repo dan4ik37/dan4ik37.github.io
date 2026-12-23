@@ -392,7 +392,7 @@
     const others = P.players.map((o, i) => ({ ...o, i })).filter(o => o.i !== me)
       .sort((a, b) => ((a.i - me + P.players.length) % P.players.length) - ((b.i - me + P.players.length) % P.players.length));
     rootEl.querySelector('.dn-opps').innerHTML = others.map(o => `<div class="un-opp${P.turn === o.i && !P.rover && !P.over ? ' turn' : ''}">
-        ${o.bot ? '<span class="un-av">🤖</span>' : o.look && root.D37Char ? `<img class="un-av" alt="" src="${root.D37Char.img(o.look, 56)}">` : '<span class="un-av">🙂</span>'}
+        ${o.bot ? '<span class="un-av">🤖</span>' : '<span class="un-av">🙂</span>'}
         <b>${E(o.nick)}</b><span class="un-cnt"><i class="dn-mini"></i>×${o.n} · <i class="dn-sc">${P.sc[o.i]}</i></span></div>`).join('');
     // поле
     const half = halfW(), svg = rootEl.querySelector('.dn-svg');

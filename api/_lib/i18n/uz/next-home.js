@@ -1,6 +1,7 @@
 // The new home page (index.html, js/site/home/*) and the strings its old scripts gained. spa: exact Russian text → translation; patterns: {n} a number, {x} any text.
 export default {
 spa: {
+'Включить снег и движение': 'Qor va harakatni yoqish',
 'Установить приложение': 'Ilovani oʻrnatish',
 'Привет, я Денчик. Снимаю игровые видео, стримлю и делаю игры на своём движке. Выбирай: посмотреть или сыграть.': 'Salom, men Denchikman. Oʻyin videolarini suratga olaman, strim qilaman va oʻz dvigatelimda oʻyinlar yasayman. Tanla: koʻrish yoki oʻynash.',
 'Маяк загорится красным, когда начнётся эфир': 'Efir boshlanganda mayoq qizil yonadi',

@@ -111,8 +111,8 @@ body.cel-ban-on .cel-adv{display:none}
 body[data-route="chat"] .cel-adv,body.game-on .cel-adv,html.ph-open .cel-adv{display:none}
 .cel-adv-pw{display:inline-flex;align-items:center;gap:3px}.cel-adv-x{border:0;background:rgba(16,24,48,.75);color:#cbd5e1;border-radius:50%;width:20px;height:20px;padding:0;font-size:11px;line-height:20px;cursor:pointer}
 @media (max-width:700px){.cel-adv:not(.col):not(.done){max-width:min(300px,calc(100vw - 20px));font-size:12px}}
-.cel-ban{margin:10px auto 0;max-width:1100px;width:calc(100% - 32px);box-sizing:border-box;padding:10px 16px;border-radius:14px;background:linear-gradient(90deg,rgba(76,201,240,.18),rgba(199,125,255,.18));border:1px solid rgba(147,197,253,.35);display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline}
-.cel-ban b{font-size:16px}.cel-ban span{opacity:.92}.cel-ban i{font-style:normal;font-weight:800;color:#ffd23f;font-variant-numeric:tabular-nums}
+.cel-ban{position:relative;margin:0 0 20px;width:100%;box-sizing:border-box;padding:10px 16px;border-radius:14px;background:linear-gradient(90deg,rgba(76,201,240,.2),rgba(199,125,255,.2)),var(--n-s1,#151e2d);color:var(--n-text,#e8eef7);border:1px solid rgba(147,197,253,.45);display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline}
+.cel-ban b{font-size:16px}.cel-ban span{opacity:.92}.cel-ban i{font-style:normal;font-weight:800;color:var(--n-gold,#ffd23f);font-variant-numeric:tabular-nums}
 .cel-ban.cel-spring{background:linear-gradient(90deg,rgba(0,175,202,.22),rgba(254,197,12,.2))}
 .cel-toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);z-index:100260;padding:9px 16px;border-radius:12px;background:rgba(16,24,48,.95);color:#fff;font:700 13px Montserrat,system-ui,sans-serif;box-shadow:0 10px 30px rgba(0,0,0,.4);animation:celIn .4s ease both}
 .cel-toast.out{animation:celOut .5s ease both}
@@ -438,7 +438,7 @@ body[data-route="chat"] .cel-adv,body.game-on .cel-adv,html.ph-open .cel-adv{dis
     const h = holidaysOn() ? L.find(x => x.phase !== 'pre') : null, A = C()?.advent(now);
     const key = home && today ? (h ? h.id + h.year : A ? 'adv' + A.day : '') : '';
     if (!key) { if (banEl) { banEl.remove(); banEl = null; banKey = ''; } if (doc.body.classList.contains('cel-ban-on')) doc.body.classList.toggle('cel-ban-on', false); return; }   // T-123: класс — только при смене (было каждую секунду)
-    if (!banEl || !banEl.isConnected) { banEl = doc.createElement('div'); banEl.className = 'cel-ban'; today.before(banEl); banKey = ''; }
+    if (!banEl || !banEl.isConnected) { banEl = doc.createElement('div'); banEl.className = 'cel-ban'; (today.querySelector('.n-wrap') || today).prepend(banEl); banKey = ''; }
     if (!doc.body.classList.contains('cel-ban-on')) doc.body.classList.toggle('cel-ban-on', true);   // на главной карточка задания не нужна — она в полосе
     if (key === banKey) { const el = banEl.querySelector('[data-left]'); if (el && A) el.textContent = fmtLeft(A.left); return; }
     banKey = key;

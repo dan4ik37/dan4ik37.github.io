@@ -813,7 +813,7 @@
   const maskHtml = m => `<b class="kr-w">${[...m].map(c => (c === '_' ? '<i>&nbsp;</i>' : c === ' ' ? '<i class="sp"></i>' : c === '-' ? '<i class="sp">-</i>' : `<i class="op">${E(c)}</i>`)).join('')}</b>`;
   const NICK_COL = ['#f87171', '#fb923c', '#facc15', '#4ade80', '#22d3ee', '#60a5fa', '#a78bfa', '#f472b6', '#2dd4bf', '#fbbf24'];
   const colOf = id => { let h = 0; for (const ch of String(id)) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return NICK_COL[h % NICK_COL.length]; };
-  const avatar = (look, me) => (look && root.D37Char?.img ? `<img class="kr-av" alt="" src="${root.D37Char.img(look, 48)}">` : `<span class="kr-av">${me ? '😊' : '🙂'}</span>`);
+  const avatar = (look, me) => `<span class="kr-av">${me ? '😊' : '🙂'}</span>`;
 
   // ── Холст на экране: растр → ImageData (только изменившийся прямоугольник), кадр — по requestAnimationFrame ──
   function makeView(canvas, pic){

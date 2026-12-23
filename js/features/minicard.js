@@ -464,6 +464,8 @@
   // Персонаж: картинка 2D сразу; «дышит», только если D37Sprite уже есть (char2d.js загрузили игры) — Three.js не грузим
   function paintChar(look){
     const box = q('.d37m-char');
+    box.hidden = true; return;   // старый 2D-персонаж снят (владелец 23.12.2026); новый — с гардеробом движка, R-LATE-1121-08
+    // eslint-disable-next-line no-unreachable
     if (!look || !window.D37Char) { box.hidden = true; return; }
     try {
       const key = JSON.stringify(look);   // картинка персонажа — одна на образ (D37Char.img рисует и кодирует PNG ≈ 3 мс на телефоне)
