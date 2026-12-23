@@ -63,6 +63,13 @@ html[data-live] .n-live{display:inline-flex}
   .n-extra .n-in{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
   .n-extra a{min-width:40px;justify-content:center;padding:0}
 }
+/* narrow desktop (1000 to 1179): the names of the sections need the room, their arrows go, else the right icons lie on the search button */
+@media (min-width:1000px) and (max-width:1179px){
+  .n-group-b{padding:0 6px}
+  .n-group-b .n-i:last-child{display:none}
+  .n-extra{gap:0}
+  .n-extra a{min-width:36px}
+}
 
 /* справа */
 .n-tools{display:flex;align-items:center;gap:4px;flex:none;margin-left:auto}
