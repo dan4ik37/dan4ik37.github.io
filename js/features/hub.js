@@ -829,7 +829,7 @@
     const k = p.total > 0 ? Math.max(0, Math.min(1, p.done / p.total)) : (p.phase === 'wasm' ? 0.3 : 0.5);
     const v = p.phase === 'wasm' ? k * 45 : p.phase === 'gpu' ? 45 + k * 10 : 55 + k * 44;
     ui.barI.style.width = v.toFixed(1) + '%';
-    ui.pct.textContent = Math.round(v) + '%' + (p.phase === 'wasm' && p.total > 0 ? ' · ' + (p.done / 1048576).toFixed(1) + ' из ' + (p.total / 1048576).toFixed(1) + ' МБ' : p.step && p.step !== 'feet' && p.left > 0 ? ' · осталось ' + p.left : '');
+    ui.pct.textContent = Math.round(v) + '%' + (p.phase === 'wasm' && p.total > 0 ? ' · ' + (p.done / 1048576).toFixed(1) + ' из ' + (p.total / 1048576).toFixed(1) + ' МБ' : p.step && p.left > 0 ? ' · осталось ' + p.left : '');
     ui.ph.textContent = p.phase === 'world' && (st.opt === 'klet2' || st.opt === 'hole2' || st.opt === 'umode' || SOLO[st.opt]) ? 'Готовим арену' : p.phase === 'world' && st.opt === 'board' ? 'Готовим стол' : (p.phase === 'world' && STEPS[p.step]) || PHASES[p.phase] || '…';
   }
   function showError(code, msg){
