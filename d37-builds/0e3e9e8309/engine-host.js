@@ -98,7 +98,7 @@ function collectDevices(list) {
 }
 // ep38 A2: the build this page script belongs to — stamped by scripts/pack.mjs into this file, d37-page.js, d37_web.js
 // (D37_GLUE_BUILD) and the wasm (custom section «d37_build»); '' = an unpacked page (the repo's web/): no check.
-export const PAGE_BUILD = 'd5137024da';
+export const PAGE_BUILD = '746172dfd6';
 export function wasmBuildOf(module) {
   try { const s = WebAssembly.Module.customSections(module, 'd37_build'); return s.length ? new TextDecoder().decode(s[0]) : ''; } catch (e) { return ''; }
 }
@@ -961,6 +961,9 @@ export async function start(o) {
 
   // ── input: the held keys -> one action state (the same as the engine's test page d37-page.js) ──
   const BTN = { run: 1, jump: 2, crouch: 4, fly: 8, orbit: 16, act: 32, use: 64, guard: 128 };
+  // R-LATE-1223-27: flight is the creative world's (the phone's button always was); in the survival world F did it too on a PC.
+  // On this PC's own test address it stays, to look at the land from above.
+  const mayFly = !game || creative || /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
   let fly = false, third = true, body = (o.look && o.look.body) || 'girl', touchJump = false, touchCrouch = false, orbitHeld = false, touchGuard = false, guardOn = false;
   // c-settings IN-02c: the gamepad (the Gamepad API, polled each frame): the left stick, the buttons as actions
   const pad = { sx: 0, sy: 0, held: new Map(), present: false };
@@ -1086,7 +1089,7 @@ export async function start(o) {
     if (!e.repeat) {
       if (e.code === 'KeyV' && !paused()) { third = !third; st.app.set_third_person(third); }
       if (!paused()) {
-        if (e.code === 'KeyF') fly = !fly;
+        if (e.code === 'KeyF' && mayFly) fly = !fly;
         if (e.code === 'KeyG' && !game) run('character ' + (NEXT_BODY[body] || 'girl')); // in a game G drops (inv-fix)
         if (e.code === 'KeyB' && !s3d && st.hero !== false) send({ t: 'wardrobe', on: !wardrobeShown });
       }
@@ -1536,7 +1539,7 @@ export async function start(o) {
         if (c === 'KeyQ' && game && hs.v['ctl.guard_toggle']) guardOn = !guardOn;
         if (c === 'Mouse0') mouse.act = true; else if (c === 'Mouse2') mouse.use = true;
         else if (game) { try { if (st.app.game_key(c)) { if (menuOpen()) unlock(); } acts(); } catch (e) { /* not a game key */ } }
-        if (!paused()) { if (c === 'KeyV') { third = !third; st.app.set_third_person(third); } if (c === 'KeyF') fly = !fly; if (c === 'KeyB' && st.hero !== false) send({ t: 'wardrobe', on: !wardrobeShown }); }
+        if (!paused()) { if (c === 'KeyV') { third = !third; st.app.set_third_person(third); } if (c === 'KeyF' && mayFly) fly = !fly; if (c === 'KeyB' && st.hero !== false) send({ t: 'wardrobe', on: !wardrobeShown }); }
         keys.add(c);
       } else {
         const c = pad.held.get(raw) || '';
