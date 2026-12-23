@@ -91,6 +91,7 @@ returns int language sql immutable as $$
     when p_game in ('chervyachki', 'chervyachki_online') then 50000   -- «Червячки»: лучшая длина за жизнь (chervyachki.js)
     when p_game = 'klet2' then 50000   -- режимы движка (js/features/mode-records.js DEFS): лучшая масса за раунд
     when p_game = 'hole2' then 40000
+    when p_game in ('klet2_drop', 'chervyachki2') then 50000   -- 24.12: «Клеточки» в живой капле (лучшая масса), «Червячки 2» (лучшая длина)
     when p_game in ('board', 'klet2_boss_down', 'hole2_sun', 'hole2_thief') then 1
     -- ⟦arcade⟧ мини-игры (T-140): строки до закрывающего маркера собирает node scripts/make-arcade.mjs из js/games/arcade/<id>.json
     when p_game in ('bricks', 'bricks_duel') then 10000
@@ -177,6 +178,7 @@ returns int language sql immutable as $$
     when 'kletochki' then 4 when 'kletochki_online' then 6
     when 'chervyachki' then 4 when 'chervyachki_online' then 6
     when 'klet2' then 4 when 'hole2' then 4 when 'board' then 2   -- режимы движка
+    when 'klet2_drop' then 4 when 'chervyachki2' then 4           -- 24.12: как у klet2 / hole2; дневной предел общий с klet2 и со старыми «Червячками»
     -- ⟦arcade⟧ мини-игры (T-140): строки до закрывающего маркера собирает node scripts/make-arcade.mjs из js/games/arcade/<id>.json
     when 'bricks' then 4 when 'bricks_duel' then 5
     when 'bubbles' then 4 when 'bubbles_duel' then 5

@@ -31,6 +31,7 @@
     'e-creative': { tile: 'creative', title: 'Творческий режим', icon: '🪐', tag: 'Строй без материалов, летай', shot: 'img/hub/creative.webp', pic: 'img/hub/creative.webp', g: 'linear-gradient(135deg,#0b1030,#1e3a8a 60%,#60a5fa)' },
     'e-klet': { tile: 'klet', title: 'Клеточки', icon: '🟢', tag: 'Ешь и расти · с людьми и ботами', desc: 'Ешь, расти, делись — на движке D37: в комнате с людьми и друзьями (комната живёт, пока её хозяин в игре), а пока людей мало — с ботами.', art: 'kletochki', pic: 'img/games/kletochki.png', join: 'klet2', g: 'linear-gradient(135deg,#065f46,#10b981)' },
     'e-hole2': { tile: 'hole2', title: 'Чёрная дыра 2', icon: '🕳️', tag: 'Глотай всё вокруг · с людьми и ботами', desc: 'Глотай всё вокруг и расти — на движке D37: в комнате с людьми и друзьями (комната живёт, пока её хозяин в игре), а пока людей мало — с ботами.', join: 'hole2', g: 'radial-gradient(circle at 50% 55%,#fde68a 0 18%,#f97316 34%,#7c3aed 62%,#1e1b4b 100%)' },   // открытка «Чёрной дыры» — тёмный овал на тёмном: вместо неё яркий фон и значок
+    'e-worms': { tile: 'worms', title: 'Червячки 2', icon: '🐛', tag: 'Под землёй · с людьми и ботами', desc: 'Ешь, расти и рой ходы. Закрыли дорогу — ныряй под чужой хвост. Прицепись к другу — и поедете поездом. В комнате — с людьми, а пока их мало — с ботами.', shot: 'img/hub/worms.webp', pic: 'img/hub/worms.webp', join: 'worms', g: 'linear-gradient(135deg,#3b1f0e,#92400e 60%,#d97706)' },   // R-LATE-1223-24
     // 19.12 пре-демо (владелец: «выложить, но написать пре-демо»): один против ботов, без комнат
     'e-kolesoboy': { tile: 'kolesoboy', title: 'Колесобой — пре-демо', icon: '🚗', tag: 'Пре-демо · машины и мяч, с ботами и в комнате', desc: 'Пре-демо: машины и мяч на настоящей планете — с ботами, а в комнате — с друзьями. Это ранняя версия: многое ещё поменяется.', g: 'linear-gradient(135deg,#7c2d12,#f97316 60%,#fde68a)' },
     'e-pzh': { tile: 'pzh', title: 'Пж Зарегай 2 — пре-демо', icon: '💣', tag: 'Пре-демо · заложи или обезвредь, против ботов', desc: 'Пре-демо: раунды «заложи / обезвредь» с оружием — один против ботов. Это ранняя версия: многое ещё поменяется.', g: 'linear-gradient(135deg,#1f2937,#b91c1c 60%,#fca5a5)' },
@@ -49,7 +50,7 @@
   const NO_ART = new Set(['studio', 'wardrobe', 'clicker', 'quiz', 'wheel', 'random', 'typing', 'photo', 'cps', 'fonts', 'sprites']);
   const ROWS = [
     { id: 'world', title: 'Наш мир', items: ['e-play', 'e-creative', 'world', 'kubomir', 'planet', 'terra', 'podzem'] },
-    { id: 'modes', title: 'Режимы', items: ['e-klet', 'e-hole2', 'e-kolesoboy', 'e-pzh', 'horde', 'arena', 'raid', 'chervyachki', 'td', 'krokodil'], all: '/play', allText: 'Все →' },
+    { id: 'modes', title: 'Режимы', items: ['e-klet', 'e-hole2', 'e-worms', 'e-kolesoboy', 'e-pzh', 'horde', 'arena', 'raid', 'chervyachki', 'td', 'krokodil'], all: '/play', allText: 'Все →' },
     { id: 'mini', title: 'Мини-игры', items: ['chess', 'words', 'durak', '2048', 'uno', 'sudoku', 'domino', 'sea', 'snake', 'ludo', 'mahjong', 'kosynka'], all: '/play' },
   ];
 

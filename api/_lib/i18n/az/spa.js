@@ -2910,4 +2910,15 @@ export const texts = {
   "Тема форума — dan4ik37": "Forum mövzusu — dan4ik37",
   "Идея для видео — dan4ik37": "Video ideyası — dan4ik37",
   "Ввод": "Daxil et",   // «5 букв» Enter key label
+  // 24.12: «Червячки 2» and the new «Клеточки» of the engine (js/features/hub.js, hub2.js)
+  "Червячки 2": "Qurdcuqlar 2",
+  "🐛 Червячки 2": "🐛 Qurdcuqlar 2",
+  "Ползай под землёй, ешь и ныряй под чужие хвосты — с ботами, а в комнате — с друзьями": "Yerin altında sürün, ye və başqalarının quyruğunun altına dal — botlarla, otaqda isə dostlarla",
+  "Под землёй · с людьми и ботами": "Yerin altında · insanlarla və botlarla",
+  "Ешь, расти и рой ходы. Закрыли дорогу — ныряй под чужой хвост. Прицепись к другу — и поедете поездом. В комнате — с людьми, а пока их мало — с ботами.": "Ye, böyü və yollar qaz. Yolunu kəsdilər — başqasının quyruğunun altına dal. Dostuna qoşul — qatar kimi gedin. Otaqda insanlarla, onlar az olanda isə botlarla.",
+  "Открываем «Червячки 2»": "«Qurdcuqlar 2» açılır",
+  "Джойстик — ползти. Кнопки справа — рывок и нырок.": "Coystik — sürünmək. Sağdakı düymələr — sürət və dalış.",
+  "WASD — ползти, пробел — рывок, E или ЛКМ — нырнуть.": "WASD — sürünmək, boşluq — sürət, E və ya siçanın sol düyməsi — dalış.",
+  "Джойстик — плыть. Кнопки справа — рывок и деление.": "Coystik — üzmək. Sağdakı düymələr — sürət və bölünmə.",
+  "WASD — плыть, пробел — рывок, E или ЛКМ — разделиться.": "WASD — üzmək, boşluq — sürət, E və ya siçanın sol düyməsi — bölünmə.",
 };

@@ -162,6 +162,19 @@ const findBtn = (S, re) => S.doc.body.querySelectorAll('button').find(b => re.te
     ok(/\+4 XP/.test(S.page.textContent), 'начисленный сервером XP виден в самой игре', S.page.textContent);
   });
 
+  await sec('meta', 'новые «Клеточки» и «Червячки 2» пишут свой рекорд, прежний не трогают (R-LATE-1223-24)', async () => {
+    const S = site({ user: USER, rpc: () => ({ data: { ok: true, xp: 0 }, error: null }) }), J = S.ctx.D37Join;
+    S.ls.set('d37_game_klet2', JSON.stringify({ plays: 7, wins: 2, best: 4321 }));
+    S.sit('play', 'klet2'); J.mountGame(S.page);
+    J.onMode({ kind: 'meta', mode: 'klet2', ev: 'life', best: 210, map: 'drop' });
+    J.onMode({ kind: 'meta', mode: 'klet2', ev: 'round', round: 1, place: 1, of: 10, best: 210, people: 2, map: 'drop' }); await tick(20);
+    J.onMode({ kind: 'meta', mode: 'worms', ev: 'round', round: 1, place: 2, of: 18, best: 455, people: 1 }); await tick(20);
+    J.onMode({ kind: 'meta', mode: 'klet2', ev: 'life', best: 5000, map: 'constructor' }); await tick();   // неизвестная карта — запись самого режима
+    const g = k => JSON.parse(S.ls.get('d37_game_' + k) || '{}');
+    ok(g('klet2').plays === 7 && g('klet2').wins === 2 && g('klet2').best === 5000, 'прежние партии и рекорд «Клеточек» на месте', g('klet2'));
+    ok(g('klet2_drop').best === 210 && g('klet2_drop').wins === 1 && g('worms').best === 455, 'новые игры — в своих записях', [g('klet2_drop'), g('worms')]);
+    ok(JSON.stringify(S.rpc.filter(r => r[0] === 'game_result').map(r => r[1].p_game)) === '["klet2_drop","chervyachki2"]', 'на сервер — под своими ключами', S.rpc);
+  });
   await sec('meta', 'числа и имена из движка не доверенные; таблица клиента = SQL', async () => {
     const S = site({ user: USER, rpc: (fn, a) => ({ data: a.p_game === 'klet2' ? { ok: true, xp: 0 } : { ok: false, reason: 'game' }, error: null }) }), J = S.ctx.D37Join, R = S.ctx.D37ModeRecords;
     S.sit('play', 'klet2'); J.mountGame(S.page);

@@ -20,6 +20,11 @@
   const DEFS = {
     klet2: { server: 'klet2', cap: 50000, top: true, best: n => 'масса ' + fmt(n), ach: { klet2_boss_down: { icon: '👾', title: 'Гроза Пожирателя', desc: 'Добил Пожирателя в «Клеточках»' } } },
     hole2: { server: 'hole2', cap: 40000, top: true, best: n => 'масса ' + fmt(n), ach: { hole2_sun: { icon: '🌞', title: 'Проглотил солнце', desc: 'Съел солнце в «Чёрной дыре 2»' }, hole2_thief: { icon: '🛰️', title: 'Похититель', desc: 'Увёл чужой спутник в «Чёрной дыре 2»' } } },
+    // R-LATE-1223-24: «Клеточки» в живой капле — другая игра с другой массой: свой рекорд, прежний (klet2) остаётся как был. Движок
+    // пишет карту в событии ({ map: 'drop' }) — строка «<режим>_<карта>», если она тут есть (defOf ниже)
+    klet2_drop: { server: 'klet2_drop', cap: 50000, top: true, best: n => 'масса ' + fmt(n) },
+    // «Червячки 2»: длина; дневной предел побед общий со старыми «Червячками» (game_family: chervyachki2 → chervyachki)
+    worms: { server: 'chervyachki2', cap: 50000, top: true, best: n => 'длина ' + fmt(n) },
     board: { server: 'board', cap: 1, wins: true },      // крестики-нолики движка: место 1 — победа, 0 — ничья, 2 — поражение
     umode: { server: '' },                               // арены игроков: правила пишет автор — на сервер (и XP) не идёт
     pzh: { server: '', plays: true },                    // движок говорит, какая команда выиграла, но не говорит, чья она, — победы не считаем
@@ -28,6 +33,8 @@
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
   const int = (v, max) => { const n = Math.floor(+v); return Number.isFinite(n) && n > 0 ? Math.min(n, max) : 0; };
   const def = m => (typeof m === 'string' && Object.hasOwn(DEFS, m) ? DEFS[m] : null);
+  // какая строка таблицы отвечает за событие движка
+  const keyOf = d => { const k = d && typeof d.mode === 'string' && typeof d.map === 'string' ? d.mode + '_' + d.map : ''; return k && def(k) ? k : d && d.mode; };
   const me = () => { try { return typeof currentUser !== 'undefined' && currentUser ? currentUser : null; } catch (e) { return null; } };
   const sb = () => { try { return typeof sbClient !== 'undefined' && sbClient ? sbClient : null; } catch (e) { return null; } };
 
@@ -60,8 +67,8 @@
 
   // ═══ событие движка ═══  say(текст) — плашка в самой игре (на весь экран плашки сайта не видно)
   async function onMeta(d, say){
-    const D = d && typeof d === 'object' ? def(d.mode) : null; if (!D) return;
-    const mode = d.mode, tell = t => { try { say && say(t); } catch (e) {} };
+    const mode = keyOf(d), D = d && typeof d === 'object' ? def(mode) : null; if (!D) return;
+    const tell = t => { try { say && say(t); } catch (e) {} };
     if (d.ev === 'life' || d.ev === 'record') {
       const best = int(d.best, D.cap || 0); if (!best) return;
       st.lifeBest[mode] = Math.max(st.lifeBest[mode] || 0, best);
@@ -80,7 +87,7 @@
     const s = local(mode), record = !D.wins && best > s.best && s.best > 0 && !st.said[mode];
     st.lifeBest[mode] = 0; st.said[mode] = false;
     save(mode, { plays: s.plays + 1, wins: s.wins + (win ? 1 : 0), best: Math.max(s.best, best) });
-    try { root.dispatchEvent(new CustomEvent('d37:game', { detail: { id: mode, key: D.server || mode, win, score: best } })); } catch (e) {}   // «сыграл» — задания дня и недели
+    try { root.dispatchEvent(new CustomEvent('d37:game', { detail: { id: d.mode, key: D.server || mode, win, score: best } })); } catch (e) {}   // «сыграл» — задания дня и недели
     if (!me()) {
       if (D.server && !st.hinted) { st.hinted = true; tell('🔑 Войди — и за победы будут XP, а рекорд попадёт в таблицу'); } else if (record) tell('🏆 Личный рекорд: ' + label(mode, best));
       return;

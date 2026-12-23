@@ -2877,4 +2877,15 @@ export const texts = {
   "Тема форума — dan4ik37": "Forum topic — dan4ik37",
   "Идея для видео — dan4ik37": "Video idea — dan4ik37",
   "Ввод": "Enter",   // «5 букв» Enter key label
+  // 24.12: «Червячки 2» and the new «Клеточки» of the engine (js/features/hub.js, hub2.js)
+  "Червячки 2": "Worms 2",
+  "🐛 Червячки 2": "🐛 Worms 2",
+  "Ползай под землёй, ешь и ныряй под чужие хвосты — с ботами, а в комнате — с друзьями": "Crawl under the ground, eat and dive under other tails — with bots, or with friends in a room",
+  "Под землёй · с людьми и ботами": "Under the ground · with people and bots",
+  "Ешь, расти и рой ходы. Закрыли дорогу — ныряй под чужой хвост. Прицепись к другу — и поедете поездом. В комнате — с людьми, а пока их мало — с ботами.": "Eat, grow and dig tunnels. Way blocked? Dive under the other tail. Hook on to a friend and ride as a train. With people in a room, and with bots while there are few of them.",
+  "Открываем «Червячки 2»": "Opening “Worms 2”",
+  "Джойстик — ползти. Кнопки справа — рывок и нырок.": "Joystick — crawl. Buttons on the right — dash and dive.",
+  "WASD — ползти, пробел — рывок, E или ЛКМ — нырнуть.": "WASD — crawl, Space — dash, E or left click — dive.",
+  "Джойстик — плыть. Кнопки справа — рывок и деление.": "Joystick — swim. Buttons on the right — dash and divide.",
+  "WASD — плыть, пробел — рывок, E или ЛКМ — разделиться.": "WASD — swim, Space — dash, E or left click — divide.",
 };

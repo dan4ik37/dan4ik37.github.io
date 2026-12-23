@@ -198,6 +198,7 @@ async function playUntilLoaded(C, label){
             for (const [route, game, map, click] of [
               ['/hub/play/klet2', 'klet2', 'Первичный бульон', '[data-tile="klet"]'],
               ['/hub/play/hole2', 'hole2', null, '[data-tile="hole2"]'],
+              ['/hub/play/worms', 'worms', null, '[data-tile="worms"]'],
               ['/hub/play/klet2/v-reef', 'klet2', 'Коралловый риф', '.md-variants a[href$="/v-reef"]'],
               ['/hub/play/klet2/v-classic', 'klet2', 'Классика', '.md-variants a[href$="/v-classic"]'],
               ['/hub/play/klet2/v-practice', 'klet2', 'Первичный бульон', '.md-variants a[href$="/v-practice"]'],
