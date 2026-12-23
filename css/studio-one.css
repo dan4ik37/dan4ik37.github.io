@@ -93,3 +93,10 @@
 .so-arena-a{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}
 .so-arena-a .so-btn{flex:1;min-height:44px}
 @media (min-width:1000px){.so-arena{grid-column:auto}}
+
+/* 2D-игры на нашем движке — первые на главной (js/games/studio-home.js, флаг STUDIO_FLAT): спокойная шапка, крупная картинка */
+.so-calm{background:none;border:0;padding:2px 0 0}
+.so-calm h2{font-size:1.7rem}
+.so-flat small{-webkit-line-clamp:4}
+.so-row-pic{width:64px;height:36px;border-radius:7px;overflow:hidden;background:rgba(var(--fg-rgb),.08)}
+.so-row-pic img{width:100%;height:100%;object-fit:cover;display:block}

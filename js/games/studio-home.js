@@ -17,7 +17,13 @@
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const playOf = g => (g.kind === 'place' ? `#/games/studio3d/play/${esc(g.id)}` : g.kind === 'arena' ? `#/games/studio/arena/play/${esc(g.id)}` : `#/games/studio/play/${esc(g.id)}`);   // как playHref в studio.js
   const ageOf = g => (g?.age_rating != null && window.D37Age?.badge ? window.D37Age.badge(+g.age_rating, { title: 'Метка возраста игры' }) : '');
-  const KIND = { place: '🧱 3D-мир', tpl: '🎮 Игра', html: '💻 Свой код', arena: '⚡ Арена' };
+  const KIND = { place: '🧱 3D-мир', tpl: '🎮 Игра', html: '💻 Свой код', arena: '⚡ Арена', flat: '2D-игра' };
+  // 2D-игры на нашем движке (js/games/studio-flat.js, флаг STUDIO_FLAT): карточки готовых игр и проекты этого браузера
+  const flat = () => { const F = window.D37StudioFlat; return typeof STUDIO_FLAT !== 'undefined' && STUDIO_FLAT && F?.on() ? F : null; };
+  const flatCard = r => `<a class="so-mode so-flat" href="#/games/studio/flat/new/${esc(r.id)}" data-ready="${esc(r.id)}" style="--c:#3b82f6">
+      <span class="so-pic"><img src="img/studio/flat/${esc(r.id)}.webp" alt="" loading="lazy" decoding="async" width="480" height="270"></span>
+      <span class="so-mode-b"><b>${esc(r.name)}</b><small>${esc(r.line)}</small><span class="so-mode-f"><span class="so-go">Открыть и поменять →</span></span></span></a>`;
+  const flatProjects = () => { try { return flat()?.projects() || []; } catch (e) { return []; } };
   // T-176 S2: «⚡ Арена на нашем движке» (js/games/studio-arena.js) — только при флаге STUDIO_ARENA и загруженном редакторе
   const arenaOn = () => typeof STUDIO_ARENA !== 'undefined' && !!STUDIO_ARENA && !!window.D37StudioArena;
   const arenaCard = () => `<div class="so-arena"><span class="so-arena-ic" aria-hidden="true">⚡</span><b>Арена на нашем движке</b>
@@ -47,6 +53,11 @@
   const createTile = (href, icon, name, line, cls = '') => `<a class="so-tile${cls}" href="${esc(href)}"><span class="so-tile-ic" aria-hidden="true">${esc(icon)}</span><span><b>${esc(name)}</b><small>${esc(line)}</small></span></a>`;
   // одна строка «Мои проекты»: g — { src: 'srv' | 'draft' | 'world', … }
   function rowHtml(g, C){
+    if (g.src === 'flat') {
+      const href = `#/games/studio/flat/open/${esc(g.id)}`, pic = flat()?.picOf(g.id) || '';
+      return `<div class="so-row"><span class="so-row-ic so-row-pic" aria-hidden="true">${pic ? `<img src="${esc(pic)}" alt="">` : ''}</span><div class="so-row-b"><b>${esc(g.name || 'Моя игра')}</b><small>${KIND.flat} · только в этом браузере</small></div>
+        <span class="so-row-a"><a class="so-btn" href="${href}">Открыть</a></span></div>`;
+    }
     if (g.src === 'arena') {
       const href = `#/games/studio/arena/open/${esc(g.id)}`;
       return `<div class="so-row"><span class="so-row-ic" aria-hidden="true">⚡</span><div class="so-row-b"><b>${esc(g.name || 'Моя арена')}</b><small>⚡ Арена · только в этом браузере</small></div>
@@ -58,7 +69,7 @@
         <span class="so-row-a"><a class="so-btn" href="${href}">Открыть</a></span></div>`;
     }
     const st = (C?.STATUS || {})[g.status] || (C?.STATUS || {}).draft || ['📝', 'Черновик'];
-    const kind = KIND[g.kind] || KIND.html;
+    const kind = g.flat === 'flat' && flat() ? KIND.flat : KIND[g.kind] || KIND.html;
     const edit = g.kind === 'place' ? '#/games/studio3d' : g.kind === 'arena' ? `#/games/studio/arena/edit/${esc(g.id)}` : `#/games/studio/edit/${esc(g.id)}`;
     const play = playOf(g);
     return `<div class="so-row"><span class="so-row-ic" aria-hidden="true">${esc(g.icon || '🎮')}</span><div class="so-row-b"><b>${esc(g.title || 'Без названия')}${ageOf(g)}</b>
@@ -66,7 +77,7 @@
       <span class="so-row-a"><a class="so-btn" href="${play}" title="Играть">▶</a><a class="so-btn ghost" href="${edit}" title="Изменить">✏️</a></span></div>`;
   }
   function catCard(g, C){
-    return `<a class="so-card" href="${playOf(g)}"><span class="so-card-ic" aria-hidden="true">${esc(g.icon || '🎮')}</span><b>${esc(g.title)}${ageOf(g)}</b>${g.kind === 'place' ? '<small class="so-card-3d">🧱 3D-мир</small>' : g.kind === 'arena' ? '<small class="so-card-3d">⚡ Арена · не проверено</small>' : ''}
+    return `<a class="so-card" href="${playOf(g)}"><span class="so-card-ic" aria-hidden="true">${esc(g.icon || '🎮')}</span><b>${esc(g.title)}${ageOf(g)}</b>${g.kind === 'place' ? '<small class="so-card-3d">🧱 3D-мир</small>' : g.kind === 'arena' ? `<small class="so-card-3d">${g.flat === 'flat' && flat() ? '2D-игра' : '⚡ Арена'} · не проверено</small>` : ''}
       <small>👤 ${esc(g.profiles?.nick || 'Игрок')}${g.author ? `<span class="lv-badge" data-lv-uid="${esc(g.author)}"></span>` : ''}</small><small>👁 ${esc(C?.num ? C.num(g.plays) : +g.plays || 0)} · ❤️ ${esc(C?.num ? C.num(g.likes) : +g.likes || 0)}</small></a>`;
   }
   const stateHtml = (kind, text, retry) => `<div class="so-state so-${kind}" role="${kind === 'err' ? 'alert' : 'status'}">${kind === 'load' ? '<span class="so-spin" aria-hidden="true"></span>' : ''}<span>${esc(text)}</span>${retry ? `<button type="button" class="so-btn ghost" data-retry="${esc(retry)}">Повторить</button>` : ''}</div>`;
@@ -75,7 +86,9 @@
   function skeleton(C){
     const tpls = C.tpls();
     return `<div class="so">
-      <div class="so-hero"><h2>🛠️ Студия</h2><p>Сделай свой режим, игру или 3D-мир и позови друзей по ссылке. Начни с готового режима — он уже играется.</p></div>
+      ${flat() ? `<div class="so-hero so-calm"><h2>Студия</h2><p>Возьми готовую игру, поменяй что хочешь и сразу играй. Друг откроет её по ссылке.</p></div>
+      <section class="so-sec" aria-labelledby="so-h-flat"><h3 class="so-h" id="so-h-flat">2D-игры <small>двигай руками, играй в том же окне</small></h3>
+        <div class="so-modes so-flats">${flat().READY.map(flatCard).join('')}</div></section>` : `<div class="so-hero"><h2>🛠️ Студия</h2><p>Сделай свой режим, игру или 3D-мир и позови друзей по ссылке. Начни с готового режима — он уже играется.</p></div>`}
       <section class="so-sec" aria-labelledby="so-h-modes"><h3 class="so-h" id="so-h-modes">🎮 Создать режим <small>готовая карта и правила — поменяй и играй</small></h3>
         <div class="so-modes">${arenaOn() ? arenaCard() : ''}${blanks().map(modeCard).join('') || stateHtml('err', 'Режимы не загрузились — обнови страницу.')}</div>
         <p class="so-note">Режимы — в 3D. Если телефон не тянет 3D, ниже есть игры без 3D: шаблоны и «Свой код».</p></section>
@@ -125,6 +138,7 @@
       ...srv.map(g => ({ ...g, src: 'srv' })),
       ...Object.values(C.drafts()).filter(d => d && d.id && !ids.has(d.id)).map(d => ({ ...d, status: 'draft', src: 'draft' })),
       ...localWorlds().map(w => ({ ...w, src: 'world' })),
+      ...flatProjects().filter(a => !a.srv || !ids.has(a.srv)).map(a => ({ ...a, src: 'flat' })),
       ...arenaProjects().filter(a => !a.srv || !ids.has(a.srv)).map(a => ({ ...a, src: 'arena' })),   // выложенная на сайт — одной строкой (с сайта)
     ].sort((a, b) => t(b) - t(a));
     const warn = err ? stateHtml('err', uid ? 'Игры с сайта не загрузились. ' + errText(err) : errText(err), 'mine') : '';

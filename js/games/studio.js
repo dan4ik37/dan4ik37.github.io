@@ -62,7 +62,8 @@
   // спрашиваем, только когда она уже есть на сервере — иначе запрос списка сломался бы
   const AU = () => window.D37Age?.ugc || null;
   const ageCol = async () => !!(await AU()?.col('ugc_games'));
-  const light = async (base = LIGHT) => base + ((await ageCol()) ? ',age_rating' : '');
+  // flat — вид файла внутри «арены»: 2D-игра на нашем движке лежит тем же видом, что арена (js/games/studio-flat.js)
+  const light = async (base = LIGHT) => base + (typeof STUDIO_FLAT !== 'undefined' && STUDIO_FLAT ? ',flat:data->>kind' : '') + ((await ageCol()) ? ',age_rating' : '');
   const ageB = g => g?.age_rating != null && window.D37Age ? D37Age.badge(g.age_rating, { title: AU().WHY }) : '';
   const playHref = g => g.kind === 'place' ? `#/games/studio3d/play/${esc(g.id)}` : g.kind === 'arena' ? `#/games/studio/arena/play/${esc(g.id)}` : `#/games/studio/play/${esc(g.id)}`;   // arena — только на нашем движке (T-176 S3)
 
@@ -146,6 +147,7 @@
     else if (a === 'play' && b) play(b);
     else if (a === 'mod') moderation();
     else if (a === 'arena' && typeof STUDIO_ARENA !== 'undefined' && STUDIO_ARENA && window.D37StudioArena) { S = { screen: 'arena', sb: { destroy: () => window.D37StudioArena.unmount() } }; window.D37StudioArena.mount(root, String(param).split('/').slice(1).join('/'), api); }   // T-176 S2: «Арена» на нашем движке
+    else if (a === 'flat' && typeof STUDIO_FLAT !== 'undefined' && STUDIO_FLAT && window.D37StudioFlat?.on()) { S = { screen: 'flat', sb: { destroy: () => window.D37StudioFlat.unmount() } }; window.D37StudioFlat.mount(root, String(param).split('/').slice(1).join('/'), api); }   // 2D-игры на нашем движке
     else home();
   }
   function stopScreen(){
