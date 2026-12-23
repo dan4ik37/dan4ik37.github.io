@@ -20,6 +20,7 @@
   const H = () => root.D37Hub || null;
   const me = () => { try { return typeof currentUser !== 'undefined' && currentUser ? currentUser : null; } catch (e) { return null; } };
   const prof = () => { try { return typeof currentProfile !== 'undefined' && currentProfile ? currentProfile : null; } catch (e) { return null; } };
+  const KOL_ROOMS = !(typeof ROOMS_ON !== 'undefined' && ROOMS_ON.kolesoboy === false);   // комнаты «Колесобоя» (js/core/config.js)
   const games = () => { try { return typeof GAMES !== 'undefined' && Array.isArray(GAMES) ? GAMES : []; } catch (e) { return []; } };
   const ID_RE = /^[a-z0-9][a-z0-9_-]{1,39}$/i;
   const page = id => '/hub/mode/' + encodeURIComponent(id);
@@ -32,7 +33,7 @@
     'e-klet': { tile: 'klet', title: 'Клеточки', icon: '🟢', tag: 'Ешь и расти · с людьми и ботами', desc: 'Ешь, расти, делись — на движке D37: в комнате с людьми и друзьями (комната живёт, пока её хозяин в игре), а пока людей мало — с ботами.', art: 'kletochki', pic: 'img/games/kletochki.png', join: 'klet2', g: 'linear-gradient(135deg,#065f46,#10b981)' },
     'e-hole2': { tile: 'hole2', title: 'Чёрная дыра 2', icon: '🕳️', tag: 'Глотай всё вокруг · с людьми и ботами', desc: 'Глотай всё вокруг и расти — на движке D37: в комнате с людьми и друзьями (комната живёт, пока её хозяин в игре), а пока людей мало — с ботами.', join: 'hole2', g: 'radial-gradient(circle at 50% 55%,#fde68a 0 18%,#f97316 34%,#7c3aed 62%,#1e1b4b 100%)' },   // открытка «Чёрной дыры» — тёмный овал на тёмном: вместо неё яркий фон и значок
     // 19.12 пре-демо (владелец: «выложить, но написать пре-демо»): один против ботов, без комнат
-    'e-kolesoboy': { tile: 'kolesoboy', title: 'Колесобой — пре-демо', icon: '🚗', tag: 'Пре-демо · машины и мяч, с ботами и в комнате', desc: 'Пре-демо: машины и мяч на настоящей планете — с ботами, а в комнате — с друзьями. Это ранняя версия: многое ещё поменяется.', g: 'linear-gradient(135deg,#7c2d12,#f97316 60%,#fde68a)' },
+    'e-kolesoboy': { tile: 'kolesoboy', title: 'Колесобой — пре-демо', icon: '🚗', tag: 'Пре-демо · машины и мяч, с ботами' + (KOL_ROOMS ? ' и в комнате' : ''), desc: 'Пре-демо: машины и мяч на настоящей планете — с ботами' + (KOL_ROOMS ? ', а в комнате — с друзьями' : '') + '. Это ранняя версия: многое ещё поменяется.', g: 'linear-gradient(135deg,#7c2d12,#f97316 60%,#fde68a)' },
     'e-pzh': { tile: 'pzh', title: 'Пж Зарегай 2 — пре-демо', icon: '💣', tag: 'Пре-демо · заложи или обезвредь, против ботов', desc: 'Пре-демо: раунды «заложи / обезвредь» с оружием — один против ботов. Это ранняя версия: многое ещё поменяется.', g: 'linear-gradient(135deg,#1f2937,#b91c1c 60%,#fca5a5)' },
   };
   // Рисунки игр: img/hub/art/<id>.webp — рисунок, вырезанный из открытки img/games/<id>.png (без фона, названия и нарисованной кнопки;

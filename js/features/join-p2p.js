@@ -22,6 +22,7 @@
   const GAMES = { klet2: 1, hole2: 1, umode: 1, board: 1, world: 1, kolesoboy: 1 };   // kolesoboy (19.12): co-op «Колесобоя»
   const NET_GAME = { kolesoboy: 'arena' };   // игра сайта → имя сессии движка (game arena session …)
   const netGame = g => NET_GAME[g] || g;   // world — общий мир планеты (lane N4: хозяин-авторитет)   // umode: любая арена — файл арены раздаёт движок (ep39)
+  try { for (const g of Object.keys(GAMES)) if (ROOMS_ON[g] === false) delete GAMES[g]; } catch (e) { /* без config.js — все игры */ }   // выключатель на игру (js/core/config.js)
   const gameOk = g => Object.prototype.hasOwnProperty.call(GAMES, g);
   const CODE_RE = /^[A-HJKMNP-Z2-9]{6}$/;
   const TAG_RE = /^[a-z0-9]{8,16}$/;

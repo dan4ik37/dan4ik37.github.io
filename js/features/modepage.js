@@ -146,7 +146,7 @@
     // сколько человек играет: GAMES[].players (js/features/games.js) у игр сайта, таблица комнат движка — у режимов
     const pl = m.kind === 'site' && typeof GAMES !== 'undefined' ? ((GAMES.find(x => x.id === m.id) || {}).players || null) : null;
     const SR = v2 && pl && (pl.via === 'room' || pl.via === 'table') && window.D37SiteRooms && window.D37Hub?._ui ? window.D37SiteRooms : null;
-    const JN = v2 && m.join && window.D37Join && D37Join.ON() && D37Join.quickPlay ? window.D37Join : null;
+    const JN = v2 && m.join && window.D37Join && D37Join.ON() && D37Join.quickPlay && D37Join.GAMES[m.join] ? window.D37Join : null;
     let soloLink = null;
     const stats = el('div', 'md-stats'), statNow = el('span', 'md-stat md-stat-now', '');
     if (!v2) {
@@ -179,7 +179,7 @@
         acts.append(mp, mk, play);
       } else if (m.id === 'e-play') {   // главный мир: свой мир и рядом — «Играть с людьми» (сервер для друзей или для всех)
         acts.append(play);
-        if (sharedWorld()) {   // общий мир сейчас работает (hub.js P2P_WORLD); нет — кнопки нет, а не «нажал и вылетел»
+        if (sharedWorld()) {   // общий мир сейчас работает (js/core/config.js ROOMS_ON.world); нет — кнопки нет, а не «нажал и вылетел»
           const mp = mpBtn('Создай сервер из своего мира или войди к другу по коду'); mp.classList.add('md-play-2');
           mp.addEventListener('click', worldSheet);
           acts.append(mp);

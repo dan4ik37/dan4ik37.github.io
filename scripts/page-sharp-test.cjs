@@ -6,7 +6,7 @@ const read = f => fs.readFileSync(path.join(__dirname, '..', f), 'utf8').replace
 const hub = read('js/features/hub.js');
 let bad = 0, n = 0;
 const ok = (c, m) => { n++; if (!c) bad++; console.log((c ? '  ✓ ' : '  ✗ ') + m); };
-const cut = re => { const m = re.exec(hub); if (!m) { console.log('  ✗ в hub.js нет ' + re); process.exit(2); } return m[0]; };
+const cut = (re, f) => { const m = re.exec(f ? read(f) : hub); if (!m) { console.log('  ✗ в ' + (f || 'hub.js') + ' нет ' + re); process.exit(2); } return m[0]; };
 const free = new Function(cut(/  function freePicture\(store, phone\)\{[\s\S]*?\n  }\n/) + 'return freePicture;')();
 const HUB_ASK = { step: 20 };
 const within = new Function('HUB_ASK', cut(/  const within = [\s\S]*?\n  }\);\n/) + 'return within;')(HUB_ASK);
@@ -52,8 +52,14 @@ const block = ms => { const t = Date.now(); while (Date.now() - t < ms); };
     ok(kept && kept2 && ui.load.hidden, 'окно закрыто 10 минут (кадров нет): экран загрузки ждёт; 60 с кадров — уходит');
   }
   ok(/' · вылет: ' \+ st\.crash/.test(hub), 'причина вылета остаётся в строке отладки');
-  const p2p = /const P2P_WORLD = (true|false);/.exec(hub);
-  ok(!!p2p && /if \(sharedWorld\(\)\) \{/.test(read('js/features/modepage.js')), 'кнопка общего мира видна только при P2P_WORLD (сейчас ' + (p2p && p2p[1]) + ')');
+  const rooms = /const ROOMS_ON = (\{[^}]*\});/.exec(read('js/core/config.js')), now = rooms && new Function('return ' + rooms[1])();
+  ok(!!now && typeof now.world === 'boolean' && typeof now.kolesoboy === 'boolean', 'выключатель «играть с людьми» — на каждую игру (сейчас ' + JSON.stringify(now) + ')');
+  ok(/const P2P_WORLD = roomsOn\('world'\);/.test(hub) && /if \(sharedWorld\(\)\) \{/.test(read('js/features/modepage.js')), 'кнопка общего мира видна только при ROOMS_ON.world');
+  { // без строки — включено; выключенная игра исчезает из таблицы комнат, значит нет ни кнопок, ни приглашений, ни входа
+    const left = on => { const g = cut(/  try \{ for \(const g of Object\.keys\(GAMES\)\).*\n/, 'js/features/join.js'), p = cut(/  try \{ for \(const g of Object\.keys\(GAMES\)\).*\n/, 'js/features/join-p2p.js');
+      return [g, p].map(src => { const GAMES = { klet2: 1, kolesoboy: 1 }; new Function('GAMES', 'ROOMS_ON', src)(GAMES, on); return Object.keys(GAMES).join(); }).join('|'); };
+    ok(left({ kolesoboy: false }) === 'klet2|klet2' && left({ kolesoboy: true }) === 'klet2,kolesoboy|klet2,kolesoboy' && left({}) === 'klet2,kolesoboy|klet2,kolesoboy' && /D37Join\.GAMES\[m\.join\]/.test(read('js/features/modepage.js')), 'выключенная игра уходит из таблиц комнат');
+  }
   console.log(`page-sharp-test: ${n - bad}/${n} ок`);
   process.exit(bad ? 1 : 0);
 })();

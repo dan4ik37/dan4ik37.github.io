@@ -44,7 +44,7 @@
     { id: 'klet', icon: '🟢', title: 'Клеточки', sub: 'Ешь, расти, делись — теперь на движке D37: с ботами, а в комнате — с друзьями', href: '/hub/play/klet2', cls: 'hub-t-mini' },
     ...(typeof ENGINE_BOARD !== 'undefined' && ENGINE_BOARD ? [{ id: 'board', icon: '❌', title: 'Крестики-нолики', sub: 'На движке D37: один, с ботами — или с людьми на сервере, вдвоём на одном экране', href: '/hub/play/board', cls: 'hub-t-mini' }] : []),   // R-LATE-1204-01 тип 1 (sys/board), откат — ENGINE_BOARD
     { id: 'hole2', icon: '🕳️', title: 'Чёрная дыра 2', sub: 'Глотай всё вокруг и расти — на движке D37: с ботами, а в комнате — с друзьями', href: '/hub/play/hole2', cls: 'hub-t-mini' },   // T-176 S3: движок game hole2 play, комнаты — как у klet2
-    { id: 'kolesoboy', icon: '🚗', title: 'Колесобой — пре-демо', sub: 'Пре-демо: машины и мяч на настоящей планете — с ботами, а в комнате — с друзьями', href: '/hub/play/kolesoboy', cls: 'hub-t-mini' },   // 19.12 владелец: «выложить, но написать пре-демо»
+    { id: 'kolesoboy', icon: '🚗', title: 'Колесобой — пре-демо', sub: 'Пре-демо: машины и мяч на настоящей планете — с ботами' + (typeof ROOMS_ON !== 'undefined' && ROOMS_ON.kolesoboy === false ? '' : ', а в комнате — с друзьями'), href: '/hub/play/kolesoboy', cls: 'hub-t-mini' },   // 19.12 владелец: «выложить, но написать пре-демо»
     { id: 'pzh', icon: '💣', title: 'Пж Зарегай 2 — пре-демо', sub: 'Пре-демо: раунды «заложи / обезвредь» с оружием — один против ботов', href: '/hub/play/pzh', cls: 'hub-t-mini' },
     { id: 'mini', icon: '🎲', title: 'Мини-игры', sub: 'Шахматы, «5 букв», дурак, клеточки и ещё 50 игр', href: '/play', cls: 'hub-t-mini' },
     { id: 'invite', icon: '📍', title: 'Позвать друга', sub: 'Ссылка с кодом — и вы на одной планете', act: 'invite', cls: 'hub-t-invite' },
@@ -132,6 +132,8 @@
   const SPAWNS = { home: 1, orbit: 1, new: 1, tribe: 1, large: 1, random: 1, klet: 1, klet2: 1, hole2: 1, umode: 1, board: 1, kolesoboy: 1, pzh: 1 };   // board — настольные игры движка (R-LATE-1204-01, первая — крестики-нолики; ENGINE_BOARD)   // hole2 — «Чёрная дыра 2» движка с комнатами, как klet2 (T-176 S3)
   // ep39: файл арены, который страница арены положила перед переходом в комнату (эта вкладка, не старше 30 минут)
   const arenaText = () => { try { const a = JSON.parse(sessionStorage.getItem('d37_umode_file') || 'null'); return a && typeof a.text === 'string' && a.text.length <= 65536 && Date.now() - (+a.t || 0) < 1800000 ? a.text : undefined; } catch (e) { return undefined; } };
+  // «играть с людьми» включено у этой игры? (js/core/config.js ROOMS_ON; без него общий мир выключен)
+  const roomsOn = g => { try { return ROOMS_ON[g] !== false; } catch (e) { return g !== 'world'; } };
   const ROOMS = { klet2: 1, hole2: 1, umode: 1, board: 1, kolesoboy: 1 };   // kolesoboy (19.12): «Колесобой — пре-демо» с комнатой (движок: game arena coop; в сети игра зовётся «arena» — join-p2p.js NET_GAME)   // umode — арены игроков (ep39: та же комната, файл арены движок раздаёт сам)   // режимы с комнатами (js/features/join.js GAMES)   // klet — «Клеточки» в движке (w11), мир игрока не меняется; klet2 — они же с комнатами (T-174)
   const J = () => root.D37Join && root.D37Join.ON() ? root.D37Join : null;   // T-174: комнаты, вход по коду и ссылке, «к другу» (js/features/join.js)
   // W11 «Играть вместе»: общий мир на нашем сервере миров (движок: crates/d37-server, deploy/oracle). /hub/play?join=<КОД>
@@ -885,6 +887,7 @@
   async function open(mode, opt, sub){
     opt = mode === 'play' && SPAWNS[opt] ? opt : '';
     sub = ROOMS[opt] ? String(sub || '') : '';
+    const noRoom = !!sub && !sub.startsWith('v-') && !roomsOn(opt); if (noRoom) sub = '';   // ссылка в комнату, а комнаты этой игры выключены
     if (st.active && st.mode === mode && st.opt === opt && (st.sub || '') === sub && (st.join || '') === (mode === 'play' ? joinCode() : '')) return;   // W11: другой код — другой мир
     if (st.active) await close('switch');
     const jc = mode === 'play' ? joinCode() : '';   // W11: общий мир по коду
@@ -917,7 +920,7 @@
     st.game = { id: game.id, channel: game.channel, build: String(info.id || ''), base: game.base, note: game.note, config: '' };
     st.crashed = false;
     const fresh = opt === 'new' || opt === 'tribe';
-    Object.assign(st, { shared, first: true, hold: false, refused: false, note: '', pin: shared ? '' : trip ? 'travel' : fresh ? 'new' : '' });
+    Object.assign(st, { shared, first: true, hold: false, refused: false, note: noRoom ? '🔧 Игра с друзьями здесь сейчас чинится, пока с ботами' : '', pin: shared ? '' : trip ? 'travel' : fresh ? 'new' : '' });
     const save = SAVES(mode, opt) && !fresh && !trip && !shared ? await pickSave() : null;
     if (gen !== st.gen || !st.active || !ui) { if (gen === st.gen) st.starting = false; return; }   // ушли со страницы, пока ждали
     st.playBase = save && +save.gt || 0;
@@ -992,11 +995,11 @@
     }, 1500);
   }
   // lane N (N4): общий мир без сервера игр — /hub/play?join=<КОД>: есть хозяин с этим кодом → входим к нему (его движок считает мир),
-  // нет → хозяин я (позвавший открывает ссылку первым). Без P2P или со старым движком — честная причина. Откат — P2P_WORLD = false.
+  // нет → хозяин я (позвавший открывает ссылку первым). Без P2P или со старым движком — честная причина. Откат — ROOMS_ON.world = false.
   // 24.12: ВЫКЛЮЧЕНО до новой сборки движка. «Запустить сервер» останавливал игру у каждого, кто его нажимал («cannot recursively acquire
   // mutex» в p2p_host_world, контроль 23.12: 2 из 2). Кнопок общего мира нет, ссылка ?join= открывает свой мир и говорит об этом.
-  // Починят в движке — true (комнаты режимов этим не затронуты).
-  const P2P_WORLD = false;
+  // Починят в движке — ROOMS_ON.world = true (js/core/config.js, выключатель на каждую игру).
+  const P2P_WORLD = roomsOn('world');
   const sharedOn = () => !!NET_URL || !!(P2P_WORLD && root.D37JoinP2P && root.D37JoinP2P.on());
   function p2pWorld(){
     const P = root.D37JoinP2P, gen = st.gen;
