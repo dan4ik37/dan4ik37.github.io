@@ -2885,6 +2885,8 @@ export const texts = {
   "Идея для видео — dan4ik37": "Video idea — dan4ik37",
   "Ввод": "Enter",   // «5 букв» Enter key label
   // 24.12: the studio's 2D games (js/games/studio-flat.js; the shelf, the cards and the settings come from the engine's own list: crates/d37-flat kit.rs)
+  "Блоки ломаются от удара": "Blocks break from a blow",
+  "Валун пробьёт лёд, доски и кирпич. Земля и песок удар гасят.": "A boulder goes through ice, planks and brick. Earth and sand swallow the blow.",
   "Переделать по-своему": "Make my own version",
   "В браузере нет места для ещё одной игры.": "There is no room in this browser for one more game.",
   "Вдвоём в пещере": "Two in a Cave",
