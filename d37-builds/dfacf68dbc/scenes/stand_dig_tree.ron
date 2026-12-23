@@ -1,0 +1,25 @@
+// lane tools step 4: a broadleaf dug under all round tips over as a body and lies as logs (spoil piles beside the pits).
+// Shot strip: `d37 shot stand_dig_tree -o tree.png --frames 4 --every 15 --size 960x540`.
+(
+    version: 0,
+    name: "stand_dig_tree",
+    seed: 37,
+    terrain: (radius: 1),
+    sun: (azimuth_deg: 0, elevation_deg: 45),
+    cameras: {},
+    planet: (
+        profile: "home",
+        at: (29.0, 81.0),
+        altitude: 0,
+        yaw_deg: 30,
+        pitch_deg: 4,
+        time: 1930,
+    ),
+    game: (spawn: Home, hints: false, radius: 24, forest: 0),
+    start: [
+        "time 11:30",
+        "game progress skip tribe",
+        "game plant tree_broad 6",
+        "game dig undercut all",
+    ],
+)

@@ -1,0 +1,26 @@
+// speed lane (03.12): PULLED grass — the ground cover at the feet picked as a finished hold picks it (`game pluck
+// near`: the same world command `game w pluck…`), so the bare patch, the fibre in the pockets and the neighbours
+// that stay are visible. Look down at the feet.
+(
+    version: 0,
+    name: "stand_grass_pulled",
+    seed: 37,
+    terrain: (radius: 1),
+    sun: (azimuth_deg: 0, elevation_deg: 45),
+    cameras: {},
+    planet: (
+        profile: "home",
+        at: (29.0, 80.36),
+        altitude: 0,
+        yaw_deg: 90,
+        pitch_deg: -45,
+        time: 1930,
+    ),
+    game: (spawn: Home, hints: false, radius: 24, forest: 0),
+    start: [
+        "time 11:30",
+        "game progress skip tribe",
+        "wait 3",
+        "game pluck near 12",
+    ],
+)

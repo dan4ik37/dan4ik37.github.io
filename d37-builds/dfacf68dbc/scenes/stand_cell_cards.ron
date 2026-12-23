@@ -1,0 +1,20 @@
+// Lane E: the offspring cards of a division — up to 3 variants, each with what it does and WHY (read from the water).
+// `d37 shot stand_cell_cards --ticks 120` (phone: `--size 390x844 --gl2`).
+(
+    version: 0,
+    name: "stand_cell_cards",
+    seed: 37,
+    terrain: (radius: 1),
+    sun: (azimuth_deg: 0, elevation_deg: 45),
+    cameras: {},
+    planet: (
+        profile: "home",
+        at: (29.070, 80.116),
+        altitude: 0,
+        yaw_deg: 258,
+        pitch_deg: -21,
+        time: 1930,
+    ),
+    game: (spawn: Home, hints: false, radius: 20, forest: 0),
+    start: ["game cell start", "game cell grow 150", "game cell spawn hunter 2", "game cell spawn parasite 1", "game cell divide"],
+)

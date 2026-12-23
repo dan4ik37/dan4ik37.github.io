@@ -1,0 +1,31 @@
+// speed lane (03.12): a TREE with the ground dug out under it — the player is put 3 m before a broadleaf trunk, then
+// the soil round the root collar is dug (the one dig field). What the tree does (stands on its roots, leans, falls)
+// is the tree / physics lane's business; this scene is the fixed case to look at.
+(
+    version: 0,
+    name: "stand_tree_dug",
+    seed: 37,
+    terrain: (radius: 1),
+    sun: (azimuth_deg: 0, elevation_deg: 45),
+    cameras: {},
+    planet: (
+        profile: "home",
+        at: (29.0, 80.36),
+        altitude: 0,
+        yaw_deg: 0,
+        pitch_deg: -12,
+        time: 1930,
+    ),
+    game: (spawn: Home, hints: false, radius: 48, forest: 0.6),
+    start: [
+        "time 11:30",
+        "game progress skip tribe",
+        "game forests by tree_broad 4",
+        "wait 2",
+        "game dig sphere ~0.9 ~-0.4 ~4 1.1",
+        "game dig sphere ~-0.9 ~-0.4 ~4 1.1",
+        "game dig sphere ~0 ~-0.4 ~3.1 1.1",
+        "game dig sphere ~0 ~-0.4 ~4.9 1.1",
+        "game dig sphere ~0 ~-1.2 ~4 1.2",
+    ],
+)

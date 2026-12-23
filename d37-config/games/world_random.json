@@ -3,6 +3,9 @@
   "id": "world_random",
   "title": "Случайная планета D37",
   "scene": "world_random",
-  "engine": { "channel": "stable" },
+  "engine": {
+    "channel": "stable",
+    "build": "dfacf68dbc"
+  },
   "values": {}
 }

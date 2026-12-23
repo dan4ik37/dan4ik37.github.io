@@ -1,0 +1,43 @@
+{
+  "format": 1,
+  "kind": "scene",
+  "id": "board",
+  "title": "Настольные игры",
+  "note": "lane M 04.12: the kit of type 1 «board / card, turn-based» (game/sys/board) — a bare mode: no world under it at all (scene/bare.rs), only the table, the room and the session; a tap is the move.",
+  "world": {
+    "src": "none"
+  },
+  "systems": [
+    "progress",
+    "remote",
+    "board"
+  ],
+  "controls": [
+    "move",
+    "look",
+    "act",
+    "use",
+    "pointer"
+  ],
+  "hud": [
+    "mode2d",
+    "notes",
+    "toasts",
+    "pause"
+  ],
+  "nature": false,
+  "start": [
+    "game board play"
+  ],
+  "render": {
+    "note": "lane M: a calm dark-teal table cloth under the wooden board (the site's board games sit on a dark page); top-down camera from the first frame; no person",
+    "backdrop": [
+      0.055,
+      0.11,
+      0.13
+    ],
+    "camera": "top",
+    "avatar": "none",
+    "light": 1.0
+  }
+}

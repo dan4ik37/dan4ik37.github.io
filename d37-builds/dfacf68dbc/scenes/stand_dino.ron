@@ -1,0 +1,26 @@
+// lane C 03.12 (owner: «динозавр видно падает сквозь землю»; «2 сцены»): the dinosaur mode's stand — the creature
+// (Когтезуб) on its own valley region (assets/modes/dino.scene.json): land, plants and animals, the fight; no cell,
+// weather, digging, building or planet HUD. Its animals spawn only on settled ground (game/scene/spawn.rs).
+// `d37 shot stand_dino --cam dino_air` / `--cam dino_eye` for the strip.
+(
+    version: 0,
+    name: "stand_dino",
+    seed: 37,
+    terrain: (radius: 1),
+    sun: (azimuth_deg: 0, elevation_deg: 45),
+    cameras: {},
+    planet: (
+        profile: "home",
+        at: (29.0, 80.36),
+        altitude: 0,
+        yaw_deg: 250,
+        pitch_deg: -8,
+        time: 1890,
+        views: {
+            "dino_air": (lat: 29, lon: 80.36, altitude: 14, yaw_deg: 250, pitch_deg: -28, time: 1890, fov_y_deg: 70),
+            "dino_eye": (lat: 29, lon: 80.36, altitude: 2.2, yaw_deg: 250, pitch_deg: -6, time: 1890, fov_y_deg: 70),
+        },
+    ),
+    game: (spawn: Home, hints: false, radius: 72, forest: 0.5),
+    mode: Some("dino"),
+)

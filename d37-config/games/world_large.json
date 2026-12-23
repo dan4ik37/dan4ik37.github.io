@@ -3,6 +3,9 @@
   "id": "world_large",
   "title": "Большая планета D37",
   "scene": "world_large",
-  "engine": { "channel": "stable" },
+  "engine": {
+    "channel": "stable",
+    "build": "dfacf68dbc"
+  },
   "values": {}
 }

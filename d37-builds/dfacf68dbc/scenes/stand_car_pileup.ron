@@ -1,0 +1,38 @@
+// lane V (car, R-LATE-1204-02; the base for race modes): four cars from four sides at full gas into one spot 20 m
+// ahead — car-against-car crashes that damage every car (ids 9..12 in the home world: its 8 found vehicles come
+// first). Strip: `d37 shot stand_car_pileup -o pile.png --size 960x540 --ticks 150 --frames 6 --every 30`.
+(
+    version: 0,
+    name: "stand_car_pileup",
+    seed: 37,
+    terrain: (radius: 1),
+    sun: (azimuth_deg: 30, elevation_deg: 40),
+    cameras: {},
+    planet: (
+        profile: "home",
+        at: (29.0, 80.36),
+        altitude: 0,
+        yaw_deg: 0,
+        pitch_deg: -10,
+        time: 1930,
+    ),
+    game: (spawn: Home, hints: false, radius: 24, forest: 0),
+    start: [
+        "time 11:30",
+        "game fauna wild off",
+        "game vehicles spawn veh_car rel 20 -22 -90",
+        "game vehicles spawn veh_car rel 20 22 90",
+        "game vehicles spawn veh_car rel 44 1 176",
+        "game vehicles spawn veh_car rel 40 -12 -149",
+        "wait 20",
+        "game vehicles steer 9 1 0",
+        "game vehicles steer 10 1 0",
+        "game vehicles steer 11 1 0",
+        "game vehicles steer 12 1 0",
+        "wait 260",
+        "game vehicles steer 9 0 0",
+        "game vehicles steer 10 0 0",
+        "game vehicles steer 11 0 0",
+        "game vehicles steer 12 0 0",
+    ],
+)

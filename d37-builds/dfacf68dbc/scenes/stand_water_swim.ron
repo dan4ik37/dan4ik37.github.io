@@ -1,0 +1,20 @@
+// Lane W (R-LATE-1204-05): a swimmer at the surface of the clear sea 60 m off the stand_water_shore beach (`--ticks 240`:
+// the body has risen from the bed) — the bed, the caustics and the body's legs through the water.
+(
+    version: 0,
+    name: "stand_water_swim",
+    seed: 37,
+    terrain: (radius: 1),
+    sun: (azimuth_deg: 0, elevation_deg: 45),
+    cameras: {},
+    planet: (
+        profile: "home",
+        at: (29.0745, 80.0853),
+        altitude: 0,
+        yaw_deg: 300,
+        pitch_deg: 6,
+        time: 1930,
+    ),
+    game: (spawn: Home, hints: false, radius: 20, forest: 0),
+    start: ["game weather set clear 12", "time 12:00"],
+)

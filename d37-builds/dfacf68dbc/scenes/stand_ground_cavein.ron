@@ -1,0 +1,30 @@
+// R-LATE-1203-05 «обрушение»: a tunnel dug 1.1 m under flat ground whose ground behaves as dry sand (holds no roof):
+// the roof falls into it, the next dome falls again, until the ground caves in to the sky — a sinkhole whose loose
+// sides then run to the sand's repose. Strip: d37 shot stand_ground_cavein --ticks 4 --frames 5 --every 14
+(
+    version: 0,
+    name: "stand_ground_cavein",
+    seed: 37,
+    terrain: (radius: 1),
+    sun: (azimuth_deg: 0, elevation_deg: 45),
+    cameras: {},
+    planet: (
+        profile: "home",
+        at: (29.0, 80.36),
+        altitude: 0,
+        yaw_deg: 90,
+        pitch_deg: -30,
+        time: 1930,
+    ),
+    game: (spawn: Home, hints: false, radius: 24, forest: 0),
+    start: [
+        "time 11:30",
+        "game progress skip tribe",
+        "game give shovel_wood 1",
+        "game dig pit_as ~4 ~-1.1 ~-0.7 0.45 sand",
+        "game dig pit_as ~4 ~-1.1 ~0 0.45 sand",
+        "game dig pit_as ~4 ~-1.1 ~0.7 0.45 sand",
+        "game step -1.0 0.0",
+        "game dig cam 2.6 1.0 1.4 0.2",
+    ],
+)
