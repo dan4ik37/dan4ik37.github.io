@@ -19,7 +19,11 @@ program), `STUDIO_FLAT_LINK` (a game inside the link).
 - **Ready games** are ordinary files (`crates/d37-flat/games/*.json`), the cards are `READY` in `studio-flat.js` + `img/studio/flat/<id>.webp`.
   They open in the reader's language (`readyGame`), after that the words are the maker's own.
 - **People.** «Вдвоём» = two at one computer (`F.beside(2)`; keys A/D/Space and arrows/Enter, or two gamepads). Playing over the net is the
-  engine's work (team net-in-engine): the crate already has enter / leave / back, a wish in 3 bytes and a state in 0.4 to 1.6 KB
-  (`together.rs`). Do not write a network in the page.
+  engine's work (team net-in-engine). The mode for the engine's room is written: `crates/d37-flat-room` (engine), rules and state only;
+  it stands the room's own trial (2 and 8 people, 60 to 200 ms, 2 % lost, the host leaves). Missing: who carries the bytes to a page
+  without the big engine. Do not write a network in the page.
+- **The editor's box hangs on `document.body`**, not in `#games-page`: the page's own layer lies under the site's head.
+- **Ready 3D places** on the studio's home (`PLACES` in `studio-home.js`): templates of `studio3d.js` (`camp`, `winter`, `island`, `grass`), the
+  pictures `img/studio/places/<id>.webp` are cut from the game itself. The start is turned to what there is to see.
 - **Storage** in the browser: `d37_flat_index`, `d37_flat_<id>`, picture `d37_flat_pic_<id>`.
 - **Check:** `node scripts/studio-flat-test.cjs` (cards, words in ten languages, links, hostile names).
