@@ -12,7 +12,7 @@ const ok = (c, name, extra) => { if (c) pass++; else { fail++; console.log('FAIL
   const conf = src('js/core/config.js'), dir = /const HUB_FLAT = STUDIO_FLAT \? '(\/d37-builds\/flat-[0-9a-f]+\/)'/.exec(conf)?.[1];
   ok(dir && fs.existsSync(path.join(SITE, dir, 'flat.wasm')) && fs.existsSync(path.join(SITE, dir, 'flat.js')), 'программа HUB_FLAT на месте', dir);
   const wasm = fs.readFileSync(path.join(SITE, dir, 'flat.wasm')), gz = zlib.gzipSync(wasm, { level: 9 }).length + zlib.gzipSync(src(dir + 'flat.js'), { level: 9 }).length;
-  ok(gz < 230e3, 'программа с её страницей — не больше 230 КБ сжатыми', gz);
+  ok(gz < 360e3, 'программа с её страницей — не больше 360 КБ сжатыми (из них 120 — комната движка: играть вместе)', gz);
   // ── программа ──
   const W = (await WebAssembly.instantiate(wasm, {})).instance.exports, enc = new TextEncoder(), dec = new TextDecoder();
   const call = ask => { const b = enc.encode(JSON.stringify(ask)), p = W.fl_alloc(b.length); new Uint8Array(W.memory.buffer, p, b.length).set(b); const n = W.fl_call(p, b.length); return JSON.parse(dec.decode(new Uint8Array(W.memory.buffer, W.fl_ptr(3), n))); };
@@ -30,6 +30,27 @@ const ok = (c, name, extra) => { if (c) pass++; else { fail++; console.log('FAIL
     ok(back === s, 'ссылка → та же игра: ' + r.id); ok(link.length < 1900, 'ссылка заготовки короче 1900 знаков: ' + r.id, link.length);
     ok(Buffer.byteLength(s) <= 65536 && typeof f.format === 'number' && f.kind === 'flat', 'файл годится серверу (64 КБ, format, kind): ' + r.id, s.length);
     const o = call({ do: 'open', text: back }); ok(o.ok && JSON.stringify(call({ do: 'file' }).file) === s, 'файл переживает «сохранить → открыть»: ' + r.id, o);
+  }
+  // ── играть вместе: две отдельные программы, между ними только наша труба; друг получает изменённую игру ──
+  {
+    const page = async tag => { const w = (await WebAssembly.instantiate(wasm, {})).instance.exports, p = { w, tag, links: new Map(), mail: [] };
+      p.call = a => { const b = enc.encode(JSON.stringify(a)), q = w.fl_alloc(b.length); new Uint8Array(w.memory.buffer, q, b.length).set(b); const n = w.fl_call(q, b.length); return JSON.parse(dec.decode(new Uint8Array(w.memory.buffer, w.fl_ptr(3), n))); };
+      p.info = () => [...new Float32Array(w.memory.buffer, w.fl_ptr(2), 40)]; return p; };
+    const [a, b] = [await page('host00000001'), await page('guest0000002')]; let now = 50;
+    const run = s => { for (let i = 0; i < s * 60; i++) { now += 1 / 60; for (const p of [a, b]) {
+      for (const [l, m] of p.mail.splice(0)) { const q = p.w.fl_alloc(m.length); new Uint8Array(p.w.memory.buffer, q, m.length).set(m); p.w.fl_deliver(q, m.length, l); }
+      p.w.fl_now(now); p.w.fl_frame(1 / 60, 960, 540); p.w.fl_heard(); const n = p.w.fl_lines(); if (!n) continue;
+      for (const s of dec.decode(new Uint8Array(p.w.memory.buffer, p.w.fl_ptr(3), n)).split('\n')) { const d = JSON.parse(s); if (d.ev !== 'send') continue; const m = Buffer.from(d.b, 'base64'); for (let o = 0; o + 4 <= m.length;) { const k = m.readUInt32LE(o); o += 4; p.links.get(d.link)?.mail.push([1, new Uint8Array(m.subarray(o, o + k))]); o += k; } } } } };
+    a.call({ do: 'ready', id: 'garden' }); a.call({ do: 'ops', ops: [{ op: 'game', name: 'Моя <b>игра</b>' }] });
+    ok(a.call({ do: 'room', ticket: '1'.repeat(32) }).ok && b.call({ do: 'room', guest: true, ticket: '2'.repeat(32) }).ok && !b.call({ do: 'room', ticket: 'нет' }).ok, 'комната открывается, без билета — нет');
+    for (const p of [a, b]) p.call({ do: 'room', guest: p === b, ticket: (p === a ? '1' : '2').repeat(32) });
+    a.call({ do: 'line', code: 'ABC234', tag: a.tag, realm: 'kids', band: 'u' }); b.call({ do: 'line', code: 'ABC234', tag: b.tag, host: a.tag, realm: 'kids', band: 'u' }); run(0.3);
+    ok(b.info()[29] === 1 && a.info()[30] === 1, 'без соединения гость ждёт и ничего чужого не видит');
+    a.links.set(1, b); b.links.set(1, a); a.call({ do: 'up', link: 1, tag: b.tag }); b.call({ do: 'up', link: 1, tag: a.tag }); run(4);
+    const mb = new Map(b.call({ do: 'marks' }).marks), both = a.call({ do: 'marks' }).marks.filter(m => mb.has(m[0]));
+    ok(a.info()[29] === 3 && b.info()[29] === 3 && a.info()[30] === 2 && b.info()[31] === 1, 'двое в одной игре', [a.info().slice(29, 32), b.info().slice(29, 32)]);
+    ok(b.call({ do: 'file' }).file.name === a.call({ do: 'file' }).file.name, 'у гостя — изменённая игра хозяина'); ok(both.length > 2 && both.every(m => mb.get(m[0]) === m[1]), 'обе программы считают один и тот же мир', both.length);
+    const cfgRooms = /const ROOMS_ON = \{[^}]*\bflat: (true|false)/.exec(conf); ok(cfgRooms, 'выключатель ROOMS_ON.flat на месте'); ok(/flat: 1/.test(src('js/features/join-p2p.js')), 'линия знает 2D-игры');
   }
   // ── чужое ──
   const no = async s => { try { await unpack(s); return false; } catch (e) { return true; } };

@@ -271,3 +271,14 @@
 @media (pointer:coarse),(max-width:760px){.fl-h-back span,.fl-h-back kbd{display:none}.fl-h-back em{display:inline}}
 @media (hover:none){.fl-ib:hover{background:transparent}.fl-ib.on:hover{background:rgba(91,157,255,.2)}}
 @media (prefers-reduced-motion:reduce){.fl *{transition:none!important}.fl-load i{animation-duration:2.4s}}
+
+/* играть вместе: кнопка со ссылкой и числом людей; назад во времени и «вдвоём за одним» в комнате не бывает */
+.fl-pal b{font-variant-numeric:tabular-nums}
+.fl-pal[hidden]{display:none}
+.fl-room :is(.fl-h-back,.fl-back,.fl-two,.fl-tog){display:none!important}
+.fl[data-mode=play].fl-room .fl-pal{display:inline-flex}
+@media (max-width:760px),(max-height:480px){.fl-pal span,.fl-tog span{display:none}}
+@media (max-height:480px) and (orientation:landscape){
+  .fl.fl-room[data-mode=play] .fl-top>.fl-pal.fl-btn:not([hidden]){display:inline-flex;background:rgba(26,29,36,.6);color:#fff}
+  .fl.fl-room[data-mode=play] .fl-hud{right:280px}
+}
