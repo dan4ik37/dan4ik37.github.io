@@ -171,7 +171,7 @@
     let cr = e.q('.s3x-cross'), tag = e.q('.s3x-padtag');
     if (!cr) { cr = document.createElement('div'); cr.className = 's3x-cross'; tag = document.createElement('div'); tag.className = 's3x-padtag'; e.q('.s3-view').append(cr, tag); }
     cr.hidden = tag.hidden = !on;
-    if (!hover) { const T = e.R.T; hover = new T.Box3Helper(new T.Box3(), new T.Color('#fbbf24')); hover.material.depthTest = false; hover.material.toneMapped = false; hover.renderOrder = 996; e.R.scene.add(hover); }
+    if (!hover) { const T = e.R.T; hover = new T.Box3Helper(new T.Box3(), new T.Color('#fbbf24')); hover.material.depthTest = false; hover.material.toneMapped = false; hover.renderOrder = 996; hover.layers.enable(31); e.R.scene.add(hover); }
     hover.visible = false;
     if (!on) return;
     const ray = core().centerRay();

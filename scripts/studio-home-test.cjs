@@ -58,7 +58,7 @@ if (process.argv.includes('--write')) { fs.writeFileSync(path.join(SITE, OUT), f
   ok(LIST.filter(b => !OWN_LINE[b.id]).every(b => b.line === MO.MODES[b.mode].desc), 'строка восьми карточек — описание режима из modes.js');
   ok(LIST.every(b => b.line && b.line.length <= 200 && b.name && b.icon), 'у каждой карточки есть название, значок и строка (не длиннее 200)');
   const have = fs.existsSync(path.join(SITE, OUT)) ? src(OUT) : '';
-  ok(have === fileText(LIST), `${OUT} совпадает с заготовками в коде (поменяли заготовку — node scripts/studio-home-test.cjs --write)`);
+  ok(have.replace(/\r\n/g, '\n') === fileText(LIST).replace(/\r\n/g, '\n'), `${OUT} совпадает с заготовками в коде (поменяли заготовку — node scripts/studio-home-test.cjs --write)`);
   delete globalThis.D37StudioBlanks;
   vm.runInThisContext(have, { filename: OUT });
   ok(JSON.stringify(globalThis.D37StudioBlanks) === JSON.stringify(LIST), 'файл карточек читается в странице и даёт тот же список');
@@ -105,7 +105,7 @@ function fakeEl(){
   ok(!!m, 'config.js: флаг STUDIO_ONE одной строкой (откат — false)');
   const games = src('js/features/games.js');
   const studioLine = games.split('\n').find(l => /\{ id: 'studio',/.test(l)) || '';
-  ok(/scripts: \['js\/games\/studio-tpl\.js', \.\.\.\(typeof STUDIO_ONE !== 'undefined' && STUDIO_ONE \? \['js\/games\/studio-blanks\.js', 'js\/games\/studio-home\.js'\] : \[\]\), \.\.\.\(typeof STUDIO_ARENA !== 'undefined' && STUDIO_ARENA \? \['js\/games\/studio-arena\.js'\] : \[\]\), 'js\/games\/studio\.js'\]/.test(studioLine),
+  ok(/scripts: \['js\/games\/studio-tpl\.js', \.\.\.\(typeof STUDIO_ONE !== 'undefined' && STUDIO_ONE \? \['js\/games\/studio-blanks\.js', 'js\/games\/studio-home\.js'\] : \[\]\), \.\.\.\(typeof STUDIO_ARENA !== 'undefined' && STUDIO_ARENA \? \['js\/games\/studio-arena\.js'\] : \[\]\), \.\.\.\(typeof STUDIO_FLAT !== 'undefined' && STUDIO_FLAT \? \['js\/games\/studio-flat\.js'\] : \[\]\), 'js\/games\/studio\.js'\]/.test(studioLine),
     'games.js: при STUDIO_ONE = false у «Студии игр» те же два файла, что раньше; при true — ещё список карточек и главная (и «Арена» только при STUDIO_ARENA)');
   const hub = src('js/features/hub.js');
   ok(/id: 'studio',[^\n]*href: STUDIO_ONE_ON \? '\/play\/studio' : '\/play\/studio3d'/.test(hub), 'плитка «Студия» в /hub: с флагом — главная студии, без — «Студия 3D», как раньше');
@@ -135,6 +135,8 @@ function fakeEl(){
 // ═══ 5. Чужой текст и возраст ═══
 {
   const H = globalThis.D37StudioHome._test;
+  // готовые 3D-места: адрес открывается, картинка есть, имя карточки — имя мира (поляна — «Мой мир»)
+  for (const [id, name] of H.PLACES) { const f = path.join(SITE, 'img/studio/places', id + '.webp'); ok(S3.newKindOk(id) && (id === 'grass' || S3.tplName(id) === name) && fs.existsSync(f) && fs.statSync(f).size < 60e3 && H.placeCard([id, name, '']).includes('#/games/studio3d/new/' + id + '"'), 'место «' + name + '»: адрес, картинка до 60 КБ'); }
   const MARK = 'XSSMARK';
   const bad = [`<img src=x onerror=${MARK}()>`, `"><svg onload=${MARK}()>`, `' onfocus='${MARK}()' x='`, `javascript:${MARK}()`];
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));

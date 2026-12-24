@@ -10,7 +10,17 @@
 .s3-playing .s3x-hints{display:none}
 .s3-msg{bottom:52px}
 .s3x-keysbtn span{margin-left:2px}
-@media (max-width:1560px){.s3 .s3-ext button span{display:none}}   /* кнопки расширений — значками (подсказка — title) */
+/* «Ещё»: кнопки расширений — списком с названиями (были десятью значками подряд и уезжали под «Играть») */
+.s3-extdd>.s3-ext{display:none}
+.s3-extdd.on>.s3-ext{position:fixed;z-index:12;display:flex;flex-direction:column;gap:2px;width:256px;max-height:70vh;overflow:auto;padding:6px;border-radius:12px;background:#2b2d36;border:1px solid #4a4e5c;box-shadow:0 12px 30px rgba(0,0,0,.45)}
+.s3 .s3-extdd.on>.s3-ext button{display:block;width:100%;text-align:left;background:transparent;border-color:transparent;padding:9px 10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.s3 .s3-extdd.on>.s3-ext button[hidden]{display:none}
+.s3 .s3-extdd.on>.s3-ext button:hover,.s3 .s3-extdd.on>.s3-ext button:focus-visible{background:#3a3d48}
+.s3 .s3-extdd.on>.s3-ext button.on{background:#2563eb}
+.s3 .s3-extdd .s3-ext button span{display:inline!important}
+.s3-extdd .s3-ext .s3d-ui{display:contents}
+/* полоса прокрутки — тихая, в цвет окна */
+.s3,.s3 *{scrollbar-width:thin;scrollbar-color:#4a4e5c transparent}
 
 /* ── Лист (окно) расширений: на компьютере — окно справа, на телефоне — снизу / сбоку ── */
 .s3x-sheet{position:absolute;z-index:8;right:12px;top:56px;width:min(380px,calc(100% - 24px));max-height:calc(100% - 70px);display:flex;flex-direction:column;border-radius:14px;background:#23252d;border:1px solid #3a3d48;box-shadow:0 16px 44px rgba(0,0,0,.5);opacity:0;transform:translateY(8px);transition:opacity .16s,transform .16s}
@@ -225,3 +235,16 @@
 /* крупнее на сенсорных экранах и в «большом» режиме */
 .s3-in-touch .s3x-sheet button,.s3-in-pad .s3x-sheet button{min-height:42px}
 @media (prefers-reduced-motion: reduce){.s3x-ring,.s3x-count{animation:none}}
+
+/* ── Значки панели линиями (studio3d.js LINE) ── */
+.s3-ln{width:19px;height:19px;flex:none;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;vertical-align:-4px}
+[data-a=more]>.s3-ln{stroke-width:3.4}
+.s3-ph>.s3-ln,.s3-btabs .s3-ln{width:16px;height:16px;opacity:.8;vertical-align:-3px}
+.s3-compact .s3-top .s3-ln{width:22px;height:22px}
+/* панель спокойная: у кнопок нет рамок, фон — только под мышью и у выбранного */
+.s3 .s3-top :is(button:not(.on):not(.s3-play):not([class*="e2-"]),.s3-snap,.s3-rsnap){background:transparent;border-color:transparent}
+.s3 .s3-top button:not(.on):not(.s3-play):not([class*="e2-"]):hover{background:#3f434f}
+.s3 .s3-top select:is(.s3-snap,.s3-rsnap):hover{background:#3f434f}
+.s3 .s3-top select option{background:#23252d}
+.s3 .s3-top .s3-ext button{border-color:transparent}
+.s3:not(.s3-compact) .s3-top button{min-height:32px}

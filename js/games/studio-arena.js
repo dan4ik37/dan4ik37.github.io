@@ -404,6 +404,7 @@
     const status = (t, k) => { const e = q('.sa-st'); if (!e) return; e.textContent = t; q('.sa-status').className = 'sa-status sa-' + (k || 'ok'); };
     loadRow(id).then(async g => {
       if (!alive()) return;
+      if (g && g.kind === 'arena' && window.D37StudioFlat?.isFlat(g.data)) { S = null; window.D37StudioFlat.mount(root, 'play/' + g.id, api); return; }   // 2D-игра: своя страница, та же ссылка
       if (!g || g.kind !== 'arena') { q('.sa-pp-t').textContent = 'Режим не найден'; status('Режим не найден, скрыт автором или ждёт модератора.', 'warn'); q('.sa-cover').hidden = true; return; }
       const mine = me() && g.author === me().id;
       q('.sa-pp-t').textContent = String(g.title || 'Арена').slice(0, 60);
@@ -457,6 +458,7 @@
     const say = t => { const e = root.querySelector('.sa-st'); if (e) e.textContent = t; };
     if (!me()) { say('Войди на сайт, чтобы изменить свой режим.'); return; }
     if (!g || g.kind !== 'arena' || g.author !== me().id) { say('Режим не найден или он не твой. Чужой режим изменить нельзя — сделай свой.'); return; }
+    if (window.D37StudioFlat?.isFlat(g.data)) { S = null; window.D37StudioFlat.editRow(root, g); return; }   // 2D-игра — в свой редактор
     const was = projects().find(p => p.srv === g.id);
     const pid = was ? was.id : newId();
     saveProject(pid, g.title, textOf(g.data || {}), { srv: g.id, status: g.status, age: g.age_ok === false ? null : g.age_rating ?? null, descr: g.descr || '', paid: g.status === 'public' });
@@ -652,6 +654,7 @@
     st.stop = stop;
   }
   function unmount(){
+    window.D37StudioFlat?.unmount();   // ссылка арены могла открыть 2D-игру
     if (!S) return;
     const st = S; S = null; st.dead = true;
     clearTimeout(st.timer);
@@ -670,5 +673,5 @@
     if (r?.ok && r.liked === false) r = await rpc('ugc_like', { p_id: id });
     return r?.ok ? { ok: true, msg: '❤ Поставлено' } : { ok: false, msg: 'Не получилось поставить ❤ — нажми ещё раз' };
   });
-  window.D37StudioArena = { mount, unmount, projects, _test: { shareHtml, why, part19, setP19: v => { p19 = v; }, loadRow, index, newFile, defaults, usable, addRule, addObject, addLaw, addPart, refOptions, pathOf, placeFor, sectionsHtml, field, textOf, parseFile, sinceMax, setM: M => { M_ = M; }, state: () => S && { id: S.id, running: S.running, hasHost: !!S.h, report: S.report, file: S.file }, host: () => S?.h || null } };
+  window.D37StudioArena = { mount, unmount, projects, site: { rpc, loadRow, part19, me, why, price: () => price }, _test: { shareHtml, why, part19, setP19: v => { p19 = v; }, loadRow, index, newFile, defaults, usable, addRule, addObject, addLaw, addPart, refOptions, pathOf, placeFor, sectionsHtml, field, textOf, parseFile, sinceMax, setM: M => { M_ = M; }, state: () => S && { id: S.id, running: S.running, hasHost: !!S.h, report: S.report, file: S.file }, host: () => S?.h || null } };
 })();

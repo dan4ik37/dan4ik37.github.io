@@ -144,7 +144,8 @@
     const subs = new Set();
     let listening = false;
     const K = {
-      kind: (() => { try { return root.matchMedia?.('(pointer: coarse)').matches ? 'touch' : 'kb'; } catch (e) { return 'kb'; } })(),
+      // палец: грубый указатель, или «без наведения» и есть касания (телефоны и планшеты, где coarse не сообщают) — подсказки пальцами, не «ЛКМ / ПКМ»
+      kind: (() => { try { const m = q => !!root.matchMedia?.(q).matches; return m('(pointer: coarse)') || (m('(hover: none)') && (root.navigator?.maxTouchPoints || 0) > 0) ? 'touch' : 'kb'; } catch (e) { return 'kb'; } })(),
       set(k){ if (k === K.kind || !['kb', 'touch', 'pad'].includes(k)) return; K.kind = k; for (const f of [...subs]) { try { f(k); } catch (e) {} } },
       on(f){ subs.add(f); return () => subs.delete(f); },
       listen(){

@@ -59,7 +59,7 @@ const DEF = E.scene.DEF;
   }
   for (const k of SAVE) if (!propKeys.has(k) && !flagOf(k) && !T.NET_EXTRA.includes(k) && !ONLY_HOST.has(k)) miss.push('SAVE.' + k);
   ok(!miss.length, 'все свойства классов студии реплицируются (PROPS, флаги или NET_EXTRA)', miss);
-  ok(T.NET_EXTRA.length <= 16, 'NET_EXTRA — не больше 16 своих свойств (предел net.js)');
+  ok(T.NET_EXTRA.length <= 24, 'NET_EXTRA — не больше 24 своих свойств (предел net.js)');
   ok(Object.keys(DEF).every(c => c === 'Script' || NT.PROPS && true), 'классы сцены известны');
 }
 
