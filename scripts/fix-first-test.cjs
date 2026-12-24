@@ -98,7 +98,7 @@ function site(o = {}){
   const ctx = { console, setTimeout: (f, ms) => setTimeout(f, ms >= 3000 ? 3000 : Math.min(ms || 0, 30)),   // плашки (3 с и дольше) должны успеть попасть в проверку
     clearTimeout, setInterval: () => 0, clearInterval(){}, setImmediate, queueMicrotask, structuredClone, Math, JSON, Promise, Map, Set, WeakMap, Object, Array, Uint8Array, Uint32Array, Error, String, Number, Boolean, RegExp, Symbol,
     TextDecoder, TextEncoder, URL, URLSearchParams, Blob, crypto: require('crypto').webcrypto, Date: D, performance: { now: () => clock.now - Date.UTC(2026, 11, 22, 0, 0, 0) },
-    document: doc, location: loc, history: { state: null, replaceState: (s, t, u) => go(u) }, matchMedia: () => ({ matches: false, addEventListener(){} }), Element: El, HTMLElement: El,
+    document: doc, location: loc, history: { state: null, replaceState: (s, t, u) => go(u) }, matchMedia: () => ({ matches: false, addEventListener(){} }), Element: El, HTMLElement: El, Option: class extends El { constructor(t, v){ super('option'); this.textContent = t; this.value = v; } },
     navigator: { onLine: true, gpu: { requestAdapter: async () => ({}) }, hardwareConcurrency: 6, clipboard: { writeText: async t => { shares.push({ url: String(t) }); } }, ...(o.share ? { share: async d => { shares.push(d); } } : {}) },
     localStorage: stor(ls), sessionStorage: stor(ss), indexedDB: o.noIdb ? undefined : idb.api, HUB_ENGINE: '/d37/', HUB_ON: true,
     confirm: t => { confirms.push(String(t)); return o.confirm !== false; }, alert(){}, CustomEvent: class { constructor(t, i){ this.type = t; this.detail = i && i.detail; } }, dispatchEvent: e => { events.push(e); }, addEventListener(){}, removeEventListener(){},
@@ -106,7 +106,7 @@ function site(o = {}){
     d37Err: (w, e) => reports.push(w + ': ' + (e && e.message)), currentUser: o.user || null, currentProfile: o.user ? { nick: 'Тест' } : null,
     sbClient: o.sb === null ? null : { rpc: async (fn, a) => { rpc.push([fn, a]); return o.rpc ? o.rpc(fn, a) : { data: { ok: false, reason: 'game' }, error: null }; } },
     currentRoute: () => 'hub', currentRouteParam: () => loc.pathname.replace(/^\/hub\/?/, ''), __import: async () => host,
-    JOIN_ON: true, JOIN_P2P: o.p2p !== false, ROOMS_ON: { world: o.p2pWorld !== false, kolesoboy: o.kolRooms !== false }, ROOMS_OPEN: { kolesoboy: !!o.kolOpen } };
+    JOIN_ON: true, JOIN_P2P: o.p2p !== false, ROOMS_ON: { world: o.p2pWorld !== false, kolesoboy: o.kolRooms !== false }, ROOMS_OPEN: { klet2: true, kolesoboy: !!o.kolOpen } };
   ctx.window = ctx.globalThis = ctx.self = ctx;
   ctx.D37Route = { abs: p => 'https://site.test' + p, go: p => { go(p); events.push({ go: p }); }, hash: () => '' };
   if (o.cloud) ctx.D37Cloud = o.cloud;
@@ -114,12 +114,12 @@ function site(o = {}){
     ctx.gameLocalStats = id => { try { return JSON.parse(ls.get('d37_game_' + id) || '{}'); } catch (e) { return {}; } };
     ctx.gameSaveLocal = (id, p) => { const s = { plays: 0, wins: 0, best: 0, ...ctx.gameLocalStats(id), ...p }; ls.set('d37_game_' + id, JSON.stringify(s)); return s; };
   }
-  ctx.D37JoinP2P = { on: () => o.p2p !== false, enter: async (h, t, opt) => { ctx.__enter = { h, t, opt }; return o.enter ? o.enter(h, t, opt) : true; }, leave(){}, state: () => ({ failed: o.failed || '' }), list: async () => [], diagLine: () => '' };
+  ctx.D37JoinP2P = { on: () => o.p2p !== false, enter: async (h, t, opt) => { ctx.__enter = { h, t, opt }; return o.enter ? o.enter(h, t, opt) : true; }, leave(){}, state: () => ({ failed: o.failed || '' }), list: async () => [], relayOk: () => true, diagLine: () => '' };
   vm.createContext(ctx);
-  const load = f => { const p = path.join(SITE, f); if (!fs.existsSync(p)) return false; let s = fs.readFileSync(p, 'utf8'); if (f.endsWith('hub.js')) { const n = s.replace('await import(', 'await __import('); if (n === s) throw new Error('hub.js: нет «await import(»');
+  const load = f => { const p = path.join(SITE, f); if (!fs.existsSync(p)) return false; let s = fs.readFileSync(p, 'utf8'); if (o.list && f.endsWith('engine-games.js')) s = o.list; if (f.endsWith('hub.js')) { const n = s.replace('await import(', 'await __import('); if (n === s) throw new Error('hub.js: нет «await import(»');
     // общий мир на сайте может быть выключен (ROOMS_ON.world в config.js, 24.12): его правила проверяем включённым (ctx.ROOMS_ON выше), а выключенный — своим разделом
     s = n; } vm.runInContext(s, ctx, { filename: f }); return true; };
-  for (const f of ['js/features/hub-saves.js', 'js/features/hub.js', 'js/features/mode-records.js', 'js/features/join.js']) load(f);
+  for (const f of ['js/core/engine-games.js', 'js/features/hub-saves.js', 'js/features/hub.js', 'js/features/mode-records.js', 'js/features/join.js', ...(o.more || [])]) load(f);
   const H = ctx.D37Hub;
   const S = { ctx, H, clock, ls, idb, host, world, starts, toasts, reports, rpc, shares, confirms, events, go, doc, page: doc._page,
     st: H._st, keys: () => [...idb.data.keys()], all: () => [...idb.data.values()].filter(v => v && v.bytes && v.bytes.length).map(v => textOf(v.bytes)),
@@ -415,6 +415,42 @@ const findBtn = (S, re) => S.doc.body.querySelectorAll('button').find(b => re.te
     ok((at(S, 'kolesoboy', 'f') || {}).code === 'K7M2QX', 'друг в «Колесобое» → кнопка есть', at(S, 'kolesoboy', 'f'));
     ok((at(S, 'klet2', 'o') || {}).href === '/hub/play/klet2/K7M2QX', '«Клеточки» для всех → как раньше', at(S, 'klet2', 'o'));
     ok((at(site({ kolOpen: true }), 'kolesoboy', 'o') || {}).code === 'K7M2QX', 'выключатель открыт → «Колесобой» как все');
+  });
+  // R-LATE-1223-34 «мультиплеер должен быть уже движковым подхватываться»: в движке написали новую игру (zzz), сборку положили на сайт —
+  // у игры сразу есть плитка, карточка, страница, «Играть с людьми», комната и ссылка; на сайте не дописано ни строчки
+  await sec('newgame', 'новая игра движка появляется на сайте сама', async () => {
+    const { make } = await import('./make-engine-games.mjs');
+    const root = fs.mkdtempSync(path.join(process.env.D37_TMP || require('os').tmpdir(), 'engine-games-')), put = (f, v) => { fs.mkdirSync(path.dirname(path.join(root, f)), { recursive: true }); fs.writeFileSync(path.join(root, f), typeof v === 'string' ? v : JSON.stringify(v)); };
+    try {
+      const old = JSON.parse(fs.readFileSync(path.join(SITE, 'd37-config/games-old.json'), 'utf8'));
+      const zzz = { id: 'zzz', game: 'zz', was: ['zz'], title: 'Зызыка', about: 'Кто громче', icon: 'worm', scene: 'zzz_a', seats: 4, people: 12, age: 12, picks: [] };
+      put('d37-config/games-old.json', old); put('d37/build.json', { id: 'aaaaaa1111' });
+      put('d37-config/games/kolesoboy.json', { id: 'kolesoboy', title: 'Колесобой — пре-демо', engine: { build: 'bbbbbb2222' } });
+      ok(make(root).rows.length === 5 && !make(root).bad.length, 'сборки без своего списка — пять прежних игр', make(root).bad);
+      put('d37-builds/bbbbbb2222/games.json', { v: 1, games: [zzz, { ...zzz, id: 'kolesoboy', game: 'arena', title: 'Колесобой', people: 16 }, { ...zzz, id: 'one', game: 'one', people: 1 }] });
+      let m = make(root);
+      ok(!m.rows.some(r => r.id === 'zzz') && m.rows.find(r => r.id === 'kolesoboy').people === 16, 'закреплённая сборка подаёт только свою игру', m.rows);
+      ok(m.stale.join() === 'kolesoboy' && m.bad.length === 1, 'старая строка игры, у которой сборка уже со списком, — ошибка', m.bad);
+      put('d37/games.json', { v: 1, games: [zzz, { ...zzz, id: 'one', game: 'one', people: 1 }, { ...zzz, id: '<b>', game: 'x' }] }); put('d37-config/games-old.json', { games: [] });
+      m = make(root);
+      ok(m.rows.map(r => r.id).sort().join() === 'kolesoboy,zzz', 'игра на одного и странное имя в список не попадают', m.rows);
+      const S = site({ list: m.out, more: ['js/features/hub2.js', 'js/features/modepage.js', 'js/features/join-p2p.js'] }), C = S.ctx;
+      const t = C.D37Hub.TILES.find(t => t.id === 'zzz');
+      ok(t && t.href === '/hub/play/zzz' && t.title === 'Зызыка' && t.icon === '🪱' && t.age === '12+' && /с друзьями/.test(t.sub), 'плитка', t);
+      ok(C.D37Hub2.ROWS.find(r => r.id === 'modes').items.includes('e-zzz'), 'карточка в ряду «Режимы»');
+      const it = C.D37Hub2.item('e-zzz'); ok(it && it.play === '/hub/play/zzz' && it.join === 'zzz' && it.href === '/hub/mode/e-zzz', 'карточка ведёт на страницу и в игру', it);
+      const p = await C.D37Mode._resolve('e-zzz'); ok(p && p.kind === 'engine' && p.join === 'zzz' && p.play === '/hub/play/zzz', 'страница игры с «Играть с людьми»', p);
+      ok(C.D37Join.GAMES.zzz && C.D37Join.GAMES.zzz.max === 12 && await C.D37Join.bridge() === true, 'комнаты: 12 человек', C.D37Join.GAMES.zzz);
+      ok((C.D37Join.joinTarget({ d: { g: 'zzz', c: 'K7M2QX', v: 'f', n: 1, m: 4 } }) || {}).href === '/hub/play/zzz/K7M2QX', 'к другу в неё — кнопкой');
+      ok(C.D37Join.joinTarget({ d: { g: 'zzz', c: 'K7M2QX', v: 'o', n: 1, m: 4 } }) === null, 'для чужих новая игра закрыта, пока её не откроют в config.js');
+      await S.open('/hub/play/zzz'); const a = S.starts[S.starts.length - 1];
+      ok(a && a.scene === 'zzz_a' && !a.save && a.saves === false, 'открывается её сцена, мир игрока не читают и не пишут', a && { scene: a.scene, saves: a.saves });
+      ok(/Зызыка/.test(S.doc.body.textContent) || /Зызыка/.test((S.doc.body.querySelector('.hub-title') || {}).textContent || ''), 'название в игре');
+      const off = site({ list: 'var D37_ENGINE_GAMES = [];', more: ['js/features/hub2.js', 'js/features/modepage.js'] }).ctx;
+      ok(await off.D37Join.bridge() === false && (await off.D37Mode._resolve('e-klet')).join === '', 'список пуст → комнаты прячутся, игры остаются');
+    } finally { fs.rmSync(root, { recursive: true, force: true }); }
+    // ни одного списка руками: имена игр движка с комнатами не перечислены подряд ни в одном из файлов
+    for (const f of ['hub', 'hub2', 'modepage', 'join', 'join-p2p']) { const s = fs.readFileSync(path.join(SITE, 'js/features/' + f + '.js'), 'utf8').replace(/^\s*\/\/.*$/gm, ''); ok(!/klet2\W[^\n]{0,40}hole2\W[^\n]{0,40}(umode|board)/.test(s), f + '.js: список игр руками'); }
   });
   await sec('donate', 'плашка доната: база не отвечает — вопросы всё реже, а не без конца', async () => {
     const src = f => fs.readFileSync(path.join(SITE, f), 'utf8').replace(/\r\n/g, '\n');

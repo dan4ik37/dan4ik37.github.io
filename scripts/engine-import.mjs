@@ -82,7 +82,11 @@ fs.writeFileSync(path.join(out, 'build.json'), JSON.stringify(info, null, 1) + '
 console.log(`engine-import: ${OUT_NAME}/ ← ${dist} (id ${id}, мост v${bridge}, wasm ${(wasm.length / 1048576).toFixed(2)} МБ, файлов ${Object.keys(copied).length})`);
 if (PIN) {
   const dir = path.join(site, 'd37-config', 'games'), read = (n) => JSON.parse(fs.readFileSync(path.join(dir, n), 'utf8'));
+  // игра, которой на сайте ещё не было: её файл — из списка этой сборки (games.json пишет движок)
+  const said = fs.existsSync(path.join(out, 'games.json')) ? JSON.parse(fs.readFileSync(path.join(out, 'games.json'), 'utf8')).games || [] : [];
   for (const one of PIN.split(',')) {
+    const x = said.find((g) => g.id === one);
+    if (x && !fs.existsSync(path.join(dir, one + '.json'))) fs.writeFileSync(path.join(dir, one + '.json'), JSON.stringify({ format: 1, id: one, title: x.title, scene: x.scene, engine: { channel: 'stable' }, values: {} }, null, 2) + '\n');
     const g = read(one + '.json');
     g.engine = { channel: 'stable', build: id };
     fs.writeFileSync(path.join(dir, one + '.json'), JSON.stringify(g, null, 2) + '\n');
@@ -96,4 +100,17 @@ if (PIN) {
     fs.writeFileSync(cf, n);
   }
   console.log(`engine-import: ${PIN} — на сборке ${id}, остальные игры на своих`);
+}
+// игры, в которые играют вместе: список сайта — из списков сборок (плитка, страница, комнаты новой игры появляются сами)
+{
+  const { make } = await import('./make-engine-games.mjs');
+  const oldFile = path.join(site, 'd37-config', 'games-old.json');
+  if (fs.existsSync(oldFile)) {   // сборка принесла свой список — её строка «старых» больше не нужна
+    const old = JSON.parse(fs.readFileSync(oldFile, 'utf8')), done = make(site).stale;
+    if (done.length) { old.games = old.games.filter((g) => !done.includes(g.id)); fs.writeFileSync(oldFile, JSON.stringify(old, null, 2) + '\n'); }
+  }
+  const { out: text, rows, bad } = make(site);
+  fs.writeFileSync(path.join(site, 'js', 'core', 'engine-games.js'), text);
+  for (const b of bad) console.error('make-engine-games: ' + b);
+  console.log(`engine-import: играть вместе можно в ${rows.map((r) => r.id).join(', ')}`);
 }

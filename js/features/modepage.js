@@ -34,15 +34,18 @@
   // (кадры режимов движка — js/features/hub2.js ENGINE more)
   const MEDIA = {};
   const ENGINE = {
-    'e-play': { tile: 'play', join: '', rules: '' },
-    'e-creative': { tile: 'creative', join: '', rules: '' },
-    'e-klet': { tile: 'klet', join: 'klet2', rec: 'klet2', rules: '/games/kletochki' },
-    'e-hole2': { tile: 'hole2', join: 'hole2', rec: 'hole2', rules: '/games/hole', img: 'img/games/hole.png' },
-    'e-worms': { tile: 'worms', join: 'worms', rec: 'worms', rules: '/games/chervyachki' },   // R-LATE-1223-24
-    'e-kolesoboy': { tile: 'kolesoboy', join: 'kolesoboy', rules: '' },   // 19.12 пре-демо: с ботами и комнатами (co-op движка)
-    'e-pzh': { tile: 'pzh', join: '', rec: 'pzh', rules: '' },
-    'e-board': { tile: 'board', join: 'board', rec: 'board', rules: '/games/ttt', img: 'img/games/ttt.png' },   // R-LATE-1204-01 тип 1: настольные на движке (sys/board), первая — «Крестики-нолики»; плитка — только при ENGINE_BOARD   // T-176 S3: «Чёрная дыра 2» движка, комнаты — как у klet2
+    'e-play': { tile: 'play', rules: '' },
+    'e-creative': { tile: 'creative', rules: '' },
+    'e-klet': { tile: 'klet', rec: 'klet2', rules: '/games/kletochki' },
+    'e-hole2': { tile: 'hole2', rec: 'hole2', rules: '/games/hole', img: 'img/games/hole.png' },
+    'e-worms': { tile: 'worms', rec: 'worms', rules: '/games/chervyachki' },   // R-LATE-1223-24
+    'e-kolesoboy': { tile: 'kolesoboy', rules: '' },   // 19.12 пре-демо: с ботами и комнатами (co-op движка)
+    'e-pzh': { tile: 'pzh', rec: 'pzh', rules: '' },
+    'e-board': { tile: 'board', rec: 'board', rules: '/games/ttt', img: 'img/games/ttt.png' },   // R-LATE-1204-01 тип 1: настольные на движке (sys/board), первая — «Крестики-нолики»; плитка — только при ENGINE_BOARD   // T-176 S3: «Чёрная дыра 2» движка, комнаты — как у klet2
   };
+  // игры движка, в которые играют вместе: список пишет движок (js/core/engine-games.js). У новой — своя страница сразу; «играть с людьми» — по нему же
+  const LIST = Array.isArray(window.D37_ENGINE_GAMES) ? window.D37_ENGINE_GAMES : [], joinOf = id => (LIST.find(g => g.page === id) || {}).id || '';
+  for (const g of LIST) if (g.menu && !ENGINE[g.page]) ENGINE[g.page] = { tile: g.id, rec: g.id, rules: '' };
   M.href = id => '/hub/mode/' + encodeURIComponent(id);
   const ageMax = () => { let g = 'unknown'; try { g = window.D37Age ? window.D37Age.group() : 'unknown'; } catch (e) {} return g === 'teen16' || g === 'adult' ? 16 : 12; };
 
@@ -54,7 +57,7 @@
       const t = (window.D37Hub?.TILES || []).find(x => x.id === ENGINE[id].tile); if (!t) return null;
       const v2 = V2(), t2 = v2 && window.D37Hub2.ENGINE[id] || null;
       // HUB_V2: название, картинка страницы (pic: чистый кадр игры или открытка — из неё берётся только рисунок) и цвет без картинки — js/features/hub2.js ENGINE
-      return { id, kind: 'engine', title: t2 ? t2.title : t.title, icon: t.icon, desc: (t2 && t2.desc) || t.sub, play: t.href, join: ENGINE[id].join, rules: ENGINE[id].rules, rec: ENGINE[id].rec || '', more: t2 && t2.more || [], ic: t2 && t2.ic || '', top: (window.D37ModeRecords && ENGINE[id].rec && D37ModeRecords.top(ENGINE[id].rec)) || '', topLabel: '', age: t.age || '', img: t2 ? (t2.pic || '') : (ENGINE[id].img || ''), cover: t2 && !t2.pic ? t2.g : '', lead: 'Режим нового движка D37' };
+      return { id, kind: 'engine', title: t2 ? t2.title : t.title, icon: t.icon, desc: (t2 && t2.desc) || t.sub, play: t.href, join: joinOf(id), rules: ENGINE[id].rules, rec: ENGINE[id].rec || '', more: t2 && t2.more || [], ic: t2 && t2.ic || '', top: (window.D37ModeRecords && ENGINE[id].rec && D37ModeRecords.top(ENGINE[id].rec)) || '', topLabel: '', age: t.age || '', img: t2 ? (t2.pic || '') : (ENGINE[id].img || ''), cover: t2 && !t2.pic ? t2.g : '', lead: 'Режим нового движка D37' };
     }
     const ug = /^(ugc|unity)-(.{1,36})$/.exec(id);
     if (ug) {

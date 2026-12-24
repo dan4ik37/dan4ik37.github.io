@@ -3,7 +3,8 @@
 // После стоянки сначала срабатывают сроки, потом читаются письма, которые пришли за это время: худший порядок, так Chrome и делал.
 // Запуск из корня сайта: node scripts/join-patience-test.cjs [файл вместо js/features/join-p2p.js]
 const fs = require('fs'), path = require('path'), vm = require('vm');
-const src = fs.readFileSync(process.argv[2] || path.join(__dirname, '..', 'js/features/join-p2p.js'), 'utf8');
+// список игр с комнатами — тот же, что грузит страница (его пишет движок: scripts/make-engine-games.mjs)
+const src = fs.readFileSync(path.join(__dirname, '..', 'js/core/engine-games.js'), 'utf8') + '\n' + fs.readFileSync(process.argv[2] || path.join(__dirname, '..', 'js/features/join-p2p.js'), 'utf8');
 let bad = 0; const ok = (c, m, x) => { if (!c) bad++; console.log((c ? '  ✓ ' : '  ✗ ') + m + (c || !x ? '' : '  ' + JSON.stringify(x))); };
 const idle = () => new Promise(r => setImmediate(r));
 
@@ -48,7 +49,7 @@ function world(shut) {   // shut: комнаты «Колесобоя» толь
     const g = { console, Uint8Array, DataView, URL, Promise, JSON, Math, Object, Array, Map, Set, String, Number, Error,
       setTimeout: (f, ms) => add(f, ms), setInterval: (f, ms) => add(f, ms, true), clearTimeout: id => p.timers.delete(id), clearInterval: id => p.timers.delete(id),
       Date: class extends Date { static now() { return W.now; } }, performance: { now: () => W.now }, location: { hostname: 'x' }, localStorage: { getItem: () => null }, sessionStorage: { getItem: () => null, setItem() {} },
-      crypto: require('crypto').webcrypto, RTCPeerConnection: RTC, RTCSessionDescription: Object, JOIN_P2P: true, ...(shut !== undefined && { ROOMS_OPEN: { kolesoboy: !shut } }), d37Err: (w, e) => p.log.push(w + ' ' + (e && e.message)),
+      crypto: require('crypto').webcrypto, RTCPeerConnection: RTC, RTCSessionDescription: Object, JOIN_P2P: true, ...(shut !== undefined && { ROOMS_OPEN: { klet2: true, kolesoboy: !shut } }), d37Err: (w, e) => p.log.push(w + ' ' + (e && e.message)),
       __d37P2PRelayOk: () => true, __d37P2PIce: relay => ({ iceServers: [], relay, ok: true }),
       __d37P2PChannel: (ch, key) => { const c = { state: {}, on: { presence: [], broadcast: [] }, p, key, meta: null, open: false }, all = () => W.chans.get(ch) || (W.chans.set(ch, []), W.chans.get(ch));
         const sync = () => { const s = {}; for (const x of all()) if (x.meta) s[x.key] = [x.meta]; for (const x of all()) W.post(x.p, () => { x.state = s; x.on.presence.forEach(f => f()); }); };

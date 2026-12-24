@@ -38,6 +38,10 @@
     'e-kolesoboy': { tile: 'kolesoboy', title: 'Колесобой — пре-демо', icon: '🚗', ic: 'car', shot: 'img/hub/face/kolesoboy-s.webp', pic: 'img/hub/face/kolesoboy.webp', clip: 'img/hub/clip/kolesoboy.mp4', more: ['img/hub/more/kolesoboy-1.webp', 'img/hub/more/kolesoboy-2.webp'], tag: 'Пре-демо · машины и мяч, с ботами' + (KOL_ROOMS ? ' и в комнате' : ''), desc: 'Пре-демо: машины и мяч на настоящей планете — с ботами' + (KOL_ROOMS ? ', а в комнате — с друзьями' : '') + '. Это ранняя версия: многое ещё поменяется.', g: 'linear-gradient(135deg,#7c2d12,#f97316 60%,#fde68a)' },
     'e-pzh': { tile: 'pzh', title: 'Пж Зарегай 2 — пре-демо', icon: '💣', ic: 'bomb', shot: 'img/hub/face/pzh-s.webp', pic: 'img/hub/face/pzh.webp', more: ['img/hub/more/pzh-1.webp', 'img/hub/more/pzh-2.webp', 'img/hub/more/pzh-3.webp'], tag: 'Пре-демо · заложи или обезвредь, против ботов', desc: 'Пре-демо: раунды «заложи / обезвредь» с оружием — один против ботов. Это ранняя версия: многое ещё поменяется.', g: 'linear-gradient(135deg,#1f2937,#b91c1c 60%,#fca5a5)' },
   };
+  // Остальные игры движка, в которые играют вместе (список пишет движок — js/core/engine-games.js): карточка и страница делаются сами из слов
+  // движка. Свои слова, кадр и цвет — строкой выше, если захочется.
+  const LIST = Array.isArray(root.D37_ENGINE_GAMES) ? root.D37_ENGINE_GAMES : [], AUTO = LIST.filter(g => g.menu && !ENGINE[g.page]).map(g => g.page);
+  for (const g of LIST) if (AUTO.includes(g.page)) ENGINE[g.page] = { tile: g.id, title: g.title, icon: g.icon, tag: g.about, desc: g.about, auto: 1 };
   // короткая подпись под названием (без неё — начало описания игры, одной строкой)
   const TAGS = { world: 'Онлайн-город с играми', planet: 'Круглая планета в 3D', terra: 'Копай, насыпай, летай', kubomir: 'Свой мир из кубиков', horde: 'Выживи 10 минут: вдвоём или наперегонки',
     chess: 'Онлайн и с ботом', words: 'Слово дня', durak: 'До 4 игроков', studio3d: 'Свой 3D-мир со скриптами', unity: 'Игры игроков на Unity', photo: 'Обрежь, поправь, подпиши' };
@@ -48,7 +52,7 @@
   // значок игры или инструмента без рисунка
   const TOOL_IC = { studio: 'blocks', studio3d: 'blocks', unity: 'gamepad', photo: 'image', sprites: 'image', fonts: 'text', wheel: 'wheel', random: 'dice', typing: 'keyboard', cps: 'cursor', clicker: 'cursor', quiz: 'puzzle', wardrobe: 'shirt' };
   const ROWS = [
-    { id: 'big', title: 'Большие режимы', big: true, items: ['e-play', 'e-kolesoboy', 'e-pzh', 'e-creative', 'e-hole2', ...(typeof ENGINE_WORMS !== 'undefined' && ENGINE_WORMS ? ['e-worms'] : []), 'e-klet'] },   // на своём движке: крупно, настоящими кадрами
+    { id: 'big', title: 'Большие режимы', big: true, items: ['e-play', 'e-kolesoboy', 'e-pzh', 'e-creative', 'e-hole2', ...(LIST.some(g => g.id === 'worms') ? ['e-worms'] : []), 'e-klet', ...AUTO] },   // на своём движке: крупно, настоящими кадрами
     { id: 'world', title: 'Наш мир', items: ['world', 'kubomir', 'planet', 'terra', 'podzem'] },
     { id: 'modes', title: 'Режимы', items: ['horde', 'arena', 'raid', 'chervyachki', 'td', 'krokodil'], all: '/play', allText: 'Все →' },
     { id: 'mini', title: 'Мини-игры', items: ['chess', 'words', 'durak', '2048', 'uno', 'sudoku', 'domino', 'sea', 'snake', 'ludo', 'mahjong', 'kosynka'], all: '/play' },
@@ -58,7 +62,10 @@
   // ═══ Что за игра (режим движка или игра сайта) → данные карточки ═══
   function item(id){
     if (!ID_RE.test(String(id))) return null;
-    if (ENGINE[id]) return Object.assign({ id, href: page(id), play: ((H() && H().TILES || []).find(t => t.id === ENGINE[id].tile) || {}).href || page(id) }, ENGINE[id]);
+    if (ENGINE[id]) {
+      const t = (H() && H().TILES || []).find(t => t.id === ENGINE[id].tile); if (!t && ENGINE[id].auto) return null;   // плитка выключена (ENGINE_BOARD)
+      return Object.assign({ id, href: page(id), play: (t || {}).href || page(id), join: (LIST.find(g => g.page === id) || {}).id || '' }, ENGINE[id]);
+    }
     const g = games().find(x => x.id === id); if (!g) return null;
     const play = g.href ? (root.D37Route && D37Route.href ? D37Route.href(g.href) : g.href) : '/play/' + g.id;
     return { id, href: page(id), play, title: g.title, icon: g.icon, tag: TAGS[id] || String(g.desc || ''), age: g.age && g.age !== '0+' ? g.age : '', shot: shotOf(id), color: g.color || '', actG: g.id };

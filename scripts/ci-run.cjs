@@ -28,7 +28,7 @@ const opt = n => { const i = argv.indexOf('--' + n); return i >= 0 ? argv[i + 1]
 const TESTS = [
   // сначала самое дешёвое и самое важное: «собирается ли вообще» и свежесть сгенерированного
   { f: 'syntax-test.cjs', t: 120 }, { f: 'site-next-test.mjs', t: 60 },   // новый сайт: контраст, токены, html`…`, значки, свежесть шапки и главной, все языки
-  { f: 'make-errlog.mjs', args: ['--check'], t: 60 }, { f: 'make-arcade.mjs', args: ['--check'], t: 60 }, { f: 'gen-city-defs.cjs', args: ['--check'], t: 60 }, { f: 'gen-evo-defs.cjs', args: ['--check'], t: 60 },
+  { f: 'make-errlog.mjs', args: ['--check'], t: 60 }, { f: 'make-engine-games.mjs', args: ['--check'], t: 60 }, { f: 'make-arcade.mjs', args: ['--check'], t: 60 }, { f: 'gen-city-defs.cjs', args: ['--check'], t: 60 }, { f: 'gen-evo-defs.cjs', args: ['--check'], t: 60 },
   { f: 'module-map.cjs', args: ['--check'], t: 60, optional: true },   // карта модулей docs/MODULES.md (план движка, шаг 0): устарела — предупреждение, перезапусти node scripts/module-map.cjs
   { f: 'module-map-test.cjs', t: 60 },   // разборщики карты: RPC через обёртки rpc/sbRpc/rpcOk/pushRpc, флаги CI с '{THREE}' и env {…}
   { f: 'sql-rest-test.cjs', t: 30 },     // разбор ответов scripts/sql-rest.cjs без сети: «нет функции» ≠ «неверные аргументы проверки»

@@ -3063,6 +3063,16 @@
   },
   {
    "f": "js/features/hub.js",
+   "fn": "renderMenu",
+   "k": "sink:href [a]",
+   "c": "const",
+   "n": "плитки меню: адреса — константы TILES, а у игр из списка движка — /hub/play/ + encodeURIComponent(id); сам id проверен ^[a-z0-9]{2,16}$ в scripts/make-engine-games.mjs, файл списка — свой",
+   "xs": [
+    "t.href"
+   ]
+  },
+  {
+   "f": "js/features/hub.js",
    "fn": "open",
    "k": "sink:import() [import(game.base + 'engine-host.js' + v ]",
    "c": "const",

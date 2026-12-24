@@ -148,16 +148,20 @@ const HERE = re => `new RegExp(${JSON.stringify(re)}).test(location.pathname + l
       let p = await C.ev(`(() => ({ play: document.querySelector('a.md-play').getAttribute('href'), txt: document.querySelector('a.md-play').textContent, chips: [...document.querySelectorAll('.md-opts a.hub-chip')].map(a => a.getAttribute('href')), utils: [...document.querySelectorAll('.md-minis [data-tile]')].map(b => b.dataset.tile), h: document.querySelector('.md-h1').textContent.trim(),
         mp: !!document.querySelector('.md-acts button.md-play-mp'), pic: document.querySelector('.md-pic img')?.getAttribute('src') || '' }))()`);
       ok(p.play === '/hub/play/new' && /Новый мир/.test(p.txt) && p.chips.includes('/hub/play/tribe') && p.chips.includes('/hub/play/large') && p.chips.includes('/hub/play/random') && /Твой мир/.test(p.h), 'без сохранения: «Новый мир», «Пропустить к племени», другие планеты', p);
-      ok(p.mp && p.pic.indexOf('img/hub/') === 0, '«Играть с людьми» — большая кнопка рядом с «Играть», чистый кадр игры', p.pic);
+      // мир для друзей включает js/core/config.js (ROOMS_ON.world): выключен — кнопки, которая никуда не ведёт, нет
+      const friends = await C.ev(`ROOMS_ON.world !== false`);
+      ok(p.mp === friends && p.pic.indexOf('img/hub/') === 0, friends ? '«Играть с людьми» — большая кнопка рядом с «Играть», чистый кадр игры' : 'мир для друзей выключен: кнопки «Играть с людьми» нет, чистый кадр игры', p.pic);
       ok(['save', 'gfx', 'howto', 'shots'].every(t => p.utils.includes(t)) && !p.utils.includes('invite'), 'кнопки мира: сохранение, графика, как играть, снимки (без повтора «Позвать друга»)', p.utils);
-      await C.ev(`document.querySelector('.md-acts button.md-play-mp').click(), true`);
-      ok(await C.until(`/^[A-HJKMNP-Z2-9]{6}$/.test(document.querySelector('.hub-sheet .md-wcode')?.textContent || '') && !!document.querySelector('.hub-sheet .md-wgo') && !!document.querySelector('.hub-sheet .md-wjoin .jn-codei')`, 4000), 'нажатие «Играть с людьми»: код сервера, «Запустить сервер», вход по коду друга');
-      ok(await C.ev(`!document.querySelector('.hub-sheet .jn-seg') && /только те, кому ты дал код/.test(document.querySelector('.hub-sheet .md-wnote').textContent)`), 'сервер мира — только по коду и ссылке, с объяснением почему (открытого для всех нет)');
-      const wcode = await C.ev(`document.querySelector('.hub-sheet .md-wcode').textContent`);
-      await C.ev(`document.querySelector('.hub-sheet .md-wgo').click(), true`);
-      ok(await C.until(`location.pathname === '/hub/play' && new URLSearchParams(location.search).get('join') === ${JSON.stringify(wcode)}`, 5000) , '«Запустить сервер» открывает мир с этим кодом');
-      await C.ev(`history.back(), true`);
-      await C.until(`location.pathname === '/hub/mode/e-play' && !!document.querySelector('.md2 .md-opts')`, 10000);
+      if (friends) {
+        await C.ev(`document.querySelector('.md-acts button.md-play-mp').click(), true`);
+        ok(await C.until(`/^[A-HJKMNP-Z2-9]{6}$/.test(document.querySelector('.hub-sheet .md-wcode')?.textContent || '') && !!document.querySelector('.hub-sheet .md-wgo') && !!document.querySelector('.hub-sheet .md-wjoin .jn-codei')`, 4000), 'нажатие «Играть с людьми»: код сервера, «Запустить сервер», вход по коду друга');
+        ok(await C.ev(`!document.querySelector('.hub-sheet .jn-seg') && /только те, кому ты дал код/.test(document.querySelector('.hub-sheet .md-wnote').textContent)`), 'сервер мира — только по коду и ссылке, с объяснением почему (открытого для всех нет)');
+        const wcode = await C.ev(`document.querySelector('.hub-sheet .md-wcode').textContent`);
+        await C.ev(`document.querySelector('.hub-sheet .md-wgo').click(), true`);
+        ok(await C.until(`location.pathname === '/hub/play' && new URLSearchParams(location.search).get('join') === ${JSON.stringify(wcode)}`, 5000) , '«Запустить сервер» открывает мир с этим кодом');
+        await C.ev(`history.back(), true`);
+        await C.until(`location.pathname === '/hub/mode/e-play' && !!document.querySelector('.md2 .md-opts')`, 10000);
+      }
       await C.ev(FAKE_SAVE);
       await C.ev(`(D37Hub.render('mode/e-play'), true)`);
       ok(await C.until(`/Продолжить/.test(document.querySelector('a.md-play')?.textContent || '') && !!document.querySelector('.md-opts a.hub-chip[href="/hub/play/orbit"]')`, 8000), 'с сохранением: «Продолжить» и выбор места');
@@ -237,7 +241,8 @@ const HERE = re => `new RegExp(${JSON.stringify(re)}).test(location.pathname + l
     await C.ev(`(localStorage.setItem('d37_hub_v2', '0'), localStorage.removeItem('d37_theme'), true)`);
     await C.send('Page.navigate', { url: site.base + '/hub' });
     ok(await C.until(`!!document.querySelector('#hub-page .hub-menu .hub-grid [data-tile="play"] .hub-path') && !document.querySelector('.hv')`, 15000), 'старое меню плитками, нового нет');
-    ok(await C.until(`document.querySelectorAll('[data-row="people"] .hc-card').length >= 3`, 15000) && await C.ev(`document.querySelectorAll('.hub-grid .hub-tile').length === D37Hub.TILES.length`), 'все плитки и строка «Игры игроков» с витриной');
+    ok(await C.until(`document.querySelectorAll('[data-row="people"] .hc-card').length >= 3`, 15000) && await C.ev(`(() => { const t = D37Hub.TILES.map(x => x.id); return ['play', 'wardrobe', 'creative', 'world', 'studio', 'klet', 'hole2', 'mini', 'invite', 'howto', 'gfx', 'save', 'shots'].every(i => t.includes(i)) && document.querySelectorAll('.hub-grid .hub-tile').length === t.length; })()`),
+      'все 13 прежних плиток, плитки новых игр движка и строка «Игры игроков» с витриной', await C.ev(`[D37Hub.TILES.length, document.querySelectorAll('.hub-grid .hub-tile').length]`));
     ok(await C.until(`!!document.querySelector('.jn:not(.jn-slim) .jn-create')`, 8000) && await C.ev(`/Создать комнату/.test(document.querySelector('.jn .jn-create').textContent) && /Все комнаты/.test(document.querySelector('.jn .jn-all').textContent) && document.querySelector('.jn .jn-codei').placeholder === 'Код комнаты'`), 'старый блок «Играть с людьми» — прежние слова');
     await C.ev(GO('/hub/mode/e-play'));
     ok(await C.until(`!!document.querySelector('.md .md-play')`, 8000) && await C.ev(`!document.querySelector('.md2') && !document.querySelector('.md-opts') && !document.querySelector('.md-stats') && !document.querySelector('.md-minis') && document.querySelector('.md-back').textContent === '← Все игры'`), 'страница игры — прежняя');
