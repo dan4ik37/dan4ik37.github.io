@@ -3282,4 +3282,15 @@ export const texts = {
   "Отменить": "Bekor qilish",
   "Вернуть": "Qaytarish",
   "Игра друга": "Do'stning o'yini",
+  // 24.12: «Червячки 2» and the new «Клеточки» of the engine (js/features/hub.js, hub2.js)
+  "Червячки 2": "Qurtchalar 2",
+  "🐛 Червячки 2": "🐛 Qurtchalar 2",
+  "Ползай под землёй, ешь и ныряй под чужие хвосты — с ботами, а в комнате — с друзьями": "Yer ostida sudral, ye va begona dumlar ostiga shoʻngʻi — botlar bilan, xonada esa — doʻstlar bilan",
+  "Под землёй · с людьми и ботами": "Yer ostida · odamlar va botlar bilan",
+  "Ешь, расти и рой ходы. Закрыли дорогу — ныряй под чужой хвост. Прицепись к другу — и поедете поездом. В комнате — с людьми, а пока их мало — с ботами.": "Ye, oʻs va yoʻl qazi. Yoʻlingni toʻsishsa — begona dum ostiga shoʻngʻi. Doʻstingga ilashib ol — poyezd boʻlib yurasizlar. Xonada — odamlar bilan, ular kam boʻlsa — botlar bilan.",
+  "Открываем «Червячки 2»": "«Qurtchalar 2» ochilyapti",
+  "Джойстик — ползти. Кнопки справа — рывок и нырок.": "Joystik — sudralish. Oʻngdagi tugmalar — tezlanish va shoʻngʻish.",
+  "WASD — ползти, пробел — рывок, E или ЛКМ — нырнуть.": "WASD — sudralish, probel — tezlanish, E yoki sichqonchaning chap tugmasi — shoʻngʻish.",
+  "Джойстик — плыть. Кнопки справа — рывок и деление.": "Joystik — suzish. Oʻngdagi tugmalar — tezlanish va boʻlinish.",
+  "WASD — плыть, пробел — рывок, E или ЛКМ — разделиться.": "WASD — suzish, probel — tezlanish, E yoki sichqonchaning chap tugmasi — boʻlinish.",
 };

@@ -38,6 +38,7 @@
     'e-creative': { tile: 'creative', join: '', rules: '' },
     'e-klet': { tile: 'klet', join: 'klet2', rec: 'klet2', rules: '/games/kletochki' },
     'e-hole2': { tile: 'hole2', join: 'hole2', rec: 'hole2', rules: '/games/hole', img: 'img/games/hole.png' },
+    'e-worms': { tile: 'worms', join: 'worms', rec: 'worms', rules: '/games/chervyachki' },   // R-LATE-1223-24
     'e-kolesoboy': { tile: 'kolesoboy', join: 'kolesoboy', rules: '' },   // 19.12 пре-демо: с ботами и комнатами (co-op движка)
     'e-pzh': { tile: 'pzh', join: '', rec: 'pzh', rules: '' },
     'e-board': { tile: 'board', join: 'board', rec: 'board', rules: '/games/ttt', img: 'img/games/ttt.png' },   // R-LATE-1204-01 тип 1: настольные на движке (sys/board), первая — «Крестики-нолики»; плитка — только при ENGINE_BOARD   // T-176 S3: «Чёрная дыра 2» движка, комнаты — как у klet2

@@ -19,7 +19,7 @@
   if (root.D37JoinP2P) return;
   // localhost: тест комнат на сервере игр (t174-e2e) выключает этот путь сам — d37_join_p2p = '0'
   const ON = () => { try { if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname) && localStorage.getItem('d37_join_p2p') === '0') return false; } catch (e) {} try { return typeof JOIN_P2P === 'undefined' ? true : !!JOIN_P2P; } catch (e) { return true; } };
-  const GAMES = { klet2: 1, hole2: 1, umode: 1, board: 1, world: 1, kolesoboy: 1, flat: 1 };   // kolesoboy (19.12): co-op «Колесобоя»
+  const GAMES = { klet2: 1, hole2: 1, worms: 1, umode: 1, board: 1, world: 1, kolesoboy: 1, flat: 1 };   // kolesoboy (19.12): co-op «Колесобоя»
   const NET_GAME = { kolesoboy: 'arena' };   // игра сайта → имя сессии движка (game arena session …)
   const netGame = g => NET_GAME[g] || g;   // world — общий мир планеты (lane N4: хозяин-авторитет)   // umode: любая арена — файл арены раздаёт движок (ep39)
   try { for (const g of Object.keys(GAMES)) if (ROOMS_ON[g] === false) delete GAMES[g]; } catch (e) { /* без config.js — все игры */ }   // выключатель на игру (js/core/config.js)

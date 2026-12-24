@@ -44,6 +44,7 @@
     { id: 'klet', icon: '🟢', title: 'Клеточки', sub: 'Ешь, расти, делись — теперь на движке D37: с ботами, а в комнате — с друзьями', href: '/hub/play/klet2', cls: 'hub-t-mini' },
     ...(typeof ENGINE_BOARD !== 'undefined' && ENGINE_BOARD ? [{ id: 'board', icon: '❌', title: 'Крестики-нолики', sub: 'На движке D37: один, с ботами — или с людьми на сервере, вдвоём на одном экране', href: '/hub/play/board', cls: 'hub-t-mini' }] : []),   // R-LATE-1204-01 тип 1 (sys/board), откат — ENGINE_BOARD
     { id: 'hole2', icon: '🕳️', title: 'Чёрная дыра 2', sub: 'Глотай всё вокруг и расти — на движке D37: с ботами, а в комнате — с друзьями', href: '/hub/play/hole2', cls: 'hub-t-mini' },   // T-176 S3: движок game hole2 play, комнаты — как у klet2
+    ...(typeof ENGINE_WORMS !== 'undefined' && ENGINE_WORMS ? [{ id: 'worms', icon: '🐛', title: 'Червячки 2', sub: 'Ползай под землёй, ешь и ныряй под чужие хвосты — с ботами, а в комнате — с друзьями', href: '/hub/play/worms', cls: 'hub-t-mini' }] : []),   // R-LATE-1223-24: движок game worms play; выключатель ENGINE_WORMS (js/core/config.js); старые «Червячки» (/play/chervyachki) остаются
     { id: 'kolesoboy', icon: '🚗', title: 'Колесобой — пре-демо', sub: 'Пре-демо: машины и мяч на настоящей планете — с ботами' + (typeof ROOMS_ON !== 'undefined' && ROOMS_ON.kolesoboy === false ? '' : ', а в комнате — с друзьями'), href: '/hub/play/kolesoboy', cls: 'hub-t-mini' },   // 19.12 владелец: «выложить, но написать пре-демо»
     { id: 'pzh', icon: '💣', title: 'Пж Зарегай 2 — пре-демо', sub: 'Пре-демо: раунды «заложи / обезвредь» с оружием — один против ботов', href: '/hub/play/pzh', cls: 'hub-t-mini' },
     { id: 'mini', icon: '🎲', title: 'Мини-игры', sub: 'Шахматы, «5 букв», дурак, клеточки и ещё 50 игр', href: '/play', cls: 'hub-t-mini' },
@@ -129,13 +130,14 @@
   const ownSlot = () => (st.mode === 'play' && EXTRA_WORLDS[st.opt]?.slot) || SLOT[st.mode] || WORLD;
   // fix-first 22.12: общая планета (?join=<КОД>) — чужое состояние: у каждого своя запись «<слот>-shared», свой мир она не затирает
   const slot = () => ownSlot() + (st.shared ? '-shared' : '');
-  const SPAWNS = { home: 1, orbit: 1, new: 1, tribe: 1, large: 1, random: 1, klet: 1, klet2: 1, hole2: 1, umode: 1, board: 1, kolesoboy: 1, pzh: 1 };   // board — настольные игры движка (R-LATE-1204-01, первая — крестики-нолики; ENGINE_BOARD)   // hole2 — «Чёрная дыра 2» движка с комнатами, как klet2 (T-176 S3)
+  const SPAWNS = { home: 1, orbit: 1, new: 1, tribe: 1, large: 1, random: 1, klet: 1, klet2: 1, hole2: 1, worms: 1, umode: 1, board: 1, kolesoboy: 1, pzh: 1 };   // board — настольные игры движка (R-LATE-1204-01, первая — крестики-нолики; ENGINE_BOARD)   // hole2 — «Чёрная дыра 2» движка с комнатами, как klet2 (T-176 S3)
+  if (!(typeof ENGINE_WORMS !== 'undefined' && ENGINE_WORMS)) delete SPAWNS.worms;   // нет сборки — нет и адреса (js/core/config.js)
   // ep39: файл арены, который страница арены положила перед переходом в комнату (эта вкладка, не старше 30 минут)
   const arenaText = () => { try { const a = JSON.parse(sessionStorage.getItem('d37_umode_file') || 'null'); return a && typeof a.text === 'string' && a.text.length <= 65536 && Date.now() - (+a.t || 0) < 1800000 ? a.text : undefined; } catch (e) { return undefined; } };
   // «играть с людьми» включено у этой игры? (js/core/config.js ROOMS_ON; без него общий мир выключен)
   const roomsOn = g => { try { return ROOMS_ON[g] !== false; } catch (e) { return g !== 'world'; } };
   const OWN_GROUND = { pzh: 1 };   // R-LATE-1224-15 «пол невидимый»: у двора своя земля, а сборки до провода 15 не передают её из Worker на страницу — мир идёт в потоке страницы. Убрать вместе со сборкой, где провод ≥ 15
-  const ROOMS = { klet2: 1, hole2: 1, umode: 1, board: 1, kolesoboy: 1 };   // kolesoboy (19.12): «Колесобой — пре-демо» с комнатой (движок: game arena coop; в сети игра зовётся «arena» — join-p2p.js NET_GAME)   // umode — арены игроков (ep39: та же комната, файл арены движок раздаёт сам)   // режимы с комнатами (js/features/join.js GAMES)   // klet — «Клеточки» в движке (w11), мир игрока не меняется; klet2 — они же с комнатами (T-174)
+  const ROOMS = { klet2: 1, hole2: 1, worms: 1, umode: 1, board: 1, kolesoboy: 1 };   // kolesoboy (19.12): «Колесобой — пре-демо» с комнатой (движок: game arena coop; в сети игра зовётся «arena» — join-p2p.js NET_GAME)   // umode — арены игроков (ep39: та же комната, файл арены движок раздаёт сам)   // режимы с комнатами (js/features/join.js GAMES)   // klet — «Клеточки» в движке (w11), мир игрока не меняется; klet2 — они же с комнатами (T-174)
   const J = () => root.D37Join && root.D37Join.ON() ? root.D37Join : null;   // T-174: комнаты, вход по коду и ссылке, «к другу» (js/features/join.js)
   // W11 «Играть вместе»: общий мир на нашем сервере миров (движок: crates/d37-server, deploy/oracle). /hub/play?join=<КОД>
   // (и /play/d37?join=<КОД>) открывает мир с этим кодом. NET_URL — адрес сервера (wss://…: сайт на https); '' — сервер ещё
@@ -730,7 +732,7 @@
     const bar = el('div', 'hub-bar');
     const back = el('button', 'hub-back', '← На сайт'); back.type = 'button';
     back.addEventListener('click', () => leave(mode));
-    const title = el('b', 'hub-title', mode === 'wardrobe' ? '👕 Гардероб' : cre ? '🪐 Творческий режим' : st.opt === 'klet2' ? '🟢 Клеточки' : st.opt === 'hole2' ? '🕳️ Чёрная дыра 2' : st.opt === 'umode' ? '🏟️ Арена' : st.opt === 'board' ? '❌ Крестики-нолики' : SOLO[st.opt] ? SOLO[st.opt].title : '🌍 ' + (EXTRA_WORLDS[st.opt]?.title || 'Мой мир D37'));
+    const title = el('b', 'hub-title', mode === 'wardrobe' ? '👕 Гардероб' : cre ? '🪐 Творческий режим' : st.opt === 'klet2' ? '🟢 Клеточки' : st.opt === 'hole2' ? '🕳️ Чёрная дыра 2' : st.opt === 'worms' ? '🐛 Червячки 2' : st.opt === 'umode' ? '🏟️ Арена' : st.opt === 'board' ? '❌ Крестики-нолики' : SOLO[st.opt] ? SOLO[st.opt].title : '🌍 ' + (EXTRA_WORLDS[st.opt]?.title || 'Мой мир D37'));
     const stat = el('span', 'hub-stat', '');
     const full = el('button', 'hub-full', '⛶'); full.type = 'button'; full.title = 'На весь экран'; full.setAttribute('aria-label', 'На весь экран');
     full.addEventListener('click', () => toggleFull(box));
@@ -793,18 +795,19 @@
       }).catch(() => {});
     }
     const cells = st.opt === 'klet2';
-    const hole = st.opt === 'hole2';
+    const hole = st.opt === 'hole2', worms = st.opt === 'worms';
     const room = st.sub && !st.sub.startsWith('v-');
     // cellexit: выход из клетки ведёт на новую планету — экран загрузки про неё и про существо (не про племя: рубить и крафт — потом)
     const trip = mode === 'play' && st.tripNew;
-    const lt = el('div', 'hub-lt', mode === 'wardrobe' ? 'Открываем гардероб' : SOLO[st.opt] ? SOLO[st.opt].lt : cre ? 'Летим в творческий мир' : cells || hole ? (room ? 'Идём в комнату' : cells ? 'Открываем «Клеточки»' : 'Открываем «Чёрную дыру 2»') : st.opt === 'board' ? (room ? 'Садимся за стол' : 'Открываем «Крестики-нолики»') : st.opt === 'umode' ? (room ? 'Идём в комнату' : 'Открываем арену') : trip ? 'Твой род на новой планете' + (st.tripKind ? ' — ' + st.tripKind : '') : st.opt === 'new' ? 'Рождается новый мир' : st.opt === 'orbit' ? 'Летим к твоему миру' : 'Идём в твой мир');
+    const lt = el('div', 'hub-lt', mode === 'wardrobe' ? 'Открываем гардероб' : SOLO[st.opt] ? SOLO[st.opt].lt : cre ? 'Летим в творческий мир' : cells || hole || worms ? (room ? 'Идём в комнату' : cells ? 'Открываем «Клеточки»' : worms ? 'Открываем «Червячки 2»' : 'Открываем «Чёрную дыру 2»') : st.opt === 'board' ? (room ? 'Садимся за стол' : 'Открываем «Крестики-нолики»') : st.opt === 'umode' ? (room ? 'Идём в комнату' : 'Открываем арену') : trip ? 'Твой род на новой планете' + (st.tripKind ? ' — ' + st.tripKind : '') : st.opt === 'new' ? 'Рождается новый мир' : st.opt === 'orbit' ? 'Летим к твоему миру' : 'Идём в твой мир');
     const ph = el('div', 'hub-ph', 'Загружаем движок');
     const barO = el('div', 'hub-pb'), barI = el('i', '');
     barO.appendChild(barI);
     const pct = el('div', 'hub-pct', '0%');
     const arenaTip = cells
       ? (touchDev() ? 'Джойстик — движение. Кнопки справа — разделиться и выбросить массу.' : 'WASD — движение, пробел — разделиться, E или ЛКМ — выбросить массу.')
-      : hole ? (touchDev() ? 'Джойстик — движение. Кнопки справа — рывок и бросок спутника.' : 'WASD — движение, пробел — рывок, E или ЛКМ — бросить спутник.') : '';
+      : hole ? (touchDev() ? 'Джойстик — движение. Кнопки справа — рывок и бросок спутника.' : 'WASD — движение, пробел — рывок, E или ЛКМ — бросить спутник.')
+      : worms ? (touchDev() ? 'Джойстик — ползти. Кнопки справа — рывок и нырок.' : 'WASD — ползти, пробел — рывок, E или ЛКМ — нырнуть.') : '';
     const tripTip = trip ? (touchDev() ? 'Ты — существо в воде. Слева — плыть, справа — смотреть. Ешь мелких, отдыхай ночью, найди пару — на сушу род выйдет через поколения.' : 'Ты — существо в воде. W A S D — плыть, мышь — смотреть, ЛКМ — есть. Ешь, отдыхай ночью, найди пару — на сушу род выйдет через поколения.') : '';
     const soloTip = touchDev() ? '' : st.opt === 'pzh' ? 'Нажми на картинку. В начале раунда B — магазин. W A S D — идти, Shift — бежать, ЛКМ — бить или стрелять, ПКМ — целиться, R — перезарядить, 1-8 — в руку.'
       : st.opt === 'kolesoboy' ? 'Нажми на картинку. W и S — газ и назад, A и D — руль, пробел — ручник. Забей мяч в красные ворота.' : '';
@@ -851,13 +854,13 @@
     if (ui.v !== v) { ui.v = v; ui.moved = performance.now(); }
     ui.barI.style.width = v.toFixed(1) + '%';
     ui.pct.textContent = Math.round(v) + '%' + (p.phase === 'wasm' && p.total > 0 ? ' · ' + (p.done / 1048576).toFixed(1) + ' из ' + (p.total / 1048576).toFixed(1) + ' МБ' : p.step && p.left > 0 ? ' · осталось ' + p.left : '');
-    ui.ph.textContent = p.phase === 'world' && (st.opt === 'klet2' || st.opt === 'hole2' || st.opt === 'umode' || SOLO[st.opt]) ? 'Готовим арену' : p.phase === 'world' && st.opt === 'board' ? 'Готовим стол' : (p.phase === 'world' && STEPS[p.step]) || PHASES[p.phase] || '…';
+    ui.ph.textContent = p.phase === 'world' && (st.opt === 'klet2' || st.opt === 'hole2' || st.opt === 'worms' || st.opt === 'umode' || SOLO[st.opt]) ? 'Готовим арену' : p.phase === 'world' && st.opt === 'board' ? 'Готовим стол' : (p.phase === 'world' && STEPS[p.step]) || PHASES[p.phase] || '…';
   }
   // Экран загрузки уходит, когда картинка собрана, а не когда готова только земля под ногами: по «loaded» движок лишь начинает
   // раскрашивать землю (13 покровов по одному) и ставить дальние куски — раньше игрок видел голую равнину, которая достраивалась на глазах.
   // Готово = фоновые потоки движка больше не красят землю и очередь кусков пуста QUIET мс подряд; не дождались — открываем всё равно.
   const QUIET = 700, GROUND_MAX = { pzh: 3000, kolesoboy: 7000 };   // в раунде с часами долго не держим
-  const GROUND_WAIT = () => (st.mode === 'play' || st.mode === 'creative' || st.mode === 'planet') && !/^(?:klet|klet2|hole2|board|umode)$/.test(st.opt || '');
+  const GROUND_WAIT = () => (st.mode === 'play' || st.mode === 'creative' || st.mode === 'planet') && !/^(?:klet|klet2|hole2|worms|board|umode)$/.test(st.opt || '');
   function uncover(){
     const box = ui, gen = st.gen, t0 = performance.now(); if (!box || box.opening) return;
     box.opening = true; let held = false;

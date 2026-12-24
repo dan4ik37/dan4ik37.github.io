@@ -1,0 +1,11 @@
+{
+  "format": 1,
+  "id": "worms",
+  "title": "Червячки 2",
+  "scene": "worms",
+  "engine": {
+    "channel": "stable",
+    "build": "BUILD"
+  },
+  "values": {}
+}
