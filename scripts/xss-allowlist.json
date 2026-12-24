@@ -109,6 +109,16 @@
   },
   {
    "f": "api/_lib/page.js",
+   "fn": "lined",
+   "k": "markup:text",
+   "c": "html-arg",
+   "n": "lined(): готовая разметка страницы (каждое значение прошло esc(), там же экранирован «>»); меняется только эмодзи из закрытой таблицы GLYPH на свой значок",
+   "xs": [
+    "tag"
+   ]
+  },
+  {
+   "f": "api/_lib/page.js",
    "fn": "page",
    "k": "markup:raw",
    "c": "html-arg",
@@ -125,6 +135,16 @@
    "n": "spa проверен регулярным выражением /^[\\w/-]+$/ в условии выше",
    "xs": [
     "JSON.stringify('/' + spa)"
+   ]
+  },
+  {
+   "f": "api/_lib/page.js",
+   "fn": "page",
+   "k": "markup:text",
+   "c": "html-arg",
+   "n": "lined(): готовая разметка страницы (каждое значение прошло esc(), там же экранирован «>»); меняется только эмодзи из закрытой таблицы GLYPH на свой значок",
+   "xs": [
+    "lined(withMain(rsv ? withRsv(body) : body))"
    ]
   },
   {
@@ -424,36 +444,6 @@
    "n": "годы и номера страниц архива",
    "xs": [
     "y"
-   ]
-  },
-  {
-   "f": "api/game.js",
-   "fn": "card",
-   "k": "markup:text",
-   "c": "const",
-   "n": "g.icon — значок игры из games-seo.js (константа); textOf() берёт icon всегда из русского списка",
-   "xs": [
-    "g.icon"
-   ]
-  },
-  {
-   "f": "api/game.js",
-   "fn": "gamePage",
-   "k": "markup:text",
-   "c": "const",
-   "n": "g.icon — значок игры из games-seo.js (константа)",
-   "xs": [
-    "g.icon"
-   ]
-  },
-  {
-   "f": "api/game.js",
-   "fn": "hubPage",
-   "k": "markup:text",
-   "c": "const",
-   "n": "ic — значок из списка MORE (константа)",
-   "xs": [
-    "ic"
    ]
   },
   {
@@ -775,11 +765,20 @@
   {
    "f": "js/core/ad-places.js",
    "fn": "house",
+   "k": "markup:style",
+   "c": "const",
+   "n": "цвета подсказки из списка HOUSE (константа в этом же файле)",
+   "xs": [
+    "esc(bg)"
+   ]
+  },
+  {
+   "f": "js/core/ad-places.js",
+   "fn": "house",
    "k": "markup:text",
    "c": "const",
    "n": "значок подсказки из списка HOUSE (константа в этом же файле)",
    "xs": [
-    "ic",
     "pick.length > 1 && art ? `<img src=\"/img/hub/art/${esc(art)}.webp\" wid"
    ]
   },
@@ -793,7 +792,6 @@
     "esc(spaHref(href))"
    ]
   },
-  {"f": "js/core/ad-places.js", "fn": "house", "k": "markup:style", "c": "const", "n": "цвета подсказки из списка HOUSE (константа в этом же файле)", "xs": ["esc(bg)"]},
   {
    "f": "js/core/age.js",
    "fn": "settingsRow",
@@ -952,6 +950,16 @@
    "n": "свой адрес: путь текущей страницы с префиксом языка из списка LANGS (withLang снимает/ставит /<code>), тот же origin",
    "xs": [
     "withLang(location.pathname, c) + location.search + location.hash"
+   ]
+  },
+  {
+   "f": "js/core/ic.js",
+   "fn": "fill",
+   "k": "sink:insertAdjacentHTML",
+   "c": "html-helper",
+   "n": "рисунок значка из js/site/icons.js: icon(имя) собирает svg только из своей таблицы путей, незнакомое имя — пустой рисунок",
+   "xs": [
+    "icon(s.dataset.ic)"
    ]
   },
   {
@@ -3045,6 +3053,16 @@
   },
   {
    "f": "js/features/hub.js",
+   "fn": "buildUi",
+   "k": "sink:src [im]",
+   "c": "const",
+   "n": "кадр игры за полосой загрузки: таблица ENGINE (js/features/hub2.js), ещё и по шаблону ^img/hub/…webp$",
+   "xs": [
+    "face"
+   ]
+  },
+  {
+   "f": "js/features/hub.js",
    "fn": "open",
    "k": "sink:import() [import(game.base + 'engine-host.js' + v ]",
    "c": "const",
@@ -3105,12 +3123,32 @@
   },
   {
    "f": "js/features/hub2.js",
+   "fn": "live",
+   "k": "sink:src [v]",
+   "c": "const",
+   "n": "ролик карточки из таблицы ENGINE clip (img/hub/clip/…)",
+   "xs": [
+    "it.clip"
+   ]
+  },
+  {
+   "f": "js/features/hub2.js",
    "fn": "tool",
    "k": "sink:href [a]",
    "c": "const",
    "n": "R-LATE-1203-09 (HUB_V2): адреса и картинки карточек меню — из таблиц кода: id из ROWS / ENGINE / GAMES (недавние из localStorage проходят ID_RE и должны найтись в этих таблицах), адрес страницы — /hub/mode/ + encodeURIComponent(id), «▶» — свой путь игры (проверен шаблоном), картинка — img/games/<id>.png или кадр из ENGINE",
    "xs": [
     "href"
+   ]
+  },
+  {
+   "f": "js/features/hub2.js",
+   "fn": "who",
+   "k": "sink:src [im]",
+   "c": "url-checked",
+   "n": "картинка профиля: только https (проверка строкой выше), в img.src",
+   "xs": [
+    "face"
    ]
   },
   {
@@ -3539,8 +3577,39 @@
    "c": "const",
    "n": "T-171: картинка игры сайта — 'img/games/' + id из таблицы GAMES (константа); снимки — из таблицы MEDIA в этом файле, ещё и по шаблону ^img/…",
    "xs": [
+    "shot",
     "m.img",
     "s"
+   ]
+  },
+  {
+   "f": "js/features/modepage.js",
+   "fn": "scene",
+   "k": "sink:src [im]",
+   "c": "const",
+   "n": "маленький кадр режима за страницей: таблица ENGINE (img/hub/face/…)",
+   "xs": [
+    "src.replace(/(img\\/hub\\/face\\/[a-z0-9]+)\\.webp$/, '$1-s.webp')"
+   ]
+  },
+  {
+   "f": "js/features/modepage.js",
+   "fn": "thumbs",
+   "k": "sink:src [im]",
+   "c": "const",
+   "n": "кадры режима под картинкой: таблица ENGINE more (img/hub/…)",
+   "xs": [
+    "src.replace(/(img\\/hub\\/face\\/[a-z0-9]+)\\.webp$/, '$1-s.webp')"
+   ]
+  },
+  {
+   "f": "js/features/modepage.js",
+   "fn": "thumbs",
+   "k": "sink:src [top]",
+   "c": "const",
+   "n": "кадры режима под картинкой: таблица ENGINE more (img/hub/…)",
+   "xs": [
+    "src"
    ]
   },
   {
@@ -4936,16 +5005,6 @@
   {
    "f": "js/games/domino.js",
    "fn": "render",
-   "k": "markup:urllow",
-   "c": "peer-clean",
-   "n": "состояние стола приходит от хозяина (GameRoom.clean при получении), числа; ники — E()",
-   "xs": [
-    "root.D37Char.img(o.look, 56)"
-   ]
-  },
-  {
-   "f": "js/games/domino.js",
-   "fn": "render",
    "k": "sink:innerHTML",
    "c": "peer-clean",
    "n": "состояние стола приходит от хозяина (GameRoom.clean при получении), числа; ники — E()",
@@ -5277,16 +5336,6 @@
    "n": "iokit.js: menuHtml/lbHtml/connHtml/errHtml экранируют имена через escH",
    "xs": [
     "html"
-   ]
-  },
-  {
-   "f": "js/games/krokodil.js",
-   "fn": "avatar",
-   "k": "markup:urllow",
-   "c": "peer-clean",
-   "n": "fromHost() пропускает всё от хозяина через GameRoom.clean; число своих слов",
-   "xs": [
-    "root.D37Char.img(look, 48)"
    ]
   },
   {

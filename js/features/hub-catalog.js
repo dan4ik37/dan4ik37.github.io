@@ -17,7 +17,7 @@
   const root = typeof window !== 'undefined' ? window : globalThis;
   if (root.D37HubCat) return;
   const $ = id => document.getElementById(id);
-  const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+  const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) { if (window.D37Ic && /\b(?:hub-btn|hub-pbtn|hub-sheet-h|jn-h|jn-lbl|jn-quick|jn-mk|hc-go|hc-chip|hc-mkb|md-h2)\b/.test(cls || '')) window.D37Ic.label(e, text); else e.textContent = text; } return e; };   // «🔗 …» в заголовке и кнопке — линейный значок (js/core/ic.js)
   const me = () => { try { return typeof currentUser !== 'undefined' && currentUser ? currentUser : null; } catch (e) { return null; } };
   const prof = () => { try { return typeof currentProfile !== 'undefined' && currentProfile ? currentProfile : null; } catch (e) { return null; } };
   const sb = () => { try { return typeof sbClient !== 'undefined' && sbClient ? sbClient : null; } catch (e) { return null; } };
@@ -27,14 +27,14 @@
 
   // ═══ Витрина Денчика (пока игроки ничего не выложили): значок на своём цвете (картинки img/games/*.png — это открытки для соцсетей с текстом, не обложки) ═══
   const SHOW = [
-    { id: 'valley', title: 'Долина D37', icon: '🌲', href: '/hub/play', age: 0, tag: 'Новый движок', g: 'linear-gradient(135deg,#14532d,#22c55e)' },
-    { id: 'creative', title: 'Творческий режим', icon: '🪐', href: '/hub/creative', age: 0, tag: 'Строй без материалов', g: 'linear-gradient(135deg,#0b1030,#1e3a8a 60%,#60a5fa)' },
-    { id: 'world', title: 'Мир Денчика', icon: '🌍', href: '/play/world', age: 12, tag: 'Онлайн-город', g: 'linear-gradient(135deg,#16a34a,#0d9488)' },
-    { id: 'kubomir', title: 'Кубомир', icon: '🧊', href: '/play/kubomir', age: 6, tag: 'Строй из кубиков', g: 'linear-gradient(135deg,#0ea5e9,#4338ca)' },
-    { id: 'horde', title: 'Орда', icon: '🧟', href: '/play/horde', age: 12, tag: 'Выживи с друзьями', g: 'linear-gradient(135deg,#7c2d12,#b91c1c)' },
-    { id: 'chess', title: 'Шахматы', icon: '♟️', href: '/play/chess', age: 0, tag: 'Онлайн и с ботом', g: 'linear-gradient(135deg,#334155,#6d28d9)' },
-    { id: 'words', title: '5 букв', icon: '🔤', href: '/play/words', age: 0, tag: 'Слово дня', g: 'linear-gradient(135deg,#ca8a04,#16a34a)' },
-    { id: 'durak', title: 'Дурак', icon: '♠️', href: '/play/durak', age: 0, tag: 'До 4 игроков', g: 'linear-gradient(135deg,#9f1239,#1e293b)' },
+    { id: 'valley', img: 'img/hub/face/planet-s.webp', title: 'Долина D37', icon: '🌲', href: '/hub/play', age: 0, tag: 'Новый движок', g: 'linear-gradient(135deg,#14532d,#22c55e)' },
+    { id: 'creative', img: 'img/hub/creative.webp', title: 'Творческий режим', icon: '🪐', href: '/hub/creative', age: 0, tag: 'Строй без материалов', g: 'linear-gradient(135deg,#0b1030,#1e3a8a 60%,#60a5fa)' },
+    { id: 'world', img: 'img/hub/shot/world.webp', title: 'Мир Денчика', icon: '🌍', href: '/play/world', age: 12, tag: 'Онлайн-город', g: 'linear-gradient(135deg,#16a34a,#0d9488)' },
+    { id: 'kubomir', img: 'img/hub/shot/kubomir.webp', title: 'Кубомир', icon: '🧊', href: '/play/kubomir', age: 6, tag: 'Строй из кубиков', g: 'linear-gradient(135deg,#0ea5e9,#4338ca)' },
+    { id: 'horde', img: 'img/hub/shot/horde.webp', title: 'Орда', icon: '🧟', href: '/play/horde', age: 12, tag: 'Выживи с друзьями', g: 'linear-gradient(135deg,#7c2d12,#b91c1c)' },
+    { id: 'chess', img: 'img/hub/shot/chess.webp', title: 'Шахматы', icon: '♟️', href: '/play/chess', age: 0, tag: 'Онлайн и с ботом', g: 'linear-gradient(135deg,#334155,#6d28d9)' },
+    { id: 'words', img: 'img/hub/shot/words.webp', title: '5 букв', icon: '🔤', href: '/play/words', age: 0, tag: 'Слово дня', g: 'linear-gradient(135deg,#ca8a04,#16a34a)' },
+    { id: 'durak', img: 'img/hub/shot/durak.webp', title: 'Дурак', icon: '♠️', href: '/play/durak', age: 0, tag: 'До 4 игроков', g: 'linear-gradient(135deg,#9f1239,#1e293b)' },
   ];
   const KIND = { tpl: 'Аркада', html: 'Своя игра', place: '3D-мир', arena: 'Арена', unity: 'Unity' };
   const GENRES = [['all', 'Все жанры'], ['tpl', '🕹 Аркады'], ['place', '🧱 3D-миры'], ['arena', '⚡ Арены'], ['html', '💻 Свой код'], ['unity', '🎮 Unity']];
@@ -93,7 +93,7 @@
   function grad(id){ let h = 0; for (const ch of String(id)) h = (h * 31 + ch.charCodeAt(0)) >>> 0; const a = h % 360; return `linear-gradient(135deg,hsl(${a} 70% 42%),hsl(${(a + 50) % 360} 75% 30%))`; }
   function makeCard(first){
     const a = el('div', 'hc-card hc-make');
-    a.appendChild(el('span', 'hc-emo', '🛠️'));
+    a.appendChild(root.D37Ic ? D37Ic('tools', 'hc-emo') : el('span', 'hc-emo', '🛠️'));
     a.appendChild(el('b', 'hc-tt', first ? 'Сделай первую игру' : 'Создать свою'));
     a.appendChild(el('span', 'hc-by', first ? 'Игр игроков ещё нет — твоя будет первой здесь' : 'Игра за 5 минут или свой 3D-мир'));
     const r = el('span', 'hc-mk');

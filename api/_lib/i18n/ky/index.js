@@ -8,7 +8,8 @@ import * as spaBase from './spa.js';       // the app: /ky/, /ky/chat… (js/i18
 // parts of the new site (spec/SITE_NEXT.md §3.5), one file per piece: { spa: { Russian: translation }, ui: { key: text } }
 import nextShell from './next-shell.js';
 import nextHome from './next-home.js';
+import nextAlive from './next-alive.js';
 import { mergeParts } from '../next.js';
 
-const { ui, spa } = mergeParts(uiBase, spaBase, [nextShell, nextHome]);
+const { ui, spa } = mergeParts(uiBase, spaBase, [nextShell, nextHome, nextAlive]);
 export default { ui, games, about, studio, spa, articles: {} };

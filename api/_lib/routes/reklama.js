@@ -96,8 +96,7 @@ const CSS = `
 .small{font-size:.75rem;margin-top:.6rem}
 .mk-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:.8rem;margin-top:1.4rem}
 .mk-stat{padding:1rem 1.1rem;border-radius:16px;background:var(--card);border:1px solid var(--line);display:flex;flex-direction:column;gap:.2rem}
-.mk-stat b{font-family:Oswald,sans-serif;font-size:2rem;line-height:1;background:linear-gradient(135deg,#fff,#ffb3c4);-webkit-background-clip:text;background-clip:text;color:transparent}
-:root[data-theme="light"] .mk-stat b{background-image:linear-gradient(135deg,#14141e,#b8203d)}
+.mk-stat b{font-family:Oswald,sans-serif;font-size:2rem;line-height:1;color:var(--n-part,var(--text))}
 .mk-stat small{font-size:.74rem;color:var(--muted)}
 .box{margin-top:1.4rem;padding:1.2rem 1.4rem;border-radius:16px;background:var(--card);border:1px solid var(--line)}
 .mk-games a{font-weight:700}

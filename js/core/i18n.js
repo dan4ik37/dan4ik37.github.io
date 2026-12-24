@@ -71,7 +71,10 @@
   function fillPat(out, m) { var i = 1; return out.replace(/\{(n|x)\}/g, function (_, t) { var g = m[i++] || ''; return t === 'x' ? String(I.tr(g)).trim() : g; }); }   // {x} is translated too
   function init(d) {
     dict = d || {}; exact = dict.texts || {};
-    pats = (dict.patterns || []).map(function (p) {
+    // «🏆 Рекорды» → слово без эмодзи в начале переводится так же: значок на сайте теперь рисуется отдельно (js/core/ic.js)
+    var bare = function (s) { return s.replace(/^[^\p{L}\p{N}{«"„“(]+/u, '').replace(/[^\x00-ӿ԰-֏Ⴀ-ჿ‐-⁞№₽]+$/, '').trim(); };
+    Object.keys(exact).forEach(function (k) { var b = bare(k); if (b !== k && /[Ѐ-ӿ]/.test(b) && exact[b] == null) exact[b] = bare(String(exact[k])); });
+    pats = (dict.patterns || []).reduce(function (l, p) { l.push(p); var b = bare(p[0]); if (b !== p[0] && /[Ѐ-ӿ]/.test(b)) l.push([b, bare(p[1])]); return l; }, []).map(function (p) {
       var re = '^' + esc(p[0]).replace(/\\\{n\\\}/g, '([\\d\\s.,+−-]+)').replace(/\\\{x\\\}/g, '(.+?)') + '$';
       return [new RegExp(re), p[1]];
     });

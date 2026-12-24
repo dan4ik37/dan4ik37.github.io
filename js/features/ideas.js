@@ -60,7 +60,7 @@ async function loadIdeas(){
   if (!sbClient) { statusEl.textContent = 'Нет подключения к базе'; return; }
   if (ideasLoading) return;
   ideasLoading = true;
-  if (!ideasRows.length) statusEl.textContent = 'Загружаем идеи…';
+  if (!ideasRows.length) { statusEl.textContent = ''; window.D37Ic?.wait(listEl, 4); }
   try {
     const { data, error } = await sbClient.rpc('list_ideas', { p_status: ideasFilter || null, p_sort: ideasSort, p_limit: 100 });
     if (error) throw error;
@@ -72,8 +72,9 @@ async function loadIdeas(){
       const { data: votes } = await sbClient.from('idea_votes').select('idea_id').eq('user_id', currentUser.id).in('idea_id', ideasRows.map(r => r.id));
       (votes || []).forEach(v => myIdeaVotes.add(v.idea_id));
     }
-    statusEl.textContent = ideasRows.length ? '' : (ideasFilter ? 'Здесь пока пусто.' : 'Идей пока нет — предложи первую!');
+    statusEl.textContent = '';
     listEl.innerHTML = ideasRows.map(ideaCardHtml).join('');
+    if (!ideasRows.length) window.D37Ic?.empty(listEl, 'bulb', ideasFilter ? 'Здесь пока пусто' : 'Идей пока нет', ideasFilter ? 'Посмотри другие вкладки или предложи своё.' : 'Предложи, что снять или во что сыграть на стриме.');
     focusIdea();
   } catch (e) {
     if (ideasMissing(e)) {
@@ -85,6 +86,7 @@ async function loadIdeas(){
       statusEl.textContent = '';
       listEl.innerHTML = '';
     } else {
+      if (!ideasRows.length) listEl.innerHTML = '';
       statusEl.textContent = 'Не удалось загрузить: ' + humanErr(e);
     }
   } finally {

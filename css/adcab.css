@@ -1,15 +1,14 @@
 /* 📣 Кабинет рекламодателя (#/adv, js/features/adcab.js) — свой файл, грузится при входе в раздел.
    Вид самой рекламы (.dad-*) — в js/core/ad-direct.js: превью в кабинете рисуется теми же классами, что и на сайте. */
-#adv-page{padding-top:4rem}
 .adc-load{padding:2rem 0;text-align:center;color:var(--muted);font-size:.85rem}
 .adc-h{font-family:var(--font-display);font-weight:600;font-size:1.15rem;letter-spacing:.04em;text-transform:uppercase;margin:1.5rem 0 .7rem;display:flex;align-items:center;gap:.6rem;flex-wrap:wrap}
 .adc-sec{margin-top:.4rem}
 .adc-small{font-size:.74rem;color:var(--muted);line-height:1.6;margin-top:.5rem}
 .adc-small a,.adc-note a,.adc-msg a,.adc-how a,.adc-terms a{color:var(--text);text-decoration:underline;text-underline-offset:3px}
 .adc-muted{color:var(--muted);font-size:.72rem}
-.adc-note{margin:.7rem 0;padding:.65rem .85rem;border-radius:12px;background:rgba(255,209,102,.08);border:1px solid rgba(255,209,102,.28);font-size:.78rem;line-height:1.55;color:#ffe08a}
-.adc-warn{margin:.5rem 0;padding:.5rem .7rem;border-radius:10px;background:rgba(255,176,32,.09);border:1px solid rgba(255,176,32,.3);font-size:.74rem;color:#ffcf70}
-.adc-err{min-height:1.1rem;margin-top:.6rem;font-size:.8rem;color:#fca5a5;font-weight:700}
+.adc-note{margin:.7rem 0;padding:.65rem .85rem;border-radius:12px;background:rgba(255,209,102,.08);border:1px solid rgba(255,209,102,.28);font-size:.78rem;line-height:1.55;color:var(--gold-t)}
+.adc-warn{margin:.5rem 0;padding:.5rem .7rem;border-radius:10px;background:rgba(255,176,32,.09);border:1px solid rgba(255,176,32,.3);font-size:.74rem;color:var(--gold-t)}
+.adc-err{min-height:1.1rem;margin-top:.6rem;font-size:.8rem;color:var(--bad-t);font-weight:700}
 .adc-act{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center;margin-top:.9rem}
 .adc-act .pf-btn{text-decoration:none}
 .adc-crumbs{font-size:.78rem;color:var(--muted)}
@@ -29,7 +28,7 @@
 .adc-f input[type=color]{width:60px;height:38px;padding:3px}
 .adc-color{flex-direction:row;align-items:center;justify-content:space-between}
 .adc-hint{font-size:.7rem;color:var(--muted);font-weight:600;min-height:.9rem}
-.adc-hint.bad,.adc-calc .bad{color:#fca5a5}
+.adc-hint.bad,.adc-calc .bad{color:var(--bad-t)}
 /* герой и витрина */
 .adc-hero{display:grid;grid-template-columns:1.3fr 1fr;gap:1.2rem;align-items:center}
 .adc-hero h3{font-family:var(--font-display);font-weight:600;font-size:1.45rem;line-height:1.25;margin-bottom:.5rem}
@@ -44,11 +43,11 @@
 .adc-format-ic{font-size:1.6rem}
 .adc-format b{font-size:.88rem}
 .adc-format small{font-size:.72rem;color:var(--muted);line-height:1.5}
-.adc-format em{font-style:normal;font-size:.68rem;color:#ffe08a;margin-top:auto}
+.adc-format em{font-style:normal;font-size:.68rem;color:var(--gold-t);margin-top:auto}
 .adc-tab{width:100%;border-collapse:collapse;font-size:.8rem}
 .adc-tab th,.adc-tab td{padding:.5rem .55rem;border-bottom:1px solid var(--line);text-align:left}
 .adc-tab th{color:var(--muted);font-weight:700;font-size:.7rem}
-.adc-tab b{color:#cfeaff}
+.adc-tab b{color:var(--text-hi)}
 .adc-prices-f .adc-tab input{max-width:110px}
 .adc-how summary{cursor:pointer;list-style:none;font-size:.9rem}
 .adc-how summary::-webkit-details-marker{display:none}
@@ -59,7 +58,7 @@
 .adc-terms h3{font-size:1.05rem;font-weight:800}
 /* мои кампании */
 .adc-top{display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap}
-.adc-bal span{font-family:var(--font-display);font-size:1.6rem;font-weight:600;color:#bfe6ff}
+.adc-bal span{font-family:var(--font-display);font-size:1.6rem;font-weight:600;color:var(--text-hi)}
 .adc-bal small{display:block;font-size:.7rem;color:var(--muted)}
 .adc-top-act{display:flex;gap:.5rem;flex-wrap:wrap}
 .adc-top-act .pf-btn{text-decoration:none}
@@ -72,10 +71,10 @@
 .adc-card-t{font-size:.88rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .adc-card-m{display:flex;align-items:center;gap:.45rem;flex-wrap:wrap}
 .adc-card-m small,.adc-card-s,.adc-card-sub{font-size:.68rem;color:var(--muted)}
-.adc-card-sub{color:#ffcf70}
+.adc-card-sub{color:var(--gold-t)}
 .adc-st{display:inline-flex;align-items:center;gap:.3rem;padding:.12rem .55rem;border-radius:999px;font-size:.66rem;font-weight:800;color:var(--st);background:color-mix(in srgb,var(--st) 14%,transparent);border:1px solid color-mix(in srgb,var(--st) 40%,transparent);white-space:nowrap}
 .adc-st::before{content:'';width:6px;height:6px;border-radius:50%;background:var(--st)}
-.adc-age{display:inline-flex;align-items:center;padding:.08rem .4rem;border-radius:6px;border:1px solid rgba(var(--fg-rgb),.35);font-size:.64rem;font-weight:800;color:#e9e9f5}
+.adc-age{display:inline-flex;align-items:center;padding:.08rem .4rem;border-radius:6px;border:1px solid rgba(var(--fg-rgb),.35);font-size:.64rem;font-weight:800;color:var(--text-hi)}
 .adc-age-row .adc-chk small{color:var(--muted);font-size:.64rem}
 .adc-rate select{background:transparent;border:0;color:var(--text);font:700 .7rem 'Montserrat',sans-serif;cursor:pointer}
 .adc-rate select option{background:var(--bg2,#0f0f18)}
@@ -90,8 +89,8 @@
 .adc-ed-side{min-width:0}
 .adc-groups{display:grid;grid-template-columns:1fr 1fr;gap:.5rem}
 .adc-grp{display:flex;gap:.55rem;align-items:flex-start;padding:.6rem .7rem;border-radius:12px;border:1.5px solid var(--border);background:rgba(var(--fg-rgb),.03);cursor:pointer;font-size:.74rem}
-.adc-grp.on{border-color:#a78bfa;background:rgba(145,71,255,.1)}
-.adc-grp input{margin-top:.15rem;accent-color:#a78bfa}
+.adc-grp.on{border-color:var(--tw);background:color-mix(in srgb,var(--tw) 12%,transparent)}
+.adc-grp input{margin-top:.15rem;accent-color:var(--tw)}
 .adc-grp-ic{font-size:1.2rem;line-height:1}
 .adc-grp b{display:block;font-size:.8rem}
 .adc-grp small{color:var(--muted);line-height:1.4}
@@ -128,7 +127,7 @@
 #advRoot.adc-day .adc-only-day{display:flex}
 #advRoot.adc-day .adc-grid2.adc-only-cpm,#advRoot.adc-day .adc-f.adc-only-cpm{display:none}
 .adc-calc{margin-top:.8rem;padding:.75rem .85rem;border-radius:12px;background:rgba(var(--fg-rgb),.04);border:1px solid var(--line-hi);display:flex;flex-direction:column;gap:.2rem}
-.adc-calc b{font-family:var(--font-display);font-size:1.3rem;font-weight:600;color:#cfeaff}
+.adc-calc b{font-family:var(--font-display);font-size:1.3rem;font-weight:600;color:var(--text-hi)}
 .adc-calc span{font-size:.76rem}
 .adc-calc small{font-size:.68rem;color:var(--muted);line-height:1.45}
 .adc-act-sticky{margin-top:1rem;justify-content:flex-end}
@@ -161,10 +160,10 @@
 .adc-msg.warn{background:rgba(255,209,102,.07);border-color:rgba(255,209,102,.28)}
 .adc-chart svg{width:100%;height:150px;display:block}
 .adc-bars rect{fill:color-mix(in srgb,var(--accent) 70%,transparent)}
-.adc-line{fill:none;stroke:#ffd166;stroke-width:2.5;vector-effect:non-scaling-stroke}
+.adc-line{fill:none;stroke:var(--gold-t);stroke-width:2.5;vector-effect:non-scaling-stroke}
 .adc-chart-l{display:flex;justify-content:space-between;gap:.5rem;flex-wrap:wrap;font-size:.66rem;color:var(--muted);margin-top:.3rem}
 .adc-chart-l i{display:inline-block;width:10px;height:10px;border-radius:2px;margin:0 .25rem 0 .5rem;vertical-align:-1px}
-.adc-chart-l i.v{background:var(--accent)}.adc-chart-l i.c{background:#ffd166}
+.adc-chart-l i.v{background:var(--accent)}.adc-chart-l i.c{background:var(--gold-t)}
 .adc-days{margin-top:.8rem;font-size:.76rem}
 .adc-days summary{cursor:pointer;color:var(--muted);font-weight:700}
 .adc-places{display:flex;flex-direction:column}
@@ -185,7 +184,7 @@
 .adc-adm-g{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.5rem;font-size:.76rem}
 .adc-adm-g div{display:flex;flex-direction:column;min-width:0}
 .adc-adm-g small{color:var(--muted);font-size:.66rem}
-.adc-adm-g a{color:#7cc4ff;word-break:break-all}
+.adc-adm-g a{color:var(--tw-t);word-break:break-all}
 .adc-adm-crs{display:flex;flex-wrap:wrap;gap:1rem;align-items:flex-start;overflow:hidden}
 .adc-adm-cr{display:flex;flex-direction:column;gap:.3rem;margin:0;max-width:100%}
 .adc-adm-cr figcaption{font-size:.7rem;font-weight:700}
@@ -197,7 +196,7 @@
 @media(max-width:1100px){.adc-ed{grid-template-columns:1fr}.adc-ed-side{position:static}.adc-totals{grid-template-columns:repeat(3,1fr)}}
 @media(max-width:900px){.adc-formats{grid-template-columns:1fr 1fr}.adc-hero{grid-template-columns:1fr}}
 @media(max-width:640px){
-  #adv-page{padding:4.5rem 1rem 3rem}
+  #adv-page{padding-inline:1rem;padding-bottom:3rem}
   .adc-grid2,.adc-grid3,.adc-groups,.adc-pay{grid-template-columns:1fr}
   .adc-c-money{grid-template-columns:1fr 1fr}
   .adc-cards{grid-template-columns:1fr}

@@ -397,7 +397,7 @@
 .dad-d{font-size:.74rem;line-height:1.4;color:var(--muted,#8d8daa);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .dad-foot{display:flex;align-items:center;justify-content:space-between;gap:.5rem;margin-top:auto;font-size:.7rem}
 .dad-host{color:var(--muted,#8d8daa);font-size:.68rem;text-decoration:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
-.dad-cta{flex:none;padding:.3rem .65rem;border-radius:999px;background:var(--accent,#ff2d55);color:#fff;font-weight:800}
+.dad-cta{flex:none;padding:.3rem .65rem;border-radius:999px;background:color-mix(in srgb,var(--accent) 86%,#000);color:#fff;font-weight:800}
 .dad-a:hover .dad-t{text-decoration:underline}
 .dad-banner,.dad-rail{align-items:center;margin:0 auto;max-width:100%}
 .dad-banner .dad-lbl,.dad-rail .dad-lbl{width:min(100%,var(--dad-w));}

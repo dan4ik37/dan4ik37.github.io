@@ -41,7 +41,7 @@
       const v = a[k];
       if (v == null || v === false) continue;
       if (k === 'class') el.className = v;
-      else if (k === 'text') el.textContent = v;
+      else if (k === 'text') { if (window.D37Ic && /\bf2-(?:tab|write|btn|act|h|source)\b/.test(a.class || '')) window.D37Ic.label(el, v); else el.textContent = v; }   // «🔥 Горячее» в кнопке — линейный значок
       else if (k === 'on') { for (const ev in v) el.addEventListener(ev, v[ev]); }
       else if (k === 'style') el.style.cssText = v;
       else if (k === 'dataset') Object.assign(el.dataset, v);
@@ -812,7 +812,7 @@
 .f2-tabs{display:flex;gap:.35rem;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;max-width:100%}
 .f2-tabs::-webkit-scrollbar{display:none}
 .f2-tab{flex:none;padding:.5rem .85rem;border-radius:999px;border:1px solid var(--border);background:var(--card);color:var(--text);text-decoration:none;font-weight:700;font-size:.8rem;cursor:pointer;white-space:nowrap;font-family:inherit}
-.f2-tab.on{background:var(--tw);border-color:var(--tw);color:#fff}
+.f2-tab.on{background:var(--tw);border-color:var(--tw);color:var(--on-tw,#fff)}
 .f2-write,.f2-btn{display:inline-flex;align-items:center;justify-content:center;gap:.3rem;min-height:44px;padding:.55rem 1.1rem;border-radius:12px;border:0;background:var(--accent);color:#fff;font-weight:800;text-decoration:none;cursor:pointer;font-family:inherit;font-size:.88rem}
 .f2-btn.ghost{background:transparent;border:1.5px solid var(--border);color:var(--text)}
 .f2-btn.sm{min-height:38px;padding:.4rem .9rem;font-size:.8rem}
@@ -842,7 +842,7 @@
 .f2-st{padding:.05rem .45rem;border-radius:999px;font-weight:800;background:rgba(var(--fg-rgb),.08)}
 .f2-st-pending{background:rgba(255,209,102,.18)}.f2-st-hidden{background:rgba(255,45,85,.15)}
 .f2-tags{display:flex;flex-wrap:wrap;gap:.35rem}
-.f2-tag{font-size:.74rem;padding:.15rem .55rem;border-radius:999px;background:rgba(145,71,255,.12);color:var(--tw);text-decoration:none;font-weight:700}
+.f2-tag{font-size:.74rem;padding:.15rem .55rem;border-radius:999px;background:color-mix(in srgb,var(--tw) 12%,transparent);color:var(--tw);text-decoration:none;font-weight:700}
 .f2-more{display:block;margin:1rem auto;min-height:44px;padding:.5rem 1.4rem;border-radius:12px;border:1px solid var(--border);background:var(--card);color:var(--text);font-weight:700;cursor:pointer;font-family:inherit}
 .f2-more[hidden]{display:none}
 .f2-empty{text-align:center;padding:2rem 1rem;background:var(--card);border:1px dashed var(--border);border-radius:var(--f2-r);color:var(--muted)}
@@ -860,7 +860,7 @@
 .f2-body p{margin:0 0 .9em;white-space:pre-wrap}
 .f2-body h2{font-size:1.2rem;margin:1.3em 0 .5em}.f2-body h3{font-size:1.05rem;margin:1.1em 0 .4em}
 .f2-body ul,.f2-body ol{margin:0 0 .9em;padding-left:1.4em}
-.f2-body blockquote{margin:0 0 1em;padding:.5rem .9rem;border-left:4px solid var(--tw);background:rgba(145,71,255,.07);border-radius:0 10px 10px 0}
+.f2-body blockquote{margin:0 0 1em;padding:.5rem .9rem;border-left:4px solid var(--tw);background:color-mix(in srgb,var(--tw) 7%,transparent);border-radius:0 10px 10px 0}
 .f2-body blockquote p{margin:0}.f2-body blockquote footer{font-size:.8rem;color:var(--muted);margin-top:.3rem}
 .f2-body figure{margin:0 0 1em}.f2-body img{max-width:100%;height:auto;border-radius:10px;display:block}
 .f2-body figcaption{font-size:.78rem;color:var(--muted);margin-top:.35rem}
@@ -889,7 +889,7 @@
 .f2-adwrap{margin:1.2rem 0 0}
 .f2-comments{margin-top:1.2rem}
 .f2-c{padding:.7rem .85rem;border-radius:12px;background:var(--card);border:1px solid var(--border);margin-bottom:.55rem}
-.f2-c-sub{margin:.55rem 0 0;border-left:3px solid rgba(145,71,255,.35)}
+.f2-c-sub{margin:.55rem 0 0;border-left:3px solid color-mix(in srgb,var(--tw) 35%,transparent)}
 .f2-kids{margin-left:.6rem}
 .f2-c-head{display:flex;gap:.6rem;align-items:center;font-size:.78rem;flex-wrap:wrap}
 .f2-c-body{margin-top:.35rem;white-space:pre-wrap;word-break:break-word;line-height:1.55;font-size:.88rem}

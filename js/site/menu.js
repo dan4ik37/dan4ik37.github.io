@@ -53,6 +53,13 @@ export const GROUPS = [
   ] },
 ];
 
+// Чья это страница: часть сайта по адресу — свой цвет и сцена (css/site/tokens.css data-part, parts.css). '' — главная и документы: базовые цвета.
+// В приложении та же таблица по разделам — в <head> index.html (D37Part); scripts/site-next-test.mjs сверяет.
+export const PART = { hub: 'play', play: 'play', games: 'play', g: 'play', quiz: 'play', invite: 'play', clicker: 'play', shorts: 'video', videos: 'video', v: 'video', topics: 'video', topic: 'video', top: 'video', history: 'video',
+  chat: 'talk', forum: 'talk', lfg: 'talk', ideas: 'talk', poll: 'talk', soundboard: 'talk', c: 'talk', studio: 'make', photo: 'make', tools: 'make',
+  news: 'read', articles: 'read', about: 'read', contacts: 'read', sitemap: 'read', ads: 'read', adv: 'read', reklama: 'read', shop: 'shop', vip: 'shop', donate: 'shop', profile: 'me', phone: 'me', u: 'me' };
+export function partOf(path) { const p = String(path || '').split(/[?#]/)[0].split('/').filter(Boolean); if (/^(?:en|uk|kk|be|uz|ky|tg|az|hy|ka)$/.test(p[0])) p.shift(); return Object.hasOwn(PART, p[0]) ? PART[p[0]] : ''; }
+
 // Стоят в шапке сами по себе — как было: VIP, магазин, донат (сделать из них одну кнопку решает владелец)
 export const EXTRA = [
   { href: '/vip', name: 'VIP', icon: 'crown', cls: 'nav-vip' },

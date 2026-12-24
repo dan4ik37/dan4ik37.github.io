@@ -8,15 +8,15 @@
 //   • «С людьми» одной строкой: «⚡ Быстрая игра» + код комнаты (js/features/join.js, slim) — списки комнат живут на страницах игр;
 //   • ряды одинаковых карточек: «Продолжить» (твой мир + недавние), «Наш мир», «Режимы», «Мини-игры», «Творчество», «Игры игроков».
 // Карточка открывает СТРАНИЦУ игры /hub/mode/<id> (js/features/modepage.js): картинка, «Играть», настройки режима, комнаты, кто играет.
-// Картинки: img/games/<id>.png — открытки для соцсетей 1200×630 (слева название и нарисованная кнопка, справа рисунок) — в карточке и на
-// странице игры виден только рисунок: где он на открытке, записано в таблице ART (границы найдены по каждой картинке). У главного и
-// творческого мира — чистые кадры игры без интерфейса (img/hub). Все картинки грузятся лениво. Чужого текста здесь нет (ники друзей рисует hub-catalog.js через textContent).
+// Картинки: у режимов движка — настоящие кадры img/hub/face (большие) и img/hub/more (ещё кадры), у игр сайта — img/hub/shot/<id>.webp.
+// Все грузятся лениво. Чужого текста здесь нет (ники друзей рисует hub-catalog.js через textContent).
 // Откат — HUB_V2 = false (js/core/config.js): меню плитками, как раньше.
 (() => {
   'use strict';
   const root = typeof window !== 'undefined' ? window : globalThis;
   if (root.D37Hub2) return;
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+  const ic = (name, cls) => (root.D37Ic ? root.D37Ic(name, cls) : el('span', cls));   // линейный значок сайта (js/core/ic.js)
   const H = () => root.D37Hub || null;
   const me = () => { try { return typeof currentUser !== 'undefined' && currentUser ? currentUser : null; } catch (e) { return null; } };
   const prof = () => { try { return typeof currentProfile !== 'undefined' && currentProfile ? currentProfile : null; } catch (e) { return null; } };
@@ -26,31 +26,30 @@
   const page = id => '/hub/mode/' + encodeURIComponent(id);
 
   // ═══ Режимы движка: свои названия, кадры и коды комнат (страницы — modepage.js ENGINE) ═══
-  // pic — картинка страницы режима (modepage.js): кадр игры или открытка (из неё берётся рисунок); без pic — цвет g и значок
+  // shot — кадр игры на карточке, pic — он же крупно на странице режима, clip — три секунды игры без звука: идут, пока мышь на карточке;
+  // more — другие кадры для страницы режима. Кадры — настоящие (img/hub/face, more, clip), g — цвет, пока картинка грузится; ic — значок.
   const ENGINE = {
-    'e-play': { tile: 'play', title: 'Твой мир', icon: '🌍', tag: 'Планета D37: от клетки до космоса', shot: 'img/hub/world.webp', pic: 'img/hub/world.webp', g: 'linear-gradient(135deg,#14532d,#22c55e)' },
-    'e-creative': { tile: 'creative', title: 'Творческий режим', icon: '🪐', tag: 'Строй без материалов, летай', shot: 'img/hub/creative.webp', pic: 'img/hub/creative.webp', g: 'linear-gradient(135deg,#0b1030,#1e3a8a 60%,#60a5fa)' },
-    'e-klet': { tile: 'klet', title: 'Клеточки', icon: '🟢', tag: 'Ешь и расти · с людьми и ботами', desc: 'Ешь, расти, делись — на движке D37: в комнате с людьми и друзьями (комната живёт, пока её хозяин в игре), а пока людей мало — с ботами.', art: 'kletochki', pic: 'img/games/kletochki.png', join: 'klet2', g: 'linear-gradient(135deg,#065f46,#10b981)' },
-    'e-hole2': { tile: 'hole2', title: 'Чёрная дыра 2', icon: '🕳️', tag: 'Глотай всё вокруг · с людьми и ботами', desc: 'Глотай всё вокруг и расти — на движке D37: в комнате с людьми и друзьями (комната живёт, пока её хозяин в игре), а пока людей мало — с ботами.', join: 'hole2', g: 'radial-gradient(circle at 50% 55%,#fde68a 0 18%,#f97316 34%,#7c3aed 62%,#1e1b4b 100%)' },   // открытка «Чёрной дыры» — тёмный овал на тёмном: вместо неё яркий фон и значок
+    'e-play': { tile: 'play', title: 'Твой мир', icon: '🌍', ic: 'planet', tag: 'Планета D37: от клетки до космоса', shot: 'img/hub/face/planet-s.webp', pic: 'img/hub/face/planet.webp', more: ['img/hub/more/planet-1.webp', 'img/hub/more/planet-2.webp', 'img/hub/more/planet-3.webp'], g: 'linear-gradient(135deg,#14532d,#22c55e)' },
+    'e-creative': { tile: 'creative', title: 'Творческий режим', icon: '🪐', ic: 'blocks', tag: 'Строй без материалов, летай', shot: 'img/hub/creative.webp', pic: 'img/hub/creative.webp', g: 'linear-gradient(135deg,#0b1030,#1e3a8a 60%,#60a5fa)' },
+    'e-klet': { tile: 'klet', title: 'Клеточки', icon: '🟢', ic: 'gamepad', tag: 'Ешь и расти · с людьми и ботами', desc: 'Ешь, расти, делись — на движке D37: в комнате с людьми и друзьями (комната живёт, пока её хозяин в игре), а пока людей мало — с ботами.', shot: 'img/hub/shot/kletochki.webp', pic: 'img/games/kletochki.png', join: 'klet2', g: 'linear-gradient(135deg,#065f46,#10b981)' },
+    'e-hole2': { tile: 'hole2', title: 'Чёрная дыра 2', icon: '🕳️', ic: 'planet', shot: 'img/hub/face/hole2-s.webp', pic: 'img/hub/face/hole2.webp', tag: 'Глотай всё вокруг · с людьми и ботами', desc: 'Глотай всё вокруг и расти — на движке D37: в комнате с людьми и друзьями (комната живёт, пока её хозяин в игре), а пока людей мало — с ботами.', join: 'hole2', g: 'radial-gradient(circle at 50% 55%,#fde68a 0 18%,#f97316 34%,#7c3aed 62%,#1e1b4b 100%)' },
     // 19.12 пре-демо (владелец: «выложить, но написать пре-демо»): один против ботов, без комнат
-    'e-kolesoboy': { tile: 'kolesoboy', title: 'Колесобой — пре-демо', icon: '🚗', tag: 'Пре-демо · машины и мяч, с ботами' + (KOL_ROOMS ? ' и в комнате' : ''), desc: 'Пре-демо: машины и мяч на настоящей планете — с ботами' + (KOL_ROOMS ? ', а в комнате — с друзьями' : '') + '. Это ранняя версия: многое ещё поменяется.', g: 'linear-gradient(135deg,#7c2d12,#f97316 60%,#fde68a)' },
-    'e-pzh': { tile: 'pzh', title: 'Пж Зарегай 2 — пре-демо', icon: '💣', tag: 'Пре-демо · заложи или обезвредь, против ботов', desc: 'Пре-демо: раунды «заложи / обезвредь» с оружием — один против ботов. Это ранняя версия: многое ещё поменяется.', g: 'linear-gradient(135deg,#1f2937,#b91c1c 60%,#fca5a5)' },
+    'e-kolesoboy': { tile: 'kolesoboy', title: 'Колесобой — пре-демо', icon: '🚗', ic: 'car', shot: 'img/hub/face/kolesoboy-s.webp', pic: 'img/hub/face/kolesoboy.webp', clip: 'img/hub/clip/kolesoboy.mp4', more: ['img/hub/more/kolesoboy-1.webp', 'img/hub/more/kolesoboy-2.webp'], tag: 'Пре-демо · машины и мяч, с ботами' + (KOL_ROOMS ? ' и в комнате' : ''), desc: 'Пре-демо: машины и мяч на настоящей планете — с ботами' + (KOL_ROOMS ? ', а в комнате — с друзьями' : '') + '. Это ранняя версия: многое ещё поменяется.', g: 'linear-gradient(135deg,#7c2d12,#f97316 60%,#fde68a)' },
+    'e-pzh': { tile: 'pzh', title: 'Пж Зарегай 2 — пре-демо', icon: '💣', ic: 'bomb', shot: 'img/hub/face/pzh-s.webp', pic: 'img/hub/face/pzh.webp', more: ['img/hub/more/pzh-1.webp', 'img/hub/more/pzh-2.webp', 'img/hub/more/pzh-3.webp'], tag: 'Пре-демо · заложи или обезвредь, против ботов', desc: 'Пре-демо: раунды «заложи / обезвредь» с оружием — один против ботов. Это ранняя версия: многое ещё поменяется.', g: 'linear-gradient(135deg,#1f2937,#b91c1c 60%,#fca5a5)' },
   };
-  // Рисунки игр: img/hub/art/<id>.webp — рисунок, вырезанный из открытки img/games/<id>.png (без фона, названия и нарисованной кнопки;
-  // до 220 px, 2–12 КБ — вместо открытки в 100 КБ на каждую карточку). Таблица: [тон рисунка 0–360, 1 — рисунок-картинка с углами
-  // (поле игры), 0 — значок]. Фон карточки — яркий цвет рядом с тоном рисунка: одинаково в тёмной и светлой теме.
-  const ART = {'2048':[74,0],arena:[49,0],balda:[44,1],blocks:[238,1],bricks:[18,0],bubbles:[270,0],cannon:[8,0],catch:[33,0],checkers:[309,0],chervyachki:[234,1],chess:[250,0],cities:[179,0],colorjump:[34,0],cuberun:[18,0],darts:[350,0],descent:[0,0],domino:[43,0],drone:[28,0],durak:[250,0],emoji:[33,0],evolve:[133,0],fifteen:[197,0],fillword:[71,1],flip:[231,0],freecell:[250,0],gates:[30,0],guess:[263,0],hole:[276,0],horde:[192,0],jumper:[28,0],kletochki:[168,1],kosynka:[1,0],krokodil:[77,0],kubomir:[126,0],lights:[47,0],lock:[41,0],ludo:[274,0],mahjong:[320,0],memory:[301,0],miner:[303,0],nardy:[350,0],parking:[343,0],pauk:[250,0],pegs:[300,0],pet:[250,0],planet:[31,0],planets:[31,0],podzem:[179,1],pool:[250,0],popit:[265,0],pour:[212,0],raid:[274,0],reaction:[24,0],repeat:[277,0],riddles:[323,0],road:[26,0],sea:[286,0],shield:[212,0],slice:[42,0],sling:[2,0],snake:[146,0],spinner:[221,0],studio3d:[18,0],sudoku:[225,1],td:[333,0],terra:[104,0],tiles:[300,0],tower:[24,0],ttt:[345,0],twolanes:[353,0],unity:[313,0],uno:[301,0],watersort:[1,0],words:[197,0],world:[179,0],zigzag:[24,0]};
   // короткая подпись под названием (без неё — начало описания игры, одной строкой)
   const TAGS = { world: 'Онлайн-город с играми', planet: 'Круглая планета в 3D', terra: 'Копай, насыпай, летай', kubomir: 'Свой мир из кубиков', horde: 'Выживи 10 минут: вдвоём или наперегонки',
     chess: 'Онлайн и с ботом', words: 'Слово дня', durak: 'До 4 игроков', studio3d: 'Свой 3D-мир со скриптами', unity: 'Игры игроков на Unity', photo: 'Обрежь, поправь, подпиши' };
-  // настоящий кадр игры вместо рисунка с открытки: у этих игр открытка — плоский значок (пешка, пика, трефа) или её нет вовсе (инструменты).
-  // img/hub/shot/<id>.webp — кадр самой игры на сайте (тёмная тема, 1280×800), 4:3 под карточку; страница игры кадрирует его в 16:9
-  const SHOT = new Set(['chess', 'durak', 'checkers', 'freecell', 'studio', 'photo']);
-  // без картинки-открытки (значок на цвете)
-  const NO_ART = new Set(['studio', 'wardrobe', 'clicker', 'quiz', 'wheel', 'random', 'typing', 'photo', 'cps', 'fonts', 'sprites']);
+  // Кадр игры сайта: img/hub/shot/<id>.webp, 4:3 (снимает его робот на копии сайта; тот же кадр — на /play и /games). Новая игра — новый
+  // файл здесь, без записи в коде; без кадра только инструменты — у них линейный значок
+  const NO_SHOT = new Set(['wardrobe', 'clicker', 'quiz', 'wheel', 'random', 'typing', 'cps', 'fonts', 'sprites']);
+  const shotOf = id => (ID_RE.test(String(id)) && !NO_SHOT.has(id) ? 'img/hub/shot/' + id + '.webp' : '');
+  // значок игры или инструмента без рисунка
+  const TOOL_IC = { studio: 'blocks', studio3d: 'blocks', unity: 'gamepad', photo: 'image', sprites: 'image', fonts: 'text', wheel: 'wheel', random: 'dice', typing: 'keyboard', cps: 'cursor', clicker: 'cursor', quiz: 'puzzle', wardrobe: 'shirt' };
   const ROWS = [
-    { id: 'world', title: 'Наш мир', items: ['e-play', 'e-creative', 'world', 'kubomir', 'planet', 'terra', 'podzem'] },
-    { id: 'modes', title: 'Режимы', items: ['e-klet', 'e-hole2', 'e-kolesoboy', 'e-pzh', 'horde', 'arena', 'raid', 'chervyachki', 'td', 'krokodil'], all: '/play', allText: 'Все →' },
+    { id: 'big', title: 'Большие режимы', big: true, items: ['e-play', 'e-kolesoboy', 'e-pzh', 'e-creative', 'e-hole2', 'e-klet'] },   // на своём движке: крупно, настоящими кадрами
+    { id: 'world', title: 'Наш мир', items: ['world', 'kubomir', 'planet', 'terra', 'podzem'] },
+    { id: 'modes', title: 'Режимы', items: ['horde', 'arena', 'raid', 'chervyachki', 'td', 'krokodil'], all: '/play', allText: 'Все →' },
     { id: 'mini', title: 'Мини-игры', items: ['chess', 'words', 'durak', '2048', 'uno', 'sudoku', 'domino', 'sea', 'snake', 'ludo', 'mahjong', 'kosynka'], all: '/play' },
   ];
 
@@ -61,47 +60,54 @@
     if (ENGINE[id]) return Object.assign({ id, href: page(id), play: ((H() && H().TILES || []).find(t => t.id === ENGINE[id].tile) || {}).href || page(id) }, ENGINE[id]);
     const g = games().find(x => x.id === id); if (!g) return null;
     const play = g.href ? (root.D37Route && D37Route.href ? D37Route.href(g.href) : g.href) : '/play/' + g.id;
-    return { id, href: page(id), play, title: g.title, icon: g.icon, tag: TAGS[id] || String(g.desc || ''), age: g.age && g.age !== '0+' ? g.age : '', art: NO_ART.has(id) ? '' : id, shot: SHOT.has(id) ? 'img/hub/shot/' + id + '.webp' : '', color: g.color || '', actG: g.id };
+    return { id, href: page(id), play, title: g.title, icon: g.icon, tag: TAGS[id] || String(g.desc || ''), age: g.age && g.age !== '0+' ? g.age : '', shot: shotOf(id), color: g.color || '', actG: g.id };
   }
   // сколько играют сейчас (общее «кто онлайн»: только те, кто сам показывает, чем занят) — то же правило, что на странице игры
   function nowCount(it){
     try { const M = root.D37Mode; return M && M._playing ? M._playing({ id: it.id, join: it.join || '', actG: it.actG || '', kind: it.join ? 'engine' : 'site' }).length : 0; } catch (e) { return 0; }
   }
-  // Рисунок игры в рамку (карточка 4:3 или картинка страницы 16:9): цветной фон и рисунок целиком по центру. Нет записи в ART — false.
+  // цвет под значком инструмента (по его id)
   const artBg = hue => 'radial-gradient(120% 90% at 80% 0%,rgba(255,255,255,.22),transparent 55%),linear-gradient(135deg,hsl(' + ((hue + 40) % 360) + ' 62% 38%),hsl(' + ((hue + 72) % 360) + ' 64% 20%))';
-  function art(box, id, aspect, lazy){
-    const a = Object.hasOwn(ART, id) ? ART[id] : null; if (!a) return false;
-    box.style.background = artBg(a[0]);
-    const im = el('img', 'hv-art' + (a[1] ? ' hv-art-sc' : '')); im.alt = ''; im.decoding = 'async'; if (lazy !== false) im.loading = 'lazy';
-    im.addEventListener('load', () => box.classList.add('has')); im.addEventListener('error', () => im.remove());
-    im.src = 'img/hub/art/' + id + '.webp';
-    box.appendChild(im);
-    return true;
-  }
   function cover(it){
     const cov = el('span', 'hv-cov');
-    // свой цвет режима; у игры без рисунка (инструменты) — яркий фон по её id, значок сверху
-    if (it.g) cov.style.background = it.g; else if (!it.art || !Object.hasOwn(ART, it.art)) { let h = 0; for (const ch of String(it.id)) h = (h * 31 + ch.charCodeAt(0)) >>> 0; cov.style.background = artBg(h % 360); }
-    cov.appendChild(el('span', 'hv-emo', it.icon));
+    if (it.g) cov.style.background = it.g; else if (!it.shot) { let h = 0; for (const ch of String(it.id)) h = (h * 31 + ch.charCodeAt(0)) >>> 0; cov.style.background = artBg(h % 360); }
+    if (!it.shot) cov.appendChild(ic(it.ic || TOOL_IC[it.id] || 'gamepad', 'hv-ic'));
     if (it.shot) {
       const im = el('img', 'hv-shot'); im.alt = ''; im.loading = 'lazy'; im.decoding = 'async';
       im.addEventListener('load', () => cov.classList.add('has')); im.addEventListener('error', () => im.remove());
       im.src = it.shot; cov.appendChild(im);
-    } else if (it.art) art(cov, it.art, 4 / 3);
+    }
     if (it.age) cov.appendChild(el('i', 'hv-age', it.age));
     const on = el('i', 'hv-on'); on.hidden = true; cov.appendChild(on);
     return cov;
   }
-  function card(it){
-    const a = el('a', 'hv-card'); a.href = it.href; a.dataset.game = it.id;
+  // Мышь на карточке — в ней идут три секунды самой игры, без звука (файл грузится только тогда). Не играет: на телефоне, в «Слабом»
+  // режиме, без движения и при экономии трафика.
+  function live(a, it){
+    if (!it.clip) return;
+    let v = null, t = 0;
+    const can = () => { try { return document.documentElement.classList.contains('n-can-move') && matchMedia('(hover:hover) and (pointer:fine)').matches && !(navigator.connection && navigator.connection.saveData); } catch (e) { return false; } };
+    a.addEventListener('pointerenter', () => {
+      if (v || !can()) return;
+      t = setTimeout(() => {
+        v = el('video', 'hv-clip'); v.muted = true; v.loop = true; v.playsInline = true; v.setAttribute('aria-hidden', 'true'); v.src = it.clip;
+        v.addEventListener('playing', () => v && v.classList.add('on'));
+        a.querySelector('.hv-cov').appendChild(v); v.play().catch(() => {});
+      }, 160);
+    });
+    a.addEventListener('pointerleave', () => { clearTimeout(t); if (!v) return; const x = v; v = null; x.classList.remove('on'); setTimeout(() => { x.pause(); x.removeAttribute('src'); x.load(); x.remove(); }, 220); });
+  }
+  function card(it, big){
+    const a = el('a', 'hv-card' + (big ? ' hv-big' : '')); a.href = it.href; a.dataset.game = it.id;
     a.append(cover(it), el('b', 'hv-tt', it.title), el('span', 'hv-tag', it.tag || ''));
     a._it = it;
+    if (big) live(a, it);
     return a;
   }
   // карточка-ссылка без страницы игры (инструменты: студия, гардероб, «все игры»)
-  function tool(id, icon, title, tag, href, g){
+  function tool(id, name, title, tag, href, g){
     const a = el('a', 'hv-card hv-tool'); a.href = href; a.dataset.game = id;
-    const cov = el('span', 'hv-cov'); cov.style.background = g; cov.appendChild(el('span', 'hv-emo', icon));
+    const cov = el('span', 'hv-cov'); cov.style.background = g; cov.appendChild(ic(name, 'hv-ic'));
     a.append(cov, el('b', 'hv-tt', title), el('span', 'hv-tag', tag));
     return a;
   }
@@ -129,7 +135,7 @@
     const tx = el('span', 'hv-cont-tx');
     tx.append(el('b', 'hv-tt', it.title), el('span', 'hv-tag', line));
     a.append(cover(it), tx);
-    const go = el('a', 'hv-go', '▶'); go.href = playHref; go.title = playLabel; go.setAttribute('aria-label', playLabel + ': ' + it.title);
+    const go = el('a', 'hv-go'); go.appendChild(ic('play')); go.href = playHref; go.title = playLabel; go.setAttribute('aria-label', playLabel + ': ' + it.title);
     box.append(a, go);
     return box;
   }
@@ -162,31 +168,34 @@
     const b = (id, icon, text, fn, href, short) => {
       const x = el(href ? 'a' : 'button', 'hv-util'); if (href) x.href = href; else x.type = 'button';
       x.dataset.tile = id;
-      x.append(el('span', 'hv-util-ic', icon), el('span', 'hv-util-t', text));
+      x.append(ic(icon, 'hv-util-ic'), el('span', 'hv-util-t', text));
       if (short) { x.lastChild.dataset.short = short; x.title = text; x.setAttribute('aria-label', text); }
       if (fn) x.addEventListener('click', fn);
       nav.appendChild(x); return x;
     };
-    b('wardrobe', '👕', 'Гардероб', null, '/hub/wardrobe');
-    const g = b('gfx', '✨', 'Графика', () => { U.gfxPick(null); gs.textContent = U.gfxNow().label; g.title = 'Графика: ' + U.gfxNow().label + ' — ' + U.gfxNow().sub + '. Нажми — следующий вариант'; });
+    b('wardrobe', 'shirt', 'Гардероб', null, '/hub/wardrobe');
+    const g = b('gfx', 'spark', 'Графика', () => { U.gfxPick(null); gs.textContent = U.gfxNow().label; g.title = 'Графика: ' + U.gfxNow().label + ' — ' + U.gfxNow().sub + '. Нажми — следующий вариант'; });
     const gs = el('span', 'hv-util-v', U.gfxNow().label); g.appendChild(gs);
     g.title = 'Графика: ' + U.gfxNow().label + ' — ' + U.gfxNow().sub + '. Нажми — следующий вариант';
-    b('howto', '🎓', 'Как играть', U.howto);
-    b('save', '💾', 'Сохранение', U.saveSheet);
-    b('shots', '📸', 'Снимки', () => U.shotsSheet());
-    b('invite', '📍', 'Позвать друга', e => h.invite(e), null, 'Позвать');
+    b('howto', 'help', 'Как играть', U.howto);
+    b('save', 'save', 'Сохранение', U.saveSheet);
+    b('shots', 'camera', 'Снимки', () => U.shotsSheet());
+    b('invite', 'users', 'Позвать друга', e => h.invite(e), null, 'Позвать');
     wrap.appendChild(nav);
   }
 
   // ═══ Кто ты: ник, персонаж (в гардероб), друзья онлайн, «Войти» ═══
-  const BODY = { girl: '👧', boy: '👦', mannequin: '🧍' };
+  // Портрет: своя картинка профиля, нет её — первая буква ника на цвете части сайта. Старого 2D-персонажа здесь нет: портреты новых
+  // существ встанут сюда же (место — .hv-me-av)
   function who(head){
-    const h = H(), u = me(), p = prof();
+    const u = me(), p = prof();
     const box = el('div', 'hv-me');
-    const look = h ? h.lookNow() : { body: 'girl' };
-    const av = el('a', 'hv-me-av', BODY[look.body] || BODY.girl); av.href = '/hub/wardrobe'; av.title = 'Гардероб'; av.setAttribute('aria-label', 'Гардероб');
+    const nick = String(u ? (p && p.nick || 'игрок') : 'Гость').slice(0, 40), face = u && p && /^https:\/\/[^\s"'<>\\]+$/.test(p.avatar_url || '') ? p.avatar_url : '';
+    const av = el('a', 'hv-me-av'); if (u) av.textContent = nick.trim().slice(0, 1).toUpperCase(); else av.appendChild(ic('user'));
+    if (face) { const im = el('img'); im.alt = ''; im.referrerPolicy = 'no-referrer'; im.addEventListener('error', () => im.remove()); im.src = face; av.appendChild(im); }
+    av.href = '/hub/wardrobe'; av.title = 'Гардероб'; av.setAttribute('aria-label', 'Гардероб');
     const tx = el('span', 'hv-me-tx');
-    tx.appendChild(el('b', '', String(u ? (p && p.nick || 'игрок') : 'Гость').slice(0, 40)));
+    tx.appendChild(el('b', '', nick));
     const fr = el('span', 'hv-me-fr'); tx.appendChild(fr);
     box.append(av, tx);
     if (u) { try { root.D37HubCat && D37HubCat.friends && D37HubCat.friends(fr); } catch (e) {} }
@@ -233,8 +242,8 @@
       const nick = el('button', 'hv-fr-n', r.nick); nick.type = 'button'; nick.dataset.miniUid = r.id; nick.dataset.miniNick = r.nick; nick.title = 'Открыть карточку';
       const tx = el('span', 'hv-fr-tx'); tx.append(nick, el('span', 'hv-fr-a', r.here ? 'играет здесь' : r.text));
       row.append(tx);
-      if (r.t && /^\/hub\/play\/[a-z0-9]+\/[A-Za-z0-9-]+$/.test(r.t.href)) { const b = el('button', 'hv-fr-j', '▶ Войти'); b.title = 'Присоединиться к игре друга'; b.type = 'button'; b.addEventListener('click', () => { if (root.D37Route && D37Route.go) D37Route.go(r.t.href); else location.href = r.t.href; }); row.appendChild(b); }
-      else if (r.alt && P.goJoin) { const b = el('button', 'hv-fr-j', '▶ К другу'); b.type = 'button'; b.title = String(r.alt.label || '').slice(0, 60); b.addEventListener('click', () => { try { P.goJoin(r.id, r.a); } catch (e) {} }); row.appendChild(b); }
+      if (r.t && /^\/hub\/play\/[a-z0-9]+\/[A-Za-z0-9-]+$/.test(r.t.href)) { const b = el('button', 'hv-fr-j', 'Войти'); b.title = 'Присоединиться к игре друга'; b.type = 'button'; b.addEventListener('click', () => { if (root.D37Route && D37Route.go) D37Route.go(r.t.href); else location.href = r.t.href; }); row.appendChild(b); }
+      else if (r.alt && P.goJoin) { const b = el('button', 'hv-fr-j', 'К другу'); b.type = 'button'; b.title = String(r.alt.label || '').slice(0, 60); b.addEventListener('click', () => { try { P.goJoin(r.id, r.a); } catch (e) {} }); row.appendChild(b); }
       box.appendChild(row);
     }
     if (rows.length > cap) { const more = el('button', 'hv-fr-more', 'все ' + rows.length); more.type = 'button'; more.addEventListener('click', () => { box.dataset.all = '1'; friendsPanel(box, o).catch(() => {}); }); box.appendChild(more); }
@@ -267,7 +276,7 @@
   // (на телефоне ряды листаются вбок — там видно всё)
   const WIDE = () => { try { return matchMedia('(min-width:900px)').matches; } catch (e) { return false; } };
   function fit(wrap){
-    for (const strip of wrap.querySelectorAll('.hv-strip')) {
+    for (const strip of wrap.querySelectorAll('.hv-strip:not(.hv-strip-big)')) {
       let cols = 0; if (WIDE()) { try { cols = getComputedStyle(strip).gridTemplateColumns.split(' ').filter(Boolean).length; } catch (e) {} }
       [...strip.children].forEach((c, i) => c.classList.toggle('hv-x', cols > 0 && i >= cols));
     }
@@ -292,17 +301,18 @@
       const list = r.items.map(item).filter(Boolean); if (!list.length) continue;
       const total = r.id === 'mini' ? games().length : 0;
       const { sec, strip } = section(r.id, r.title, r.all, total ? 'Все ' + total + ' →' : r.allText || '');
-      for (const it of list) strip.appendChild(card(it));
-      if (r.id === 'mini') strip.appendChild(tool('all', '🎲', 'Все игры', total ? total + ' игр в каталоге' : 'Каталог игр', r.all, 'linear-gradient(135deg,#334155,#6d28d9)'));
+      if (r.big) strip.classList.add('hv-strip-big');
+      for (const it of list) strip.appendChild(card(it, r.big));
+      if (r.id === 'mini') strip.appendChild(tool('all', 'dice', 'Все игры', total ? total + ' игр в каталоге' : 'Каталог игр', r.all, 'linear-gradient(135deg,#334155,#6d28d9)'));
       wrap.appendChild(sec);
     }
     // Творчество: студия (главная студии — инструмент, без страницы-подкладки), 3D-мир, Unity, фото
     {
       const { sec, strip } = section('make', 'Творчество');
       const st = (h && h.TILES || []).find(t => t.id === 'studio');
-      if (st) strip.appendChild(tool('studio', st.icon, st.title, st.sub, st.href, 'linear-gradient(135deg,#9a3412,#f59e0b)'));
+      if (st) strip.appendChild(tool('studio', 'blocks', st.title, st.sub, st.href, 'linear-gradient(135deg,#9a3412,#f59e0b)'));
       for (const id of ['studio3d', 'unity', 'photo', 'sprites', 'fonts']) { const it = item(id); if (it && !(st && st.href === '/play/' + id)) strip.appendChild(card(it)); }
-      strip.appendChild(tool('wardrobe', '👕', 'Гардероб', 'Девочка, мальчик или манекен', '/hub/wardrobe', 'linear-gradient(135deg,#be185d,#f472b6)'));
+      strip.appendChild(tool('wardrobe', 'shirt', 'Гардероб', 'Девочка, мальчик или манекен', '/hub/wardrobe', 'linear-gradient(135deg,#be185d,#f472b6)'));
       wrap.appendChild(sec);
     }
     try { root.D37HubCat && D37HubCat.row(wrap, { slim: true }); } catch (e) {}   // «Игры игроков» (hub-catalog.js)
@@ -323,5 +333,5 @@
     root.addEventListener('d37:route', onRoute);
   }
 
-  root.D37Hub2 = { menu, item, seen, recent, friendsPanel, art, artBg, ENGINE, ROWS, ART, SHOT };
+  root.D37Hub2 = { menu, item, seen, recent, friendsPanel, shotOf, ENGINE, ROWS };
 })();

@@ -3,7 +3,7 @@
    большая «Играть»; ПК — сетка. Цвета поверхностей — токенами темы (тёмная и светлая); игра (.hub-play) — «тёмный остров».
    ═══════════════════════════════════════════════════════════════════ */
 
-#hub-page{padding:84px 0 40px;min-height:70vh}
+#hub-page{padding:84px 0 40px;min-height:100vh}
 .hub.wrap{max-width:1120px;margin:0 auto;padding:0 16px}
 .hub-head{margin:6px 0 18px}
 .hub-kick{display:inline-block;font:800 11.5px/1 'Montserrat',system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--accent-t);
@@ -115,6 +115,7 @@
 
 /* ── игра поверх сайта: всегда тёмная, на весь экран, шапка «← На сайт · название · ⛶» ── */
 body.hub-on{overflow:hidden}
+html:has(>body.hub-on){overflow:hidden}   /* игра открыта со своей страницы: полоса прокрутки страницы не остаётся справа */
 body.hub-on :is(#bottomTabbar,footer){display:none!important}
 .hub-play{position:fixed;inset:0;z-index:9000;background:#05070b;color:#eef2f8;color-scheme:dark;font-family:system-ui,sans-serif;overscroll-behavior:contain}
 .hub-stage{position:absolute;inset:0}
@@ -262,6 +263,7 @@ body.hub-on :is(#bottomTabbar,footer){display:none!important}
 .jn-more{display:block;text-align:center;padding:10px}
 .jn-acts{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .jn-codef{display:flex;gap:6px;flex:1 1 220px;min-width:0}
+.hub-sheet .jn-codef{flex:none}
 .jn-codei,.jn-name-in,.jn-gsel{font:700 15px/1.2 'Montserrat',system-ui,sans-serif;padding:10px 12px;border-radius:12px;border:1px solid var(--line-hi);background:rgba(var(--fg-rgb),.05);color:var(--text-hi);min-width:0}
 .jn-codei{flex:1 1 auto;letter-spacing:.18em;text-transform:uppercase;width:8ch}
 .jn-codei::placeholder{letter-spacing:normal;text-transform:none;color:var(--muted);font-weight:600}
@@ -655,3 +657,132 @@ img.hv-art-sc{border-radius:8px}
 :root[data-theme="light"] .md-opts .hub-path-s.done{background:rgba(34,197,94,.3);opacity:1}
 :root[data-theme="light"] .md-opts .hub-path-s.on{background:#15803d;color:#fff;box-shadow:0 0 0 2px rgba(21,128,61,.3);opacity:1}
 .md2 .md-card.md-opts{padding:10px}   /* сильнее общего .md2 .md-card: блок настроек мира на телефоне был 301 px при пределе 300 */
+
+/* ═══ ВИД 24.12 (владелец 23.12: «однотонно, сливается, всё статично»): свой цвет части (--n-part), настоящие кадры крупно, значки
+   вместо эмодзи. Цвета — css/site/tokens.css data-part, наклон и свет под мышью — css/site/parts.css. ═══ */
+.hub.wrap.hv{max-width:1320px}
+.hv-head{margin:10px 0 16px}
+.hv-h1{font:600 clamp(24px,2.1vw,28px)/1.15 var(--n-font-title);letter-spacing:0;color:var(--n-text)}
+.hv-me{background:var(--n-s1);border-color:var(--n-line)}
+.hv-me-av{position:relative;overflow:hidden;width:38px;height:38px;background:var(--n-part);color:var(--n-on-part);font:800 17px/1 var(--n-font)}
+.hv-me-av img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.hv-util{min-height:40px;background:var(--n-s1);border-color:var(--n-line)}
+.hv-util:hover{border-color:var(--n-part);background:color-mix(in srgb,var(--n-part) 14%,var(--n-s1))}
+.hv-util-ic{color:var(--n-part);width:18px;height:18px}
+.hv-sec{margin-top:30px}
+.hv-sh{align-items:center;margin-bottom:12px}
+.hv-h{display:flex;align-items:center;gap:10px;font:800 clamp(18px,1.6vw,22px)/1.2 var(--n-font);color:var(--n-text)}
+.hv-h::before{content:'';width:14px;height:14px;border-radius:5px;background:var(--n-part);transform:rotate(12deg)}
+.hv-all{color:var(--n-part);font-size:14px;padding:10px 0}
+.hv-all:hover{text-decoration:underline;text-underline-offset:4px}
+.hv-card{border-radius:16px}
+.hv-cov{border-radius:14px;border-color:var(--n-line);margin-bottom:6px;transition:border-color .2s var(--n-ease),box-shadow .2s var(--n-ease)}
+.hv-card:hover .hv-cov,.hv-cont-main:hover .hv-cov{transform:none;border-color:var(--n-part)}
+.hv-cov .hv-ic{width:44%;height:auto;aspect-ratio:1;max-width:76px;color:#fff;opacity:.92}
+.hv-cov .hv-ic .n-i{stroke-width:1.5}
+.hv-cov.has .hv-ic{display:none}
+.n-can-move .hv-cov img{transition:transform .45s var(--n-ease)}
+.n-can-move .hv-card:hover .hv-cov img{transform:scale(1.06)}
+.n-can-move .hv-card:hover .hv-cov .hv-ic{transform:scale(1.12) rotate(-5deg);transition:transform .3s var(--n-ease)}
+.hv-age,.hv-on{font-size:12px}
+.hv-tt{color:var(--n-text)}
+.hv-tag{color:var(--n-muted);white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.hv-cont{background:var(--n-s1);border-color:var(--n-line);border-left:3px solid var(--n-part)}
+.hv-cont .hv-cov{margin:0}
+.hv-go{background:var(--n-part);color:var(--n-on-part)}
+.hv-go .ic{width:22px;height:22px}
+.hv-go .n-i{fill:currentColor}
+/* большие режимы: кадр во всю карточку, название — на нём */
+.hv-strip.hv-strip-big{grid-auto-columns:min(82vw,360px);gap:14px}
+.hv-big{position:relative;gap:0;border-radius:20px;overflow:hidden;background:var(--n-s1);border:1px solid var(--n-line);transition:border-color .2s var(--n-ease)}
+.hv-big:hover{border-color:var(--n-part)}
+.hv-big .hv-cov{aspect-ratio:16/9;border:0;border-radius:0;margin:0}
+.hv-big .hv-tt{padding:12px 16px 2px;font-size:18px}
+.hv-big .hv-tag{padding:0 16px 14px;font-size:14px;line-height:1.45}
+.hv-clip{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .22s linear}
+.hv-clip.on{opacity:1}
+@media (min-width:900px){
+  .hv-strip.hv-strip-big{grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+  .hv-strip{gap:18px 14px}
+}
+.hv-login,.hv-fr-j{background:var(--n-part);color:var(--n-on-part)}
+.jn{background:var(--n-s1);border-color:var(--n-line)}
+.jn-h .ic,.jn-lbl .ic{color:var(--n-part)}
+:is(.jn-h,.jn-lbl,.md-h2,.hub-sheet-h,.hub-btn,.hub-pbtn,.md-btn,.md-mini,.md-play,.md-stat,.hc-go) .ic{margin-right:.45em}
+.hc-h{color:var(--n-text)}
+
+/* страница режима */
+.hub.wrap.md2{max-width:1320px}
+.md2 .md-back{background:color-mix(in srgb,var(--n-s1) 82%,transparent);border:1px solid var(--n-line);color:var(--n-text)}
+.md2 .md-hero{align-items:center;margin-bottom:26px}
+.md-left{min-width:0}
+.md2 .md-pic{border-radius:20px;border-color:color-mix(in srgb,var(--n-part) 45%,var(--n-line));box-shadow:var(--n-shadow)}
+.md-pic-ic .ic{width:clamp(64px,10vw,120px);height:clamp(64px,10vw,120px);color:#fff}
+.md2 .md-kick{color:var(--n-part);font-size:13px;letter-spacing:.06em}
+.md2 .md-h1{font:600 clamp(24px,2.5vw,34px)/1.12 var(--n-font-title);letter-spacing:0;color:var(--n-text)}
+.md2 .md-desc{font-size:16px;line-height:1.6;color:var(--n-text)}
+.md-stat{background:color-mix(in srgb,var(--n-s1) 86%,transparent);border:1px solid var(--n-line);font-size:13px;color:var(--n-text);display:inline-flex;align-items:center}
+.md-stat .ic{color:var(--n-part)}
+.md-play,.md-play-mp.md-wait{background:var(--n-fill);color:var(--n-on-fill);box-shadow:0 14px 34px -16px var(--n-fill)}
+.md-play:hover{background:var(--n-fill-h)}
+.md-play .ic{width:22px;height:22px}
+.md-play .ic[data-ic="play"] .n-i{fill:currentColor}
+.md2 .md-info>.md-acts>.md-play.md-play-2{background:var(--n-part);color:var(--n-on-part);box-shadow:none}
+.md2 .md-btn{background:color-mix(in srgb,var(--n-s1) 86%,transparent);border-color:var(--n-edge);color:var(--n-text)}
+.md2 .md-btn:hover{border-color:var(--n-part);background:color-mix(in srgb,var(--n-part) 16%,var(--n-s1))}
+.md-mini{color:var(--n-muted);font-size:14px;min-height:32px}
+.md-mini:hover{color:var(--n-part)}
+.md2 .md-card{border-radius:18px;background:var(--n-s1);border-color:var(--n-line);padding:18px}
+.md2 .md-h2{font-size:18px;color:var(--n-text)}
+.md-h2 .ic{color:var(--n-part)}
+.md-link{color:var(--n-part)}
+.md-user:hover{border-color:var(--n-part)}
+.md-topi:nth-child(-n+3) .md-topp{color:var(--n-gold)}
+.md-ach.on{border-left:3px solid var(--n-part)}
+.md-opts{background:radial-gradient(120% 140% at 90% 0%,color-mix(in srgb,var(--n-part) 45%,transparent),transparent 60%),#1c2030}
+.md-thumbs{display:flex;gap:10px;margin-top:12px;overflow-x:auto;scrollbar-width:none;padding:2px}
+.md-thumb{flex:0 1 132px;min-width:84px;padding:0;border:2px solid var(--n-line);border-radius:12px;overflow:hidden;background:var(--n-s2);cursor:pointer;aspect-ratio:16/9}
+.md-thumb img{display:block;width:100%;height:100%;object-fit:cover}
+.md-thumb:hover{border-color:var(--n-edge)}
+.md-thumb.on{border-color:var(--n-part)}
+.md-thumb:focus-visible{outline:3px solid var(--n-link);outline-offset:2px}
+@media (min-width:900px){.md2 .md-hero{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:36px}}
+/* «кто-то есть» — живая точка, «никого» — пустая */
+.ic[data-ic="live"],.ic[data-ic="idle"]{width:.62em;height:.62em;border-radius:50%;vertical-align:.02em;margin-inline:.18em .55em}
+.ic[data-ic="live"]{background:var(--n-ok);box-shadow:0 0 0 .22em color-mix(in srgb,var(--n-ok) 28%,transparent)}
+.ic[data-ic="idle"]{border:2px solid var(--n-edge)}
+
+/* ═══ загрузка игры: сзади — её настоящий кадр, а не пустой цвет; полоса цвета части ═══ */
+.hub-load.has-pic{justify-content:flex-end;align-items:flex-start;gap:12px;padding:clamp(20px,5vw,64px);text-align:left;background:#05070b}
+.hub-load-pic{position:absolute;inset:0;overflow:hidden;z-index:-1}
+.hub-load-pic img{width:100%;height:100%;object-fit:cover;display:block}
+.hub-load-pic::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(5,7,11,.12) 0 34%,rgba(5,7,11,.86) 88%),linear-gradient(90deg,rgba(5,7,11,.66),transparent 62%)}
+.n-can-move .hub-load-pic img{animation:hub-drift 26s ease-in-out infinite alternate}
+@keyframes hub-drift{from{transform:scale(1.02)}to{transform:scale(1.12) translate(-1.5%,-1%)}}
+.hub-load.has-pic :is(.hub-lt,.hub-ph,.hub-tip,.hub-pct){text-shadow:0 1px 10px rgba(0,0,0,.75);opacity:1}
+.hub-load.has-pic .hub-lt{font:600 clamp(30px,5vw,56px)/1.05 var(--n-font-title);letter-spacing:0}
+.hub-load.has-pic .hub-pb{width:min(560px,100%);height:12px;background:rgba(255,255,255,.22)}
+.hub-pb i{background:var(--n-part,#7cc0ff)}
+.hub-load.is-out{opacity:0;transition:opacity .45s linear;pointer-events:none}
+/* ссылка сразу в игру: кадр этой игры виден с первой секунды, ещё до скриптов (data-boot-game ставит строка в начале index.html);
+   дальше его сменяет экран загрузки игры с той же картинкой */
+html[data-boot-game] #hub-page:has(>.n-menu-wait){position:fixed;inset:0;z-index:5;min-height:0;padding:0;background:#05070b url("/img/hub/face/planet.webp") center/cover no-repeat}
+html[data-boot-game="kolesoboy"] #hub-page:has(>.n-menu-wait){background-image:url("/img/hub/face/kolesoboy.webp")}
+html[data-boot-game="pzh"] #hub-page:has(>.n-menu-wait){background-image:url("/img/hub/face/pzh.webp")}
+html[data-boot-game="hole2"] #hub-page:has(>.n-menu-wait){background-image:url("/img/hub/face/hole2.webp")}
+html[data-boot-game] #hub-page:has(>.n-menu-wait)::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(5,7,11,.12) 0 34%,rgba(5,7,11,.86) 88%)}
+html[data-boot-game] .n-menu-wait{position:absolute;z-index:1;left:clamp(20px,5vw,64px);bottom:clamp(90px,18vh,160px);display:block;width:min(560px,78%);margin:0;padding:0}
+html[data-boot-game] .n-menu-wait i{background:rgba(255,255,255,.3)}
+html[data-boot-game] .n-menu-wait i:nth-child(n+3){display:none}
+html[data-boot-game] .n-menu-wait i:nth-child(2){width:100%;height:12px;margin-top:18px}
+body.hub-on #hub-page>.n-menu-wait{display:none}
+/* «Игры игроков»: тот же заголовок и кадры игр вместо эмодзи на цвете */
+.hub-h1{font:600 clamp(28px,3.4vw,44px)/1.1 var(--n-font-title);letter-spacing:0;color:var(--n-text)}
+.hc-cov{aspect-ratio:4/3}
+.hc-card{background:var(--n-s1);border-color:var(--n-line)}
+.hc-card:hover{border-color:var(--n-part)}
+.hc-make{background:color-mix(in srgb,var(--n-part) 10%,var(--n-s1))}
+.hc-make .ic.hc-emo{width:44px;height:44px;color:var(--n-part)}
+.hc-chip,.hc-mkb{display:inline-flex;align-items:center;gap:6px}
+.hc-chip .ic,.hc-mkb .ic{width:16px;height:16px}
+.hc-chip{background:var(--n-s1)}

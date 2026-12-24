@@ -67,7 +67,8 @@
 /* кнопки */
 .ds-hb{display:inline-grid;place-items:center;min-width:32px;height:32px;padding:0 6px;border-radius:8px;border:0;background:none;color:var(--muted);font-size:16px;cursor:pointer;flex:none}
 .ds-hb:hover{background:rgba(var(--fg-rgb),.07);color:var(--text-hi)}
-.ds-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:9px 16px;border-radius:10px;border:0;background:var(--accent);color:#fff;font:800 13px 'Montserrat',sans-serif;cursor:pointer;white-space:nowrap}
+.ds-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:9px 16px;border-radius:10px;border:0;background:color-mix(in srgb,var(--accent) 86%,#000);color:#fff;font:800 13px 'Montserrat',sans-serif;cursor:pointer;white-space:nowrap}
+.ds a.ds-btn:not(.ghost){color:#fff}   /* «.ds a» красил ссылку-кнопку цветом текста: в светлой теме — чёрным по красному */
 .ds-btn:hover{filter:brightness(1.08)}
 .ds-btn.ghost{background:rgba(var(--fg-rgb),.08);color:var(--text)}
 .ds-btn.bad{background:#b91c1c}

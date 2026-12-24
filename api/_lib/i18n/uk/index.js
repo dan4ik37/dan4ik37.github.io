@@ -9,6 +9,7 @@ import * as spaBase from './spa.js';       // застосунок: /uk/, /uk/ch
 // A new part: one import here and its name in the list. Texts of the parts win over the old dictionary.
 import nextShell from './next-shell.js';
 import nextHome from './next-home.js';
+import nextAlive from './next-alive.js';
 import { mergeParts } from '../next.js';
 import a1 from './a-svoy-dvizhok-na-rust.js';
 import a5 from './a-5-bukv-strategiya.js';
@@ -40,5 +41,5 @@ const articles = {
   'svoy-dvizhok-na-rust': a1, '5-bukv-strategiya': a5, 'svoy-rezhim-v-studii': a8,
   'shahmaty-gaid': b1, 'shashki-gaid': b2, 'nardy-gaid': b3, 'odna-uno-gaid': b4, 'pasyansy-gaid': b5, 'balda-gaid': b6, 'filvord-i-goroda': b7, 'krokodil-gaid': b8, 'podzemye-gaid': b9, 'kubomir-gaid': b10, 'nabegi-gaid': b11, 'igry-dlya-strima': b12, 'derevo-ot-semechka': b13, 'zhurnal-sobytiy': b14, 'brosok-i-ballistika': b15, 'razrusheniya': b16, 'odin-dvizhok-vse-ustroystva': b17, 'studiya-3d-gaid': b18, 'ot-unity-k-rust': b19, 'kak-my-proveryaem': b20,
 };
-const { ui, spa } = mergeParts(uiBase, spaBase, [nextShell, nextHome]);
+const { ui, spa } = mergeParts(uiBase, spaBase, [nextShell, nextHome, nextAlive]);
 export default { ui, games, about, studio, spa, articles };

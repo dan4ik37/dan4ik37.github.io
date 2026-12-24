@@ -254,7 +254,7 @@
   P.nick = (p, nick) => {
     const n = p?.nick || nick || 'игрок', rgb = P.rgb(p);
     const badge = p?.role === 'admin' ? ' <i class="ph-role">ADMIN</i>' : p?.role === 'moderator' ? ' <i class="ph-role mod">MOD</i>' : '';
-    return `<span class="ph-nick"${rgb ? ` style="color:rgb(${rgb})"` : ''}>${esc(n)}</span>${badge}`;
+    return `<span class="ph-nick"${rgb ? ` style="color:color-mix(in srgb,rgb(${rgb}) var(--n-nc,88%),var(--n-text))"` : ''}>${esc(n)}</span>${badge}`;
   };
   function hashHue(s){ let h = 0; for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) % 360; return h; }
 

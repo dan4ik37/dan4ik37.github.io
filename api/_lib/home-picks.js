@@ -1,11 +1,11 @@
 // api/_lib/home-picks.js — что стоит на главной: игры и чтение. Выбирает человек, а не счётчик.
 // Поменял — node scripts/make-home.mjs (карточки) и node scripts/make-i18n.mjs (названия статей на других языках).
 export const HOME_MODES = [
-  { href: '/hub/mode/e-play', title: 'Планета D37', art: '/img/hub/world.webp', w: 880, h: 495, alt: 'Герой игры стоит в лесу на планете D37',
+  { href: '/hub/mode/e-play', title: 'Планета D37', art: '/img/hub/face/planet.webp', w: 960, h: 540, alt: 'Игрок на планете D37 смотрит на снежные горы за лесом',
     text: 'Круглый мир, который можно обойти пешком: копай, руби лес, мастерь и строй, спускайся под землю и выходи к морю. Один или вместе с друзьями.', meta: ['На нашем движке'] },
-  { href: '/hub/mode/e-kolesoboy', title: 'Колесобой', art: '/img/hub/kolesoboy.webp', w: 880, h: 495, alt: 'Синий пикап летит с берега через реку', tag: 'Пре-демо',
+  { href: '/hub/mode/e-kolesoboy', title: 'Колесобой', art: '/img/hub/face/kolesoboy.webp', w: 960, h: 540, alt: 'Синяя машина «Кабан» рядом с огромным мячом, вдали красные ворота', tag: 'Пре-демо',
     text: 'Машины, мяч и ворота: с ботами или с друзьями в комнате.' },
-  { href: '/hub/mode/e-pzh', title: 'Пж Зарегай 2', ico: 'bomb', color: '#d1892b', tag: 'Пре-демо',
+  { href: '/hub/mode/e-pzh', title: 'Пж Зарегай 2', art: '/img/hub/face/pzh.webp', w: 960, h: 540, alt: 'Лесопилка: штабель брёвен, жёлтый кран и рука игрока с ножом', tag: 'Пре-демо',
     text: 'Раунды «заложи или обезвредь» с оружием. Пока один против ботов.' },
 ];
 // Игры сайта: рисунок — img/hub/art/<id>.webp, color — его тон

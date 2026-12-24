@@ -336,6 +336,7 @@ function showPage(route){
 function finishShowPage(route, activeIds){
   // Твич-плеер и loadYT() — только когда реально открыта главная (см. initHomeMedia)
   document.body.dataset.route = route;
+  window.D37Part?.(route);   // своя часть сайта — свой цвет и сцена (index.html <head>, css/site/parts.css)
   // Заголовок, описание, canonical, noindex — до отрисовки раздела: раздел может уточнить (форум — название темы)
   const param = currentRouteParam();
   D37Route.meta(D37Route.routeMeta(route, param));

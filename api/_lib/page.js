@@ -1,8 +1,10 @@
 // api/_lib/page.js — общий HTML-шаблон серверных страниц (/v/<id>, /games, /games/<id>):
 // шапка, подвал, мета-теги, JSON-LD, AdSense и стили. Своё у страницы — body, script и css.
 import { esc } from './yt.js';
+import { icon, GLYPH } from '../../js/site/icons.js';
+import { partOf } from '../../js/site/menu.js';   // часть сайта по адресу: свой цвет и сцена
 import { ERR_HEAD } from './errlog.js';
-import { header, tabbar, footer, skipLink } from '../../js/site/shell.js';   // шапка, нижняя панель, подвал — одни на весь сайт (docs/SITE_NEXT.md)
+import { header, tabbar, footer, skipLink, scene } from '../../js/site/shell.js';   // шапка, нижняя панель, подвал — одни на весь сайт (docs/SITE_NEXT.md)
 import { langOf, t, trText, DEFAULT_LANG, prefix, altLinks } from './i18n/langs.js';   // языки серверных страниц (статьи /<lang>/articles): шапка, подвал, lang, og:locale   // мониторинг ошибок сайта, этап 1 (docs/OPS.md): ~1 КБ в <head>, ничего не делает, пока нет ошибок
 
 export const YT_CHANNEL = 'https://www.youtube.com/channel/UCztYAfPrieiG6kI93yE-Hdg';
@@ -110,14 +112,18 @@ const RSV_HEAD = `<script>window.__d37Rsv=function(){try{var s=document.currentS
 const SLOT_JS = '<script>window.__d37Rsv&&__d37Rsv()</script>';
 // обычное место (не карточка ленты): <div data-ad="ключ" hidden></div> → и скрипт сразу за ним ($& — само найденное место)
 const withRsv = body => String(body).replace(/<div data-ad="[\w-]+" hidden><\/div>/g, '$&' + SLOT_JS);
-export function page({ title, description = '', url = '', image = '', ld = null, body, noindex = false, script = '', ogType = 'website', css = '', noAds = false, spa = '', share = false, head = '', lang = DEFAULT_LANG, alt = null, styles = [] }) {
+// «🏆 Рекорды» в подзаголовках и кнопках страниц → линейный значок сайта и слово (таблица — js/site/icons.js GLYPH). Тексты и скрипты — как были
+const LEAD = /(<(?:h1|h2|h3|button|summary)\b[^>]*>|<a\b[^>]*\bclass="(?:[^"]* )?btn\b[^"]*"[^>]*>)\s*([^\s<]+?)\uFE0F?\s+(?=\S)/g;
+const lined = s => s.split(/(<script\b[\s\S]*?<\/script>)/).map((x, i) => (i % 2 ? x : x.replace(LEAD, (m, tag, g) => (Object.hasOwn(GLYPH, g) ? `${tag}<span class="ic is-lead" aria-hidden="true">${icon(GLYPH[g])}</span>` : m)))).join('');
+
+export function page({ title, description = '', url = '', image = '', ld = null, body, noindex = false, script = '', ogType = 'website', css = '', noAds = false, spa = '', share = false, head = '', lang = DEFAULT_LANG, alt = null, styles = [], part = null }) {
   if (noindex && !(share && SHARE_ADS)) noAds = true;
   const L = langOf(lang) || langOf(DEFAULT_LANG), foreign = L.code !== DEFAULT_LANG;
   if (!L.ads) noAds = true;   // язык без поддержки AdSense (казахский) — без рекламы Google
   const rsv = SLOT_RSV && !noAds;
-  const sh = shellOpts(L.code, url);
+  const sh = shellOpts(L.code, url), mine = part ?? partOf(sh.path);   // part — своя часть у страницы без адреса (или '' — без сцены)
   return `<!DOCTYPE html>
-<html lang="${esc(L.hreflang)}">
+<html lang="${esc(L.hreflang)}"${mine ? ` data-part="${esc(mine)}"` : ''}>
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -161,8 +167,9 @@ ${styles.map(f => `<link rel="stylesheet" href="/css/${esc(f.replace(/^\/css\//,
 </head>
 <body>
 ${skipLink(L.code, sh.t)}
+${scene()}
 ${header({ ...sh, langs: langLinks(L.code, alt) })}
-${withMain(rsv ? withRsv(body) : body)}
+${lined(withMain(rsv ? withRsv(body) : body))}
 ${footer(sh)}
 ${tabbar(sh)}
 ${script ? `<script>${script}</script>` : ''}
@@ -195,7 +202,7 @@ function shellOpts(code, url){
 // Цель ссылки «Перейти к содержанию»: у <main> страницы — id n-main (своего id нет)
 const withMain = body => String(body).replace(/<main(?![^>]*\bid=)([^>]*)>/, '<main id="n-main" tabindex="-1"$1>');
 // Стили сайта: токены, основа, детали, оболочка. Те же файлы — в <head> index.html
-export const SITE_CSS = ['tokens', 'base', 'ui', 'shell'].map(f => `<link rel="stylesheet" href="/css/site/${f}.css">`).join('\n')
+export const SITE_CSS = ['tokens', 'base', 'ui', 'shell', 'parts'].map(f => `<link rel="stylesheet" href="/css/site/${f}.css">`).join('\n')
   + ['html', 'kit', 'icons', 'me'].map(f => `\n<link rel="modulepreload" href="/js/site/${f}.js">`).join('');   // то, что берёт shell-client.js: сразу, а не по цепочке
 
 export const CSS = `
@@ -241,7 +248,7 @@ h2{font-family:var(--n-font);font-weight:800;font-size:1.25rem;line-height:1.3;l
 .card{display:flex;flex-direction:column;gap:.5rem;text-decoration:none;border-radius:14px;overflow:hidden;background:var(--card);border:1px solid var(--line);transition:transform .25s,border-color .25s}
 .card:hover{transform:translateY(-3px);border-color:var(--n-edge)}
 .card img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block}
-.card span{padding:0 .8rem .8rem;font-size:.8rem;font-weight:700;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.card span{padding:0 .8rem;margin-bottom:.8rem;font-size:.8rem;font-weight:700;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .all{margin-top:1rem;text-align:center;font-size:.85rem;font-weight:700}
 .all a{color:var(--n-link)}
 .muted{color:var(--muted)}

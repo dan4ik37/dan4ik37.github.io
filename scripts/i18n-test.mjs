@@ -202,7 +202,7 @@ for (const L of SITE_LANGS) {
     const r = await run(h, q);
     const q2 = '/' + L.code + p;
     ok(r.code === 200, 'translated page 200', q2 + ' ' + r.code);
-    ok(r.body.includes(`<html lang="${L.hreflang}">`), '<html lang> of the translated page', q2);
+    ok(r.body.includes(`<html lang="${L.hreflang}"`), '<html lang> of the translated page', q2);
     ok(SITE_LANGS.every(o => r.body.includes(`hreflang="${o.hreflang}" href="${SITE}/${o.code}${p}"`)) && r.body.includes(`hreflang="ru" href="${SITE}${p}"`) && r.body.includes(`hreflang="x-default" href="${SITE}${p}"`), 'hreflang to every language + x-default', q2);
     ok(SITE_LANGS.every(o => o.code === L.code || r.body.includes(`data-setlang="${o.code}"`)) && r.body.includes('data-setlang="ru"'), 'language switch lists every other language', q2);
     const left = L.code !== 'en' && RU_WORD_GAMES.test(p.split('/')[2] || '') ? [] : visibleText(r.body).filter(x => ruLeft(x, L.code));
@@ -210,7 +210,7 @@ for (const L of SITE_LANGS) {
     if (L.code === 'en') ok(visibleCyr(r.body).length === 0, 'no Cyrillic on the English page', q2 + ' ' + visibleCyr(r.body).slice(0, 3).join(' | '));
   }
   const ruGame = await run(gameH, { id: 'chess' });
-  ok(ruGame.body.includes(`hreflang="en" href="${SITE}/en/games/chess"`) && ruGame.body.includes('<html lang="ru">'), 'Russian game page links its English version');
+  ok(ruGame.body.includes(`hreflang="en" href="${SITE}/en/games/chess"`) && ruGame.body.includes('<html lang="ru"'), 'Russian game page links its English version');
 }
 ok((await run(gameH, { lang: 'zz' })).code === 404 && (await run(gameH, { lang: 'en', id: 'nope' })).code === 404, 'unknown language / game → 404');
 // the app: generated js/i18n/<code>.js matches spa.js; dictionary values have no Cyrillic and no markup; index.html loads i18n.js

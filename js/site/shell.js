@@ -40,6 +40,8 @@ function group(g, items, o, attrs = '') {
     </div>`;
 }
 
+// Сцена за заголовком: небо и три хребта цвета своей части сайта (css/site/parts.css; у главной и документов её не видно)
+export const scene = () => html`<div class="n-scene" aria-hidden="true"><i></i><i></i><i></i></div>`;
 export function skipLink(lang, t = same) { return html`<a class="n-skip" href="#n-main">${t('Перейти к содержанию')}</a>`; }
 
 export function header({ path = '/', lang = 'ru', langs = [], app = false, t = same, link = plain } = {}) {
@@ -49,7 +51,7 @@ export function header({ path = '/', lang = 'ru', langs = [], app = false, t = s
     <button type="button" class="n-tool site-search-btn" data-action="search" aria-label="Поиск по сайту" title="Поиск по сайту (Ctrl+K или /)">${icon('search')}</button>
     <button type="button" class="n-tool phone-btn" id="phoneBtn" data-action="phone" aria-label="Телефон" title="Телефон: сообщения, звонки, друзья, сообщества">${icon('phone')}<em class="ph-bdg" data-ph-badge="total" hidden></em></button>
     <a id="navGems" class="nav-gems" href="/shop" hidden title="Магазин: кристаллы" aria-label="Магазин кристаллов">${icon('gem')}<b class="js-gems"></b></a>
-    <div class="lang-wrap" id="langWrap">
+    <div class="lang-wrap notranslate" id="langWrap" translate="no">
       <button type="button" class="n-tool lang-btn" data-action="lang" aria-label="Язык сайта">${icon('globe')}<span id="langLabel">RU</span></button>
       <div class="lang-dropdown" id="langDropdown">
         <input class="lang-search" type="text" aria-label="Поиск языка" placeholder="Найти язык" data-input="lang-filter">
@@ -66,7 +68,7 @@ export function header({ path = '/', lang = 'ru', langs = [], app = false, t = s
     <button type="button" id="globalAuthBtn" class="n-me global-auth-btn" data-action="auth" title="Войти"><span id="globalAuthIcon">${icon('user')}</span><span id="globalAuthLabel">Войти</span></button>
     <button type="button" class="n-tool n-burger" id="burger" data-action="menu" aria-label="Открыть меню" aria-expanded="false" aria-controls="navLinks">${icon('menu')}</button>`
     : html`
-    ${langs.length ? html`<details class="n-langs"><summary class="n-tool lang-btn" aria-label="${t('Язык сайта')}">${icon('globe')}</summary><span class="n-langs-in">${langs.map(l => html`<a class="lang-sw" href="${url(l.href)}" hreflang="${l.hreflang}" lang="${l.code}" data-setlang="${l.code}" title="${l.name}">${l.name}</a>`)}</span></details>` : ''}
+    ${langs.length ? html`<details class="n-langs notranslate" translate="no"><summary class="n-tool lang-btn" aria-label="${t('Язык сайта')}">${icon('globe')}</summary><span class="n-langs-in">${langs.map(l => html`<a class="lang-sw" href="${url(l.href)}" hreflang="${l.hreflang}" lang="${l.code}" data-setlang="${l.code}" title="${l.name}">${l.name}</a>`)}</span></details>` : ''}
     <a class="n-btn is-main n-sub" href="${YT_SUB_URL}" target="_blank" rel="noopener" title="${t('Подписаться на канал — на YouTube')}">${icon('youtube')}<span>${t('Подписаться')}</span></a>
     ${(l => l && html`<a class="n-me" href="${url(l.href)}" data-me>${icon('user')}<span>${t('Войти')}</span></a>`)(link({ href: '/profile', langs: 'spa' }))}
     <a class="n-tool n-burger" href="/sitemap" data-action="menu" role="button" aria-label="${t('Меню')}" aria-expanded="false" aria-controls="navLinks">${icon('menu')}</a>`;

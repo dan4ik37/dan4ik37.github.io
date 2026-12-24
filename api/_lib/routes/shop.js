@@ -6,6 +6,7 @@
 // Цифры — api/_lib/premium.js (как js/core/premium.js и premium.sql).
 import { SITE, esc } from '../yt.js';
 import { page } from '../page.js';
+import { icon } from '../../../js/site/icons.js';
 import { GEMS, PACKS, ITEMS, LIMITS, gemWord, money } from '../premium.js';
 import { SELLER, sv, isPlaceholder } from '../seller.js';
 import { payConfig } from '../pay.js';
@@ -47,7 +48,7 @@ export default function handler(req, res) {
   <nav class="crumbs"><a href="/">Главная</a> › <span>Магазин</span></nav>
   ${live ? '' : '<p class="sp-off">🛠️ Покупка кристаллов пока не работает: оплату ещё подключаем. Ниже — какими будут цены и правила.</p>'}
   <div class="sp-hero">
-    <span class="sp-gem">${GEMS.icon}</span>
+    <span class="sp-gem" aria-hidden="true">${icon('gem')}</span>
     <div>
       <h1>Магазин кристаллов dan4ik37</h1>
       <p class="lead">${GEMS.name} — валюта сайта Денчика37. На них — VIP, подарки друзьям, монеты для игр и вещи для персонажа. Без лутбоксов: всегда видно, что получаешь.</p>
@@ -98,7 +99,7 @@ const CSS = `
 .crumbs{font-size:.78rem;color:var(--muted);margin-bottom:1rem}
 .crumbs a{text-decoration:none}
 .sp-hero{display:flex;gap:1.4rem;align-items:flex-start}
-.sp-gem{font-size:4rem;line-height:1;filter:drop-shadow(0 10px 30px rgba(120,200,255,.5))}
+.sp-gem{flex:none;display:grid;place-items:center;width:76px;height:76px;border-radius:22px;font-size:42px;color:var(--gem-t);background:color-mix(in srgb,var(--gem-t) 16%,var(--n-s1));border:1px solid color-mix(in srgb,var(--gem-t) 40%,var(--n-line))}
 .sp-hero h1{margin-top:0}
 .lead{margin-top:.8rem;color:rgba(var(--text-rgb),.85);max-width:720px}
 .small{font-size:.8rem;margin-top:.7rem}
@@ -113,10 +114,10 @@ const CSS = `
 .sp-pack i{position:absolute;top:-9px;right:8px;padding:.1rem .45rem;border-radius:999px;background:#16a34a;color:#fff;font-style:normal;font-size:.68rem;font-weight:800}
 .sp-list{padding-left:1.2rem;display:flex;flex-direction:column;gap:.45rem;font-size:.9rem}
 .sp-legal{margin-top:1.4rem;text-align:center}
-.sp-off{margin:0 0 1rem;padding:.65rem .9rem;border-radius:12px;background:rgba(255,209,102,.08);border:1px solid rgba(255,209,102,.3);color:var(--gold-hi,#ffd166);font-size:.86rem;font-weight:600}
+.sp-off{margin:0 0 1rem;padding:.65rem .9rem;border-radius:12px;background:rgba(255,209,102,.08);border:1px solid rgba(255,209,102,.3);color:var(--gold-t);font-size:.86rem;font-weight:600}
 .faq details{border-top:1px solid var(--line);padding:.75rem 0}
 .faq details:first-of-type{border-top:0;padding-top:0}
 .faq summary{cursor:pointer;font-weight:700;font-size:.92rem}
 .faq p{margin-top:.5rem;font-size:.9rem;color:rgba(var(--text-rgb),.8)}
-@media(max-width:600px){.sp-hero{flex-direction:column;gap:.4rem}.sp-gem{font-size:3rem}.sp-packs{grid-template-columns:1fr 1fr}}
+@media(max-width:600px){.sp-hero{flex-direction:column;gap:.4rem}.sp-gem{width:56px;height:56px;border-radius:16px;font-size:30px}.sp-packs{grid-template-columns:1fr 1fr}}
 `;

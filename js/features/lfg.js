@@ -14,8 +14,8 @@ async function renderLfgPage(){
 
   const statusEl = document.getElementById('lfgStatus');
   const listEl = document.getElementById('lfgList');
-  statusEl.textContent = 'Загружаем...';
-  listEl.innerHTML = '';
+  statusEl.textContent = '';
+  if (window.D37Ic) window.D37Ic.wait(listEl, 3); else listEl.innerHTML = '';
   try {
     const { data: posts, error } = await sbClient
       .from('lfg_posts')
@@ -33,10 +33,16 @@ async function renderLfgPage(){
       const byId = new Map((profs || []).map(p => [p.id, p]));
       (posts || []).forEach(p => { p.profiles = byId.get(p.author_id) || null; });
     }
-    if (!posts || !posts.length) { statusEl.textContent = 'Пока нет открытых заявок — стань первым!'; return; }
+    if (!posts || !posts.length) {
+      statusEl.textContent = '';
+      window.D37Ic?.empty(listEl, 'users', 'Сейчас никто не ищет команду', 'Напиши, во что играешь, когда и нужен ли микрофон. Заявку увидят все, кто зайдёт на сайт.',
+        [currentUser ? 'Написать заявку' : 'Войти и написать заявку', () => { if (currentUser) document.getElementById('lfgGameInput')?.focus(); else openGlobalAuth(); }]);
+      return;
+    }
     statusEl.textContent = '';
     listEl.innerHTML = posts.map(p => renderLfgCard(p)).join('');
   } catch(e) {
+    listEl.innerHTML = '';
     statusEl.textContent = 'Не удалось загрузить: ' + humanErr(e);
   }
 }
@@ -56,7 +62,7 @@ function renderLfgCard(p){
         <div style="min-width:0">
           <div style="font-weight:800;font-size:.92rem">🎮 ${esc(p.game)}</div>
           <div style="font-size:.72rem;color:var(--muted);margin-top:.25rem;display:flex;align-items:center;gap:.4rem;flex-wrap:wrap">
-            <div style="width:20px;height:20px;border-radius:50%;background:var(--tw) center/cover;${avatarStyle};display:inline-flex;align-items:center;justify-content:center;font-size:.55rem;font-weight:800;color:#fff;flex-shrink:0;cursor:pointer" onclick="openMiniProfile('${p.author_id}',${jsAttr(nick)},this)">${p.profiles?.avatar_url ? '' : esc(nick.substring(0,2).toUpperCase())}</div>
+            <div style="width:20px;height:20px;border-radius:50%;background:var(--tw) center/cover;${avatarStyle};display:inline-flex;align-items:center;justify-content:center;font-size:.55rem;font-weight:800;color:var(--on-tw,#fff);flex-shrink:0;cursor:pointer" onclick="openMiniProfile('${p.author_id}',${jsAttr(nick)},this)">${p.profiles?.avatar_url ? '' : esc(nick.substring(0,2).toUpperCase())}</div>
             <span onclick="openMiniProfile('${p.author_id}',${jsAttr(nick)},this)" style="cursor:pointer">${nickHtml}</span>
             · нужно ещё ${p.players_needed} · ${ago}
           </div>
@@ -149,7 +155,7 @@ async function findGameMatches(game){
     box.innerHTML = `<div style="font-size:.7rem;color:var(--muted);margin-top:.5rem;margin-bottom:.3rem">🎯 Уже играют в это:</div>
       <div style="display:flex;gap:.5rem;flex-wrap:wrap">${data.map(u => {
         const avatarStyle = u.avatar_url ? `background-image:url('${safeImgUrl(u.avatar_url)}')` : '';
-        return `<div onclick="openMiniProfile('${u.id}',${jsAttr((u.nick||'?'))},this)" title="${esc(u.nick||'?')}" style="width:28px;height:28px;border-radius:50%;background:var(--tw) center/cover;${avatarStyle};display:flex;align-items:center;justify-content:center;font-size:.6rem;font-weight:800;color:#fff;cursor:pointer">${u.avatar_url ? '' : esc((u.nick||'?').substring(0,2).toUpperCase())}</div>`;
+        return `<div onclick="openMiniProfile('${u.id}',${jsAttr((u.nick||'?'))},this)" title="${esc(u.nick||'?')}" style="width:28px;height:28px;border-radius:50%;background:var(--tw) center/cover;${avatarStyle};display:flex;align-items:center;justify-content:center;font-size:.6rem;font-weight:800;color:var(--on-tw,#fff);cursor:pointer">${u.avatar_url ? '' : esc((u.nick||'?').substring(0,2).toUpperCase())}</div>`;
       }).join('')}</div>`;
   } catch(e) { box.innerHTML = ''; }
 }
@@ -175,7 +181,7 @@ function renderProfileGamesView(games){
   const el = document.getElementById('profileGamesView');
   if (!el) return;
   if (!games || !games.length) { el.innerHTML = '<span style="color:var(--muted);font-size:.75rem">Игры не указаны</span>'; return; }
-  el.innerHTML = games.map(g => `<span style="display:inline-block;background:rgba(145,71,255,.15);color:var(--tw);border-radius:6px;padding:.2rem .55rem;font-size:.72rem;margin:0 .3rem .3rem 0">🎮 ${esc(g)}</span>`).join('');
+  el.innerHTML = games.map(g => `<span style="display:inline-block;background:color-mix(in srgb,var(--tw) 15%,transparent);color:var(--tw);border-radius:6px;padding:.2rem .55rem;font-size:.72rem;margin:0 .3rem .3rem 0">🎮 ${esc(g)}</span>`).join('');
 }
 
 function toggleStatusEdit(show){

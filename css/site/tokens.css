@@ -85,6 +85,47 @@ html.ny[data-theme="light"]{
   --c-soft-bad:#b01c22;--c-soft-ok:#17693a;--c-warn:#8a4a00;--c-voice:#17693a;--c-glink:#5f35b0;--c-ev:#7a5200;--c-sheet:#ffffff;--c-sheet-tx:#14202c;
   color-scheme:light;
 }
+
+/* ── СВОЙ ЦВЕТ У КАЖДОЙ ЧАСТИ САЙТА (html[data-part], ставит страница: api/_lib/page.js, в приложении — index.html и js/ui/router.js;
+   какой раздел чей — js/site/menu.js partOf). Играть — закат, видео — розовый вечер, общение — сумерки, создать — северное сияние,
+   журнал — лес, магазин — золото, «я» — синее небо. Меняются все поверхности разом, поэтому и старые разделы не сливаются.
+   --n-part — цвет части для текста и значков (≥ 4,5 на всех своих поверхностях: scripts/site-next-test.mjs), --p-… — небо и хребты
+   сцены за заголовком (css/site/parts.css). У главной и служебных страниц части нет — базовая «ночь» и «день». ── */
+:root{--n-part:#7cc0ff;--n-on-part:#0b1220;--n-mod:#6433b8;--n-help:#17693a;--n-nc:88%}   /* mod, help — таблички ролей, текст --n-on-fill; nc — сколько своего цвета у ника (остальное — цвет текста: бледный ник на белом читается) */
+:root[data-theme="light"]{--n-part:#0a57a5;--n-on-part:#ffffff;--n-nc:46%}
+:root[data-part="play"]:not([data-theme="light"]){--n-bg:#17111b;--n-s1:#241a29;--n-s2:#332539;--n-line:#523b57;--n-edge:#92779a;--n-l1:#1e1623;--n-l2:#251a26;--n-l3:#2b1f26;--n-l4:#140e17;--n-part:#ffa552;
+  --p-sky1:#1b1233;--p-sky2:#6a2c48;--p-sky3:#e8743b;--p-r1:#7a3a49;--p-r2:#4a2540;--p-r3:#2a1830;--p-glow:#ffb765;--bg-rgb:23,17,27;--panel-rgb:36,26,41}
+:root[data-part="video"]:not([data-theme="light"]){--n-bg:#190f18;--n-s1:#281823;--n-s2:#392331;--n-line:#5a374c;--n-edge:#997188;--n-l1:#21141f;--n-l2:#2a1826;--n-l3:#311c28;--n-l4:#150c14;--n-part:#ff8fb0;
+  --p-sky1:#1f0e2b;--p-sky2:#7c2559;--p-sky3:#f0608a;--p-r1:#83355f;--p-r2:#51224a;--p-r3:#2e1530;--p-glow:#ff9dbb;--bg-rgb:25,15,24;--panel-rgb:40,24,35}
+:root[data-part="talk"]:not([data-theme="light"]){--n-bg:#121027;--n-s1:#1d1a3a;--n-s2:#2a2650;--n-line:#453e78;--n-edge:#837bb8;--n-l1:#181533;--n-l2:#201b3d;--n-l3:#271f43;--n-l4:#0e0c20;--n-part:#bba4ff;
+  --p-sky1:#0f0d30;--p-sky2:#3b2f8c;--p-sky3:#8a72ee;--p-r1:#4a3d95;--p-r2:#30296b;--p-r3:#1c1842;--p-glow:#b7a2ff;--bg-rgb:18,16,39;--panel-rgb:29,26,58}
+:root[data-part="make"]:not([data-theme="light"]){--n-bg:#09181c;--n-s1:#10262b;--n-s2:#193439;--n-line:#2b535a;--n-edge:#648f96;--n-l1:#0d2025;--n-l2:#12292c;--n-l3:#17302f;--n-l4:#071316;--n-part:#4fd8c6;
+  --p-sky1:#061420;--p-sky2:#0f4c5a;--p-sky3:#33b8a6;--p-r1:#1a5d64;--p-r2:#114349;--p-r3:#0b2a30;--p-glow:#7ff0dc;--bg-rgb:9,24,28;--panel-rgb:16,38,43}
+:root[data-part="read"]:not([data-theme="light"]){--n-bg:#0e1912;--n-s1:#17271d;--n-s2:#21372a;--n-line:#365643;--n-edge:#729380;--n-l1:#132118;--n-l2:#192a1d;--n-l3:#212f1e;--n-l4:#0b140e;--n-part:#93db84;
+  --p-sky1:#0b1a22;--p-sky2:#22604e;--p-sky3:#a5cf6c;--p-r1:#2f6a50;--p-r2:#20493a;--p-r3:#132c22;--p-glow:#d6f29a;--bg-rgb:14,25,18;--panel-rgb:23,39,29}
+:root[data-part="shop"]:not([data-theme="light"]){--n-bg:#1b1509;--n-s1:#2a2112;--n-s2:#3b2f1a;--n-line:#5d4b2b;--n-edge:#9c8558;--n-l1:#231b0d;--n-l2:#2c220f;--n-l3:#352810;--n-l4:#161106;--n-part:#f6c85a;
+  --p-sky1:#1c1230;--p-sky2:#6b4028;--p-sky3:#f2ac48;--p-r1:#7b5130;--p-r2:#4d3323;--p-r3:#2f2114;--p-glow:#ffd985;--bg-rgb:27,21,9;--panel-rgb:42,33,18}
+:root[data-part="me"]:not([data-theme="light"]){--n-bg:#0a1527;--n-s1:#11213b;--n-s2:#1a3053;--n-line:#2e4d7c;--n-edge:#6785b5;--n-l1:#0e1b31;--n-l2:#13243d;--n-l3:#1a2a42;--n-l4:#08111f;--n-part:#7fc1ff;
+  --p-sky1:#070f2a;--p-sky2:#1c4c91;--p-sky3:#5fb0f2;--p-r1:#285a97;--p-r2:#1b406f;--p-r3:#102848;--p-glow:#a9dbff;--bg-rgb:10,21,39;--panel-rgb:17,33,59}
+:root[data-theme="light"][data-part="play"]{--n-bg:#fdf2e8;--n-s1:#ffffff;--n-s2:#f8dfca;--n-line:#dfbda0;--n-edge:#8f6a4c;--n-l1:#faead9;--n-l2:#f7e1cd;--n-l3:#f3d8c2;--n-l4:#f0d3bb;--n-part:#9c4300;
+  --p-sky1:#8ec3ea;--p-sky2:#ffdcb4;--p-sky3:#ffb27a;--p-r1:#e8b58e;--p-r2:#d59467;--p-r3:#b97648;--p-glow:#fff3d9;--bg-rgb:253,242,232;--panel-rgb:255,255,255}
+:root[data-theme="light"][data-part="video"]{--n-bg:#fdeff4;--n-s1:#ffffff;--n-s2:#f7d9e4;--n-line:#e0b7c8;--n-edge:#93647a;--n-l1:#f9e5ed;--n-l2:#f6dbe5;--n-l3:#f2d1dd;--n-l4:#eecbd8;--n-part:#ab1f55;
+  --p-sky1:#a5bdf0;--p-sky2:#fbd2e2;--p-sky3:#f79bb9;--p-r1:#eab0c6;--p-r2:#d6889f;--p-r3:#b9627f;--p-glow:#fff0f6;--bg-rgb:253,239,244;--panel-rgb:255,255,255}
+:root[data-theme="light"][data-part="talk"]{--n-bg:#f2effd;--n-s1:#ffffff;--n-s2:#dfd7f7;--n-line:#c3b8e6;--n-edge:#6f659c;--n-l1:#e9e4fa;--n-l2:#e1daf6;--n-l3:#d9d0f1;--n-l4:#d3c9ee;--n-part:#5631b3;
+  --p-sky1:#a8b8f2;--p-sky2:#dccffa;--p-sky3:#b8a0f4;--p-r1:#bdaeea;--p-r2:#9c8ad6;--p-r3:#7a67bb;--p-glow:#f8f2ff;--bg-rgb:242,239,253;--panel-rgb:255,255,255}
+:root[data-theme="light"][data-part="make"]{--n-bg:#e8f6f3;--n-s1:#ffffff;--n-s2:#c9e8e2;--n-line:#9fcbc4;--n-edge:#4d7d78;--n-l1:#dbf0ec;--n-l2:#cfe9e4;--n-l3:#c3e1da;--n-l4:#bcdbd5;--n-part:#09655c;
+  --p-sky1:#8fd0e6;--p-sky2:#c9f0e2;--p-sky3:#7fd8c4;--p-r1:#94cfc6;--p-r2:#66b0a6;--p-r3:#468f86;--p-glow:#f0fffa;--bg-rgb:232,246,243;--panel-rgb:255,255,255}
+:root[data-theme="light"][data-part="read"]{--n-bg:#edf6ea;--n-s1:#ffffff;--n-s2:#d3e7cd;--n-line:#acc9a4;--n-edge:#5a7d55;--n-l1:#e2f0dd;--n-l2:#d8e9d1;--n-l3:#cfe1c4;--n-l4:#bfd5b4;--n-part:#276022;
+  --p-sky1:#9ad2e8;--p-sky2:#dcf0cf;--p-sky3:#b4db94;--p-r1:#a9cf9d;--p-r2:#7db173;--p-r3:#5b9252;--p-glow:#fbffe9;--bg-rgb:237,246,234;--panel-rgb:255,255,255}
+:root[data-theme="light"][data-part="shop"]{--n-bg:#fcf4df;--n-s1:#ffffff;--n-s2:#f3e1b4;--n-line:#d9c184;--n-edge:#85692b;--n-l1:#f8ebca;--n-l2:#f3e1b8;--n-l3:#eed7a6;--n-l4:#e9d19c;--n-part:#7a4f00;
+  --p-sky1:#a4c8ec;--p-sky2:#ffe9b8;--p-sky3:#ffcf73;--p-r1:#e9c98a;--p-r2:#d3a758;--p-r3:#b48838;--p-glow:#fffbe6;--bg-rgb:252,244,223;--panel-rgb:255,255,255}
+:root[data-theme="light"][data-part="me"]{--n-bg:#eaf3fd;--n-s1:#ffffff;--n-s2:#cfe1f6;--n-line:#a6c3e3;--n-edge:#4f7199;--n-l1:#ddebfa;--n-l2:#d1e3f6;--n-l3:#c5daf0;--n-l4:#b3cce6;--n-part:#0a4f9c;
+  --p-sky1:#7db8ef;--p-sky2:#c5e2fb;--p-sky3:#8fc4f5;--p-r1:#9dc3e8;--p-r2:#6ea2d3;--p-r3:#4a82b8;--p-glow:#f2faff;--bg-rgb:234,243,253;--panel-rgb:255,255,255}
+:root[data-part]{--bg:var(--n-bg);--bg2:var(--n-l1);--card:var(--n-s1);--panel:var(--n-s1);--input:var(--n-bg);--line:var(--n-line);--border:var(--n-line);--line-hi:var(--n-edge);
+  --muted:var(--n-muted);--link:var(--n-link);--ds-rail:var(--n-l4);--ds-side:var(--n-l1);--ds-main:var(--n-bg);--ds-sic:var(--n-s2);--ds-me:var(--n-l4);--tw:var(--n-part);--tw-t:var(--n-part);--on-tw:var(--n-on-part);--c-card:var(--n-s1);--c-pop:var(--n-s2);--c-sheet:var(--n-s1);--c-voice:var(--n-ok)}
+:root[data-part]:not([data-theme="light"]){--n-muted:#b4bfd1;--n-link:#8ccaff;--n-accent:#ff9a91}
+:root[data-theme="light"][data-part]{--n-muted:#44525f;--n-link:#0a4f98;--n-accent:#a8181f;--n-ok:#125c32;--n-gold:#6b4700;--ds-main:var(--n-s1);--c-pop:var(--n-s1)}
+
 /* текст внутри тёмных островов: цвет наследуется уже посчитанным, поэтому задаём его заново */
 :where(:root[data-theme="light"]) :where(#gamesStage,.s3,.wld-edit,.ph,.pe,.pe-loading,.shorts-page,.hub-play){color-scheme:dark;color:var(--text)}
 

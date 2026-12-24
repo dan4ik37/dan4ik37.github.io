@@ -32,6 +32,27 @@ for (const [name, v] of [['тёмная', dark], ['светлая', light]]) {
   for (const b of ['--n-bg', '--n-s1']) { const r = ratio(v['--n-edge'], v[b]); t(`${name}: рамка полей на ${b} ≥ 3`, r >= 3, r.toFixed(2)); }
 }
 
+// ── свой цвет у каждой части сайта (html[data-part]): та же читаемость на всех своих поверхностях; таблица в index.html = js/site/menu.js ──
+const { partOf, PART } = await import('../js/site/menu.js');
+const parts = [...new Set(Object.values(PART))];
+const shared = { dark: pick(':root[data-part]:not([data-theme="light"])'), light: pick(':root[data-theme="light"][data-part]') };
+function pick(sel) { const i = tokens.indexOf('\n' + sel + '{'); return i < 0 ? {} : Object.fromEntries([...tokens.slice(i, tokens.indexOf('}', i)).matchAll(/(--[\w-]+):\s*(#[0-9a-f]{6})\b/gi)].map(m => [m[1], m[2]])); }
+for (const p of parts) for (const [name, base, own] of [['ночь', dark, { ...shared.dark, ...pick(`:root[data-part="${p}"]:not([data-theme="light"])`) }], ['день', light, { ...shared.light, ...pick(`:root[data-theme="light"][data-part="${p}"]`) }]]) {
+  const v = { ...base, '--n-on-part': name === 'ночь' ? '#0b1220' : '#ffffff', ...own };
+  t(`часть ${p}, ${name}: палитра есть`, !!own['--n-part'] && !!own['--n-bg'] && !!own['--n-l4']);
+  const weak = [];
+  for (const f of [...TEXT, '--n-part']) for (const b of BACK) { const r = ratio(v[f], v[b]); if (!(r >= 4.5)) weak.push(`${f} на ${b} ${r.toFixed(2)}`); }
+  if (!(ratio(v['--n-on-part'], v['--n-part']) >= 4.5)) weak.push('--n-on-part');
+  for (const b of ['--n-bg', '--n-s1']) if (!(ratio(v['--n-edge'], v[b]) >= 3)) weak.push('рамка на ' + b);
+  t(`часть ${p}, ${name}: текст ≥ 4,5, рамка ≥ 3`, !weak.length, weak.slice(0, 4).join(' | '));
+}
+{
+  const H = { dataset: {} }, w = {}, code = (/<script>(window\.D37Part=[\s\S]*?)<\/script>/.exec(read('index.html')) || [])[1] || '';
+  Function('window', 'document', 'D37Part', code.replace(/D37Part\(document[\s\S]*$/, ''))(w, { documentElement: { dataset: H.dataset, setAttribute(k, x) { H.dataset[k.replace('data-', '')] = x; }, removeAttribute(k) { delete H.dataset[k.replace('data-', '')]; } } }, null);
+  const routes = Object.keys(PART), bad = routes.filter(r => { w.D37Part?.(r); const app = H.dataset.part || ''; return app && app !== partOf('/' + r); });
+  t('index.html: части разделов — как в js/site/menu.js partOf', typeof w.D37Part === 'function' && !bad.length, bad.join(', '));
+}
+
 // ── стили: css/site/ ──
 const known = new Set([...tokens.matchAll(/(--[\w-]+):/g)].map(m => m[1]));
 for (const f of list('css/site', '.css')) {
@@ -74,6 +95,32 @@ for (const f of mods) {
 const none = [...used].filter(u => !names.has(u.split(' ')[0]));
 t('все значки есть в js/site/icons.js', used.size > 20 && !none.length, none.join(', '));
 t('значок — <svg> без подписи для экранного диктора', /^<svg[^>]+aria-hidden="true"/.test(String(icon('play'))));
+
+{
+  const { GLYPH } = await import('../js/site/icons.js'), src = /const GLYPH = (\{[\s\S]*?\});/.exec(read('js/core/ic.js')), own = src ? Function('return ' + src[1])() : {};
+  t('эмодзи → значок: таблицы js/core/ic.js и js/site/icons.js равны', JSON.stringify(own) === JSON.stringify(GLYPH));
+  const bad = Object.values(GLYPH).filter(n => !names.has(n) && !/^(?:live|idle)$/.test(n));
+  t('эмодзи → значок: все имена есть', !bad.length, bad.join(', '));
+}
+
+// ── экран загрузки: чем бы он ни кончился, матч не остаётся на паузе (24.12: «Колесобой» на медленном ПК встал навсегда) ──
+{
+  const hub = read('js/features/hub.js'), body = /function uncover\(\)\{[\s\S]*?\n  \}\r?\n(?=  function showError)/.exec(hub);
+  const run = ({ gone = false, goneAt = Infinity, paintTill = 0, opt = 'kolesoboy' }) => {
+    let now = 1000; const q = [], calls = [], load = { hidden: gone, classList: { add(){ } } }, ui = { load, barI: { style: {} }, pct: {}, ph: {} };
+    const st = { gen: 1, mode: 'play', opt, sub: '', h: { pauseMenu: on => calls.push(on), state: { pool: [{ busy: true, ground: true }], app: { planet_stats: () => '{"queued":0}' } } } };
+    new Function('ui', 'st', 'GROUND_WAIT', 'GROUND_MAX', 'QUIET', 'SOLO', 'performance', 'setTimeout', 'document', body[0] + ';uncover();')(ui, st, () => true, { pzh: 3000, kolesoboy: 7000 }, 700, { kolesoboy: 1, pzh: 1 },
+      { now: () => now }, (f, ms) => q.push([now + ms, f]), { documentElement: { classList: { contains: () => false } } });
+    while (q.length && now < 60000) { const [at, f] = q.shift(); now = Math.max(now, at); st.h.state.pool[0].busy = now < paintTill; if (now >= goneAt) load.hidden = true; f(); }
+    return { calls, hidden: load.hidden, at: now - 1000 };
+  };
+  t('экран загрузки: код найден', !!body);
+  const usual = run({ paintTill: 3000 }), early = run({ gone: true }), mid = run({ paintTill: 1e9, goneAt: 3000 }), slow = run({ paintTill: 1e9 });
+  t('обычный вход: пауза, потом матч идёт, экран снят', usual.calls.join() === 'true,false' && usual.hidden && usual.at < 4000, JSON.stringify(usual));
+  t('экран снят раньше: матч не ставится на паузу', !early.calls.length, JSON.stringify(early));
+  t('экран снят посреди ожидания: матч отпущен', mid.calls.join() === 'true,false', JSON.stringify(mid));
+  t('земля красится бесконечно: ждём не дольше срока', slow.hidden && slow.calls.join() === 'true,false' && slow.at <= 7200, JSON.stringify(slow));
+}
 
 // ── index.html собран из свежих данных ──
 for (const s of ['make-shell', 'make-home', 'make-updates']) { let out = ''; try { execFileSync(process.execPath, [path.join(ROOT, 'scripts', s + '.mjs'), '--check'], { stdio: 'pipe' }); } catch (e) { out = String(e.stdout || '') + String(e.stderr || ''); } t(`node scripts/${s}.mjs --check`, !out, out.trim().split('\n')[0]); }

@@ -25,7 +25,7 @@
     pzh: { server: '', plays: true },                    // движок говорит, какая команда выиграла, но не говорит, чья она, — победы не считаем
   };
   const fmt = n => Number(n).toLocaleString('ru-RU');
-  const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+  const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) { if (root.D37Ic && /\b(?:hub-btn|hub-pbtn|hub-sheet-h|jn-h|jn-lbl|jn-quick|jn-mk|hc-go|md-h2)\b/.test(cls || '')) root.D37Ic.label(e, text); else e.textContent = text; } return e; };   // «🔗 …» в заголовке и кнопке — линейный значок (js/core/ic.js)
   const int = (v, max) => { const n = Math.floor(+v); return Number.isFinite(n) && n > 0 ? Math.min(n, max) : 0; };
   const def = m => (typeof m === 'string' && Object.hasOwn(DEFS, m) ? DEFS[m] : null);
   const me = () => { try { return typeof currentUser !== 'undefined' && currentUser ? currentUser : null; } catch (e) { return null; } };
