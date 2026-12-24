@@ -178,7 +178,7 @@
   const END_STILL = 1000;
   function ended(st, over, i, extra){
     const e = st.q('.fl-end'), win = over > 0;
-    e.innerHTML = `<div class="fl-card"><h3>${win ? 'Победа!' : 'Не получилось'}</h3><p><span>Время</span> <b>${clock(i[15])}</b> · <span>Монеты</span> <b>${i[12]}</b></p><div class="fl-row"><button type="button" class="fl-btn go" data-e="again">${ic('again')}<span>Ещё раз</span></button>${extra || ''}</div>${win || st.code ? '' : '<small>Держи <kbd>R</kbd> — время пойдёт назад, и ты исправишь ошибку.</small>'}</div>`;
+    e.innerHTML = `<div class="fl-card"><h3>${win ? 'Победа!' : 'Не получилось'}</h3><p><span>Время</span> <b>${clock(i[15])}</b> · <span>Монеты</span> <b>${esc(i[12])}</b></p><div class="fl-row"><button type="button" class="fl-btn go" data-e="again">${ic('again')}<span>Ещё раз</span></button>${extra || ''}</div>${win || st.code ? '' : '<small>Держи <kbd>R</kbd> — время пойдёт назад, и ты исправишь ошибку.</small>'}</div>`;
     // победитель ещё держит прыжок, второй жмёт Enter: первую секунду клавиши карточку не закрывают
     const b = e.querySelector('[data-e=again]'); b.addEventListener('keydown', k => { if (k.repeat) k.preventDefault(); });
     e.hidden = false; st.endAt = performance.now(); setTimeout(() => { if (st.alive() && b.isConnected && !e.hidden) b.focus({ preventScroll: true }); }, END_STILL);
@@ -361,9 +361,9 @@
       st.el.style.setProperty('--sheet', `url(${c.toDataURL('image/webp', 0.9)})`); st.el.style.setProperty('--rows', String(c.height / 96));
     };
     const pos = i => `background-position:${(i % 8) / 7 * 100}% calc(${Math.floor(i / 8)} / (var(--rows) - 1) * 100%)`;
-    st.icon = i => `<i class="fl-pic" style="${pos(i)}"></i>`;
+    st.pos = pos;   // место картинки на листе: только числа
     function shelf(){
-      st.q('.fl-shelf').innerHTML = F.shelf.map(g => `<section><h4>${esc(g.ru)}</h4><div class="fl-items">${g.items.map(t => `<button type="button" class="fl-item" data-i="${t.i}" title="${esc(t.ru)}">${st.icon(t.i)}<span>${esc(t.ru)}</span></button>`).join('')}</div></section>`).join('');
+      st.q('.fl-shelf').innerHTML = F.shelf.map(g => `<section><h4>${esc(g.ru)}</h4><div class="fl-items">${g.items.map(t => `<button type="button" class="fl-item" data-i="${esc(t.i)}" title="${esc(t.ru)}"><i class="fl-pic" style="${esc(st.pos(t.i))}"></i><span>${esc(t.ru)}</span></button>`).join('')}</div></section>`).join('');
     }
     const items = F.shelf.flatMap(g => g.items);
     const take = i => {
@@ -379,18 +379,18 @@
     // поле одного параметра; path — куда писать (data-f); значения меняет один обработчик ниже
     function field(p, v, path){
       const id = 'fl-' + path.replace(/[^a-z0-9]/gi, '-'), hint = p.hint ? `<small>${esc(p.hint)}</small>` : '';
-      const d = `id="${id}" data-f="${esc(path)}" data-p="${esc(p.id)}"`;
+      const d = `id="${esc(id)}" data-f="${esc(path)}" data-p="${esc(p.id)}"`;
       if (p.type === 'num') {
         const wide = p.max - p.min > 2000;
-        return `<div class="fl-f"><label for="${id}">${esc(p.ru)}</label><span class="fl-num"><input type="number" ${d} min="${p.min}" max="${p.max}" step="${p.step}" value="${v}" inputmode="decimal"><em>${esc(p.unit)}</em></span>
-          <input type="range" data-f="${esc(path)}" data-p="${esc(p.id)}" ${wide ? `data-log="1" min="0" max="1000" step="1" value="${Math.round(Math.log(v / p.min) / Math.log(p.max / p.min) * 1000)}"` : `min="${p.min}" max="${p.max}" step="${p.step}" value="${v}"`} aria-label="${esc(p.ru)}">${hint}</div>`;
+        return `<div class="fl-f"><label for="${esc(id)}">${esc(p.ru)}</label><span class="fl-num"><input type="number" ${d} min="${esc(p.min)}" max="${esc(p.max)}" step="${esc(p.step)}" value="${esc(v)}" inputmode="decimal"><em>${esc(p.unit)}</em></span>
+          <input type="range" data-f="${esc(path)}" data-p="${esc(p.id)}" ${wide ? `data-log="1" min="0" max="1000" step="1" value="${Math.round(Math.log(v / p.min) / Math.log(p.max / p.min) * 1000)}"` : `min="${esc(p.min)}" max="${esc(p.max)}" step="${esc(p.step)}" value="${esc(v)}"`} aria-label="${esc(p.ru)}">${hint}</div>`;
       }
-      if (p.type === 'yes') return `<div class="fl-f fl-yes"><label for="${id}">${esc(p.ru)}</label><input type="checkbox" role="switch" ${d}${v ? ' checked' : ''}>${hint}</div>`;
-      if (p.type === 'text') return `<div class="fl-f"><label for="${id}">${esc(p.ru)}</label><textarea ${d} maxlength="${p.max}" rows="3">${esc(v)}</textarea>${hint}</div>`;
-      if (p.type === 'color') return `<div class="fl-f fl-yes"><label for="${id}">${esc(p.ru)}</label><input type="color" ${d} value="${esc(v)}">${hint}</div>`;
+      if (p.type === 'yes') return `<div class="fl-f fl-yes"><label for="${esc(id)}">${esc(p.ru)}</label><input type="checkbox" role="switch" ${d}${v ? ' checked' : ''}>${hint}</div>`;
+      if (p.type === 'text') return `<div class="fl-f"><label for="${esc(id)}">${esc(p.ru)}</label><textarea ${d} maxlength="${esc(p.max)}" rows="3">${esc(v)}</textarea>${hint}</div>`;
+      if (p.type === 'color') return `<div class="fl-f fl-yes"><label for="${esc(id)}">${esc(p.ru)}</label><input type="color" ${d} value="${esc(v)}">${hint}</div>`;
       if (p.id === 'color') return `<div class="fl-f"><span class="fl-l">${esc(p.ru)}</span><span class="fl-dots" role="radiogroup" aria-label="${esc(p.ru)}">${p.of.map(([c, n]) => `<button type="button" role="radio" aria-checked="${c === v}" class="${c === v ? 'on' : ''}" style="--c:${KEYCOL[c] || '#888'}" data-f="${esc(path)}" data-p="color" data-v="${esc(c)}" aria-label="${esc(n)}" title="${esc(n)}"></button>`).join('')}</span>${hint}</div>`;
       const opt = p.type === 'ref' ? [['', 'выбери…'], ...st.s.names.filter(n => p.of.includes(n[1])).map(n => [n[0], nameOf(n[0], n[1])])] : p.of;
-      return `<div class="fl-f"><label for="${id}">${esc(p.ru)}</label><select ${d}>${opt.map(([a, n]) => `<option value="${esc(a)}"${a === v ? ' selected' : ''}>${esc(n)}</option>`).join('')}</select>${p.type === 'ref' && opt.length < 2 ? '<small>Сначала поставь такой предмет на поле.</small>' : hint}</div>`;
+      return `<div class="fl-f"><label for="${esc(id)}">${esc(p.ru)}</label><select ${d}>${opt.map(([a, n]) => `<option value="${esc(a)}"${a === v ? ' selected' : ''}>${esc(n)}</option>`).join('')}</select>${p.type === 'ref' && opt.length < 2 ? '<small>Сначала поставь такой предмет на поле.</small>' : hint}</div>`;
     }
     function thing(o){
       const kg = o.kg >= 1000 ? `${num(o.kg / 1000)} т` : `${num(o.kg)} кг`;
@@ -400,7 +400,7 @@
     function sideThing(){
       const s = st.s, o = s.sel[0], k = kindOf('kinds', o.b);
       const many = s.many > 1;
-      return `<div class="fl-head">${many ? '' : st.icon(items[oneIcon(o.b, o.v.what)]?.i ?? 0)}<b>${many ? `Выбрано: ${s.many}` : esc(nameOf(o.id, o.b))}</b><span class="fl-gap"></span><button type="button" class="fl-ib" data-a="copy" aria-label="Копия" title="Копия (Ctrl+D)">${ic('copy')}</button><button type="button" class="fl-ib" data-a="del" aria-label="Удалить" title="Удалить (Del)">${ic('trash')}</button></div>
+      return `<div class="fl-head">${many ? '' : `<i class="fl-pic" style="${esc(st.pos(items[oneIcon(o.b, o.v.what)]?.i ?? 0))}"></i>`}<b>${many ? `Выбрано: ${esc(s.many)}` : esc(nameOf(o.id, o.b))}</b><span class="fl-gap"></span><button type="button" class="fl-ib" data-a="copy" aria-label="Копия" title="Копия (Ctrl+D)">${ic('copy')}</button><button type="button" class="fl-ib" data-a="del" aria-label="Удалить" title="Удалить (Del)">${ic('trash')}</button></div>
         ${many ? '<p class="fl-note">Двигай их вместе мышкой или стрелками.</p>' : `${k.hint ? `<p class="fl-note">${esc(k.hint)}</p>` : ''}${o.kg != null ? thing(o) : ''}${k.params.map(p => field(p, o.v[p.id], 'o:' + o.id)).join('')}<button type="button" class="fl-btn ghost wide" data-a="here">${ic('play', 1)}<span>Играть отсюда</span></button>`}`;
     }
     // бот проходит игру теми же руками, что человек: можно ли дойти до финиша и как (движок: solve.rs)
@@ -431,7 +431,7 @@
     function sideGame(){
       const s = st.s, set = F.kit.settings, g = (l, t, open) => `<details${open ? ' open' : ''}><summary>${t}</summary>${l.map(id => set.find(p => p.id === id)).filter(p => p && (!p.view || p.view === s.view)).map(p => field(p, s.set[p.id], 'g:' + p.id)).join('')}</details>`;
       const known = ['speed', 'jump', 'air', 'wall', 'push', 'arms', 'legs', 'skin', 'suit', 'lives', 'limit', 'need', 'pull', 'show'], more = set.filter(p => !known.includes(p.id)).map(p => p.id);
-      return `<span class="fl-l">Где это происходит</span><div class="fl-looks">${F.kit.looks.map(([id, ru]) => `<button type="button" class="fl-look${s.look === id ? ' on' : ''}" data-look="${id}"><i class="l-${id}"></i><span>${esc(ru)}</span></button>`).join('')}</div>
+      return `<span class="fl-l">Где это происходит</span><div class="fl-looks">${F.kit.looks.map(([id, ru]) => `<button type="button" class="fl-look${s.look === id ? ' on' : ''}" data-look="${esc(id)}"><i class="l-${esc(id)}"></i><span>${esc(ru)}</span></button>`).join('')}</div>
         <div class="fl-chkbox">${checkHtml()}</div>
         ${s.hints.length ? `<ul class="fl-hints">${s.hints.map(h => `<li>${esc(h)}</li>`).join('')}</ul>` : ''}
         ${g(['speed', 'jump', 'air', 'wall', 'push'], 'Как бегает герой', true)}${g(['lives', 'need', 'limit', 'pull', ...more], 'Правила', true)}${g(['skin', 'suit', 'arms', 'legs'], 'Как выглядит герой', false)}
@@ -442,9 +442,9 @@
       const s = st.s;
       return `<p class="fl-note">Карточки «когда → то»: выбери событие и что тогда случится.</p>${s.laws.map((l, i) => {
         const w = kindOf('when', l.when.b);
-        return `<div class="fl-law"><div class="fl-lr"><em>Когда</em><select data-f="l:${i}:when" data-p="b" aria-label="Когда">${F.kit.when.map(k => `<option value="${k.id}"${k.id === l.when.b ? ' selected' : ''}>${esc(k.ru)}</option>`).join('')}</select><button type="button" class="fl-ib" data-a="lawdel" data-n="${i}" aria-label="Убрать карточку" title="Убрать карточку">${ic('close')}</button></div>
+        return `<div class="fl-law"><div class="fl-lr"><em>Когда</em><select data-f="l:${i}:when" data-p="b" aria-label="Когда">${F.kit.when.map(k => `<option value="${esc(k.id)}"${k.id === l.when.b ? ' selected' : ''}>${esc(k.ru)}</option>`).join('')}</select><button type="button" class="fl-ib" data-a="lawdel" data-n="${i}" aria-label="Убрать карточку" title="Убрать карточку">${ic('close')}</button></div>
           ${w.params.map(p => field(p, l.when.v[p.id], `l:${i}:when`)).join('')}
-          ${l.do.map((a, j) => { const k = kindOf('do', a.b); return `<div class="fl-lr to"><em>Тогда</em><select data-f="l:${i}:do:${j}" data-p="b" aria-label="Что сделать">${F.kit.do.map(x => `<option value="${x.id}"${x.id === a.b ? ' selected' : ''}>${esc(x.ru)}</option>`).join('')}</select><button type="button" class="fl-ib" data-a="actdel" data-n="${i}" data-j="${j}" aria-label="Убрать действие" title="Убрать действие">${ic('close')}</button></div>${k.params.map(p => field(p, a.v[p.id], `l:${i}:do:${j}`)).join('')}`; }).join('')}
+          ${l.do.map((a, j) => { const k = kindOf('do', a.b); return `<div class="fl-lr to"><em>Тогда</em><select data-f="l:${i}:do:${j}" data-p="b" aria-label="Что сделать">${F.kit.do.map(x => `<option value="${esc(x.id)}"${x.id === a.b ? ' selected' : ''}>${esc(x.ru)}</option>`).join('')}</select><button type="button" class="fl-ib" data-a="actdel" data-n="${i}" data-j="${j}" aria-label="Убрать действие" title="Убрать действие">${ic('close')}</button></div>${k.params.map(p => field(p, a.v[p.id], `l:${i}:do:${j}`)).join('')}`; }).join('')}
           ${l.do.length < F.kit.limits.do ? `<button type="button" class="fl-link" data-a="actadd" data-n="${i}">+ ещё действие</button>` : ''}</div>`;
       }).join('')}<button type="button" class="fl-btn ghost wide" data-a="lawadd">${ic('plus')}<span>Новая карточка</span></button>`;
     }
@@ -642,7 +642,7 @@ ${JSON.stringify(f)}`;
       <div class="fl-row"><button type="button" class="fl-btn ghost" data-s="site">Сохранить и дать короткую ссылку</button></div>
       <details class="fl-pub"><summary>Показать всем в «Играх игроков»</summary><div class="fl-f"><label for="fl-age">Для какого возраста</label><select id="fl-age"><option value="">выбери…</option>${[0, 6, 12, 16].map(a => `<option value="${a}"${p.age === a ? ' selected' : ''}>${a}+</option>`).join('')}</select></div>
         <div class="fl-f"><label for="fl-descr">Описание</label><input type="text" id="fl-descr" maxlength="300" value="${esc(p.descr || '')}" placeholder="Коротко: что делать в игре"></div>
-        <button type="button" class="fl-btn ghost" data-s="pub">Выложить за <b class="fl-price">${A ? A.price() : 500}</b> 🪙</button></details>
+        <button type="button" class="fl-btn ghost" data-s="pub">Выложить за <b class="fl-price">${esc(A ? A.price() : 500)}</b> 🪙</button></details>
       <p class="fl-st" role="status" aria-live="polite"></p>`);
     const d = st.q('.fl-dlg'), say = (t, bad) => { const e = d.querySelector('.fl-st'); if (e) { e.textContent = t; e.classList.toggle('bad', !!bad); } };
     const inp = d.querySelector('.fl-copy input');

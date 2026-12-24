@@ -56,6 +56,7 @@ const TESTS = [
   // языки скриптов ждут настоящие таймеры (по 5–60 мс): под нагрузкой других проверок опаздывают (так упала lang-cs-test) — идут по одной
   { f: 'lang-cs-test.cjs', serial: true }, { f: 'lang-java-test.cjs', serial: true }, { f: 'lang-lua-test.cjs', serial: true }, { f: 'lang-wasm-test.cjs', env: { D37_SKIP: 'cpp,rust' } },
   { f: 'studio-support-test.cjs', serial: true },   // T-022a: прочность в «Студии 3D»; Support.* в JS / Lua / C# / Java — ждёт настоящие таймеры
+  { f: 'studio-flat-test.cjs' },   // 24.12: 2D-игры Студии: файл игры, чужой файл, полка, слова, комнаты
   { f: 'studio-home-test.cjs' },   // T-176: главная студии — карточки режимов = заготовки в коде, адреса, неизвестная заготовка, флаг, чужой текст
   { f: 'studio-arena-test.cjs' },   // T-176 S2: «Арена» — формы из живого blocks.json, файлы редактора принимает blocks_check движка, причина у своего поля, флаг
   { f: 'voxel-test.cjs', serial: true, retry: 2 },

@@ -36,8 +36,8 @@
         // studio-eng S3 (лаборатория деревьев): своя высота и толщина ствола (в единицах студии, как размеры деталей); пусто — как у породы (по зерну)
         + (() => { const sp = TR().SPECIES[o.kind.slice(5)] || {}, h = sp.h || [0, 0], r = sp.r0 || [0, 0];
             const v = x => (+x > 0 ? esc(+x) : '');
-            return `<label class="s3-lbl">Высота<input type="number" min="0.5" max="60" step="0.5" value="${v(o.height)}" placeholder="${h[0]}–${h[1]}" data-p="height"></label>`
-              + `<label class="s3-lbl">Толщина ствола<input type="number" min="0.03" max="4" step="0.01" value="${v(o.girth)}" placeholder="${r[0]}–${r[1]}" data-p="girth"></label>`; })()
+            return `<label class="s3-lbl">Высота<input type="number" min="0.5" max="60" step="0.5" value="${v(o.height)}" placeholder="${esc(h[0])}–${esc(h[1])}" data-p="height"></label>`
+              + `<label class="s3-lbl">Толщина ствола<input type="number" min="0.03" max="4" step="0.01" value="${v(o.girth)}" placeholder="${esc(r[0])}–${esc(r[1])}" data-p="girth"></label>`; })()
         + `<button type="button" class="s3-btn" data-a="tree:reseed" title="Та же порода, другая форма">🎲 Другое дерево</button>`;
       return h.replace(/<label class="s3-lbl">Вид<select data-p="kind">[\s\S]*?<\/select><\/label>/, () => sel);
     },
