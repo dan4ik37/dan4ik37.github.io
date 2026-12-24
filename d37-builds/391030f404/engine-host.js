@@ -141,6 +141,9 @@ export const CELL_FIRST = true;
 // the first drawn frame, or HOLD_STILL_MS in which nothing moved, it opens anyway: nobody waits for ever. Rollback: HOLD_MS = 0. A hole in the
 // far land (the engine has one word for all holes) is waited for HOLE_MS longer than the ring.
 export const HOLD_MS = 40000, HOLD_STILL_MS = 12000, HOLE_MS = 4000;
+// a game with a round has one look from its start: the wood on the horizon came 1 to 3 s after the opening (control, 24.12). Its tiles go before
+// the far ground, and the screen gives them this long after everything else stands. An open world does not wait for them. Rollback: 0.
+export const WOOD_MS = 3000;
 // all that is still missing in the whole view ('' = it stands): the measure of the graphics card waits for this, not the loading screen
 export function missing(w) {
   if (!w.planet) return '';
@@ -157,7 +160,7 @@ export function missing(w) {
 // Measured 24.12: a new player saw his cell after 64 s, 40 s of them for a planet he does not see.
 export function curtain(w) {
   if (w.planet && !w.cell && !(w.near ?? w.settled)) return 'ground';
-  return w.shaders > 0 ? 'shaders' : '';
+  return w.shaders > 0 ? 'shaders' : w.wood && w.woodFor < WOOD_MS ? 'wood' : '';
 }
 // one drawn frame behind the loading screen: does it stay? `h` = { held, still, was } (ms of drawn time), `moved` = the numbers of the work
 export function holdOn(h, gap, miss, moved) {
@@ -232,7 +235,7 @@ function collectDevices(list) {
 }
 // ep38 A2: the build this page script belongs to — stamped by scripts/pack.mjs into this file, d37-page.js, d37_web.js
 // (D37_GLUE_BUILD) and the wasm (custom section «d37_build»); '' = an unpacked page (the repo's web/): no check.
-export const PAGE_BUILD = '37a88e020a';
+export const PAGE_BUILD = '56ed71ee53';
 export function wasmBuildOf(module) {
   try { const s = WebAssembly.Module.customSections(module, 'd37_build'); return s.length ? new TextDecoder().decode(s[0]) : ''; } catch (e) { return ''; }
 }
@@ -1532,7 +1535,7 @@ export async function start(o) {
         }
         if (g.length > 1) idle = idle.slice(g.length - 1);
         dispatchPlanetJobs ??= planetJobs(a, st.pool, st.ring);
-        dispatchPlanetJobs(idle, up);
+        dispatchPlanetJobs(idle, up, WOOD_MS > 0 && !!o.round && !st.open && !!st.ring?.known && st.ringLeft === 0);
       } else if (idle.length) {
         const jobs = a.take_jobs(idle.length);
         for (let i = 0; i * 4 < jobs.length; i++) { idle[i].busy = true; idle[i].w.postMessage({ type: 'job', cx: jobs[i * 4], cz: jobs[i * 4 + 1], lo: jobs[i * 4 + 2] >>> 0, hi: jobs[i * 4 + 3] >>> 0 }); }
@@ -1759,6 +1762,11 @@ export async function start(o) {
     try { const s = JSON.parse(st.app.start_stats()); w.shaders = s.all - s.ready - s.failed.length; } catch (e) { /* older engine */ }
     if (st.objTex) w.pictures = st.objTex.want - st.objTex.got - st.objTex.failed.length;
     w.cell = cellMode;
+    if (o.round && planet && !st.open && st.ring?.known) {
+      w.wood = !!dispatchPlanetJobs?.plantsLeft();
+      if (curtain({ ...w, wood: false })) st.woodFrom = 0; else st.woodFrom ||= now;   // everything else stands since then
+      w.woodFor = st.woodFrom ? now - st.woodFrom : 0;
+    }
     const miss = missing(w), veil = curtain(w);
     if (miss !== st.missing) { st.missing = miss; (st.missLog ||= []).push([Math.round(performance.now() - st.t0), miss]); if (st.missLog.length > 60) st.missLog.shift(); }
     // (a Worker at work is no sign: small jobs, a cave brick or one new piece, go out in nearly every frame of a world that stands)

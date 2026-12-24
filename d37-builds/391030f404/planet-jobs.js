@@ -106,13 +106,15 @@ export function planetJobs(app, pool, ring) {
   let rows;
   let chunkDispatches = 0;
   let nextChunkJob = 0;
+  let plants = true;   // tiles of plants may still wait in the engine's queue (it gave as many as it was asked for)
 
   function scatter(idle, offset, max) {
     if (max <= 0) return 0;
     rows ??= Array.from(app.scatter_rows());
-    if (!rows.length) return 0;
+    if (!rows.length) { plants = false; return 0; }   // this scene has none, or the engine lays them itself
     const jobs = app.take_scatter_jobs(max);
     const count = jobs.length / 5;
+    plants = count >= max;
     for (let i = 0; i < count; i++) {
       const slot = idle[offset + i];
       slot.busy = true;
@@ -123,7 +125,8 @@ export function planetJobs(app, pool, ring) {
     return count;
   }
 
-  return (idle, loaded) => {
+  // `plantsFirst`: the ring round the player stands and he does not see it yet: the plants' tiles (the wood on the horizon) go before the far ground
+  const dispatch = (idle, loaded, plantsFirst = false) => {
     app.set_dig_background?.(pool.some(slot => slot.ready && !slot.dead));
     if (loaded && app.chunk_selected) {
       for (const slot of pool) {
@@ -153,9 +156,9 @@ export function planetJobs(app, pool, ring) {
     idle = idle.slice(assigned);
     if (!idle.length) return;
     let room = loaded
-      ? Math.max(1, pool.length >> 1) - pool.filter(slot => slot.busy && slot.scatter && !slot.dead).length
+      ? Math.max(1, plantsFirst ? pool.length : pool.length >> 1) - pool.filter(slot => slot.busy && slot.scatter && !slot.dead).length
       : 0;
-    const reserve = idle.length > 1 ? idle.length - 1 : Number(chunkDispatches >= 3);
+    const reserve = plantsFirst ? idle.length : idle.length > 1 ? idle.length - 1 : Number(chunkDispatches >= 3);
     const first = scatter(idle, 0, Math.min(reserve, room));
     room -= first;
 
@@ -171,6 +174,8 @@ export function planetJobs(app, pool, ring) {
     chunkDispatches = Math.min(3, chunkDispatches + count);
     scatter(idle, first + count, Math.min(idle.length - first - count, room));
   };
+  dispatch.plantsLeft = () => pool.some(slot => !slot.dead) && (plants || pool.some(slot => slot.busy && slot.scatter && !slot.dead));
+  return dispatch;
 }
 
 export function finishChunkJob(app, slot, message) {
