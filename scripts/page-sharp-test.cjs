@@ -35,6 +35,14 @@ ok(!(K + '.dynres1' in go({}, true).o), 'новый игрок на телефо
   }
   if (!at.length) console.log('  · сборки с freeOnce на сайте ещё нет — сравнивать не с чем');
 }
+{ // R-LATE-1224-15 «пол невидимый»: режим со своей землёй держит мир в потоке страницы, пока провод его сборки (WIRE_VERSION) её не передаёт
+  const own = Object.keys(new Function(cut(/  const OWN_GROUND = \{[^}]*\};/) + 'return OWN_GROUND;')());
+  const line = cut(/ world: ROOMS\[opt\][^\n]*?undefined,/).replace(/^ world: /, '').replace(/,$/, '');
+  const pick = new Function('ROOMS', 'OWN_GROUND', 'opt', 'shared', 'NET_URL', 'navigator', 'return ' + line);
+  const at = opt => pick({ klet2: 1 }, Object.fromEntries(own.map(k => [k, 1])), opt, false, '', { hardwareConcurrency: 12 });
+  ok(own.includes('pzh') && at('pzh') === 'main', '«Пж Зарегай 2»: мир в потоке страницы, земля двора на месте');
+  ok(at('tribe') === undefined && at('klet2') === 'main', 'своя планета и комнаты — как раньше');
+}
 const block = ms => { const t = Date.now(); while (Date.now() - t < ms); };
 (async () => {
   // ответ пришёл, пока страница стояла: он прочитан, хотя срок (100 мс) за это время прошёл

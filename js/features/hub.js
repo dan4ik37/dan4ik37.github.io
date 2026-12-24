@@ -134,6 +134,7 @@
   const arenaText = () => { try { const a = JSON.parse(sessionStorage.getItem('d37_umode_file') || 'null'); return a && typeof a.text === 'string' && a.text.length <= 65536 && Date.now() - (+a.t || 0) < 1800000 ? a.text : undefined; } catch (e) { return undefined; } };
   // «играть с людьми» включено у этой игры? (js/core/config.js ROOMS_ON; без него общий мир выключен)
   const roomsOn = g => { try { return ROOMS_ON[g] !== false; } catch (e) { return g !== 'world'; } };
+  const OWN_GROUND = { pzh: 1 };   // R-LATE-1224-15 «пол невидимый»: у двора своя земля, а сборки до провода 15 не передают её из Worker на страницу — мир идёт в потоке страницы. Убрать вместе со сборкой, где провод ≥ 15
   const ROOMS = { klet2: 1, hole2: 1, umode: 1, board: 1, kolesoboy: 1 };   // kolesoboy (19.12): «Колесобой — пре-демо» с комнатой (движок: game arena coop; в сети игра зовётся «arena» — join-p2p.js NET_GAME)   // umode — арены игроков (ep39: та же комната, файл арены движок раздаёт сам)   // режимы с комнатами (js/features/join.js GAMES)   // klet — «Клеточки» в движке (w11), мир игрока не меняется; klet2 — они же с комнатами (T-174)
   const J = () => root.D37Join && root.D37Join.ON() ? root.D37Join : null;   // T-174: комнаты, вход по коду и ссылке, «к другу» (js/features/join.js)
   // W11 «Играть вместе»: общий мир на нашем сервере миров (движок: crates/d37-server, deploy/oracle). /hub/play?join=<КОД>
@@ -945,7 +946,7 @@
         assetBase: (typeof HUB_ASSETS === 'string' && /^https:\/\/[a-z0-9.-]+$/i.test(HUB_ASSETS) && /^\/[a-z0-9\/_-]*\/$/i.test(game.base)) ? HUB_ASSETS + game.base : '',
         quality: g === 'max' || g === 'mid' || g === 'low' ? g : touchDev() ? 'low' : '', session: sessionMsg(), look, save: save && save.bytes, wardrobe: mode === 'wardrobe', round: Object.hasOwn(SOLO, opt), saves: SAVES(mode, opt),   // игра с раундом стоит, пока её закрывает загрузочный экран
         newWorld: opt === 'new' && !trip, skipTribe: opt === 'tribe' && !trip, trip: trip || undefined, spawn: opt === 'home' || opt === 'orbit' ? opt : 'last', arena: opt === 'klet' ? 'klet' : isolated && !entryScene ? opt : '',
-        world: ROOMS[opt] ? 'main' : shared && !NET_URL && (navigator.hardwareConcurrency || 2) >= 2 ? 'worker' : undefined,   // общая планета без сервера — в Worker, как и свой мир (движок с join сам взял бы поток страницы)
+        world: ROOMS[opt] || OWN_GROUND[opt] ? 'main' : shared && !NET_URL && (navigator.hardwareConcurrency || 2) >= 2 ? 'worker' : undefined,   // общая планета без сервера — в Worker, как и свой мир (движок с join сам взял бы поток страницы)
           modeText: opt === 'umode' ? arenaText() : undefined,   // ep39: файл арены со страницы арены (кто без него — получит из комнаты)   // T-174: комната — мир в потоке страницы, как у общих миров движка (ключ возврата set_rejoin_key доходит до мира)
         join: !isolated && jc && NET_URL ? { url: NET_URL, code: jc } : shared ? { code: shared } : null,   // W11 «Играть вместе»; без url — только планета этого кода (случайная планета у всех одна)
         onProgress: progress, onMessage: onMsg, fullscreenEl: ui.box,   // F11 игры — на весь экран вместе с полосой сайта
