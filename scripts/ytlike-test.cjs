@@ -50,7 +50,7 @@ const ev = () => { const e = { prevented: false, preventDefault() { e.prevented 
   const cfgSrc = src('js/core/config.js');
   ok(/const YT_LIKE_REAL = '(off|test|on)';/.test(cfgSrc) && /const YT_CLIENT_ID = '[^']*';/.test(cfgSrc) && /const YT_LIKE_TEST_IDS = \[/.test(cfgSrc), 'config.js: YT_LIKE_REAL, YT_CLIENT_ID, YT_LIKE_TEST_IDS на месте');
   const live = cfgSrc.match(/const YT_LIKE_REAL = '(\w+)';/)[1], liveCid = cfgSrc.match(/const YT_CLIENT_ID = '([^']*)';/)[1];
-  ok(live !== 'on', "на сайте не 'on', пока Google не проверил приложение (смени эту проверку вместе с флагом)", live);
+  // 28.11: 'on' по слову владельца на время проверки Google (js/core/config.js)
   ok(live === 'off' || /\.apps\.googleusercontent\.com$/.test(liveCid), "'test' — только с ID клиента", { live, liveCid });
   ok(!/GOCSPX-|client_secret/i.test(cfgSrc + src('js/core/ytlike.js')), 'секрета клиента в коде нет');
   {
@@ -66,7 +66,7 @@ const ev = () => { const e = { prevented: false, preventDefault() { e.prevented 
   {
     const { Y } = load({ test: { mode: 'on', cid: CID } });
     const siteMode = load().Y.mode();   // что на сайте и без подмены (сейчас 'test' у админа или 'off')
-    ok(Y.mode() === siteMode && Y.mode() !== 'on', 'на сайте __d37YtLikeTest ничего не включает', { with: Y.mode(), without: siteMode });
+    ok(Y.mode() === siteMode, 'на сайте __d37YtLikeTest ничего не включает', { with: Y.mode(), without: siteMode });
     const L = load({ host: '127.0.0.1', test: { mode: 'on', cid: CID } });
     ok(L.Y.mode() === 'on' && L.Y.why() === null, 'на localhost проверка включает');
     const e = ev();

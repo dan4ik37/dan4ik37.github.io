@@ -62,6 +62,9 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     const ciCode = ci.split('\n').map(l => l.replace(/\s\/\/.*$/, '')).join('\n');
     const inManifest = new Set([...ciCode.matchAll(/\{ f: '([^']+)'/g)].map(m => m[1]));
     const NOT_IN_CI = {   // нужны своя среда, долгие или медленные — запускаются руками
+      'board-e2e.cjs': 'Chrome: настольные игры движка', 'hub2-e2e.cjs': 'Chrome: хаб', 'hub2-live-e2e.cjs': 'Chrome и живой сайт', 'studio-d37-e2e.cjs': 'Chrome и сборка движка: студия',
+      ...Object.fromEntries(['cam', 'hist', 'look', 'species', 'stuck'].map(k => ['studio-ev-' + k + '-e2e.cjs', 'Chrome: редактор существ'])), 'studio-ev-e2e.cjs': 'Chrome: редактор существ',
+      'games-ver-test.cjs': 'сравнивает с origin/main: запускается перед выкладкой, после push сравнивать не с чем',
       't174-e2e.cjs': 'три Chrome (ПК и телефон) и свой сервер игр d37-server на 127.0.0.1: комната из интерфейса, список, код, ссылка, возврат после перезагрузки, «Присоединиться», группа, «сервер недоступен»',
       't167-e2e.cjs': 'два Chrome с ненастоящими камерой и микрофоном, настоящий Supabase Realtime: проверка устройств, звонок, камера, перезапуск ICE',
       't165-e2e.cjs': 'Chrome, профиль телефона (ЦП ×4), настоящий Supabase: загрузка чата, память «функции нет», история 2000, утечки 20 переходов',
@@ -120,8 +123,8 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     const sql = read('ops.sql'), diag = read('api/_lib/routes/diag.js'), ui = read('js/features/ops-admin.js');
     ok(/sbRpc\('ops_err_ingest'/.test(diag) && /function public\.ops_err_ingest\(|function public\.ops_err_ingest\s*\(/.test(sql.replace(/create or replace /i, '')) && /ops_err_ingest\(jsonb, jsonb\) to service_role/.test(sql), 'ops_err_ingest: вызов в diag.js = функция в ops.sql, права только service_role');
     ok(/rpc\('ops_err_admin'/.test(ui) && /rpc\('ops_err_act'/.test(ui) && /function public\.ops_err_admin/.test(sql) && /function public\.ops_err_act/.test(sql), 'ops_err_admin / ops_err_act: вызовы в ops-admin.js = функции в ops.sql');
-    ok(/keep_days', 14/.test(sql) && /14 суток/.test(read('docs/BACKUPS.md') + idx), 'срок хранения 14 суток — в ops.sql и в политике конфиденциальности');
-    ok(/Сообщения об ошибках сайта/.test(idx) && /Сообщения об ошибках сайта/.test(read('privacy.html')), 'политика конфиденциальности (окно и privacy.html): абзац про отчёты об ошибках');
+    ok(/keep_days', 14/.test(sql) && /Хранится 14 суток/.test(read('privacy.html')), 'срок хранения 14 суток — в ops.sql и в политике конфиденциальности');
+    ok(/Сообщения об ошибках сайта/.test(read('privacy.html')), 'политика конфиденциальности (privacy.html; окна на главной больше нет): абзац про отчёты об ошибках');
     ok(!/\binnerHTML\b|insertAdjacentHTML|outerHTML|document\.write/.test(ui), 'ops-admin.js: чужой текст только через textContent (innerHTML / insertAdjacentHTML не используются)');
     const doc = read('docs/BACKUPS.md'), ps = read('scripts/backup-db.ps1');
     const params = (/param\(([\s\S]*?)\n\)/.exec(ps) || [])[1] || '';

@@ -40,7 +40,7 @@ let n = 0, bad = 0; const t = (c, m, x) => { n++; if (!c) { bad++; console.log('
   t(/const EXT_PICS = false;/.test(fun), 'ext pictures flag OFF in client');
   t(/credentials: 'omit', redirect: 'error', referrerPolicy: 'no-referrer'/.test(fun) && /digest\('SHA-256'/.test(fun), 'client: no cookies / redirects / referrer, sha-256 check');
   const calls = fs.readFileSync(path.join(SITE, 'js/features/calls.js'), 'utf8');
-  t(/const DEVCHECK = true, CAM_ON = true, NETFIX = true, VLIMIT = true, UVOL = true;/.test(calls), 'calls flags present');
+  t(/const DEVCHECK = true, CAM_ON = true, NETFIX = true, VLIMIT = true, UVOL = true[,;]/.test(calls), 'calls flags present');
   t(/vt\.direction = R\.camOk \? 'sendrecv' : 'inactive'/.test(calls), 'kid: video transceiver inactive (neither sends nor receives)');
   const pages = fs.readFileSync(path.join(SITE, 'api/pages.js'), 'utf8'), vj = JSON.parse(fs.readFileSync(path.join(SITE, 'vercel.json'), 'utf8'));
   t(/turncred: turnCred, extcheck: extCheck/.test(pages) && vj.rewrites.some(r => r.source === '/api/turn-cred') && vj.rewrites.some(r => r.source === '/api/ext-check'), 'routes wired (no new function)');
