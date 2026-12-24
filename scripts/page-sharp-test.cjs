@@ -60,6 +60,11 @@ const block = ms => { const t = Date.now(); while (Date.now() - t < ms); };
       return [g, p].map(src => { const GAMES = { klet2: 1, kolesoboy: 1 }; new Function('GAMES', 'ROOMS_ON', src)(GAMES, on); return Object.keys(GAMES).join(); }).join('|'); };
     ok(left({ kolesoboy: false }) === 'klet2|klet2' && left({ kolesoboy: true }) === 'klet2,kolesoboy|klet2,kolesoboy' && left({}) === 'klet2,kolesoboy|klet2,kolesoboy' && /D37Join\.GAMES\[m\.join\]/.test(read('js/features/modepage.js')), 'выключенная игра уходит из таблиц комнат');
   }
+  { // control 24.12: блок «Серверы» с полем для кода стоял на странице игры, комнаты которой выключены; вылет обещал «мир сохранён» матчу
+    const mp = read('js/features/modepage.js'), box = mp.indexOf("'md-card md-rooms'"), cond = mp.lastIndexOf('if (m.join', box);
+    ok(/^if \(m\.join && window\.D37Join\?\.lobby && D37Join\.GAMES\[m\.join\]\) \{/.test(mp.slice(cond, box)), 'блок «Серверы» — только у игры с включёнными комнатами');
+    ok(/round: Object\.hasOwn\(SOLO, opt\), saves: SAVES\(mode, opt\),/.test(hub), 'движку сказано, сохраняется ли этот мир (слова после вылета)');
+  }
   console.log(`page-sharp-test: ${n - bad}/${n} ок`);
   process.exit(bad ? 1 : 0);
 })();
