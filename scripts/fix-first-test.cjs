@@ -395,6 +395,14 @@ const findBtn = (S, re) => S.doc.body.querySelectorAll('button').find(b => re.te
   });
 
   // ═══ 24.12: комнаты по приглашению и плашка доната при больной базе ═══
+  await sec('open', 'занятие человека → кнопка «Присоединиться»: в игру по приглашению — только от друга', async () => {
+    const at = (S, g, v) => S.ctx.D37Join.joinTarget({ d: { g, c: 'K7M2QX', v, n: 1, m: 4 } });
+    const S = site();
+    ok(at(S, 'kolesoboy', 'o') === null, '«для всех» «Колесобоя» (старая страница, написано руками) → кнопки нет', at(S, 'kolesoboy', 'o'));
+    ok((at(S, 'kolesoboy', 'f') || {}).code === 'K7M2QX', 'друг в «Колесобое» → кнопка есть', at(S, 'kolesoboy', 'f'));
+    ok((at(S, 'klet2', 'o') || {}).href === '/hub/play/klet2/K7M2QX', '«Клеточки» для всех → как раньше', at(S, 'klet2', 'o'));
+    ok((at(site({ kolOpen: true }), 'kolesoboy', 'o') || {}).code === 'K7M2QX', 'выключатель открыт → «Колесобой» как все');
+  });
   await sec('donate', 'плашка доната: база не отвечает — вопросы всё реже, а не без конца', async () => {
     const src = f => fs.readFileSync(path.join(SITE, f), 'utf8').replace(/\r\n/g, '\n');
     const prof = src('js/features/profile.js'), a = prof.indexOf('function donateMode(){'), z = prof.indexOf("window.addEventListener('d37:auth'", a);

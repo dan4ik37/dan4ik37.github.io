@@ -207,6 +207,7 @@
   function joinTarget(a){
     const d = a && a.d;
     if (!ON() || !d || !gameOk(d.g) || !CODE_RE.test(d.c) || !(d.n < d.m) || !avail() || st.bridge === false) return null;
+    if (d.v === 'o' && !openOk(d.g)) return null;   // комнаты этой игры только по приглашению: занятие «для всех» — от старой страницы или написано руками
     const href = '/hub/play/' + d.g + '/' + d.c;
     return { d37: true, href, hash: href.slice(1), label: '▶ Присоединиться', game: d.g, code: d.c };
   }
