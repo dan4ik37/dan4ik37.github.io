@@ -155,12 +155,9 @@ export function missing(w) {
 // pictures, not the small things, not the far land. `near` undefined = no ring (an orbit, no Worker): the engine's word about the whole view.
 // The cell (every new player's first minutes) swims in its own water: no ground, no trees, so not even the engine's `loaded` is waited for.
 // Measured 24.12: a new player saw his cell after 64 s, 40 s of them for a planet he does not see.
-// The last shaders of a start are the largest ones: the full ground, grass and trees, things (measured 24.12: they came 12 s after the
-// others). A cell shows none of them; its own are there with the first frame. With six missing its picture is complete (seen side by side).
-export const CELL_SHADERS = 6;
 export function curtain(w) {
   if (w.planet && !w.cell && !(w.near ?? w.settled)) return 'ground';
-  return w.shaders > (w.cell ? CELL_SHADERS : 0) ? 'shaders' : '';
+  return w.shaders > 0 ? 'shaders' : '';
 }
 // one drawn frame behind the loading screen: does it stay? `h` = { held, still, was } (ms of drawn time), `moved` = the numbers of the work
 export function holdOn(h, gap, miss, moved) {
@@ -200,6 +197,8 @@ const PHONE = () => typeof matchMedia === 'function' && matchMedia('(pointer: co
 const HERE = (f) => new URL('./' + f, import.meta.url).href;
 // ep38 A2 switches (one-line rollbacks): the CC0 object images loaded by this page; the build check below.
 const OBJ_TEXTURES = true;
+// real-car: the machines of «Колесобой» from their own file (cars/kolesoboy.shines). Rollback: false
+const CAR_MESHES = true;
 const BUILD_CHECK = true;
 // c-studio R2 (the page froze after 2–3 «Играть» in a row at 1920 / 3440): a disposed start gives its GPU memory back
 // at once. wgpu's WebGPU backend never destroys a device, a buffer or a texture on drop (they wait for the JS garbage
@@ -233,7 +232,7 @@ function collectDevices(list) {
 }
 // ep38 A2: the build this page script belongs to — stamped by scripts/pack.mjs into this file, d37-page.js, d37_web.js
 // (D37_GLUE_BUILD) and the wasm (custom section «d37_build»); '' = an unpacked page (the repo's web/): no check.
-export const PAGE_BUILD = '62aa7b2433';
+export const PAGE_BUILD = '37a88e020a';
 export function wasmBuildOf(module) {
   try { const s = WebAssembly.Module.customSections(module, 'd37_build'); return s.length ? new TextDecoder().decode(s[0]) : ''; } catch (e) { return ''; }
 }
@@ -566,6 +565,14 @@ export async function start(o) {
   // gone — a page that still asks for it gets the player's own random planet (REPLACES: scenes/valley.ron)
   const sceneName = typeof o.scene === 'string' && SCENE_ID.test(o.scene) ? (o.scene === 'valley' ? 'world_random' : o.scene) : 'planet';
   const studio = sceneName === 'wardrobe';
+  // real-car (23.12): the machines built of real parts are too long to make in a page: their meshes come as a file (6 MB, gzip inside), beside
+  // the wasm. The scene waits for it at most 9 s; later, or without it, the simple shapes. Rollback: CAR_MESHES = false.
+  const cars = CAR_MESHES && /^(kolesoboy|stand_car)/.test(sceneName) && typeof DecompressionStream === 'function'
+    ? fetch(HERE('cars/kolesoboy.shines') + '?b=' + PAGE_BUILD)
+      .then((r) => (r.ok ? new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer() : Promise.reject(new Error('HTTP ' + r.status))))
+      .then((b) => new Uint8Array(b))
+      .catch((e) => { log('cars: ' + String(e && e.message || e).slice(0, 120)); return null; })
+    : null;
   // a portrait phone: the wardrobe panel takes the lower 44 % — the studio draws the character in the free part above it
   const place = () => { canvas.style.height = studio && typeof matchMedia === 'function' && matchMedia('(max-width: 700px)').matches ? '56%' : '100%'; };
   place();
@@ -602,9 +609,6 @@ export async function start(o) {
   let heroMode = true;
   try { heroMode = typeof wasmApi.scene_has_hero !== 'function' || !!wasmApi.scene_has_hero(sceneTemplate); } catch (e) { heroMode = true; }
   st.hero = heroMode;
-  // 23.12: whose saves are read: every game of the planet's person, whatever body he is drawn with
-  let hisGame = heroMode;
-  try { if (typeof wasmApi.scene_is_his_game === 'function') hisGame = !!wasmApi.scene_is_his_game(sceneTemplate); } catch (e) { hisGame = heroMode; }
   const charsBaked = !bareMode && heroMode && CHARS_IN_WORKER && typeof wasmApi.set_baked_characters === 'function' && typeof Worker !== 'undefined' ? bakeIn(module, 'bake-chars') : null;
   const iconsBaked = ICONS_IN_WORKER && typeof wasmApi.set_baked_icons === 'function' && typeof Worker !== 'undefined' ? bakeIn(module, 'bake-icons') : null;
   const takeChars = async () => {
@@ -629,7 +633,7 @@ export async function start(o) {
   const trip = typeof o.trip === 'string' && /^planet\|/.test(o.trip) && o.trip.length < 4096 && typeof wasmApi.run_planet_scene === 'function' ? o.trip : '';
   let runSave = '';
   // (a mode with its own people never opens the planet of a save the page happens to hand it: control 22.12)
-  if (!trip && hisGame && o.save && o.save.length && typeof wasmApi.saved_run_planet === 'function') { try { runSave = wasmApi.saved_run_planet(o.save); } catch (e) { runSave = ''; } }
+  if (!trip && heroMode && o.save && o.save.length && typeof wasmApi.saved_run_planet === 'function') { try { runSave = wasmApi.saved_run_planet(o.save); } catch (e) { runSave = ''; } }
   const runTemplate = trip || runSave ? await fetch(HERE('scenes/world_random.ron')).then(res => { if (!res.ok) throw new Error('scene: HTTP ' + res.status); return res.text(); }) : '';
   st.runWorld = trip ? { kind: 'trip', planet: trip.split('|')[1] || '', run: +(trip.split('|')[2] || 0) } : runSave ? { kind: 'run', planet: runSave } : { kind: 'scene', planet: '' };
   // R-LATE-1212-04: a save of the old home planet moves ONCE onto a new random planet (the pockets, skills, path and
@@ -968,6 +972,19 @@ export async function start(o) {
   }
   progress('gpu', 1, 1);
   mark('gpu_done');
+  if (cars && typeof wasmApi.car_meshes === 'function') {
+    const give = (b) => {
+      if (!b || st.app !== app || st.dead) return;
+      try {
+        wasmApi.car_meshes(b);
+        st.cars = b.length;
+        if (worldStart) worldStart.ready.then(() => { try { worldStart.worker.postMessage({ type: 'cars' }); } catch (e) { /* it ended */ } });
+      } catch (e) { log('cars: ' + String(e && e.message || e).slice(0, 120)); }
+    };
+    const b = await Promise.race([cars, new Promise((resolve) => setTimeout(resolve, 9000))]);
+    if (b === undefined) cars.then(give); else give(b);
+    mark('cars');
+  }
   await takeChars();   // freeze-fix: before the scene load (load_scene_remote / load_scene) takes them
   mark('chars');
 
@@ -1107,9 +1124,6 @@ export async function start(o) {
 
   // ── input: the held keys -> one action state (the same as the engine's test page d37-page.js) ──
   const BTN = { run: 1, jump: 2, crouch: 4, fly: 8, orbit: 16, act: 32, use: 64, guard: 128 };
-  // R-LATE-1223-27: flight is the creative world's (the phone's button always was); in the survival world F did it too on a PC.
-  // On this PC's own test address it stays, to look at the land from above.
-  const mayFly = !game || creative || /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
   let fly = false, third = true, body = (o.look && o.look.body) || 'girl', touchJump = false, touchCrouch = false, orbitHeld = false, touchGuard = false, guardOn = false;
   // c-settings IN-02c: the gamepad (the Gamepad API, polled each frame): the left stick, the buttons as actions
   const pad = { sx: 0, sy: 0, held: new Map(), present: false };
@@ -1235,7 +1249,7 @@ export async function start(o) {
     if (!e.repeat) {
       if (e.code === 'KeyV' && !paused()) { third = !third; st.app.set_third_person(third); }
       if (!paused()) {
-        if (e.code === 'KeyF' && mayFly) fly = !fly;
+        if (e.code === 'KeyF') fly = !fly;
         if (e.code === 'KeyG' && !game) run('character ' + (NEXT_BODY[body] || 'girl')); // in a game G drops (inv-fix)
         if (e.code === 'KeyB' && !s3d && st.hero !== false) send({ t: 'wardrobe', on: !wardrobeShown });
       }
@@ -1444,7 +1458,10 @@ export async function start(o) {
     box.style.cssText = 'position:absolute;inset:0;z-index:6;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px;background:rgba(8,10,16,.82);color:#fff;font:15px/1.4 system-ui,sans-serif;text-align:center';
     const lost = code === 'context-lost';
     box.appendChild(el('div', '', lost ? 'Видеокарта сбросила картинку' : 'Игра остановилась из-за ошибки')).style.cssText = 'font-weight:700;font-size:19px';
-    box.appendChild(el('div', '', lost ? 'Так бывает, если не хватает памяти. Мир сохранён до ошибки — перезагрузи, и продолжим.' : 'Мы уже получили отчёт. Мир сохранён до ошибки — перезагрузи, и продолжим.')).style.cssText = 'max-width:420px;opacity:.85';
+    // (a match and a world without a save begin anew: nothing of them was kept, so nothing is promised)
+    const anew = !!o.round || o.saves === false;
+    const next = !anew ? 'Мир сохранён до ошибки — перезагрузи, и продолжим.' : o.round ? 'Перезагрузи — матч начнётся заново.' : 'Этот мир не сохраняется: после перезагрузки он начнётся заново.';
+    box.appendChild(el('div', '', (lost ? 'Так бывает, если не хватает памяти. ' : 'Мы уже получили отчёт. ') + next)).style.cssText = 'max-width:420px;opacity:.85';
     const b = el('button', 'd37h-reload', 'Перезагрузить');
     b.type = 'button';
     b.style.cssText = 'font:inherit;font-weight:700;padding:12px 22px;border-radius:12px;border:0;background:#ffb347;color:#1a1206;cursor:pointer;min-height:48px';
@@ -1615,9 +1632,6 @@ export async function start(o) {
     if (spawned || !game) return;
     spawned = true;
     // EP8 fix (play check): «Играть» with no world yet starts the path from the cell, like «Новый мир»
-    // R-LATE-1223-28: the builds of 27.11 to 22.12 made every new player the clawtooth and wrote it into the save. A person is a
-    // human again: once for each world of this browser (who takes a creature in the wardrobe afterwards keeps it).
-    if (o.save && o.save.length && !o.arena) try { const k = 'd37_human_1223:' + o.scene; if (!localStorage.getItem(k)) { run('game combat body human'); localStorage.setItem(k, '1'); } } catch (e) {}
     // cellexit: a run world (the exit's new planet, or its save) is never «fresh»: its own scene starts the creature era
     if (st.runWorld && st.runWorld.kind !== 'scene') return;
     const fresh = newLife();
@@ -1629,6 +1643,7 @@ export async function start(o) {
     // comes from the bridge session: an adult arena only for a verified adult)
     if (o.arena === 'klet2') cmds.push('game klet2 play');
     if (o.arena === 'hole2') cmds.push('game hole2 play');
+    if (o.arena === 'kolesoboy') cmds.push('game arena coop'); // «Колесобой» co-op: the lockstep room (a joinSession {game: 'arena'} goes online)
     if (o.arena === 'umode') cmds.push('game umode play'); // ep35: a mode made only of data (assets/modes)
     if (typeof o.modeText === 'string' && CHECK(o.modeText).ok) cmds.push(MODE_CMD(o.modeText)); // ep36: a person's own file
     if (o.arena === 'klet') cmds.push(o.session && o.session.realm === 'adult' && o.session.band === 'adult' ? 'game klet play adult' : 'game klet play');
@@ -1801,7 +1816,7 @@ export async function start(o) {
         if (c === 'KeyQ' && game && hs.v['ctl.guard_toggle']) guardOn = !guardOn;
         if (c === 'Mouse0') mouse.act = true; else if (c === 'Mouse2') mouse.use = true;
         else if (game) { try { if (st.app.game_key(c)) { if (menuOpen()) unlock(); } acts(); } catch (e) { /* not a game key */ } }
-        if (!paused()) { if (c === 'KeyV') { third = !third; st.app.set_third_person(third); } if (c === 'KeyF' && mayFly) fly = !fly; if (c === 'KeyB' && st.hero !== false) send({ t: 'wardrobe', on: !wardrobeShown }); }
+        if (!paused()) { if (c === 'KeyV') { third = !third; st.app.set_third_person(third); } if (c === 'KeyF') fly = !fly; if (c === 'KeyB' && st.hero !== false) send({ t: 'wardrobe', on: !wardrobeShown }); }
         keys.add(c);
       } else {
         const c = pad.held.get(raw) || '';

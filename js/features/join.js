@@ -218,7 +218,7 @@
   function setTarget(game, sub){
     st.gen++;
     st.target = ON() ? parseTarget(game, sub) : null;
-    st.online = false; st.offAt = 0; st.h = null;
+    st.online = false; st.offAt = 0; st.h = null; st.waitAt = 0;
     return st.target;
   }
   function loaded(h){
@@ -245,7 +245,10 @@
     const host = !!(pend && t.code && pend.code === t.code);
     try { if (rj && rj.key && t.code && rj.code === t.code) h.lobby.rejoinKey(rj.key >>> 0); else h.lobby.rejoinKey(freshKey()); } catch (e) {}
     const meta = host ? { name: pend.name || defName(), vis: pend.vis, max: pend.max, ages: pend.ages } : null;
-    P2P().enter(h, { game: t.game, code: t.code }, { host, meta, toast: gameToast }).catch(e => { report('p2p', e && e.message); gameToast('Не получилось войти в комнату — играешь с ботами'); });
+    // друг читает словами, что идёт соединение; не вышло — причина остаётся на экране, с кнопкой (24.12: раньше игра молча шла с ботами)
+    const tell = x => { const d = P2P() && P2P().diag(); if (host || st.online) gameToast(x); else waitBanner(x, d && d.cause); };
+    st.waitAt = host ? 0 : Date.now(); waitBanner(host ? '' : WAIT[0]);
+    P2P().enter(h, { game: t.game, code: t.code }, { host, meta, toast: tell }).catch(e => { report('p2p', e && e.message); st.waitAt = 0; waitBanner(''); gameToast('Не получилось войти в комнату — играешь с ботами'); });
     clearInterval(st.poll);
     st.poll = setInterval(pollState, 1500);
   }
@@ -258,6 +261,7 @@
     const t = st.target;
     if (s && s.online) {
       st.online = true; st.offAt = 0; dropBanner(false);
+      if (st.waitAt) { st.waitAt = 0; waitBanner(''); gameToast('✅ Ты в комнате — играем вместе'); }
       const code = String(s.code || '').toUpperCase();
       if (t && (s.key >>> 0)) ss.set('d37join_rj', { g: t.game, id: t.id || st.idByCode.get(code) || '', code: CODE_RE.test(code) ? code : (t.code || ''), key: s.key >>> 0, t: Date.now() });
       hostApply(s);
@@ -266,7 +270,7 @@
     } else if (st.online) {
       if (!st.offAt) st.offAt = Date.now();
       else if (Date.now() - st.offAt > 4000) dropBanner(true);
-    }
+    } else if (st.waitAt && Date.now() - st.waitAt > 8000) { st.waitAt = Infinity; waitBanner(WAIT[1]); }
   }
   // создатель комнаты: название, кто может войти, сколько людей — когда сервер сделал его хозяином
   function hostApply(s){
@@ -296,6 +300,7 @@
     // вышел сам («← На сайт», другой раздел) — из комнаты насовсем, «Вернуться в игру» не предлагаем; перезагрузка и обрыв сюда не попадают
     if (st.h && st.target) { try { st.h.lobby && st.h.lobby.leave(st.target.game); } catch (e) {} ss.set('d37join_rj', null); }
     try { root.D37JoinP2P && root.D37JoinP2P.leave(); } catch (e) {}
+    st.waitAt = 0; waitBanner('');
     st.h = null; st.target = null; st.online = false; st.gameBox = null; st.last = null;
     if (st.cur) { st.cur = null; actChanged(true); partyTrack(); }
   }
@@ -325,9 +330,25 @@
     const box = st.gameBox; if (!box) return;
     const x = el('div', 'hub-gtoast', t); box.appendChild(x); setTimeout(() => x.remove(), 3600);
   }
+  // полоса «заходим в комнату» у друга. cause — уже не вышло: причина словами и «Ещё раз» там, где повтор может помочь; через 20 с уходит сама
+  const WAIT = ['🔗 Заходим к другу… Пока ты с ботами', '🔗 Ждём ответа друга: у него, наверное, ещё собирается мир. Пока ты с ботами'];
+  const AGAIN = { missing: 1, ice: 1, timeout: 1, relay: 1, nosig: 1, full: 1 };
+  function waitBanner(text, cause){
+    const box = st.gameBox; if (!box) return;
+    clearTimeout(st.waitT);
+    let d = box.querySelector('.jn-wait');
+    if (!text) { if (d) d.remove(); return; }
+    if (!d) { d = el('div', 'jn-drop jn-wait'); d.setAttribute('role', 'status'); d.append(el('span', '')); box.appendChild(d); }
+    d.firstChild.textContent = text;
+    const b = d.querySelector('button'); if (b) b.remove();
+    if (!cause) return;
+    st.waitAt = 0;
+    if (AGAIN[cause]) d.append(btn('jn-dropb', 'Ещё раз', () => rejoinNow()));
+    st.waitT = setTimeout(() => d.remove(), 20000);
+  }
   function dropBanner(on){
     const box = st.gameBox; if (!box) return;
-    let d = box.querySelector('.jn-drop');
+    let d = box.querySelector('.jn-drop:not(.jn-wait)');
     if (!on) { if (d) d.remove(); return; }
     if (d) return;
     d = el('div', 'jn-drop');

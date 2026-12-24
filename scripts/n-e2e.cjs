@@ -120,7 +120,7 @@ const marksOf = s => new Map(((s && s.last && s.last.marks) || []).map(m => [m[0
     ok(await C.until(`!!D37JoinP2P.lobby.rows.get('QQQQ22')`, 20000), 'C: запись-призрак видна');
     await C.ev(GO('/hub/play/klet2/QQQQ22'));
     ok(await C.until(`${DIAG}.cause === 'timeout'`, 60000), 'C: хозяин молчит 12 с → причина timeout', await C.ev(DIAG));
-    ok(await C.until(toastHas('/не ответил за 12 секунд/'), 5000), 'C: текст «не ответил»');
+    ok(await C.until(toastHas('/не ответил за 20 секунд/'), 15000), 'C: текст «не ответил»');
 
     // ═══ 8. C: нет связи с сервером входа (Supabase Realtime не на связи) → nosig ═══
     await C.ev(GO('/hub/lobby/klet2'));
