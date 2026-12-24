@@ -30,12 +30,16 @@
   const ENGINE = {
     'e-play': { tile: 'play', title: 'Твой мир', icon: '🌍', tag: 'Планета D37: от клетки до космоса', shot: 'img/hub/world.webp', pic: 'img/hub/world.webp', g: 'linear-gradient(135deg,#14532d,#22c55e)' },
     'e-creative': { tile: 'creative', title: 'Творческий режим', icon: '🪐', tag: 'Строй без материалов, летай', shot: 'img/hub/creative.webp', pic: 'img/hub/creative.webp', g: 'linear-gradient(135deg,#0b1030,#1e3a8a 60%,#60a5fa)' },
-    'e-klet': { tile: 'klet', title: 'Клеточки', icon: '🟢', tag: 'Ешь и расти · с людьми и ботами', desc: 'Ешь, расти, делись — на движке D37: в комнате с людьми и друзьями (комната живёт, пока её хозяин в игре), а пока людей мало — с ботами.', art: 'kletochki', pic: 'img/games/kletochki.png', join: 'klet2', g: 'linear-gradient(135deg,#065f46,#10b981)' },
-    'e-hole2': { tile: 'hole2', title: 'Чёрная дыра 2', icon: '🕳️', tag: 'Глотай всё вокруг · с людьми и ботами', desc: 'Глотай всё вокруг и расти — на движке D37: в комнате с людьми и друзьями (комната живёт, пока её хозяин в игре), а пока людей мало — с ботами.', join: 'hole2', g: 'radial-gradient(circle at 50% 55%,#fde68a 0 18%,#f97316 34%,#7c3aed 62%,#1e1b4b 100%)' },   // открытка «Чёрной дыры» — тёмный овал на тёмном: вместо неё яркий фон и значок
+    'e-klet': { tile: 'klet', title: 'Клеточки', icon: '🟢', tag: 'Ешь и расти · с людьми и ботами', desc: 'Ешь, расти, делись — на движке D37: в комнате с людьми и друзьями (комната живёт, пока её хозяин в игре), а пока людей мало — с ботами.', art: 'kletochki', pic: 'img/games/kletochki.png', g: 'linear-gradient(135deg,#065f46,#10b981)' },
+    'e-hole2': { tile: 'hole2', title: 'Чёрная дыра 2', icon: '🕳️', tag: 'Глотай всё вокруг · с людьми и ботами', desc: 'Глотай всё вокруг и расти — на движке D37: в комнате с людьми и друзьями (комната живёт, пока её хозяин в игре), а пока людей мало — с ботами.', g: 'radial-gradient(circle at 50% 55%,#fde68a 0 18%,#f97316 34%,#7c3aed 62%,#1e1b4b 100%)' },   // открытка «Чёрной дыры» — тёмный овал на тёмном: вместо неё яркий фон и значок
     // 19.12 пре-демо (владелец: «выложить, но написать пре-демо»): один против ботов, без комнат
     'e-kolesoboy': { tile: 'kolesoboy', title: 'Колесобой — пре-демо', icon: '🚗', tag: 'Пре-демо · машины и мяч, с ботами' + (KOL_ROOMS ? ' и в комнате' : ''), desc: 'Пре-демо: машины и мяч на настоящей планете — с ботами' + (KOL_ROOMS ? ', а в комнате — с друзьями' : '') + '. Это ранняя версия: многое ещё поменяется.', g: 'linear-gradient(135deg,#7c2d12,#f97316 60%,#fde68a)' },
     'e-pzh': { tile: 'pzh', title: 'Пж Зарегай 2 — пре-демо', icon: '💣', tag: 'Пре-демо · заложи или обезвредь, против ботов', desc: 'Пре-демо: раунды «заложи / обезвредь» с оружием — один против ботов. Это ранняя версия: многое ещё поменяется.', g: 'linear-gradient(135deg,#1f2937,#b91c1c 60%,#fca5a5)' },
   };
+  // Остальные игры движка, в которые играют вместе (список пишет движок — js/core/engine-games.js): карточка и страница делаются сами из слов
+  // движка. Свои слова, кадр и цвет — строкой выше, если захочется.
+  const LIST = Array.isArray(root.D37_ENGINE_GAMES) ? root.D37_ENGINE_GAMES : [], AUTO = LIST.filter(g => g.menu && !ENGINE[g.page]).map(g => g.page);
+  for (const g of LIST) if (AUTO.includes(g.page)) ENGINE[g.page] = { tile: g.id, title: g.title, icon: g.icon, tag: g.about, desc: g.about, auto: 1 };
   // Рисунки игр: img/hub/art/<id>.webp — рисунок, вырезанный из открытки img/games/<id>.png (без фона, названия и нарисованной кнопки;
   // до 220 px, 2–12 КБ — вместо открытки в 100 КБ на каждую карточку). Таблица: [тон рисунка 0–360, 1 — рисунок-картинка с углами
   // (поле игры), 0 — значок]. Фон карточки — яркий цвет рядом с тоном рисунка: одинаково в тёмной и светлой теме.
@@ -50,7 +54,7 @@
   const NO_ART = new Set(['studio', 'wardrobe', 'clicker', 'quiz', 'wheel', 'random', 'typing', 'photo', 'cps', 'fonts', 'sprites']);
   const ROWS = [
     { id: 'world', title: 'Наш мир', items: ['e-play', 'e-creative', 'world', 'kubomir', 'planet', 'terra', 'podzem'] },
-    { id: 'modes', title: 'Режимы', items: ['e-klet', 'e-hole2', 'e-kolesoboy', 'e-pzh', 'horde', 'arena', 'raid', 'chervyachki', 'td', 'krokodil'], all: '/play', allText: 'Все →' },
+    { id: 'modes', title: 'Режимы', items: ['e-klet', 'e-hole2', 'e-kolesoboy', 'e-pzh', ...AUTO, 'horde', 'arena', 'raid', 'chervyachki', 'td', 'krokodil'], all: '/play', allText: 'Все →' },
     { id: 'mini', title: 'Мини-игры', items: ['chess', 'words', 'durak', '2048', 'uno', 'sudoku', 'domino', 'sea', 'snake', 'ludo', 'mahjong', 'kosynka'], all: '/play' },
   ];
 
@@ -58,7 +62,10 @@
   // ═══ Что за игра (режим движка или игра сайта) → данные карточки ═══
   function item(id){
     if (!ID_RE.test(String(id))) return null;
-    if (ENGINE[id]) return Object.assign({ id, href: page(id), play: ((H() && H().TILES || []).find(t => t.id === ENGINE[id].tile) || {}).href || page(id) }, ENGINE[id]);
+    if (ENGINE[id]) {
+      const t = (H() && H().TILES || []).find(t => t.id === ENGINE[id].tile); if (!t && ENGINE[id].auto) return null;   // плитка выключена (ENGINE_BOARD)
+      return Object.assign({ id, href: page(id), play: (t || {}).href || page(id), join: (LIST.find(g => g.page === id) || {}).id || '' }, ENGINE[id]);
+    }
     const g = games().find(x => x.id === id); if (!g) return null;
     const play = g.href ? (root.D37Route && D37Route.href ? D37Route.href(g.href) : g.href) : '/play/' + g.id;
     return { id, href: page(id), play, title: g.title, icon: g.icon, tag: TAGS[id] || String(g.desc || ''), age: g.age && g.age !== '0+' ? g.age : '', art: NO_ART.has(id) ? '' : id, shot: SHOT.has(id) ? 'img/hub/shot/' + id + '.webp' : '', color: g.color || '', actG: g.id };

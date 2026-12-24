@@ -34,13 +34,15 @@
   // T-175: нет сервера игр — комнаты прямым соединением браузеров (js/features/join-p2p.js, флаг JOIN_P2P); сервер задан — на нём
   const P2P = () => { try { return !server() && root.D37JoinP2P && root.D37JoinP2P.on() ? root.D37JoinP2P : null; } catch (e) { return null; } };
   const avail = () => !!server() || !!P2P();
-  // игры с комнатами (сейчас одна): иконка, название, сколько людей можно
-  const GAMES = { klet2: { title: 'Клеточки', icon: '🟢', max: 16 }, hole2: { title: 'Чёрная дыра 2', icon: '🕳️', max: 8 }, umode: { title: 'Арена', icon: '🏟️', max: 8 }, board: { title: 'Крестики-нолики', icon: '❌', max: 8 }, kolesoboy: { title: 'Колесобой — пре-демо', icon: '🚗', max: 8 } };   // board: 2 места за столом + 6 зрителей (движок sys/board: SEATS + MAX_WAIT)   // umode: любая арена (режим из файла) — та же комната, файл арены движок раздаёт входящим сам (ep39 MODE_DATA_V1); max — MAX_PLAYERS движка   // hole2: max — MAXO движка (sys/hole2/rules.rs)
-  const FROM_ENGINE = { arena: 'kolesoboy' };   // имя игры движка → игра сайта (19.12: co-op «Колесобоя» — game arena)
+  // игры с комнатами: список пишет движок (js/core/engine-games.js, делает scripts/make-engine-games.mjs) — здесь новую игру не дописывают
+  const LIST = Array.isArray(root.D37_ENGINE_GAMES) ? root.D37_ENGINE_GAMES : [];
+  const GAMES = Object.fromEntries(LIST.map(g => [g.id, { title: g.title, icon: g.icon, max: g.people }]));
+  const FROM_ENGINE = Object.fromEntries(LIST.map(g => [g.game, g.id]));   // имя игры в сети → игра сайта («Колесобой» в движке — arena)
   try { for (const g of Object.keys(GAMES)) if (ROOMS_ON[g] === false) delete GAMES[g]; } catch (e) { /* без config.js — все игры */ }   // выключатель на игру (js/core/config.js)
   const gameOk = g => Object.prototype.hasOwnProperty.call(GAMES, g);
-  // комнаты игры — и для чужих? (js/core/config.js ROOMS_OPEN; нет строки — да)
-  const openOk = g => { try { return ROOMS_OPEN[g] !== false; } catch (e) { return true; } };
+  const FIRST = () => Object.keys(GAMES)[0] || '';   // игра не выбрана («Быстрая игра» в меню, код без игры)
+  // комнаты игры — и для чужих? (js/core/config.js ROOMS_OPEN; нет строки — нет: новая игра начинает с приглашений)
+  const openOk = g => { try { return ROOMS_OPEN[g] === true; } catch (e) { return true; } };
   const visOk = (g, v) => v === 'open' && !openOk(g) ? 'code' : v;
   const INVITE = [['code', '🔒 По ссылке или коду'], ['friends', '👥 Друзья']];   // «кто может войти» там, где комнаты только по приглашению
   const CODE_RE = /^[A-HJKMNP-Z2-9]{6}$/;          // как CODE_ALPHABET сервера: без I, L, O, 0, 1
@@ -89,27 +91,8 @@
     return d && ID_RE.test(String(d.id || '')) ? { id: String(d.id), fresh: !!d.new, players: num(d.players, 999) } : null;
   }
 
-  // ═══ Есть ли у движка мост лобби (канал preview) — без него всё прячется ═══
-  let bridgeP = null;
-  function bridge(){
-    if (!ON()) return Promise.resolve(false);
-    if (bridgeP) return bridgeP;
-    bridgeP = (async () => {
-      const H = root.D37Hub; if (!H || !H.resolveGame) return false;
-      const g = await H.resolveGame('klet2');
-      const id = String(g && g.build && g.build.id || '');
-      if (!/^[0-9a-f]{6,16}$/.test(id)) return false;
-      try { const c = JSON.parse(localStorage.getItem('d37_join_bridge') || 'null'); if (c && c.id === id && c.base === g.base && !!c.p2p === !!P2P()) return !!c.ok; } catch (e) {}
-      // тот же адрес, что берёт hub.js при запуске игры (?v=<сборка>&k=3) — файл ляжет в кэш и второй раз не скачается
-      let t = '';
-      try { const r = await fetch(g.base + 'engine-host.js?v=' + id + '&k=3'); t = r.ok ? await r.text() : ''; } catch (e) { return false; }
-      const ok = /\blobby\s*:\s*\{/.test(t) && /join_session/.test(t) && (!P2P() || (/\bnet\s*:\s*\{/.test(t) && /p2p_start/.test(t)));
-      try { localStorage.setItem('d37_join_bridge', JSON.stringify({ id, base: g.base, ok, p2p: !!P2P() })); } catch (e) {}
-      return ok;
-    })().catch(() => false);
-    bridgeP.then(ok => { st.bridge = ok; });
-    return bridgeP;
-  }
+  // ═══ Есть ли у движка комнаты ═══ Об этом говорит список: в нём только игры сборок, которые умеют комнаты. Пуст — всё прячется
+  function bridge(){ st.bridge = ON() && LIST.length > 0; return Promise.resolve(st.bridge); }
 
   // ═══ Настройка «Кто может ко мне присоединиться» ═══
   const WHO = [['all', '🌍 Все'], ['friends', '👥 Друзья'], ['invite', '✉️ По приглашению']];
@@ -411,7 +394,7 @@
         if (host && !hostBox.childElementCount) {
           hostBox.append(el('b', 'jn-lbl', 'Ты хозяин комнаты'));
           hostBox.append(el('small', 'jn-muted', 'Кто может войти'), seg('Кто может войти', openOk(c.game) ? [['open', '🌍 Все'], ['friends', '👥 Друзья'], ['code', '🔒 По коду']] : INVITE, cc.vis, v => hostMeta({ vis: v })));
-          hostBox.append(el('small', 'jn-muted', 'Сколько игроков'), seg('Сколько игроков', [4, 8, 12, 16].map(n => [String(n), String(n)]), String(cc.max), v => { try { st.h.lobby.limit(c.game, +v); if (P2P()) P2P().meta({ max: +v }); } catch (e) {} }));
+          hostBox.append(el('small', 'jn-muted', 'Сколько игроков'), seg('Сколько игроков', sizes(GAMES[c.game].max), String(cc.max), v => { try { st.h.lobby.limit(c.game, +v); if (P2P()) P2P().meta({ max: +v }); } catch (e) {} }));
         }
         hostBox.hidden = !host;
       };
@@ -517,9 +500,9 @@
     const back = el('div', 'jn-back'); back.hidden = true; sec.appendChild(back);
     const acts = el('div', 'jn-acts');
     // slim (меню): игра не выбрана — «Быстрая игра» ведёт туда, где сейчас больше людей и есть место (никого нет — «Клеточки»)
-    const busiest = () => { const n = {}; for (const r of rows || []) if (!r.full && gameOk(r.game) && r.game !== 'umode') n[r.game] = (n[r.game] || 0) + (+r.players || 0); return Object.keys(n).sort((a, b) => n[b] - n[a])[0] || 'klet2'; };
-    const qb = btn('hub-btn jn-quick', '⚡ Быстрая игра', () => { pre(); quickPlay(f.game || (o.slim ? busiest() : 'klet2'), qb, x); });
-    const cb = btn('hub-btn hub-btn3 jn-create', srv ? '＋ Создать сервер' : '＋ Создать комнату', () => createSheet(f.game || 'klet2', x));
+    const busiest = () => { const n = {}; for (const r of rows || []) if (!r.full && gameOk(r.game) && r.game !== 'umode') n[r.game] = (n[r.game] || 0) + (+r.players || 0); return Object.keys(n).sort((a, b) => n[b] - n[a])[0] || FIRST(); };
+    const qb = btn('hub-btn jn-quick', '⚡ Быстрая игра', () => { pre(); quickPlay(f.game || (o.slim ? busiest() : FIRST()), qb, x); });
+    const cb = btn('hub-btn hub-btn3 jn-create', srv ? '＋ Создать сервер' : '＋ Создать комнату', () => createSheet(f.game || FIRST(), x));
     if (x.codeOnly) qb.hidden = true;   // черновик / по ссылке: в общие комнаты не попадает
     const form = el('form', 'jn-codef');
     const inp = el('input', 'jn-codei'); inp.type = 'text'; inp.maxLength = 6; inp.placeholder = srv ? 'Код сервера' : 'Код комнаты'; inp.autocomplete = 'off'; inp.spellcheck = false; inp.setAttribute('aria-label', srv ? 'Код сервера из 6 знаков' : 'Код комнаты из 6 знаков'); inp.setAttribute('autocapitalize', 'characters');
@@ -531,7 +514,7 @@
       const v = inp.value.trim().toUpperCase();
       if (!CODE_RE.test(v)) { toast('Код — 6 знаков: буквы и цифры (без O, I, L, 0, 1)'); inp.focus(); return; }
       if (!avail()) { toast('Сервер игр недоступен — попробуй позже'); return; }
-      pre(); go('/hub/play/' + (f.game || 'klet2') + '/' + v);
+      pre(); go('/hub/play/' + (f.game || FIRST()) + '/' + v);
     });
     acts.append(qb, cb, form);
     sec.appendChild(acts);
@@ -648,24 +631,25 @@
     if (b) b.disabled = false;
     if (!q) { toast(P2P() ? 'Нет связи с сайтом — попробуй позже' : 'Сервер игр недоступен — попробуй позже'); return; }
     if (q.code) {   // T-175: без сервера — в комнату по коду; новой комнаты хозяин — я
-      if (q.fresh) ss.set('d37join_host', { code: q.code, vis: visOk(game, 'open'), max: 8, ages: 'all', name: nameFor(x), map: mapOk(x && x.map), t: Date.now() });
+      if (q.fresh) ss.set('d37join_host', { code: q.code, vis: visOk(game, 'open'), max: Math.min(8, GAMES[game].max), ages: 'all', name: nameFor(x), map: mapOk(x && x.map), t: Date.now() });
       go('/hub/play/' + game + '/' + q.code); return;
     }
     go('/hub/play/' + game + '/s-' + q.id);
   }
   const newId = () => { const A = 'abcdefghijkmnpqrstuvwxyz23456789', b = new Uint8Array(8); try { crypto.getRandomValues(b); } catch (e) { for (let i = 0; i < 8; i++) b[i] = Math.random() * 256 | 0; } return Array.from(b, x => A[x % A.length]).join(''); };
+  const sizes = max => [...new Set([4, 8, 12, 16].filter(n => n < max).concat(max))].map(n => [String(n), String(n)]);   // сколько человек: не больше, чем пускает игра
   function createSheet(game, x){
     if (!avail()) { toast('Сервер игр недоступен — попробуй позже'); return; }
     const G = GAMES[game];
     x = x || {};
-    const o = { vis: x.codeOnly ? 'code' : visOk(game, 'open'), max: 8, ages: 'all' };
+    const o = { vis: x.codeOnly ? 'code' : visOk(game, 'open'), max: Math.min(8, G.max), ages: 'all' };
     sheet(null, x.srv ? '＋ Новый сервер' : '＋ Новая комната', (box, close) => {
       box.appendChild(el('p', 'hub-sheet-p jn-muted', G.icon + ' ' + G.title + ' · пока людей мало, с тобой играют боты'));
       const nl = el('label', 'jn-field'); nl.appendChild(el('small', 'jn-muted', 'Название'));
       const name = el('input', 'jn-name-in'); name.type = 'text'; name.maxLength = 24; name.placeholder = nameFor(x); name.autocomplete = 'off';
       nl.appendChild(name); box.appendChild(nl);
       box.append(el('small', 'jn-muted', 'Кто может войти'), seg('Кто может войти', x.codeOnly ? [['code', '🔒 По коду']] : !openOk(game) ? INVITE : [['open', '🌍 Все'], ['friends', '👥 Друзья'], ['code', '🔒 По коду']], o.vis, v => { o.vis = v; }));
-      box.append(el('small', 'jn-muted', 'Сколько игроков'), seg('Сколько игроков', [4, 8, 12, 16].map(n => [String(n), String(n)]), String(o.max), v => { o.max = +v; }));
+      box.append(el('small', 'jn-muted', 'Сколько игроков'), seg('Сколько игроков', sizes(G.max), String(o.max), v => { o.max = +v; }));
       box.append(el('small', 'jn-muted', 'Возраст'), seg('Возраст', [['all', 'Для всех'], ['kids', 'Только до 18']], o.ages, v => { o.ages = v; }));
       const go1 = btn('hub-btn jn-mk', '▶ Создать и играть', () => {
         // название — свободный текст (24 знака) через тот же фильтр слов, что и сообщения чата (D37Phone.clean)

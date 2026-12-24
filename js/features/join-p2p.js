@@ -19,13 +19,15 @@
   if (root.D37JoinP2P) return;
   // localhost: тест комнат на сервере игр (t174-e2e) выключает этот путь сам — d37_join_p2p = '0'
   const ON = () => { try { if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname) && localStorage.getItem('d37_join_p2p') === '0') return false; } catch (e) {} try { return typeof JOIN_P2P === 'undefined' ? true : !!JOIN_P2P; } catch (e) { return true; } };
-  const GAMES = { klet2: 1, hole2: 1, umode: 1, board: 1, world: 1, kolesoboy: 1 };   // kolesoboy (19.12): co-op «Колесобоя»
-  const NET_GAME = { kolesoboy: 'arena' };   // игра сайта → имя сессии движка (game arena session …)
-  const netGame = g => NET_GAME[g] || g;   // world — общий мир планеты (lane N4: хозяин-авторитет)   // umode: любая арена — файл арены раздаёт движок (ep39)
+  // игры с комнатами и их имена в сети — из списка, который пишет движок (js/core/engine-games.js); world — общий мир планеты (хозяин держит мир)
+  const LIST = Array.isArray(root.D37_ENGINE_GAMES) ? root.D37_ENGINE_GAMES : [];
+  const GAMES = Object.fromEntries(LIST.map(g => [g.id, 1]).concat([['world', 1]]));
+  const NET_GAME = Object.fromEntries(LIST.map(g => [g.id, g.game]));   // игра сайта → имя сессии движка (game arena session …)
+  const netGame = g => NET_GAME[g] || g;
   try { for (const g of Object.keys(GAMES)) if (ROOMS_ON[g] === false) delete GAMES[g]; } catch (e) { /* без config.js — все игры */ }   // выключатель на игру (js/core/config.js)
   const gameOk = g => Object.prototype.hasOwnProperty.call(GAMES, g);
-  // комнаты игры — и для чужих? (js/core/config.js ROOMS_OPEN; нет строки — да)
-  const openOk = g => { try { return ROOMS_OPEN[g] !== false; } catch (e) { return true; } };
+  // комнаты игры — и для чужих? (js/core/config.js ROOMS_OPEN; нет строки — нет: новая игра начинает с приглашений)
+  const openOk = g => { try { return ROOMS_OPEN[g] === true; } catch (e) { return true; } };
   const visOk = (g, v) => v === 'open' && !openOk(g) ? 'code' : v;
   const CODE_RE = /^[A-HJKMNP-Z2-9]{6}$/;
   const TAG_RE = /^[a-z0-9]{8,16}$/;
