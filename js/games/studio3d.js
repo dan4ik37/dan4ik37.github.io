@@ -286,7 +286,7 @@ Players.PlayerAdded.Connect(player => {
       </div>
       <div class="s3-main">
         <div class="s3-left"><div class="s3-ph">🌲 Проводник<input type="search" class="s3-find" placeholder="🔍 Найти" aria-label="Найти объект"></div><div class="s3-tree"></div></div>
-        <div class="s3-view"><div class="s3-hint"></div><div class="s3-msg" hidden></div></div>
+        <div class="s3-view"><div class="s3-hint" hidden></div><div class="s3-msg" hidden></div></div>
         <div class="s3-right"><div class="s3-ph s3-rtitle">⚙ Свойства</div><div class="s3-props"></div></div>
       </div>
       <div class="s3-bottom"><div class="s3-btabs"><button type="button" data-b="out" class="on">🖨 Вывод</button><button type="button" data-b="code">📜 Скрипт</button><span class="s3-grow"></span><button type="button" data-a="toggleLeft" class="s3-mob">🌲</button><button type="button" data-a="toggleRight" class="s3-mob">⚙</button><button type="button" data-a="toggleBottom" title="Свернуть">▾</button></div>
