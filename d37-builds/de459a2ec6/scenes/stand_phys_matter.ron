@@ -1,0 +1,19 @@
+// world-physics, law «matter»: a flat place on grass at home, noon, no trees near: what breaks is seen lying.
+(
+    version: 0,
+    name: "stand_phys_matter",
+    seed: 37,
+    terrain: (radius: 1),
+    sun: (azimuth_deg: 0, elevation_deg: 45),
+    cameras: {},
+    planet: (
+        profile: "home",
+        at: (29.0, 81.0),
+        altitude: 0,
+        yaw_deg: 0,
+        pitch_deg: -12,
+        time: 1930,
+    ),
+    game: (spawn: Home, hints: false, radius: 24, forest: 0),
+    start: ["time 11:30", "game progress skip tribe", "game weather set clear 12", "game phys law matter on"],
+)

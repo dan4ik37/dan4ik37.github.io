@@ -1,10 +1,4 @@
 {
   "note": "Игры с комнатами в сборках движка, сделанных до 24.12.2026: у тех сборок ещё нет своего games.json (список игр пишет движок: команда d37 games). Новые строки сюда НЕ пишутся. Приходит сборка со своим списком — её игры отсюда убираются (node scripts/make-engine-games.mjs это скажет).",
-  "games": [
-    { "id": "klet2", "game": "klet2", "title": "Клеточки", "about": "Живая капля: ешь, расти, глотай и выбирайся", "icon": "cell", "scene": "klet2", "people": 16, "age": 0 },
-    { "id": "hole2", "game": "hole2", "title": "Чёрная дыра", "about": "Пространство гнётся: глотай, лови луны, кружись вдвоём", "icon": "hole", "scene": "hole2", "people": 8, "age": 0 },
-    { "id": "umode", "game": "umode", "title": "Режим из файла", "about": "Режим, собранный из блоков: правила лежат в файле", "icon": "blocks", "scene": "umode", "people": 8, "age": 0 },
-    { "id": "board", "game": "board", "title": "Крестики-нолики", "about": "Три в ряд: с другом, с ботом или вдвоём на одном экране", "icon": "grid", "scene": "board", "people": 8, "age": 0 },
-    { "id": "kolesoboy", "game": "arena", "title": "Колесобой", "about": "Мяч, машины, две команды", "icon": "car", "scene": "kolesoboy_s1_w1001", "people": 8, "age": 0 }
-  ]
+  "games": []
 }

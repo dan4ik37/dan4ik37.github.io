@@ -4,7 +4,8 @@
   "title": "Клеточки",
   "scene": "klet2",
   "engine": {
-    "channel": "stable"
+    "channel": "stable",
+    "build": "de459a2ec6"
   },
   "values": {}
 }

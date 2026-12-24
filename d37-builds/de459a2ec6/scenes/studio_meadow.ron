@@ -1,0 +1,25 @@
+// R-LATE-1224-26: «Студия 3D», the meadow: a place on the planet itself. The site opens this scene for a world whose
+// file says `settings.land = {"src": "planet", "spot": "meadow"}`; the planet's ground, grass, trees, water and light are the
+// place's own (assets/modes/studio_land.scene.json), the world's objects stand on them (game/sys/studio, look::LAND).
+(
+    version: 0,
+    name: "studio_meadow",
+    seed: 37,
+    terrain: (radius: 1),
+    sun: (azimuth_deg: 30, elevation_deg: 50),
+    cameras: {},
+    planet: (
+        profile: "home@37",
+        at: (29.0, 80.36),
+        altitude: 0,
+        yaw_deg: 285,
+        pitch_deg: -8,
+        time: 1500,
+        // the clock stands still (the studio's own hour sets it)
+        time_scale: 0.0,
+        views: {},
+    ),
+    game: (spawn: Home, hints: false, radius: 72, forest: 0.4),
+    start: ["game weather season summer", "game weather set clear 240"],
+    mode: Some("studio_land"),
+)

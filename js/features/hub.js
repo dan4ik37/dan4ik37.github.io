@@ -864,6 +864,15 @@
   // Готово = фоновые потоки движка больше не красят землю и очередь кусков пуста QUIET мс подряд; не дождались — открываем всё равно.
   const QUIET = 700, GROUND_MAX = { pzh: 1500, kolesoboy: 1500 };   // в раунде с часами долго не держим
   const GROUND_WAIT = () => (st.mode === 'play' || st.mode === 'creative' || st.mode === 'planet') && st.opt !== 'klet' && !(OWN[st.opt] && !GROUND_MAX[st.opt]);   // у игр движка со своей ареной земли планеты нет
+  // 25.12 (владелец: «даже при загрузке есть неуместный звук»): пока на экране наша загрузка, мир молчит. Движок снимает свою тишину, когда
+  // готов он сам, а наш экран держится дольше — поэтому тишину ведёт тот, кто закрывает картинку. Старая сборка без audio_veil — как раньше.
+  function hush(box){
+    const gen = st.gen, veil = on => { try { const a = st.h?.state?.app; if (!a) return false; a.audio_veil?.(on); return true; } catch (e) { return false; } };   // false — движок ещё не отдал себя: спросим снова
+    const t = setInterval(() => {
+      if (gen !== st.gen || ui !== box) { clearInterval(t); return; }
+      if (box.load.hidden || box.load.classList.contains('is-out')) { if (veil(false)) clearInterval(t); } else veil(true);
+    }, 50);
+  }
   function uncover(){
     const box = ui, gen = st.gen, t0 = performance.now(); if (!box || box.opening) return;
     box.opening = true; let held = false;
@@ -1002,6 +1011,7 @@
       try { freePicture(localStorage, touchDev()); } catch (e) {}
       const look = lookNow(), g = gfxNow().id;
       st.look = look;
+      hush(ui);
       const h = await host.start({
         root: ui.stage, scene: entryScene || MODES[mode] || 'valley', rawSize: +(info && info.wasm_raw) || 0, gl: st.gl || g === 'gl',
         // ORACLE шаг 1: тяжёлые файлы — сначала с нашего сервера (HUB_ASSETS, js/core/config.js), запасной — эта папка

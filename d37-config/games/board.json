@@ -4,7 +4,8 @@
   "title": "Крестики-нолики",
   "scene": "board",
   "engine": {
-    "channel": "preview"
+    "channel": "stable",
+    "build": "de459a2ec6"
   },
   "values": {}
 }

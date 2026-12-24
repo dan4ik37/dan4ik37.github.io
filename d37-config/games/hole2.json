@@ -4,7 +4,8 @@
   "title": "Чёрная дыра 2",
   "scene": "hole2",
   "engine": {
-    "channel": "stable"
+    "channel": "stable",
+    "build": "de459a2ec6"
   },
   "values": {}
 }

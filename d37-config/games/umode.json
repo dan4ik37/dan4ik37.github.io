@@ -5,6 +5,7 @@
   "title": "Арена игрока",
   "scene": "umode",
   "engine": {
-    "channel": "stable"
+    "channel": "stable",
+    "build": "de459a2ec6"
   }
 }

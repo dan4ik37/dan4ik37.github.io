@@ -1,0 +1,22 @@
+// team-pzh-guns: the empty stand of the car lane for `scenarios/guns_car.ron` (the play puts its own car there).
+(
+    version: 0,
+    name: "guns_car",
+    seed: 37,
+    terrain: (radius: 1),
+    sun: (azimuth_deg: 30, elevation_deg: 40),
+    cameras: {},
+    planet: (
+        profile: "home",
+        at: (29.0, 80.36),
+        altitude: 0,
+        yaw_deg: 0,
+        pitch_deg: -10,
+        time: 1930,
+    ),
+    game: (spawn: Home, hints: false, radius: 24, forest: 0),
+    start: [
+        "time 11:30",
+        "game fauna wild off",
+    ],
+)

@@ -1,0 +1,83 @@
+// ep15-look L2: the CC0 inputs of the material rules (made by M:/d37/claude-tmp/ep15-look/tools/process_cc0.py from
+// M:/d37/d37-assets-src/cc0, LICENSES.md there). Terrain layers replace the code-made texture of that layer (the
+// layer rules — slope, height, snow line, biome, wetness — stay the shader's); tile_m = the set's real size.
+// Object classes are chosen per material by name rules (crates/d37-app/src/game/draw.rs `material_class`).
+(
+    version: 0,
+    terrain: [
+        // (pm-ground 23.12: scripts/make_ground_scans.py — the scans without their large blotches, 1024 px beside in cc0_1k;
+        // the beach takes the fine sandy gravel: the 15 m coast scan was one soft smear under the feet and lies on the bed now)
+        (layer: "grass", source: "polyhaven/leafy_grass", tile_m: 2.00),
+        (layer: "dry_grass", source: "polyhaven/withered_grass", tile_m: 2.00),
+        (layer: "soil", source: "polyhaven/forest_ground_04", tile_m: 3.15),
+        (layer: "sand", source: "polyhaven/sandy_gravel_02", tile_m: 2.53),
+        (layer: "gravel", source: "polyhaven/gravel_ground_01", tile_m: 3.00),
+        (layer: "rock", source: "polyhaven/rock_ground", tile_m: 1.50),
+        (layer: "cliff", source: "polyhaven/rock_boulder_dry", tile_m: 3.60),
+        (layer: "snow", source: "polyhaven/snow_02", tile_m: 2.00),
+        (layer: "seabed", source: "polyhaven/coast_sand_01", tile_m: 15.00),
+        (layer: "litter", source: "polyhaven/forest_leaves_03", tile_m: 2.30),
+    ],
+    objects: [
+        (class: "bark", source: "polyhaven/bark_brown_02", tile_m: 1.00),
+        (class: "moss", source: "polyhaven/mossy_rock", tile_m: 3.00),
+        (class: "rock", source: "polyhaven/rock_boulder_dry", tile_m: 1.80),
+        (class: "leaf", source: "polyhaven/forest_leaves_03", tile_m: 2.30),
+        (class: "wood", source: "polyhaven/oak_wood_planks", tile_m: 1.20),
+        (class: "thatch", source: "polyhaven/thatch_roof_angled", tile_m: 0.54),
+        (class: "soil", source: "polyhaven/forest_ground_04", tile_m: 3.15),
+        // ep15-look round 3: alpha-tested cards (ground cover and leaf cards; a crop of a CC0 plant model's texture)
+        (class: "cover_grass", source: "polyhaven/grass_medium_01", tile_m: 1.00),
+        (class: "cover_fern", source: "polyhaven/fern_02", tile_m: 1.00),
+        (class: "cover_clover", source: "polyhaven/shrub_sorrel_01", tile_m: 1.00),
+        (class: "cover_moss", source: "polyhaven/moss_01", tile_m: 1.00),
+        // ep18 picture item 2: the crown cards COMPOSED from single leaf scans of polyhaven/shrub_04 laid along drawn
+        // twigs by a fixed seed (scripts/compose_leaf_cards.py); the needle sprays use the Pine Tree 01 twig atlas.
+        (class: "leaf_card", source: "polyhaven/shrub_04", tile_m: 1.00),
+        (class: "leaf_card_small", source: "polyhaven/shrub_04", tile_m: 1.00),
+        (class: "leaf_card_needle", source: "polyhaven/pine_tree_01", tile_m: 1.00),
+        (class: "leaf_card_frond", source: "polyhaven/shrub_04", tile_m: 1.00),
+        // ep24 picture: the far trees' cards; trees-now 23.12: pictures of the grown trees themselves
+        // (scripts/make_tree_far_pictures.py; no third-party input)
+        (class: "tree_imp_conifer", source: "code/make_tree_far_pictures", tile_m: 1.00),
+        (class: "tree_imp_conifer_top", source: "code/make_tree_far_pictures", tile_m: 1.00),
+        (class: "tree_imp_broad", source: "code/make_tree_far_pictures", tile_m: 1.00),
+        (class: "tree_imp_broad_top", source: "code/make_tree_far_pictures", tile_m: 1.00),
+        (class: "tree_imp_stand_conifer", source: "code/make_tree_far_pictures", tile_m: 1.00),
+        (class: "tree_imp_stand_broad", source: "code/make_tree_far_pictures", tile_m: 1.00),
+        (class: "tree_imp_stand_top", source: "code/make_tree_far_pictures", tile_m: 1.00),
+        (class: "tree_imp_pine", source: "code/make_tree_far_pictures", tile_m: 1.00),
+        (class: "tree_imp_pine_top", source: "code/make_tree_far_pictures", tile_m: 1.00),
+        (class: "tree_imp_birch", source: "code/make_tree_far_pictures", tile_m: 1.00),
+        (class: "tree_imp_birch_top", source: "code/make_tree_far_pictures", tile_m: 1.00),
+        // trees-now 23.12: a stand of bulrush, a dry bush (scripts/make_wild_pictures.py; no third-party input)
+        (class: "cover_reed", source: "code/make_wild_pictures", tile_m: 1.00),
+        (class: "cover_scrub", source: "code/make_wild_pictures", tile_m: 1.00),
+        (class: "tree_imp_palm", source: "code/make_tree_far_pictures", tile_m: 1.00),
+        (class: "tree_imp_palm_top", source: "code/make_tree_far_pictures", tile_m: 1.00),
+        (class: "tree_imp_giant", source: "code/make_tree_far_pictures", tile_m: 1.00),
+        // (code 32, the last card: the willow of the wet woods, which wore the oak's picture before)
+        (class: "tree_imp_willow", source: "code/make_tree_far_pictures", tile_m: 1.00),
+        // studio3 (11.12): a solid grass surface (code 33, after the cards: common.wgsl OBJ_SOLID_FROM) — the studio's
+        // «Трава» material drew the mossy-rock scan (dark cracks, a stone look on every lawn); the leafy-grass scan
+        // of the terrain's grass layer at the objects' 256 px (process_cc0.py make)
+        (class: "grass", source: "polyhaven/leafy_grass", tile_m: 2.00),
+        // studio3 (13.12, the night critic: «Дом с камерами» walls flat beige next to the old engine's plaster): a plaster
+        // surface (code 34, solid) for the studio's «Бетон» — polyhaven/plastered_wall_04 (CC0 1.0, Rob Tuytel; row in
+        // M:/d37/d37-assets-src/cc0/LICENSES.md), low-contrast grey mottle tinted by the part's colour, 256 px (process_cc0.py make)
+        (class: "plaster", source: "polyhaven/plastered_wall_04", tile_m: 3.20),
+        // trees-now 23.12: the white bark a cut birch keeps on its log (code 35, solid; scripts/make_birch_log_bark.py takes it of
+        // the standing tree's own sheet)
+        (class: "bark_birch", source: "code/make_birch_log_bark", tile_m: 1.00),
+        // trees-now 24.12: the second card of a far tree is another tree of its kind (codes 36 .. 39, cards: common.wgsl
+        // `tree_face`; no material row names them)
+        (class: "tree_imp_conifer_b", source: "code/make_tree_far_pictures", tile_m: 1.00),
+        (class: "tree_imp_broad_b", source: "code/make_tree_far_pictures", tile_m: 1.00),
+        (class: "tree_imp_pine_b", source: "code/make_tree_far_pictures", tile_m: 1.00),
+        (class: "tree_imp_birch_b", source: "code/make_tree_far_pictures", tile_m: 1.00),
+        // [pzh-map] 22.12: brickwork (code 40) and profiled steel sheet (code 41), solid; drawn by code (tools/pzh/textures.py;
+        // no third-party input). They show without the close-range detail layer (common.wgsl OBJ_NO_DETAIL_FROM)
+        (class: "brick", source: "code/tools/pzh/textures.py", tile_m: 1.00),
+        (class: "sheet", source: "code/tools/pzh/textures.py", tile_m: 1.00),
+    ],
+)
