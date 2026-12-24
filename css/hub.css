@@ -115,6 +115,7 @@
 
 /* ── игра поверх сайта: всегда тёмная, на весь экран, шапка «← На сайт · название · ⛶» ── */
 body.hub-on{overflow:hidden}
+html:has(>body.hub-on){overflow:hidden}   /* у html свой overflow-x: без этой строки полоса прокрутки высокой страницы (/hub/mode/…) остаётся у края игры */
 body.hub-on :is(#bottomTabbar,footer){display:none!important}
 .hub-play{position:fixed;inset:0;z-index:9000;background:#05070b;color:#eef2f8;color-scheme:dark;font-family:system-ui,sans-serif;overscroll-behavior:contain}
 .hub-stage{position:absolute;inset:0}
