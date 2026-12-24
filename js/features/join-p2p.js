@@ -274,7 +274,6 @@
       c.link = r.next++;
       r.links.set(c.link, c);
       try { r.h.net.peerJoined(c.link, c.tag); } catch (e) {}
-      if (c.quickUp) c.quickUp();
     };
     dc.onmessage = e => {
       if (r.diag && r.diag.firstMs < 0) r.diag.firstMs = Date.now() - r.diag.at;
@@ -282,32 +281,6 @@
     };
     dc.onclose = () => closeConn(r, c, 'closed');
     dc.onerror = () => closeConn(r, c, 'error');
-  }
-  // Быстрый канал рядом с главным (d37-core/spec/NET_ENGINE.md §5): тики комнаты можно терять и обгонять, и за одним потерянным пакетом
-  // не стоят все. Делает его звонящий; считается он с первого слова другой стороны: у старой страницы его никто не слушает.
-  function quick(r, c, q, caller){
-    q.binaryType = 'arraybuffer';
-    const up = () => {
-      if (c.quick || c.dead || room !== r) return;
-      if (!c.link) { c.quickUp = up; return; }   // главный ещё не открылся
-      c.quick = q;
-      try { r.h.net.quickUp(c.link); } catch (e) {}
-    };
-    q.onopen = () => { if (!caller) { try { q.send(new Uint8Array(1)); } catch (e) {} up(); } };
-    q.onmessage = e => {
-      up();
-      if (e.data.byteLength > 1 && c.link && !c.dead && room === r) { try { r.h.net.deliver(c.link, new Uint8Array(e.data)); } catch (er) {} }
-    };
-    q.onclose = () => { if (c.quick === q) c.quick = null; };
-  }
-  const canQuick = r => typeof r.h.net.quickUp === 'function';   // сборка движка, которая помечает, что можно терять
-  // lossy: движок говорит, что этот кадр можно потерять (третье слово onSend); забитому каналу старые тики не нужны
-  function sendTo(c, bytes, lossy){
-    const q = lossy && c.quick;
-    try {
-      if (q && q.readyState === 'open') { if (!(q.bufferedAmount > 65536)) q.send(bytes); }
-      else if (c.dc && c.dc.readyState === 'open') c.dc.send(bytes);
-    } catch (e) {}
   }
   async function makePc(r, c){
     const cfg = await iceFor(c.relay);
@@ -345,7 +318,6 @@
     if (c.dead) return;
     const pc = await makePc(r, c); if (!pc || c.dead) return;
     wire(r, c, pc.createDataChannel('room', { ordered: true }));
-    if (canQuick(r)) quick(r, c, pc.createDataChannel('quick', { ordered: false, maxRetransmits: 0 }), true);
     const o = await pc.createOffer();
     await pc.setLocalDescription(o);
     sigSend(r, c.tag, 'offer', { type: o.type, sdp: o.sdp }, { info: pubInfo(), n: c.n });
@@ -366,7 +338,7 @@
       c.timer = patience(HOST_MS, () => closeConn(r, c, 'timeout'));
       const pc = await makePc(r, c);
       if (!pc || c.dead) { sigSend(r, from, 'nope', c.relay ? 'relay' : 'busy'); return; }
-      pc.ondatachannel = ev => { if (ev.channel && ev.channel.label === 'room') wire(r, c, ev.channel); else if (ev.channel && ev.channel.label === 'quick' && canQuick(r)) quick(r, c, ev.channel, false); };
+      pc.ondatachannel = ev => { if (ev.channel && ev.channel.label === 'room') wire(r, c, ev.channel); };
       await pc.setRemoteDescription({ type: 'offer', sdp: d.d.sdp });
       for (const x of c.cands.splice(0)) { try { await pc.addIceCandidate(x); } catch (e) {} }
       const ans = await pc.createAnswer();
@@ -431,7 +403,7 @@
     lobbyOpen();
     r.sig = sigOpen(r);
     if (!r.sig || !lob.ch) { r.failed = 'nosig'; setCause(r, 'nosig'); room = null; return false; }
-    h.net.onSend((link, bytes, lossy) => { const c = r.links.get(link); if (c) sendTo(c, bytes, lossy); });
+    h.net.onSend((link, bytes) => { const c = r.links.get(link); if (c && c.dc && c.dc.readyState === 'open') { try { c.dc.send(bytes); } catch (e) {} } });
     h.net.onEvent(ev => {
       if (room !== r || !ev) return;
       if (r.diag && ev.ev && ev.ev !== 'send') r.diag.net = String(ev.ev).slice(0, 16);
