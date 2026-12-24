@@ -152,10 +152,10 @@ Players.PlayerAdded.Connect(player => {
       A('Spawn', { pos: [0, .05, 0], rot: [0, 180, 0], size: [1.5, .08, 1.5], color: '#8b8272', mat: 'rock' });
       if (kind === 'camp') {
         const fire = A('Part', { name: 'Костёр', shape: 'cyl', pos: [0, .05, -7], size: [1.7, .1, 1.7], color: '#2b2622', mat: 'rock' });
-        A('Effect', { name: 'Огонь', kind: 'fire' }, fire); A('Effect', { name: 'Дым', kind: 'smoke' }, fire);
+        A('Effect', { name: 'Огонь', kind: 'fire', pos: [0, .2, -7] }, fire); A('Effect', { name: 'Дым', kind: 'smoke', pos: [0, .6, -7] }, fire);
         for (const r of [15, 75, 135]) A('Part', { name: 'Полено', shape: 'cyl', pos: [0, .2, -7], rot: [90, r, 0], size: [.2, 1.3, .2], color: '#5b4030', mat: 'wood' });
         for (let i = 0; i < 9; i++) { const a = i / 9 * PI * 2; A('Prefab', { kind: 'rock', pos: [Math.cos(a) * 1.15, -.04, Math.sin(a) * 1.15 - 7], rot: [0, i * 77, 0], scale: .28 }); }
-        A('Light', { name: 'Свет костра', pos: [0, 1.8, -7], color: '#ff9a3c', range: 20, power: 3.2 });
+        A('Light', { name: 'Свет костра', pos: [0, .7, -7], color: '#ff9a3c', range: 20, power: 3.2 });
         for (const [x, z, r] of [[3.1, .4, 8], [-3, -.5, -12], [.5, -3.2, 97]]) A('Part', { name: 'Бревно', shape: 'cyl', pos: [x, .24, z - 7], rot: [90, r, 0], size: [.55, 2.8, .55], color: '#7c5c46', mat: 'wood' });
         A('Script', { name: 'Приветствие', code: "Players.PlayerAdded.Connect(player => {\n  player.Message('Добро пожаловать в лагерь! Посиди у костра 🔥', 4);\n});" });
       } else if (kind !== 'winter') A('Prefab', { kind: 'bench', pos: [-3.5, 0, -4], rot: [0, 160, 0] });
