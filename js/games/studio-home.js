@@ -29,7 +29,7 @@
     ['camp', 'Лагерь у костра', 'Ночь, костёр, палатки и светлячки в лесу.'],
     ['winter', 'Зимний лес', 'Снег, каток, снеговик и ёлки.'],
     ['island', 'Остров', 'Песок, деревья и море вокруг.'],
-    ['grass', 'Поляна', 'Ровная трава, дерево, скамейка и стена. Строй дальше.'],
+    ['grass', 'Поляна', 'Луг у пруда: деревья, кусты и камни. Строй дальше.'],
   ];
   const placeCard = ([id, name, line]) => `<a class="so-mode so-flat" href="#/games/studio3d/new/${id}" data-place="${id}" style="--c:#22a06b">
       <span class="so-pic"><img src="img/studio/places/${id}.webp" alt="" loading="lazy" decoding="async" width="480" height="270"></span>

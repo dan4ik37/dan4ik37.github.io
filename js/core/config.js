@@ -40,6 +40,9 @@ if (UI_V2) document.documentElement.classList.add('ui2');
 // обновляет scripts/engine-import.mjs из сборки движка dist/web).
 const HUB_ON = true;
 const HUB_ENGINE = '/d37/';
+// Движок Студии (3D и арены) — та же сборка, что у творческой планеты: новое в движке попадает в Студию вместе с режимами (R-LATE-1224-26).
+// Строку переписывает scripts/engine-import.mjs --pin creative; сверяет scripts/studio-engine-test.cjs. Откат — STUDIO_ENGINE = HUB_ENGINE.
+const STUDIO_ENGINE = '/d37-builds/941e7dd5fc/';
 // ORACLE шаг 1 (владелец 18.12 «давай»): тяжёлые файлы движка (wasm, пакеты персонажей) — сначала с нашего сервера Oracle
 // (game.dan4ik37.com, Caddy с brotli-11), при любой ошибке, тишине дольше 8 с или другой сборке — из папки движка здесь (Vercel).
 // Адрес = HUB_ASSETS + папка движка (/d37/, /d37-preview/ …). Откат — '' (всё с Vercel, как раньше). Решает engine-host.js

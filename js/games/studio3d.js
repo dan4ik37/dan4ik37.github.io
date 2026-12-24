@@ -135,6 +135,16 @@ Players.PlayerAdded.Connect(player => {
     if (X) { TR?.setEnabled(false); const L = X.build(SC, TR, { COLORS, EXAMPLES, flatTerrain, generateHills }); SC.R.setLighting({ time: 14, brightness: 1, ambient: 1, fogEnd: 360, shadows: true, cycle: 0, ...(L || {}) }); return; }
     const A = (cls, p, parent) => SC.add(cls, p, parent);
     let light = { time: 14, brightness: 1, ambient: 1, fogEnd: 360, shadows: true, cycle: 0 };
+    const on = (x, z) => (TR?.enabled && TR.sample(x, z)) || 0;   // высота земли под вещью
+    // рассадить вещи по земле: n штук в кольце r0…r1, не ближе gap друг к другу, там, где можно (ok)
+    const grow = (seed, n, r0, r1, gap, kinds, [s0, s1], ok = () => true) => {
+      const rnd = window.D37E.rng(seed), put = [];
+      for (let i = 0; i < n * 12 && put.length < n; i++) {
+        const a = rnd() * PI * 2, d = Math.sqrt(r0 * r0 + rnd() * (r1 * r1 - r0 * r0)), x = Math.cos(a) * d, z = Math.sin(a) * d, k = kinds[Math.floor(rnd() * kinds.length)], turn = rnd() * 360, size = s0 + rnd() * rnd() * (s1 - s0);
+        if (!ok(x, z) || put.some(p => Math.hypot(p[0] - x, p[1] - z) < gap)) continue;
+        put.push([x, z]); A('Prefab', { kind: k, pos: [x, on(x, z) - .05, z], rot: [0, turn, 0], scale: +size.toFixed(2) });
+      }
+    };
     if (kind === 'empty') {
       TR?.setEnabled(false);
       A('Part', { name: 'Основание', pos: [0, -.5, 0], size: [128, 1, 128], color: '#6b7a8f', mat: 'concrete' });
@@ -156,53 +166,51 @@ Players.PlayerAdded.Connect(player => {
     } else if (kind === 'island') {
       TR?.setEnabled(true);
       if (TR) { generateHills(TR, 7); TR.setWater(true, .6); }
-      A('Spawn', { pos: [0, (TR?.sample(0, 0) || 0) + .2, 0] });
-      A('Prefab', { kind: 'tree', pos: [6, TR?.sample(6, 4) || 0, 4] });
-      A('Prefab', { kind: 'pine', pos: [-8, TR?.sample(-8, -6) || 0, -6] });
-      // рощица там, где сухо: не у воды и не на пути от старта к морю
-      const rnd = window.D37E.rng(11);
-      for (let i = 0, n = 0; i < 90 && n < 16; i++) {
-        const a = rnd() * PI * 2, d = 11 + rnd() * 26, x = Math.cos(a) * d, z = Math.sin(a) * d, y = TR ? TR.sample(x, z) : 0, k = rnd(), s = .75 + rnd() * .7;
-        if (y < 1.6 || (z > 0 && Math.abs(x) < 5)) continue;
-        A('Prefab', { kind: k < .6 ? 'tree' : 'pine', pos: [x, y, z], rot: [0, k * 360, 0], scale: s }); n++;
-      }
+      A('Spawn', { pos: [0, on(0, 0) + .05, 0], size: [1.5, .08, 1.5], color: '#8b8272', mat: 'rock' });
+      const dry = (x, z) => on(x, z) > 1.6 && !(z > 0 && Math.abs(x) < 4);   // не в воде и не на пути от старта к морю
+      grow(11, 44, 9, 46, 3.4, ['tree', 'tree', 'pine'], [.75, 1.5], dry); grow(12, 26, 5, 44, 2.4, ['bush'], [.7, 1.3], dry);
+      grow(13, 18, 6, 52, 3, ['rock'], [.5, 1.7], (x, z) => on(x, z) > .3);
       A('Prefab', { kind: 'bench', pos: [-3.4, TR?.sample(-3.4, 7) || 0, 7] });
     } else if (kind === 'camp') {   // ночь, костёр, палатки, светлячки
-      TR?.setEnabled(true);
-      A('Spawn', { pos: [0, .2, 8.5], rot: [0, 180, 0] });   // лицом к костру, а не спиной в его дыму
-      const fire = A('Part', { name: 'Костёр', pos: [0, .25, 0], size: [1.6, .5, 1.6], color: '#4a3426', mat: 'rock' });
+      TR?.setEnabled(true); if (TR) vale(TR, 21, { flat: 15, rise: 13 });
+      A('Spawn', { pos: [0, on(0, 7.5) + .05, 7.5], rot: [0, 180, 0], size: [1.5, .08, 1.5], color: '#6d6252', mat: 'rock' });   // лицом к костру, а не спиной в его дыму
+      const fy = on(0, 0), fire = A('Part', { name: 'Костёр', shape: 'cyl', pos: [0, fy + .05, 0], size: [1.7, .1, 1.7], color: '#2b2622', mat: 'rock' });
       A('Effect', { name: 'Огонь', kind: 'fire' }, fire); A('Effect', { name: 'Дым', kind: 'smoke' }, fire);
+      for (const r of [15, 75, 135]) A('Part', { name: 'Полено', shape: 'cyl', pos: [0, fy + .2, 0], rot: [90, r, 0], size: [.2, 1.3, .2], color: '#5b4030', mat: 'wood' });
+      for (let i = 0; i < 9; i++) { const a = i / 9 * PI * 2; A('Prefab', { kind: 'rock', pos: [Math.cos(a) * 1.15, fy - .04, Math.sin(a) * 1.15], rot: [0, i * 77, 0], scale: .28 }); }
       A('Light', { name: 'Свет костра', pos: [0, 1.8, 0], color: '#ff9a3c', range: 20, power: 3.2 });
-      for (const [x, z, rot] of [[3.2, 0, [90, 0, 0]], [-3.2, 0, [90, 0, 0]], [0, 3.2, [0, 0, 90]], [0, -3.2, [0, 0, 90]]]) A('Part', { name: 'Бревно', shape: 'cyl', pos: [x, .35, z], rot, size: [.7, 2.6, .7], color: '#7c5c46', mat: 'wood' });
+      for (const [x, z, r] of [[3.1, .4, 8], [-3, -.5, -12], [.5, -3.2, 97]]) A('Part', { name: 'Бревно', shape: 'cyl', pos: [x, on(x, z) + .24, z], rot: [90, r, 0], size: [.55, 2.8, .55], color: '#7c5c46', mat: 'wood' });
       for (const [x, z, r, c] of [[8, -5, 30, '#e76f51'], [-8, -4, -30, '#2a9d8f']]) {
         const a = r * DEG, dx = Math.sin(a) * .8, dz = Math.cos(a) * .8;
-        A('Part', { name: 'Палатка', shape: 'wedge', pos: [x + dx, 1, z + dz], rot: [0, r, 0], size: [3, 2, 1.6], color: c, mat: 'fabric' });
-        A('Part', { name: 'Палатка', shape: 'wedge', pos: [x - dx, 1, z - dz], rot: [0, r + 180, 0], size: [3, 2, 1.6], color: c, mat: 'fabric' });
+        const y = on(x, z) + .95; A('Part', { name: 'Палатка', shape: 'wedge', pos: [x + dx, y, z + dz], rot: [0, r, 0], size: [3, 2, 1.6], color: c, mat: 'fabric' });
+        A('Part', { name: 'Палатка', shape: 'wedge', pos: [x - dx, y, z - dz], rot: [0, r + 180, 0], size: [3, 2, 1.6], color: c, mat: 'fabric' });
       }
-      const rnd = window.D37E.rng(37);
-      for (let i = 0; i < 22; i++) { const a = i / 22 * PI * 2 + rnd() * .2, d = 15 + rnd() * 9 + (Math.sin(a) > .75 ? 7 : 0); A('Prefab', { kind: rnd() < .6 ? 'pine' : 'tree', pos: [Math.cos(a) * d, 0, Math.sin(a) * d], scale: .8 + rnd() * .7 }); }
+      grow(37, 64, 13, 62, 3.6, ['pine', 'pine', 'tree'], [.9, 1.7], (x, z) => !(z > 0 && Math.abs(x) < 3.5 && z < 20));
+      grow(38, 30, 9, 46, 2.2, ['bush'], [.7, 1.3]); grow(39, 20, 8, 58, 3, ['rock'], [.5, 1.8]);
       A('Effect', { name: 'Светлячки', kind: 'magic', pos: [5, 1.4, 5], rate: .5, scale: .6, color: '#d9ff8a', color2: '#ffe66d' });
-      A('Prefab', { kind: 'lamp', pos: [5, 0, 9] });
+      A('Prefab', { kind: 'lamp', pos: [6, on(6, 9), 9] });
       A('Script', { name: 'Приветствие', code: "Players.PlayerAdded.Connect(player => {\n  player.Message('Добро пожаловать в лагерь! Посиди у костра 🔥', 4);\n});" });
       light = { time: 21.5, brightness: 1, ambient: 1.3, fogEnd: 240, shadows: true, cycle: 0 };
     } else if (kind === 'winter') {   // снег, ёлки, каток, снеговик
       TR?.setEnabled(true);
-      if (TR) { for (const [x, z, r] of [[34, -30, 20], [-38, 24, 24], [40, 36, 18], [-30, -40, 22]]) for (let k = 0; k < 6; k++) TR.brush('raise', x, z, r, .12, 1); TR.brush('smooth', 0, 0, TR.size, .001, 1); }
-      A('Spawn', { pos: [0, .2, 0] });
+      if (TR) vale(TR, 33, { flat: 17, rise: 15, ground: 3 });
+      A('Spawn', { pos: [0, on(0, 0) + .05, 0], size: [1.5, .08, 1.5], color: '#8f99a5', mat: 'rock' });
       A('Effect', { name: 'Снегопад', kind: 'snow', pos: [0, 0, 0], scale: 1.5 });
-      A('Part', { name: 'Каток', pos: [12, .1, -8], size: [14, .2, 10], color: '#bfe9ff', mat: 'ice' });
+      A('Part', { name: 'Каток', shape: 'cyl', pos: [9, on(9, -8) + .06, -8], size: [13, .12, 13], color: '#bfe9ff', mat: 'ice' });
       const sm = A('Model', { name: 'Снеговик' });
       for (const [y, s] of [[.9, 1.8], [2.3, 1.3], [3.35, .9]]) A('Part', { name: 'Ком', shape: 'ball', pos: [-6, y, 4], size: [s, s, s], color: '#ffffff', mat: 'snow' }, sm);
       A('Part', { name: 'Нос', shape: 'cyl', pos: [-6, 3.35, 4.6], rot: [90, 0, 0], size: [.18, .5, .18], color: '#ff8c42', mat: 'smooth' }, sm);
       A('Part', { name: 'Шапка', shape: 'cyl', pos: [-6, 3.95, 4], size: [.7, .5, .7], color: '#1b2a35', mat: 'fabric' }, sm);
-      const rnd = window.D37E.rng(73);
-      for (let i = 0; i < 30; i++) { const a = rnd() * PI * 2, d = 14 + rnd() * 30, x = Math.cos(a) * d, z = Math.sin(a) * d; A('Prefab', { kind: 'pine', pos: [x, TR ? TR.sample(x, z) : 0, z], scale: .8 + rnd() * .9 }); }
-      light = { time: 12.5, brightness: 1.1, ambient: 1.15, fogEnd: 260, shadows: true, cycle: 0 };
+      const ice = (x, z) => Math.hypot(x - 9, z + 8) > 8.5 && Math.hypot(x + 6, z - 4) > 3;
+      grow(73, 70, 10, 64, 3.2, ['pine'], [.8, 1.9], ice); grow(74, 16, 8, 56, 3, ['rock'], [.6, 2], ice);
+      light = { time: 15.2, brightness: 1, ambient: 1, fogEnd: 260, shadows: true, cycle: 0 };
     } else {   // площадка с травой
-      TR?.setEnabled(true);
-      A('Spawn', { pos: [0, .2, 0], rot: [0, 180, 0] });   // лицом к дереву и стене
-      A('Prefab', { kind: 'tree', pos: [10, 0, -6] }); A('Prefab', { kind: 'bench', pos: [-6, 0, 4], rot: [0, 90, 0] }); A('Prefab', { kind: 'lamp', pos: [-4, 0, -4] });
-      A('Part', { name: 'Дом-стена', pos: [0, 2, -14], size: [12, 4, 1], color: '#cbb3a4', mat: 'brick' });   // цвет ложится на сам кирпич: ярко-красный давал не стену, а красное пятно
+      TR?.setEnabled(true); if (TR) vale(TR, 5, { flat: 18, rise: 10, pond: [7, -15, 11, 2.4] });
+      A('Spawn', { pos: [0, on(0, 0) + .05, 0], rot: [0, 180, 0], size: [1.5, .08, 1.5], color: '#8b8272', mat: 'rock' });   // лицом к пруду
+      const shore = (x, z) => Math.hypot(x - 7, z + 15) > 12 && !(z < 0 && Math.abs(x) < 3);
+      grow(51, 40, 11, 60, 4, ['tree', 'tree', 'tree', 'pine'], [.8, 1.7], shore); grow(52, 34, 6, 46, 2, ['bush'], [.6, 1.3], shore);
+      grow(54, 22, 7, 52, 2.6, ['rock'], [.4, 1.8], (x, z) => Math.hypot(x - 7, z + 15) > 9);
+      A('Prefab', { kind: 'bench', pos: [-3.5, on(-3.5, -4), -4], rot: [0, 160, 0] }); A('Prefab', { kind: 'lamp', pos: [-6, on(-6, -4), -4] });
       light = { time: 16.6, brightness: .85, ambient: .9, fogEnd: 360, shadows: true, cycle: 0 };
     }
     SC.R.setLighting(light);
@@ -213,6 +221,25 @@ Players.PlayerAdded.Connect(player => {
     for (let i = 0; i < TR.n * TR.n; i++) for (let k = 0; k < 4; k++) TR.W[i * 4 + k] = k === ch ? 255 : 0;
     TR.setWater(false); TR.dirty = ch !== 0;
     TR.brush('smooth', 0, 0, TR.size, 0, 0);   // пересчитать всю сетку
+  }
+  // Долина: у старта почти ровно, дальше поднимаются холмы, крутое — камень; pond — [x, z, радиус, глубина] пруда с песчаным берегом
+  function vale(TR, seed, { flat = 16, rise = 10, ground = 0, pond = null } = {}){
+    const n = TR.n, cell = TR.size / (n - 1), half = TR.size / 2, rnd = window.D37E.rng(seed);
+    const up = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+    const waves = Array.from({ length: 8 }, (_, i) => { const a = rnd() * PI * 2, f = .045 + i * .022; return [Math.cos(a) * f, Math.sin(a) * f, rnd() * 6.3, 1 / (1 + i * .55)]; }), all = waves.reduce((q, w) => q + w[3], 0);
+    for (let iz = 0; iz < n; iz++) for (let ix = 0; ix < n; ix++) {
+      const x = ix * cell - half, z = iz * cell - half; let s = 0; for (const [a, b, q, k] of waves) s += Math.sin(x * a + z * b + q) * k; s /= all;
+      let h = .4 + s * .55 + rise * up(flat, 78, Math.hypot(x, z)) * (.75 + s * 1.1);
+      if (pond) h -= (pond[3] + .4) * (1 - up(pond[2] * .3, pond[2] * 1.15, Math.hypot(x - pond[0], z - pond[1])));
+      TR.H[iz * n + ix] = h;
+    }
+    for (let iz = 0; iz < n; iz++) for (let ix = 0; ix < n; ix++) {
+      const i = iz * n + ix, hx = (TR.H[iz * n + Math.min(n - 1, ix + 1)] - TR.H[iz * n + Math.max(0, ix - 1)]) / (2 * cell), hz = (TR.H[Math.min(n - 1, iz + 1) * n + ix] - TR.H[Math.max(0, iz - 1) * n + ix]) / (2 * cell);
+      const rock = Math.round(255 * up(.38, .7, Math.hypot(hx, hz))), sand = pond ? Math.round((255 - rock) * (1 - up(-.5, .05, TR.H[i])) * (1 - up(pond[2], pond[2] * 1.4, Math.hypot(ix * cell - half - pond[0], iz * cell - half - pond[1])))) : 0, w = [0, sand, rock, 0];
+      w[ground] += 255 - rock - sand; TR.W.set(w, i * 4);
+    }
+    TR.dirty = true; TR.setWater(!!pond, -.45);
+    TR.brush('smooth', 0, 0, TR.size, .001, 1);
   }
   // Холмы: сумма синусов + остров к центру; низины — песок, высоко — снег
   function generateHills(TR, seed){

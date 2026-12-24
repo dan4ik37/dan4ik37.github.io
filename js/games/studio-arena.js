@@ -15,7 +15,7 @@
 (() => {
   // studio3 (11.12): тот же канал, что у хаба и «Студии 3D» (HUB_ENGINE, по умолчанию /d37/) — одна сборка движка на сайт.
   // Откат — '/d37-preview/'.
-  const BASE = (() => { try { return typeof HUB_ENGINE === 'string' && /^\/[a-z0-9/_-]*\/$/i.test(HUB_ENGINE) ? HUB_ENGINE : '/d37/'; } catch (e) { return '/d37/'; } })();
+  const BASE = (() => { try { const E = typeof STUDIO_ENGINE === 'string' ? STUDIO_ENGINE : HUB_ENGINE; return /^\/[a-z0-9/_-]*\/$/i.test(E) ? E : '/d37/'; } catch (e) { return '/d37/'; } })();
   const IDX = 'd37_arena_index', KEY = id => 'd37_arena_' + id;
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const ver = () => (typeof GAMES_VER !== 'undefined' ? GAMES_VER : '1');

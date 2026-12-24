@@ -89,5 +89,11 @@ if (PIN) {
   }
   const held = new Set(fs.readdirSync(dir).filter((n) => n.endsWith('.json')).map((n) => (read(n).engine || {}).build).filter(Boolean));
   for (const n of fs.readdirSync(path.join(site, 'd37-builds'))) if (/^[0-9a-f]{6,16}$/.test(n) && !held.has(n)) fs.rmSync(path.join(site, 'd37-builds', n), { recursive: true, force: true });
+  // Студия идёт за творческой планетой: одна сборка, чтобы новое появлялось в ней само
+  if (PIN.split(',').includes('creative')) {
+    const cf = path.join(site, 'js', 'core', 'config.js'), c = fs.readFileSync(cf, 'utf8'), n = c.replace(/(const STUDIO_ENGINE = ')[^']*(';)/, `$1/d37-builds/${id}/$2`);
+    if (!n.includes(`/d37-builds/${id}/`)) die('js/core/config.js: нет строки STUDIO_ENGINE');
+    fs.writeFileSync(cf, n);
+  }
   console.log(`engine-import: ${PIN} — на сборке ${id}, остальные игры на своих`);
 }

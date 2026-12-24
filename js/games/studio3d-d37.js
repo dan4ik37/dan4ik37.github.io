@@ -16,7 +16,7 @@
   const on = () => typeof STUDIO_D37 !== 'undefined' && !!STUDIO_D37;
   // studio3 (11.12): движок студии — тот же канал, что у хаба (HUB_ENGINE, по умолчанию /d37/ — живая сборка). На /d37-preview/
   // лежала сборка 03.12 без списка hosted: заготовки режимов, [E] и клики уходили на старый движок. Откат — '/d37-preview/'.
-  const BASE = (() => { try { return typeof HUB_ENGINE === 'string' && /^\/[a-z0-9/_-]*\/$/i.test(HUB_ENGINE) ? HUB_ENGINE : '/d37/'; } catch (e) { return '/d37/'; } })();
+  const BASE = (() => { try { const E = typeof STUDIO_ENGINE === 'string' ? STUDIO_ENGINE : HUB_ENGINE; return /^\/[a-z0-9/_-]*\/$/i.test(E) ? E : '/d37/'; } catch (e) { return '/d37/'; } })();
   // lane S (03.12): режимы игры без кода, Game.* в скриптах, клики и подсказки [E] — на нашем движке: правила режима считает
   // страница (тот же js/engine/modes.js через studio3d-play.js — как у хозяина комнаты), движок двигает игрока, монетки и
   // зоны (game studio host …). Откат одной строкой: false — такие миры снова играются на старом движке.
