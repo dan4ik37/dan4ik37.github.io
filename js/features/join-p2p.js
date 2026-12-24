@@ -19,7 +19,7 @@
   if (root.D37JoinP2P) return;
   // localhost: тест комнат на сервере игр (t174-e2e) выключает этот путь сам — d37_join_p2p = '0'
   const ON = () => { try { if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname) && localStorage.getItem('d37_join_p2p') === '0') return false; } catch (e) {} try { return typeof JOIN_P2P === 'undefined' ? true : !!JOIN_P2P; } catch (e) { return true; } };
-  const GAMES = { klet2: 1, hole2: 1, umode: 1, board: 1, world: 1, kolesoboy: 1 };   // kolesoboy (19.12): co-op «Колесобоя»
+  const GAMES = { klet2: 1, hole2: 1, umode: 1, board: 1, world: 1, kolesoboy: 1, flat: 1 };   // kolesoboy (19.12): co-op «Колесобоя»
   const NET_GAME = { kolesoboy: 'arena' };   // игра сайта → имя сессии движка (game arena session …)
   const netGame = g => NET_GAME[g] || g;   // world — общий мир планеты (lane N4: хозяин-авторитет)   // umode: любая арена — файл арены раздаёт движок (ep39)
   try { for (const g of Object.keys(GAMES)) if (ROOMS_ON[g] === false) delete GAMES[g]; } catch (e) { /* без config.js — все игры */ }   // выключатель на игру (js/core/config.js)
@@ -360,7 +360,7 @@
     if (!gameOk(t.game) || !CODE_RE.test(t.code)) return false;
     leave();
     let build = '', base = '', chan = 'stable';
-    try { const g = root.D37Hub && root.D37Hub.resolveGame ? await root.D37Hub.resolveGame(t.game) : null; build = String(g && g.build && g.build.id || ''); base = String(g && g.base || ''); chan = g && g.channel === 'preview' ? 'preview' : 'stable'; } catch (e) {}
+    try { const g = root.D37Hub && root.D37Hub.resolveGame ? await root.D37Hub.resolveGame(t.game) : null; build = String(g && g.build && g.build.id || ''); base = String(g && g.base || ''); chan = g && g.channel === 'preview' ? 'preview' : 'stable'; if (o.build) build = String(o.build); /* flat: своя маленькая программа */ } catch (e) {}
     const r = { h, game: t.game, code: t.code, host: !!o.host, conns: new Map(), links: new Map(), next: 1, build: BUILD_RE.test(build) ? build : '', base, chan, meta: o.meta || null, toast: o.toast, onFail: o.onFail, sigOk: false, sigQ: [], failed: '' };
     r.diag = newDiag(r);
     last = r.diag;
