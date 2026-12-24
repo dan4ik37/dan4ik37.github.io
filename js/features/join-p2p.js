@@ -317,14 +317,45 @@
       pump, stop(){ L.dead = true; clearTimeout(again); kept.length = 0; ahead.clear(); early.clear(); },
     });
   }
+  // Сборка движка, чья комната сама умеет терять кадры (d37-core/spec/NET_ENGINE.md §5, d37-net party.rs): она говорит о каждом кадре,
+  // можно ли его потерять (третье слово onSend), и такой кадр едет только второй линией, пакетом [2][кадр], без очереди и без досылки.
+  // Движок узнаёт о линии (net.quickUp) с первого пакета другой стороны: до этого линия ещё не доказала, что проходит.
+  const LOOSE = r => typeof r.h.net.quickUp === 'function';
+  const qMine = r => QUICK() ? (LOOSE(r) ? 2 : 1) : undefined, qOf = x => x === 1 || x === 2 ? x : 0;   // в письмах: 1 — знаю вторую линию, 2 — и кадры, которые можно терять
+  const isLoose = (r, c) => c.q === 2 && LOOSE(r);
+  function quickUp(r, c){
+    if (c.told || !c.passes || !c.link || c.dead || !isLoose(r, c)) return;
+    c.told = true;
+    try { r.h.net.quickUp(c.link); } catch (e) {}
+  }
   function secondLine(r, c, pc){
     if (!QUICK()) return;
     try {
       const q = pc.createDataChannel('quick', { negotiated: true, id: QUICK_ID, ordered: false, maxRetransmits: 0 });
       q.binaryType = 'arraybuffer';
-      q.onmessage = e => { if (!c.dead && room === r && c.lines) c.lines.fast(new Uint8Array(e.data)); };
+      q.onopen = () => { if (isLoose(r, c)) { try { q.send(Uint8Array.of(2)); } catch (e) {} } };   // «слышно?»: пропадёт — его заменит любой пакет
+      q.onmessage = e => {
+        if (c.dead || room !== r || !c.lines) return;
+        const p = new Uint8Array(e.data);
+        if (p[0] !== 1 && !(p[0] === 2 && isLoose(r, c))) return;   // чужое; и кадр «можно терять», о котором не договаривались
+        c.passes = true; quickUp(r, c);
+        if (p[0] === 1) c.lines.fast(p);
+        else if (p.length > 1 && c.link) { try { r.h.net.deliver(c.link, p.slice(1)); } catch (er) {} }
+      };
       c.quick = q;
     } catch (e) {}
+  }
+  function sendTo(c, bytes, loose){
+    const q = c.quick;
+    if (loose && c.told && q && q.readyState === 'open') {
+      if (q.bufferedAmount > 65536) return;   // забитой линии старый кадр не нужен
+      const p = new Uint8Array(bytes.length + 1); p[0] = 2; p.set(bytes, 1);
+      try { q.send(p); } catch (e) {}
+      return;
+    }
+    if (!c.dc || c.dc.readyState !== 'open') return;
+    try { c.dc.send(bytes); } catch (e) { return; }
+    c.lines.sent(bytes);
   }
   function wire(r, c, dc){
     c.dc = dc;
@@ -338,6 +369,7 @@
       r.links.set(c.link, c);
       try { r.h.net.peerJoined(c.link, c.tag); } catch (e) {}
       c.lines.pump();   // вторая линия могла привезти кадры раньше, чем открылась первая
+      quickUp(r, c);
     };
     dc.onmessage = e => { if (!c.dead && room === r) c.lines.sure(new Uint8Array(e.data)); };
     dc.onclose = () => closeConn(r, c, 'closed');
@@ -382,7 +414,7 @@
     secondLine(r, c, pc);
     const o = await pc.createOffer();
     await pc.setLocalDescription(o);
-    sigSend(r, c.tag, 'offer', { type: o.type, sdp: o.sdp }, { info: pubInfo(), n: c.n, q: QUICK() ? 1 : undefined });
+    sigSend(r, c.tag, 'offer', { type: o.type, sdp: o.sdp }, { info: pubInfo(), n: c.n, q: qMine(r) });
   }
   async function onSig(r, d){
     if (d && d.t === 'who' && d.to === '*' && r.host && lob.mine && lob.mine.code === r.code && TAG_RE.test(String(d.from || '')) && d.from !== tag) { sigSend(r, String(d.from), 'here', lob.mine); return; }
@@ -395,7 +427,7 @@
       // принимаем всегда (во время переезда хозяина нас могут позвать раньше, чем движок решил, что хозяин теперь мы)
       const old = r.conns.get(from); if (old) closeConn(r, old, '');
       if (r.links.size >= 15) return;
-      const c = { tag: from, relay: (await policyFor(d.info)) === 'relay', link: 0, cands: [], q: d.q === 1 };
+      const c = { tag: from, relay: (await policyFor(d.info)) === 'relay', link: 0, cands: [], q: qOf(d.q) };
       r.conns.set(from, c);
       c.timer = patience(HOST_MS, () => closeConn(r, c, 'timeout'));
       const pc = await makePc(r, c);
@@ -406,12 +438,12 @@
       for (const x of c.cands.splice(0)) { try { await pc.addIceCandidate(x); } catch (e) {} }
       const ans = await pc.createAnswer();
       await pc.setLocalDescription(ans);
-      sigSend(r, from, 'answer', { type: ans.type, sdp: ans.sdp }, { info: pubInfo(), n: d.n, q: c.q && QUICK() ? 1 : undefined });
+      sigSend(r, from, 'answer', { type: ans.type, sdp: ans.sdp }, { info: pubInfo(), n: d.n, q: c.q ? qMine(r) : undefined });
     } else if (d.t === 'answer' && d.d && d.d.type === 'answer' && typeof d.d.sdp === 'string' && d.d.sdp.length < 20000) {
       const c = r.conns.get(from); if (!c || !c.pc || c.dead) return;
       if (d.n !== undefined && d.n !== c.n) return;   // ответ на прошлый звонок (старая страница хозяина номера не шлёт)
       if (c.timer && !c.link) { c.timer(); c.timer = patience(CONNECT_MS, () => closeConn(r, c, 'timeout')); }   // ответ пришёл — срок на само соединение сначала
-      c.q = d.q === 1;   // хозяин знает вторую линию
+      c.q = qOf(d.q);   // хозяин знает вторую линию
       await c.pc.setRemoteDescription({ type: 'answer', sdp: d.d.sdp });
       for (const x of c.cands.splice(0)) { try { await c.pc.addIceCandidate(x); } catch (e) {} }
     } else if (d.t === 'ice' && d.d && typeof d.d === 'object') {
@@ -467,7 +499,7 @@
     lobbyOpen();
     r.sig = sigOpen(r);
     if (!r.sig || !lob.ch) { r.failed = 'nosig'; setCause(r, 'nosig'); room = null; return false; }
-    h.net.onSend((link, bytes) => { const c = r.links.get(link); if (c && c.dc && c.dc.readyState === 'open') { try { c.dc.send(bytes); } catch (e) { return; } c.lines.sent(bytes); } });
+    h.net.onSend((link, bytes, loose) => { const c = r.links.get(link); if (c) sendTo(c, bytes, loose === true); });
     h.net.onEvent(ev => {
       if (room !== r || !ev) return;
       if (r.diag && ev.ev && ev.ev !== 'send') r.diag.net = String(ev.ev).slice(0, 16);
