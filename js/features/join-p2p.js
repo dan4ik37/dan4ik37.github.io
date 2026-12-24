@@ -73,7 +73,7 @@
   const causeOf = why => { const w = String(why || ''); return /^desync|hash/.test(w) ? 'desync' : /took you out/.test(w) ? 'kicked' : /full/.test(w) ? 'full' : /by age/.test(w) ? 'age' : /правила мира|rules/i.test(w) ? 'rules' : /protocol/.test(w) ? 'proto' : /host gone/.test(w) ? 'hostgone' : /host left/.test(w) ? 'hostleft' : 'closed'; };
   function newDiag(r){
     return { at: Date.now(), game: r.game, role: r.host ? 'host' : 'member', carrier: 'p2p', policy: '', turn: '', turnOk: false, sig: false,
-      cands: { host: 0, srflx: 0, prflx: 0, relay: 0 }, buildMe: r.build || '', buildHost: '', firstMs: -1, net: '', cause: '', resyncs: 0, migrations: 0 };
+      cands: { host: 0, srflx: 0, prflx: 0, relay: 0 }, buildMe: r.build || '', buildHost: '', firstMs: -1, net: '', cause: '', resyncs: 0, migrations: 0, saved: 0 };
   }
   // откуда TURN: свой сервер (RT) / Cloudflare / нет (адресов и паролей не храним)
   const turnSrc = l => { const u = (Array.isArray(l) ? l : []).flatMap(x => [].concat(x && x.urls || [])).map(String).filter(x => /^turns?:/i.test(x)); return !u.length ? 'none' : u.some(x => /cloudflare/i.test(x)) ? 'cf' : 'rt'; };
@@ -82,7 +82,7 @@
     const c = d.cands;
     return 'p2p ' + d.role + ' · ' + (d.policy || '-') + ' · turn ' + (d.turn || '-') + ' · ice h' + c.host + ' s' + c.srflx + ' r' + c.relay + ' · sig ' + (d.sig ? 1 : 0) +
       ' · сборка ' + (d.buildMe || '?') + (d.buildHost && d.buildHost !== d.buildMe ? '≠' + d.buildHost : '') + ' · 1-й байт ' + (d.firstMs < 0 ? '-' : d.firstMs + ' мс') +
-      (d.resyncs ? ' · выравниваний ' + d.resyncs : '') + (d.net ? ' · ' + d.net : '') + (d.cause ? ' · причина ' + d.cause : '');
+      (d.resyncs ? ' · выравниваний ' + d.resyncs : '') + (d.saved ? ' · спасла 2-я линия ' + d.saved : '') + (d.net ? ' · ' + d.net : '') + (d.cause ? ' · причина ' + d.cause : '');
   }
   // одна причина на попытку: игроку — понятный текст, в errlog — p2p:<код> с записью без личных данных
   function setCause(r, cause, quiet){
@@ -246,6 +246,8 @@
     c.dead = true; for (const k of ['timer', 'dropT', 'again']) if (c[k]) c[k]();
     if (r.conns.get(c.tag) === c) r.conns.delete(c.tag);
     if (c.link) { r.links.delete(c.link); try { r.h.net.peerLeft(c.link); } catch (e) {} }
+    if (c.lines) { if (r.diag) r.diag.saved += c.lines.saved; c.lines.stop(); }
+    try { c.quick && c.quick.close(); } catch (e) {}
     try { c.dc && c.dc.close(); } catch (e) {}
     try { c.pc && c.pc.close(); } catch (e) {}
     if (why && !c.link && c.migr) { try { r.h.net.failed(c.tag); } catch (e) {} }
@@ -265,20 +267,78 @@
     setCause(r, cause);
   }
   function say(r, t){ try { r.toast && r.toast(t); } catch (e) {} }
+  // ═══ Вторая линия (24.12). Замер: дорога сама по себе матч не тормозит (до 200 мс в одну сторону — полный ход), тормозит потерянный
+  // пакет: надёжный канал досылает его через 0,3–0,5 с и всё это время держит то, что пришло следом, — матч у всех стоит. При 3 % потерь
+  // выходило 51 шаг в секунду вместо 60. Поэтому рядом идёт канал без досылки, и в каждом его пакете — все короткие кадры последней
+  // половины секунды: пропал один пакет, следующий привёз то же самое. Надёжный канал остаётся как был (в нём каждый кадр, номер кадра —
+  // его счёт), кто привёз первым, того и берём; движку кадры отдаём строго по порядку и по одному разу. Старая страница второй линии не
+  // знает (нет `q` в письмах) — с ней всё как раньше. Откат — JOIN_QUICK = false.
+  const QUICK = () => { try { return typeof JOIN_QUICK === 'undefined' ? true : !!JOIN_QUICK; } catch (e) { return true; } };
+  const QUICK_ID = 100, QUICK_FRAME = 240, QUICK_PACKET = 1100, QUICK_MS = 500, QUICK_AGAIN = 50, QUICK_AHEAD = 256;
+  // out: пакет во вторую линию (false — не ушёл); give: кадр по порядку → движку; ready: движок уже ждёт кадры
+  function twoLines(out, give, ready){
+    let sent = 0, came = 0, got = 0, again = 0, due = false;
+    const kept = [], ahead = new Map(), early = new Map(), L = { saved: 0, dead: false };   // saved — сколько кадров надёжный канал привёз на 100 мс позже второй линии и дольше
+    function flush(){
+      due = false;
+      if (L.dead || !kept.length) return;
+      const now = Date.now();
+      while (kept.length && now - kept[0].at > QUICK_MS) kept.shift();
+      let i = kept.length, size = 6;
+      while (i > 0 && size + 2 + kept[i - 1].b.length <= QUICK_PACKET && (i === kept.length || kept[i - 1].n === kept[i].n - 1)) size += 2 + kept[--i].b.length;
+      if (i === kept.length) return;
+      const p = new Uint8Array(size), v = new DataView(p.buffer);
+      v.setUint8(0, 1); v.setUint32(1, kept[i].n, true); v.setUint8(5, kept.length - i);
+      let o = 6;
+      for (; i < kept.length; i++) { const b = kept[i].b; v.setUint16(o, b.length, true); p.set(b, o + 2); o += 2 + b.length; }
+      out(p);
+    }
+    const pump = () => { while (!L.dead && ready() && ahead.has(got)) { const b = ahead.get(got); ahead.delete(got++); give(b); } };
+    const take = (n, b) => { if (n < got || n >= got + QUICK_AHEAD || ahead.has(n)) return false; ahead.set(n, b); return true; };
+    return Object.assign(L, {
+      // кадр ушёл в надёжный канал: у него номер sent; короткий едет и во вторую линию (одним пакетом с другими этого же мига), и ещё раз через 50 мс
+      sent(bytes){
+        const n = sent++;
+        if (bytes.length > QUICK_FRAME) return;
+        kept.push({ n, b: bytes.slice(), at: Date.now() }); if (kept.length > 250) kept.shift();
+        if (!due) { due = true; Promise.resolve().then(flush); }
+        clearTimeout(again); again = setTimeout(flush, QUICK_AGAIN);
+      },
+      // кадр из надёжного канала (они идут по порядку и все: до него дошло всё, что раньше)
+      sure(b){ const n = came++, at = early.get(n); early.delete(n); if (at && Date.now() - at >= 100) L.saved++; if (n < got) return; if (!ahead.has(n)) ahead.set(n, b); pump(); },
+      // пакет второй линии: номер первого кадра, сколько их, у каждого — длина и сам кадр. Чужое и битое — мимо
+      fast(p){
+        if (p.length < 6 || p[0] !== 1) return;
+        const v = new DataView(p.buffer, p.byteOffset, p.byteLength), n0 = v.getUint32(1, true);
+        for (let k = 0, o = 6; k < p[5] && o + 2 <= p.length; k++) { const l = v.getUint16(o, true); if (o + 2 + l > p.length) break; if (take(n0 + k, p.slice(o + 2, o + 2 + l))) early.set(n0 + k, Date.now()); o += 2 + l; }
+        pump();
+      },
+      pump, stop(){ L.dead = true; clearTimeout(again); kept.length = 0; ahead.clear(); early.clear(); },
+    });
+  }
+  function secondLine(r, c, pc){
+    if (!QUICK()) return;
+    try {
+      const q = pc.createDataChannel('quick', { negotiated: true, id: QUICK_ID, ordered: false, maxRetransmits: 0 });
+      q.binaryType = 'arraybuffer';
+      q.onmessage = e => { if (!c.dead && room === r && c.lines) c.lines.fast(new Uint8Array(e.data)); };
+      c.quick = q;
+    } catch (e) {}
+  }
   function wire(r, c, dc){
     c.dc = dc;
     dc.binaryType = 'arraybuffer';
+    c.lines = twoLines(p => { const q = c.quick; if (!c.q || !q || q.readyState !== 'open' || q.bufferedAmount > 16384) return; try { q.send(p); } catch (e) {} },
+      b => { if (r.diag && r.diag.firstMs < 0) r.diag.firstMs = Date.now() - r.diag.at; try { r.h.net.deliver(c.link, b); } catch (er) {} }, () => !!c.link && !c.dead && room === r);
     dc.onopen = () => {
       if (c.dead || room !== r) return;
       if (c.timer) c.timer();
       c.link = r.next++;
       r.links.set(c.link, c);
       try { r.h.net.peerJoined(c.link, c.tag); } catch (e) {}
+      c.lines.pump();   // вторая линия могла привезти кадры раньше, чем открылась первая
     };
-    dc.onmessage = e => {
-      if (r.diag && r.diag.firstMs < 0) r.diag.firstMs = Date.now() - r.diag.at;
-      if (c.link && !c.dead && room === r) { try { r.h.net.deliver(c.link, new Uint8Array(e.data)); } catch (er) {} }
-    };
+    dc.onmessage = e => { if (!c.dead && room === r) c.lines.sure(new Uint8Array(e.data)); };
     dc.onclose = () => closeConn(r, c, 'closed');
     dc.onerror = () => closeConn(r, c, 'error');
   }
@@ -318,9 +378,10 @@
     if (c.dead) return;
     const pc = await makePc(r, c); if (!pc || c.dead) return;
     wire(r, c, pc.createDataChannel('room', { ordered: true }));
+    secondLine(r, c, pc);
     const o = await pc.createOffer();
     await pc.setLocalDescription(o);
-    sigSend(r, c.tag, 'offer', { type: o.type, sdp: o.sdp }, { info: pubInfo(), n: c.n });
+    sigSend(r, c.tag, 'offer', { type: o.type, sdp: o.sdp }, { info: pubInfo(), n: c.n, q: QUICK() ? 1 : undefined });
   }
   async function onSig(r, d){
     if (d && d.t === 'who' && d.to === '*' && r.host && lob.mine && lob.mine.code === r.code && TAG_RE.test(String(d.from || '')) && d.from !== tag) { sigSend(r, String(d.from), 'here', lob.mine); return; }
@@ -333,21 +394,23 @@
       // принимаем всегда (во время переезда хозяина нас могут позвать раньше, чем движок решил, что хозяин теперь мы)
       const old = r.conns.get(from); if (old) closeConn(r, old, '');
       if (r.links.size >= 15) return;
-      const c = { tag: from, relay: (await policyFor(d.info)) === 'relay', link: 0, cands: [] };
+      const c = { tag: from, relay: (await policyFor(d.info)) === 'relay', link: 0, cands: [], q: d.q === 1 };
       r.conns.set(from, c);
       c.timer = patience(HOST_MS, () => closeConn(r, c, 'timeout'));
       const pc = await makePc(r, c);
       if (!pc || c.dead) { sigSend(r, from, 'nope', c.relay ? 'relay' : 'busy'); return; }
       pc.ondatachannel = ev => { if (ev.channel && ev.channel.label === 'room') wire(r, c, ev.channel); };
+      if (c.q) secondLine(r, c, pc);
       await pc.setRemoteDescription({ type: 'offer', sdp: d.d.sdp });
       for (const x of c.cands.splice(0)) { try { await pc.addIceCandidate(x); } catch (e) {} }
       const ans = await pc.createAnswer();
       await pc.setLocalDescription(ans);
-      sigSend(r, from, 'answer', { type: ans.type, sdp: ans.sdp }, { info: pubInfo(), n: d.n });
+      sigSend(r, from, 'answer', { type: ans.type, sdp: ans.sdp }, { info: pubInfo(), n: d.n, q: c.q && QUICK() ? 1 : undefined });
     } else if (d.t === 'answer' && d.d && d.d.type === 'answer' && typeof d.d.sdp === 'string' && d.d.sdp.length < 20000) {
       const c = r.conns.get(from); if (!c || !c.pc || c.dead) return;
       if (d.n !== undefined && d.n !== c.n) return;   // ответ на прошлый звонок (старая страница хозяина номера не шлёт)
       if (c.timer && !c.link) { c.timer(); c.timer = patience(CONNECT_MS, () => closeConn(r, c, 'timeout')); }   // ответ пришёл — срок на само соединение сначала
+      c.q = d.q === 1;   // хозяин знает вторую линию
       await c.pc.setRemoteDescription({ type: 'answer', sdp: d.d.sdp });
       for (const x of c.cands.splice(0)) { try { await c.pc.addIceCandidate(x); } catch (e) {} }
     } else if (d.t === 'ice' && d.d && typeof d.d === 'object') {
@@ -403,7 +466,7 @@
     lobbyOpen();
     r.sig = sigOpen(r);
     if (!r.sig || !lob.ch) { r.failed = 'nosig'; setCause(r, 'nosig'); room = null; return false; }
-    h.net.onSend((link, bytes) => { const c = r.links.get(link); if (c && c.dc && c.dc.readyState === 'open') { try { c.dc.send(bytes); } catch (e) {} } });
+    h.net.onSend((link, bytes) => { const c = r.links.get(link); if (c && c.dc && c.dc.readyState === 'open') { try { c.dc.send(bytes); } catch (e) { return; } c.lines.sent(bytes); } });
     h.net.onEvent(ev => {
       if (room !== r || !ev) return;
       if (r.diag && ev.ev && ev.ev !== 'send') r.diag.net = String(ev.ev).slice(0, 16);
@@ -474,7 +537,7 @@
   }
   function state(){
     const r = room;
-    return r ? { code: r.code, host: r.host, failed: r.failed, links: r.links.size, conns: [...r.conns.values()].map(c => ({ tag: c.tag, open: !!c.link, relay: !!c.relay })), diag: r.diag } : null;
+    return r ? { code: r.code, host: r.host, failed: r.failed, links: r.links.size, conns: [...r.conns.values()].map(c => ({ tag: c.tag, open: !!c.link, relay: !!c.relay, two: !!(c.q && c.quick && c.quick.readyState === 'open'), saved: c.lines ? c.lines.saved : 0 })), diag: r.diag } : null;
   }
 
   root.D37JoinP2P = { on: ON, tag, openOk, p2pPolicy, meInfo, list, find, quick, enter, presence, meta, leave, state, newCode, relayOk, RELAY_NOTE, CAUSE_TEXT, causeOf, diag: () => last, diagLine: () => diagLine(last), get lobby(){ return lob; } };

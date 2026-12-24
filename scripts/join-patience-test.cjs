@@ -7,15 +7,26 @@ const src = fs.readFileSync(process.argv[2] || path.join(__dirname, '..', 'js/fe
 let bad = 0; const ok = (c, m, x) => { if (!c) bad++; console.log((c ? '  ✓ ' : '  ✗ ') + m + (c || !x ? '' : '  ' + JSON.stringify(x))); };
 const idle = () => new Promise(r => setImmediate(r));
 
+// линия данных с дорогой и потерями: W.net = { way, loss, again } (мс, доля, через сколько надёжный канал досылает); без W.net — мгновенно
+class Wire {
+  constructor(W, p, label, o) { Object.assign(this, { W, p, label, sure: !(o && o.maxRetransmits === 0), readyState: 'connecting', held: 0, sent: 0, bytes: 0, bufferedAmount: 0 }); }
+  send(b) {
+    const W = this.W, o = this.other, d = new Uint8Array(b).slice().buffer, N = W.net || { way: 0, loss: 0, again: 0 }; if (this.readyState !== 'open') throw new Error('not open'); this.sent++; this.bytes += d.byteLength; if (!o) return;
+    let at = W.now + N.way; const lost = () => (W.seed = (W.seed * 48271) % 2147483647) / 2147483647 < N.loss;
+    if (!this.sure) { if (!lost()) W.post(o.p, () => { if (o.onmessage && o.readyState === 'open') o.onmessage({ data: d }); }, N.way); return; }
+    while (lost()) at += N.again; this.held = Math.max(this.held, at); W.post(o.p, () => o.onmessage && o.onmessage({ data: d }), this.held - W.now);
+  }
+  close() { this.readyState = 'closed'; }
+}
 function world(shut) {   // shut: комнаты «Колесобоя» только по приглашению (ROOMS_OPEN)
-  const W = { now: 1000, pages: [], chans: new Map(), rtc: { fail: 0, made: 0 } };
+  const W = { now: 1000, pages: [], chans: new Map(), rtc: { fail: 0, made: 0 }, seed: 12345, net: null };
   W.post = (p, f, ms = 20) => p.mail.push({ at: W.now + ms, f });
   W.page = name => {
     const p = { name, mail: [], timers: new Map(), n: 1, until: 0, log: [], toasts: [], joined: 0 };
     const add = (f, ms, every) => { const id = p.n++; p.timers.set(id, { at: W.now + (+ms || 0), f, every: every ? Math.max(1, +ms || 0) : 0 }); return id; };
     class RTC {
       constructor() { this.connectionState = 'new'; this.other = null; W.rtc.made++; p.pcs = (p.pcs || []).concat(this); }
-      createDataChannel() { this.dc = { readyState: 'connecting', label: 'room', send() {}, close() {} }; return this.dc; }
+      createDataChannel(label, o) { const d = new Wire(W, p, label, o); if (o && o.negotiated) { if (o.ordered !== false || o.id !== 100) throw new Error('quick: ' + JSON.stringify(o)); this.quick = d; } else this.dc = d; return d; }
       async createOffer() { return { type: 'offer', sdp: 'o' + (RTC.id = (RTC.id || 0) + 1) + name }; }
       async createAnswer() { return { type: 'answer', sdp: 'a' + this.remoteDescription.sdp }; }
       async setLocalDescription(d) { this.localDescription = d; W.sdp = W.sdp || {}; W.sdp[d.sdp] = this; }
@@ -25,9 +36,10 @@ function world(shut) {   // shut: комнаты «Колесобоя» толь
         if (d.type !== 'answer') { this.p = p; return; }
         if (W.rtc.fail > 0) { W.rtc.fail--; return; }   // путь не сложился: ни «connected», ни «failed»
         const host = W.sdp[d.sdp]; if (host.connectionState === 'closed') return;   // хозяин уже положил трубку
-        const me = this, dc = { readyState: 'open', label: 'room', send() {}, close() {} };
-        W.post(host.p, () => { host.connectionState = 'connected'; host.ondatachannel({ channel: dc }); dc.onopen(); }, 60);
-        W.post(p, () => { me.connectionState = 'connected'; me.dc.readyState = 'open'; me.dc.onopen(); }, 60);
+        const me = this, dc = new Wire(W, host.p, 'room'); dc.other = this.dc; this.dc.other = dc;
+        const both2 = () => { if (host.quick && me.quick) { host.quick.other = me.quick; me.quick.other = host.quick; } for (const q of [host.quick, me.quick]) if (q) q.readyState = 'open'; };
+        W.post(host.p, () => { host.connectionState = 'connected'; dc.readyState = 'open'; both2(); host.ondatachannel({ channel: dc }); dc.onopen(); }, 60);
+        W.post(p, () => { me.connectionState = 'connected'; me.dc.readyState = 'open'; both2(); me.dc.onopen(); }, 60);
       }
       async addIceCandidate() {} close() { this.connectionState = 'closed'; }
     }
@@ -44,7 +56,7 @@ function world(shut) {   // shut: комнаты «Колесобоя» толь
         return api; } };
     g.window = g; g.globalThis = g; vm.createContext(g); vm.runInContext(src, g);
     p.g = g; p.P = g.D37JoinP2P;
-    p.h = { net: { ok: () => true, host() {}, join() { p.joined++; }, peerJoined() {}, peerLeft() {}, deliver() {}, failed() {}, onSend() {}, onEvent() {} } };
+    p.h = { net: { ok: () => true, host() {}, join() { p.joined++; }, peerJoined(l) { p.link = l; }, peerLeft() {}, deliver(l, b) { p.got.push([W.now, b]); }, failed() {}, onSend(f) { p.send = b => f(p.link, b); }, onEvent() {} } }; p.got = [];
     p.enter = (host, vis = 'open', game = 'kolesoboy') => { p.P.enter(p.h, { game, code: 'ABCDEF' }, { host, toast: t => p.toasts.push(t), meta: host ? { name: 'x', vis, max: 8 } : null }); };
     p.list = async game => { let l; p.P.list(game).then(x => { l = x; }); await W.run(1000); return l; };
     p.stand = ms => { p.until = W.now + ms; };   // страница стоит: ни сроков, ни писем
@@ -84,6 +96,25 @@ const both = (host, friend) => host.see().links === 1 && friend.see().links === 
     ok(W.rtc.made === made && !B.see().cause, 'вышел сам, пока соединялись: больше никто не звонит', [made, W.rtc.made, B.see()]); }
   { const W = world(), A = W.page('A'), B = W.page('B'); A.enter(true); await W.run(500); B.enter(false); await W.run(3000); B.P.leave(); await W.run(9000); B.enter(false); await W.run(3000);
     ok(both(A, B), 'вышел и вернулся: снова в комнате', [A.see(), B.see()]); }
+  // ── вторая линия: потерянный пакет не держит матч ──
+  // обе страницы шлют кадр каждые 100 мс, как «Колесобой»; out — [пришло всё, по порядку и один раз; самая долгая дорога; сколько кадров шли дольше 200 мс]
+  async function talk(net, o = {}) {
+    const W = world(), A = W.page('A'), B = W.page('B'); if (o.old) (o.old === 'A' ? A : B).g.JOIN_QUICK = false; A.enter(true); await W.run(500); B.enter(false); await W.run(3000);
+    W.net = net; const born = [[], []], frame = (who, k) => { const n = o.big && k % 7 === 3 ? 700 : 30 + k * 13 % 90, b = new Uint8Array(n); b[0] = who; new DataView(b.buffer).setUint32(1, k, true); for (let i = 5; i < n; i++) b[i] = (k * 31 + i) & 255; return b; };
+    for (let k = 0; k < (o.n || 600); k++) { for (const [i, p] of [[0, A], [1, B]]) for (let j = 0; j < (o.row || 1); j++) { p.send(frame(i, born[i].length)); born[i].push(W.now); } if (o.at) o.at(k, W, A, B); await W.run(100); }
+    await W.run(o.stood || 5000); let worst = 0, slow = 0; const whole = [[A, 1], [B, 0]].every(([p, from]) => p.got.length === born[from].length && p.got.every(([at, b], k) => { const ms = at - born[from][k]; worst = Math.max(worst, ms); if (ms > 200) slow++; return Buffer.compare(Buffer.from(b), Buffer.from(frame(from, k))) === 0; }));
+    const quick = [A, B].map(p => p.pcs.filter(x => x.quick).reduce((s, x) => s + x.quick.sent, 0)), room = [A, B].map(p => p.P.state().conns[0]); return { whole, worst, slow, quick, room, W, A, B };
+  }
+  const far = { way: 90, loss: 0.03, again: 433 };
+  { const x = await talk(far), y = await talk(far, { old: 'B' }), z = await talk(far, { old: 'A' });
+    console.log('    90 мс и 3 % потерь, 1200 кадров: самый долгий ' + x.worst + ' мс, дольше 200 мс — ' + x.slow + '; со старой страницей ' + y.worst + ' мс и ' + y.slow);
+    ok(x.whole && x.worst <= 250 && x.slow <= 4 && x.room.every(c => c.two && c.saved > 5), 'с потерями: всё пришло по порядку и по одному разу, ничего не ждали', [x.whole, x.worst, x.slow, x.room]);
+    for (const [who, q] of [['друга', y], ['хозяина', z]]) ok(q.whole && !q.quick[0] && !q.quick[1] && q.worst > 400, 'у ' + who + ' старая страница: всё приходит, вторая линия молчит', [q.whole, q.quick, q.worst]); }
+  { const x = await talk({ way: 90, loss: 0.25, again: 433 }, { big: true, row: 3 }); ok(x.whole, 'потери 25 %, длинные кадры между короткими, по три сразу: всё по порядку и по одному разу', [x.whole, x.worst, x.A.got.length, x.B.got.length]); }
+  { const x = await talk(far, { at: (k, W, A, B) => { if (k === 100) B.stand(10000); if (k === 300) A.stand(10000); }, stood: 9000 }); ok(x.whole, 'страницы стояли по 10 с: ничего не потеряно и не повторено', [x.whole, x.A.got.length, x.B.got.length]); }
+  { const junk = [[], [1], [1, 0, 0, 0, 0, 5], [1, 255, 255, 255, 255, 1, 1, 0, 9], [1, 0, 0, 0, 0, 200, 255, 255, 1], [2, 0, 0, 0, 0, 1, 1, 0, 7]];
+    const x = await talk(far, { at: (k, W, A, B) => { if (k % 5 === 0) A.pcs[0].quick.onmessage({ data: new Uint8Array(junk[k / 5 % junk.length]).buffer }); } }); ok(x.whole, 'битые и чужие пакеты второй линии — мимо, матч цел', [x.whole, x.A.got.length]); }
+  { const x = await talk({ way: 20, loss: 0, again: 0 }), kb = x.A.pcs[0].quick.bytes / 60 / 1024; console.log('    вторая линия стоит ' + kb.toFixed(1) + ' КБ/с на друга, ' + Math.round(x.quick[0] / 60) + ' пакетов/с'); ok(x.whole && x.worst <= 40 && kb < 12, 'без потерь: ничего не медленнее, расход мал', [x.worst, kb]); }
   // ── комнаты только по приглашению ──
   const public_ = W => JSON.stringify((W.chans.get('p2plobby') || []).map(x => [x.meta, x.state]));
   for (const vis of ['open', 'friends', 'code']) { const W = world(true), A = W.page('A'), B = W.page('B'), C = W.page('C'); A.enter(true, vis); await W.run(500); const l = await C.list('kolesoboy'), all = await C.list(''); B.enter(false); await W.run(3000);
