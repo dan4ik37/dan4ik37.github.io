@@ -233,9 +233,6 @@
           old.href = '/hub/play/klet';
           row.append(old);
         }
-        const editor = el('a', 'md-btn', 'Свои арены в студии');
-        editor.href = '/play/studio';
-        row.append(editor);
       }).catch(() => { if (row.isConnected) choices.remove(); });
     }
 
