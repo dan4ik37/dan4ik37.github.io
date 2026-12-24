@@ -838,11 +838,11 @@
     if (!ui) return;
     ui.load.hidden = true;
     const e = ui.err; e.textContent = ''; e.hidden = false;
-    e.appendChild(el('div', 'hub-et', code === 'nogpu' ? 'Этот браузер не тянет 3D' : 'Игра не запустилась'));
-    e.appendChild(el('div', 'hub-em', code === 'nogpu' ? 'Нужен браузер с WebGPU или WebGL2 (свежий Chrome, Edge, Яндекс, Safari 17+). Мини-игры сайта работают везде.' : 'Мы уже получили отчёт об ошибке. Можно попробовать простой режим графики.'));
+    e.appendChild(el('div', 'hub-et', code === 'nogpu' ? 'Этот браузер не тянет 3D' : code === 'gone' ? 'Игра обновляется' : 'Игра не запустилась'));
+    e.appendChild(el('div', 'hub-em', code === 'nogpu' ? 'Нужен браузер с WebGPU или WebGL2 (свежий Chrome, Edge, Яндекс, Safari 17+). Мини-игры сайта работают везде.' : code === 'gone' ? 'Новая версия ещё выкладывается. Подожди минуту и нажми «Перезагрузить» — твой мир на месте.' : 'Мы уже получили отчёт об ошибке. Можно попробовать простой режим графики.'));
     const row = el('div', 'hub-er');
     if (code !== 'nogpu') { const r = el('button', 'hub-btn', 'Перезагрузить'); r.type = 'button'; r.addEventListener('click', () => restart()); row.appendChild(r); }
-    if (code !== 'nogpu' && !st.gl) { const b = el('button', 'hub-btn', 'Простой режим (WebGL2)'); b.type = 'button'; b.addEventListener('click', () => { st.gl = true; restart(); }); row.appendChild(b); }
+    if (code !== 'nogpu' && code !== 'gone' && !st.gl) { const b = el('button', 'hub-btn', 'Простой режим (WebGL2)'); b.type = 'button'; b.addEventListener('click', () => { st.gl = true; restart(); }); row.appendChild(b); }
     const m = el('a', 'hub-btn hub-btn2', 'Мини-игры'); m.href = '/play'; row.appendChild(m);
     const back = el('a', 'hub-btn hub-btn2', '← Меню'); back.href = '/hub'; row.appendChild(back);
     e.appendChild(row);
@@ -914,7 +914,11 @@
     if (ROOMS[opt] && J()) J().mountGame(ui.box);
     ym('d37_open');
     if (!await canRun3d()) { showError('nogpu'); st.starting = false; return; }
-    const game = await resolveGame(gameId(mode, opt));   // T-166: пакет игры и её движок (канал / закреплённая сборка)
+    let game = await resolveGame(gameId(mode, opt));   // T-166: пакет игры и её движок (канал / закреплённая сборка)
+    // 24.12 (контроль): закреплённой сборки нет на сервере (note) — раньше молча открывался /d37/, игра недельной давности: старый герой, и
+    // старый мир писался поверх нового сохранения (формат записи у них один). Спрашиваем ещё раз, нет и тогда — говорим и не запускаем
+    if (game.note) { await new Promise(res => setTimeout(res, HUB_ASK.pause[1])); game = await resolveGame(gameId(mode, opt)); }
+    if (game.note) { if (gen === st.gen) { showError('gone'); st.starting = false; } return; }
     const entryScene = game.variants.find(v => v.id === variantId)?.scene || game.scene || EXTRA_WORLDS[opt]?.scene;
     const info = game.build;
     st.game = { id: game.id, channel: game.channel, build: String(info.id || ''), base: game.base, note: game.note, config: '' };
