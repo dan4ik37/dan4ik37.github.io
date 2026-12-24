@@ -114,6 +114,7 @@
 @media (max-width:420px){.hub-path-n{font-size:9px}.hub-path-ic{font-size:16px}.hub-chip{font-size:12px;padding:8px 10px}}
 
 /* ── игра поверх сайта: всегда тёмная, на весь экран, шапка «← На сайт · название · ⛶» ── */
+body:has(.hub-sheet-bg) .cel-adv{visibility:hidden}   /* 24.12: новогодний отсчёт ложился на кнопку «Создать и играть» в низком окне */
 body.hub-on,html:has(body.hub-on){overflow:hidden}   /* html — 24.12: со страницы игры в игру приходила её полоса прокрутки */
 body.hub-on :is(#bottomTabbar,footer){display:none!important}
 .hub-play{position:fixed;inset:0;z-index:9000;background:#05070b;color:#eef2f8;color-scheme:dark;font-family:system-ui,sans-serif;overscroll-behavior:contain}

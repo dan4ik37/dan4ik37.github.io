@@ -180,7 +180,7 @@
     const wait = now ? 0 : Math.max(0, 7000 - (Date.now() - lob.trackAt));
     lob.trackT = setTimeout(() => {
       lob.trackAt = Date.now();
-      try { const r = lob.mine && openOk(lob.mine.game) ? lob.ch.track(lob.mine) : lob.ch.untrack(); r && r.catch && r.catch(() => {}); } catch (e) {}
+      try { const r = lob.mine && lob.mine.vis === 'open' && openOk(lob.mine.game) ? lob.ch.track(lob.mine) : lob.ch.untrack(); r && r.catch && r.catch(() => {}); } catch (e) {}
     }, wait);
   }
   const waitFor = (test, ms) => new Promise(res => {
@@ -204,7 +204,8 @@
     if (!lobbyOpen()) return null;
     return waitFor(() => lob.rows.get(code) || null, ms || 8000);
   }
-  // комната по приглашению: в списке её нет ни у кого, поэтому спрашиваем в её собственном канале — его имя знает только тот, у кого код
+  // комната «по коду» и «для друзей»: в общем списке её (и её кода) нет ни у кого, поэтому спрашиваем в её собственном канале — его имя знает
+  // только тот, у кого код
   async function askHost(r, ms){
     r.here = null;
     let again = null;
@@ -488,7 +489,9 @@
       return true;
     };
     if (r.host) return hostNow();
-    const e = openOk(t.game) ? await find(t.code, o.world ? 5000 : 8000) : await askHost(r, 8000);
+    // открытая — в списке, остальные отвечают сами; кто раньше (хозяин со старой страницей отвечать не умеет, но его комната в списке)
+    const ms = o.world ? 5000 : 8000, ways = [askHost(r, ms)].concat(openOk(t.game) ? find(t.code, ms) : []);
+    const e = await new Promise(res => { let n = ways.length; for (const w of ways) w.then(v => { if (v || !--n) res(v || null); }); });
     if (room !== r) return false;
     // общий мир по ссылке, а хозяина ещё нет: этот игрок и есть хозяин (тот, кто позвал, открывает ссылку первым)
     if (!e && o.world) { r.host = true; r.diag.role = 'host'; return hostNow(); }
