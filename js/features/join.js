@@ -559,7 +559,7 @@
     const box = el('div', 'jn-list'); box.setAttribute('aria-live', 'polite');
     sec.appendChild(box);
     if (o.full) sec.appendChild(partyBox());
-    let rows = null, fr = new Map(), busy = false, timer = 0;
+    let rows = null, fr = new Map(), busy = false, timer = 0, asked = false;
     const state = (t, cls) => { box.textContent = ''; box.appendChild(el('div', 'jn-empty' + (cls ? ' ' + cls : ''), t)); };
     state(srv ? 'Ищем серверы…' : 'Ищем комнаты…');
     async function refresh(){
@@ -568,7 +568,7 @@
       try {
         if (!avail()) { rows = null; offline(true); state('Сервер игр недоступен — попробуй позже.', 'jn-off'); return; }
         const p2p = P2P();
-        relayNote.hidden = !p2p || p2p.relayOk();
+        relayNote.hidden = !p2p || p2p.relayOk() || !asked; if (!asked) { asked = true; setTimeout(refresh, 4000); }   // 24.12 (живой сайт): первый вопрос только запускает запрос за посредником (rt.js ice), 10 с гость читал «нужен сервер-посредник», хотя тот работает
         relayNote.textContent = p2p ? '🕶 ' + p2p.RELAY_NOTE + ' (взаимные друзья 18+, у которых не скрыт адрес).' : '';
         const [l, friends] = await Promise.all([list(f.game), friendsIn()]);
         if (!sec.isConnected) return;

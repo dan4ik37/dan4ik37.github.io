@@ -169,7 +169,8 @@ if (require.main === module) (async () => {
 
     // ═══ 1. A: список пуст, без TURN — честная пометка «нужен сервер-посредник» ═══
     ok(await A.until(`!!document.querySelector('.jn:not([hidden])') && /никто не играет/.test(document.querySelector('.jn-list')?.textContent || '')`, 40000), 'A: раздел комнат без сервера игр, пустой список', await A.ev(`document.querySelector('.jn')?.innerText.slice(0, 300) || 'нет раздела'`));
-    ok(await A.ev(`!document.querySelector('.jn-note').hidden && /Нужен сервер-посредник — пока играть можно только с друзьями/.test(document.querySelector('.jn-note').textContent)`), 'A: без TURN — «Нужен сервер-посредник — пока играть можно только с друзьями»');
+    ok(await A.ev(`document.querySelector('.jn-note').hidden`), 'A: пока посредника только спросили, «нужен сервер-посредник» не пишется');
+    ok(await A.until(`!document.querySelector('.jn-note').hidden && /Нужен сервер-посредник — пока играть можно только с друзьями/.test(document.querySelector('.jn-note').textContent)`, 12000), 'A: без TURN — «Нужен сервер-посредник — пока играть можно только с друзьями»');
     ok(await A.ev(`!document.querySelector('.jn-quick').disabled && !document.querySelector('.jn-create').disabled`), 'A: «Быстрая игра» и «Создать» работают без сервера игр');
 
     // ═══ 2. A создаёт комнату (название с разметкой) ═══
