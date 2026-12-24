@@ -58,7 +58,7 @@ if (process.argv.includes('--write')) { fs.writeFileSync(path.join(SITE, OUT), f
   ok(LIST.filter(b => !OWN_LINE[b.id]).every(b => b.line === MO.MODES[b.mode].desc), 'строка восьми карточек — описание режима из modes.js');
   ok(LIST.every(b => b.line && b.line.length <= 200 && b.name && b.icon), 'у каждой карточки есть название, значок и строка (не длиннее 200)');
   const have = fs.existsSync(path.join(SITE, OUT)) ? src(OUT) : '';
-  ok(have === fileText(LIST), `${OUT} совпадает с заготовками в коде (поменяли заготовку — node scripts/studio-home-test.cjs --write)`);
+  ok(have.replace(/\r\n/g, '\n') === fileText(LIST).replace(/\r\n/g, '\n'), `${OUT} совпадает с заготовками в коде (поменяли заготовку — node scripts/studio-home-test.cjs --write)`);
   delete globalThis.D37StudioBlanks;
   vm.runInThisContext(have, { filename: OUT });
   ok(JSON.stringify(globalThis.D37StudioBlanks) === JSON.stringify(LIST), 'файл карточек читается в странице и даёт тот же список');
