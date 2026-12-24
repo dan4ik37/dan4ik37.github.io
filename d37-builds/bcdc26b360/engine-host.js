@@ -24,8 +24,7 @@
 // text; this file puts strings into the DOM with textContent only.
 import init, * as wasmApi from './d37_web.js';
 const { D37Web, ground_layer, bridge_version, last_panic } = wasmApi;
-import { finishChunkJob, finishDigJob, planetJobs, terrainHydroPorts, terrainWorkerCount } from './planet-jobs.js';
-import { SpeedLog, saved as speedSaved } from './speed-log.js';
+import { finishChunkJob, finishDigJob, nearRing, planetJobs, terrainHydroPorts, terrainWorkerCount } from './planet-jobs.js';
 
 export const BRIDGE = 1;
 
@@ -49,24 +48,154 @@ export function capGate(g, now, cap) {
   g.due += step;
   return true;
 }
-// 13.12 (site-perf browser check: a hidden pane measured 1 fps and «Авто» stored «Низкая» for good — a player who opens
-// the game in a background or minimised tab would be stuck on low forever): the first-run «Авто» measure counts a frame
-// only while the page is visible and the world runs, never a gap over MEASURE_GAP_MS (a throttled / hidden tab, a stall,
-// a pause), and gives a verdict only after MEASURE_MS of counted play AND MEASURE_MIN_FRAMES frames; until then it is
-// postponed (nothing stored, measured again next time). `m` = {n, t} kept by the caller.
-export const MEASURE_MS = 5000, MEASURE_GAP_MS = 250, MEASURE_MIN_FRAMES = 60;
+// ── page-sharp begin (R-LATE-1224-02, owner 24.12: «облака на сайте были пиксельные»). Pure parts, tested without a browser:
+// node scripts/first-run-measure-check.mjs · node scripts/page-sharp-check.mjs
+// Before: the page shrank its picture to a half for everybody (switched on once by itself, on a PC too) and wrote «Низкая» into the
+// player's settings for good after 5 s measured while the world was still being built. Now: a PC draws the full picture; the game's
+// own choice is kept apart from the player's (SKEY + '.auto') and never lasts for ever.
+//
+// The first measure (13.12: a hidden pane measured 1 fps): a frame counts only while the page is looked at (visible, in focus) and the
+// world is calm, never a gap over MEASURE_GAP_MS (a throttled tab, a stall, a pause); the verdict comes after MEASURE_MS of counted
+// play AND MEASURE_MIN_FRAMES frames and is the MIDDLE frame, not the mean: a few long ones do not make a PC slow. `m` = {n, t}.
+export const MEASURE_MS = 5000, MEASURE_GAP_MS = 450, MEASURE_MIN_FRAMES = 60;
 export function measureFrame(m, dt, live) {
   if (!live || !(dt > 0) || dt > MEASURE_GAP_MS) return;
-  m.n++; m.t += dt;
+  m.n++; m.t += dt; (m.dt ||= []).push(dt);
 }
 export function measureVerdict(m) {
-  return m.t >= MEASURE_MS && m.n >= MEASURE_MIN_FRAMES ? m.n * 1000 / m.t : null;
+  return m.t >= MEASURE_MS && m.n >= MEASURE_MIN_FRAMES ? 1000 / m.dt.slice().sort((a, b) => a - b)[m.n >> 1] : null;
 }
+// It starts this long after the world stood for the first time, and only a graphics card that is itself the slow part makes the
+// game choose less than the full picture: on a busy PC (a build, a stream) everything is slow and less picture helps nobody.
+export const MEASURE_WAIT_MS = 20000, MEASURE_SLOW_FPS = 28;
+export const middle = (l) => (l.length ? l.slice().sort((a, b) => a - b)[l.length >> 1] : 0);
+// who holds the frame back: 'gpu' | 'page' (this thread's own work) | 'other' (the machine is busy). gpuMs 0 = the browser tells no
+// time of the card (WebGL2): then it is the card unless the page's own work fills the frame.
+export function holdsBack(frameMs, gpuMs, hostMs) {
+  if (gpuMs > 0) return gpuMs >= 0.7 * frameMs ? 'gpu' : hostMs >= 0.6 * frameMs ? 'page' : 'other';
+  return hostMs >= 0.6 * frameMs ? 'page' : 'gpu';
+}
+// The game's own choice for one build: {tier: '' | 'low', fps, n, hold}. «Низкая» holds for 1, then 3, then 8 starts; the start after
+// that plays the full picture and is measured anew.
+export const AUTO_HOLD = [1, 3, 8];
+export function autoStart(rec) {
+  if (!rec || rec.tier !== 'low') return { low: false, rec: rec || null };
+  return rec.hold > 0 ? { low: true, rec: { ...rec, hold: rec.hold - 1 } } : { low: false, rec: { ...rec, tier: '' } };
+}
+export function autoNext(rec, fps, slow) {
+  if (!slow) return { tier: '', fps, n: 0, hold: 0 };
+  const n = Math.min(AUTO_HOLD.length, (rec && +rec.n || 0) + 1);
+  return { tier: 'low', fps, n, hold: AUTO_HOLD[n - 1] };
+}
+// The dynamic resolution (gfx.dynamic_res; by itself only on a phone, on a PC only when the player switches it on): called once a
+// second when the world stands. Down one step after two slow seconds in a row, only while the CARD is what is slow, never under
+// DYN_FLOOR; up again after one second with room (it knows the card's time) or two; a step that had to be taken back waits longer.
+export const DYN_FLOOR = 0.75, DYN_STEP = 0.125;
+export function dynStep(d, s) {
+  const who = holdsBack(s.frameMs, s.gpuMs, s.hostMs);
+  d.since = (d.since || 0) + 1;
+  if (s.frameMs > s.goalMs * 1.18 && who === 'gpu') {
+    d.room = 0;
+    if (++d.slow < 2 || d.k <= DYN_FLOOR) return d.k;
+    d.wait = d.up && d.since < 8 ? Math.min(16, d.wait * 2) : d.since > 60 ? 2 : d.wait;
+    d.k = Math.max(DYN_FLOOR, d.k - DYN_STEP); d.slow = 0; d.since = 0; d.up = false;
+    return d.k;
+  }
+  d.slow = 0;
+  if (d.k >= 1) return d.k;
+  const next = Math.min(1, d.k + DYN_STEP);
+  const room = who !== 'gpu' || (s.gpuMs > 0 ? s.gpuMs * (next / d.k) ** 2 < s.goalMs * 0.85 : s.frameMs < s.goalMs * 1.04);
+  if (!room) { d.room = 0; return d.k; }
+  if (++d.room >= (s.gpuMs > 0 ? Math.max(1, d.wait >> 1) : d.wait)) { d.k = next; d.room = 0; d.since = 0; d.up = true; }
+  return d.k;
+}
+// Set free once (SKEY + '.free1'): what the game wrote into the player's settings before 24.12.
+//  «Низкая»: told apart. The game left a note when IT chose it (`.measured`, picked 'low'); without that note, or with any other quality
+//    now in force («Своя» too), the choice is the player's and stays. (He who had «Низкая» from the game, chose another one and came
+//    back to «Низкая» himself looks the same as the stuck one: he is set free too.)
+//  The shrinking: cannot be told apart. The game switched it on for everybody (`.dynres1`) with the very same line a player's own
+//    switch writes. On a PC it goes off once; a player who wants it switches it on again and keeps it. «Off» after `.dynres1` is
+//    always the player's. A phone keeps it.
+// The two old notes are left (and made) so that an older engine build in the same browser does not do it all again.
+const LOW_LINES = /^\s*gfx\.(preset|base|cover|distance|bloom|look)\s*=/;
+export function freeOnce(store, key, phone, said) {
+  const text = store.getItem(key) || '';
+  if (store.getItem(key + '.free1')) return text;
+  let picked = '';
+  try { picked = JSON.parse(store.getItem(key + '.measured') || '{}').picked || ''; } catch (e) { /* not a note */ }
+  const low = picked === 'low' && /^\s*gfx\.preset\s*=\s*low\s*(#.*)?$/m.test(text);
+  const shrunk = !phone && !!store.getItem(key + '.dynres1') && /^\s*gfx\.dynamic_res\s*=\s*(on|true|1|yes)\s*(#.*)?$/mi.test(text);
+  const out = low || shrunk ? text.split('\n').filter((l) => !(low && LOW_LINES.test(l)) && !(shrunk && /^\s*gfx\.dynamic_res\s*=/.test(l))).join('\n') : text;
+  if (out !== text) store.setItem(key, out);
+  store.setItem(key + '.free1', '1');
+  if (!phone) store.setItem(key + '.dynres1', '1');
+  if (!store.getItem(key + '.measured') || low) store.setItem(key + '.measured', '{"fps":0,"picked":"auto","by":"free1"}');
+  if (said && (low || shrunk)) said([low && 'low', shrunk && 'shrunk'].filter(Boolean));
+  return out;
+}
+// a new player is told to be a cell at the first frames, not at the engine's `loaded` (see newLife)
+export const CELL_FIRST = true;
+// The loading screen stays until the land round the player stands: the engine's `loaded` means only that the ground under the feet is there (the
+// sea without a shore, water hanging over holes). Everything farther goes on loading behind the open picture. After HOLD_MS of drawn time from
+// the first drawn frame, or HOLD_STILL_MS in which nothing moved, it opens anyway: nobody waits for ever. Rollback: HOLD_MS = 0. A hole in the
+// far land (the engine has one word for all holes) is waited for HOLE_MS longer than the ring.
+export const HOLD_MS = 40000, HOLD_STILL_MS = 12000, HOLE_MS = 4000;
+// all that is still missing in the whole view ('' = it stands): the measure of the graphics card waits for this, not the loading screen
+export function missing(w) {
+  if (!w.planet) return '';
+  if (!w.settled) return 'ground';   // the engine's own word (every piece of this view is drawn); a queue may keep a piece nobody wants any more
+  if (w.layers) return 'ground pictures';
+  if (w.shaders > 0) return 'shaders';
+  if (w.trees) return 'trees';
+  if (w.plantsAgo < 750) return 'plants';
+  return w.pictures > 0 ? 'pictures' : '';
+}
+// what the loading screen waits for: the ring round the player (planet-jobs.js nearRing) without a hole, and the shaders. Not the ground's
+// pictures, not the small things, not the far land. `near` undefined = no ring (an orbit, no Worker): the engine's word about the whole view.
+// The cell (every new player's first minutes) swims in its own water: no ground, no trees, so not even the engine's `loaded` is waited for.
+// Measured 24.12: a new player saw his cell after 64 s, 40 s of them for a planet he does not see.
+export function curtain(w) {
+  if (w.planet && !w.cell && !(w.near ?? w.settled)) return 'ground';
+  return w.shaders > 0 ? 'shaders' : '';
+}
+// one drawn frame behind the loading screen: does it stay? `h` = { held, still, was } (ms of drawn time), `moved` = the numbers of the work
+export function holdOn(h, gap, miss, moved) {
+  const dt = Math.min(Math.max(gap, 0), 1000);
+  h.held += dt;
+  if (moved !== h.was) { h.was = moved; h.still = 0; } else h.still += dt;
+  return miss !== '' && h.held < HOLD_MS && h.still < HOLD_STILL_MS;
+}
+// the bar of the loading screen, 0..1, never backwards: the pieces under the feet (to `loaded`), the ring, the shaders
+export function worldShare(b, w) {
+  const left = w.ringLeft ?? w.left;
+  if (w.loaded) b.most = Math.max(b.most, left); else b.feet = Math.max(b.feet || 0, w.left);
+  b.shaders = Math.max(b.shaders || 0, w.shaders || 0);
+  const ring = b.most ? 1 - left / b.most : w.loaded ? 1 : 0, sh = b.shaders ? 1 - w.shaders / b.shaders : 1;
+  const x = !w.loaded ? 0.5 * (b.feet ? 1 - w.left / b.feet : 0) : 0.5 + 0.4 * ring + 0.1 * sh;
+  return b.at = Math.max(b.at, Math.min(1, x));
+}
+// what the engine is doing just now, for the words on the loading screen: 'feet' | 'ring' | 'shaders'
+export const worldStep = (w) => !w.loaded ? 'feet' : (w.near ?? w.settled) ? 'shaders' : 'ring';
+// A time limit that counts only while the page itself runs, and lets everything that has already come be read before it strikes. A plain
+// setTimeout fires FIRST after a long block of the page's thread and throws away an answer that has been waiting in the line.
+export function aliveTimer(ms, strike, step = 250) {
+  let left = ms, at = performance.now(), over = false;
+  const iv = setInterval(() => {
+    if (over) { clearInterval(iv); strike(); return; }
+    const now = performance.now();
+    left -= Math.min(now - at, 1000); at = now;
+    over = left <= 0;
+  }, Math.min(step, ms));
+  return () => clearInterval(iv);
+}
+// ── page-sharp end
+// the first world frame: a busy PC needs longer than 20 s, and without the Worker the whole world would run on the page's thread
+const WORLD_FIRST_MS = 45000;
+// a phone or a tablet: the finger is the main pointer (a PC with a touch screen has a mouse and is a PC)
+const PHONE = () => typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches;
 const HERE = (f) => new URL('./' + f, import.meta.url).href;
 // ep38 A2 switches (one-line rollbacks): the CC0 object images loaded by this page; the build check below.
 const OBJ_TEXTURES = true;
-// real-car: the machines of «Колесобой» from their own file (cars/kolesoboy.shines). Rollback: false
-const CAR_MESHES = true;
 const BUILD_CHECK = true;
 // c-studio R2 (the page froze after 2–3 «Играть» in a row at 1920 / 3440): a disposed start gives its GPU memory back
 // at once. wgpu's WebGPU backend never destroys a device, a buffer or a texture on drop (they wait for the JS garbage
@@ -100,7 +229,7 @@ function collectDevices(list) {
 }
 // ep38 A2: the build this page script belongs to — stamped by scripts/pack.mjs into this file, d37-page.js, d37_web.js
 // (D37_GLUE_BUILD) and the wasm (custom section «d37_build»); '' = an unpacked page (the repo's web/): no check.
-export const PAGE_BUILD = 'fdfc6c5b17';
+export const PAGE_BUILD = '746fa1815a';
 export function wasmBuildOf(module) {
   try { const s = WebAssembly.Module.customSections(module, 'd37_build'); return s.length ? new TextDecoder().decode(s[0]) : ''; } catch (e) { return ''; }
 }
@@ -126,25 +255,22 @@ export async function reloadForBuild(here, files, why) {
 const ICONS_IN_WORKER = true;
 const CHARS_IN_WORKER = true;
 const CHARS_WAIT_MS = 30000;
-// trees-now-skin (23.12): the near trees' pictures too (`set_baked_trees`), after the game's own start: a tree waits undrawn
-// until they are there. 512 px a layer on a PC (33 MB on the card), 256 on a phone (8 MB). Rollback: TREES_IN_WORKER = false.
-const TREES_IN_WORKER = true;
-function bakeIn(module, type, more) {
+function bakeIn(module, type) {
   return new Promise((resolve) => {
-    let w = null, done = false, to = 0;
+    let w = null, done = false, stop = () => {};
     const end = (bytes, ms) => {
       if (done) return;
       done = true;
-      clearTimeout(to);
+      stop();
       try { w && w.terminate(); } catch (e) { /* gone */ }
       resolve(bytes ? { bytes, ms } : null);
     };
-    to = setTimeout(() => end(null), CHARS_WAIT_MS);
+    stop = aliveTimer(CHARS_WAIT_MS, () => end(null));
     try {
       w = new Worker(HERE('d37-terrain-worker.js'), { type: 'module' });
       w.onmessage = ({ data: m }) => { if (m && m.type === 'chars') end(m.bytes ? new Uint8Array(m.bytes) : null, m.ms); else if (m && m.type === 'error') end(null); };
       w.onerror = (e) => { try { e.preventDefault(); } catch (er) { /* old event */ } end(null); };
-      w.postMessage({ type, module, ...more });
+      w.postMessage({ type, module });
     } catch (e) { end(null); }
   });
 }
@@ -153,15 +279,15 @@ function bakeIn(module, type, more) {
 const SCENE_IN_WORKER = true;
 function sceneInWorker(module, template, save, seed) {
   return new Promise((resolve) => {
-    let w = null, done = false, to = 0;
+    let w = null, done = false, stop = () => {};
     const end = (r) => {
       if (done) return;
       done = true;
-      clearTimeout(to);
+      stop();
       try { w && w.terminate(); } catch (e) { /* gone */ }
       resolve(r);
     };
-    to = setTimeout(() => end(null), 60000);
+    stop = aliveTimer(60000, () => end(null));
     try {
       w = new Worker(HERE('d37-terrain-worker.js'), { type: 'module' });
       w.onmessage = ({ data: m }) => { if (m && m.type === 'scene') end(m); else if (m && m.type === 'error') end({ error: m.error }); };
@@ -170,7 +296,7 @@ function sceneInWorker(module, template, save, seed) {
     } catch (e) { end(null); }
   });
 }
-export const ENGINE_FILES = ['engine-host.js', 'd37-page.js', 'd37_web.js', 'd37_web_bg.wasm', 'd37-world-worker.js', 'd37-terrain-worker.js', 'd37-warm-worker.js', 'planet-jobs.js', 'planet-cache.js', 'speed-log.js', 'index.html'];
+export const ENGINE_FILES = ['engine-host.js', 'd37-page.js', 'd37_web.js', 'd37_web_bg.wasm', 'd37-world-worker.js', 'd37-terrain-worker.js', 'd37-warm-worker.js', 'planet-jobs.js', 'planet-cache.js', 'index.html'];
 
 // startup2 step 6 (SITE_WARMUP; owner 10.12: «при заходе на сайте немного подгружать всё чтобы не грузить в игре»): called by
 // the site while the player is elsewhere on it (js/features/d37-warmup.js decides when — idle, guards for data, battery,
@@ -235,10 +361,10 @@ const CFG_TIMEOUT = 2500;
 async function fetchLayer(l, build) {
   if (typeof l.text === 'string') return { name: l.name, text: l.text, from: 'inline' };
   const key = 'd37.cfg.' + (build || '-') + '.' + l.name;
-  let ctl = null, to = 0;
+  let ctl = null, stop = () => {};
   try {
     ctl = typeof AbortController === 'function' ? new AbortController() : null;
-    to = setTimeout(() => { try { ctl && ctl.abort(); } catch (e) { /* done */ } }, CFG_TIMEOUT);
+    stop = aliveTimer(CFG_TIMEOUT, () => { try { ctl && ctl.abort(); } catch (e) { /* done */ } });
     const res = await fetch(l.url, { cache: 'no-cache', signal: ctl ? ctl.signal : undefined });
     if (res.status === 404) return { name: l.name, text: null, from: 'none' };   // no file = no layer (not an error)
     if (!res.ok) throw new Error('HTTP ' + res.status);
@@ -249,7 +375,7 @@ async function fetchLayer(l, build) {
     let text = null;
     try { text = localStorage.getItem(key); } catch (er) { /* storage off */ }
     return { name: l.name, text, from: text != null ? 'cache' : 'error', error: String(e && e.message || e).slice(0, 120) };
-  } finally { clearTimeout(to); }
+  } finally { stop(); }
 }
 // ?tune=key:value,key:value — the dev layer (on top of everything; the page's address only, never stored)
 function tuneLayer() {
@@ -388,19 +514,20 @@ const MODE_CMD = (text) => { let h = ''; for (const b of new TextEncoder().encod
 // c-studio: a text as one command word (base64 of its UTF-8 bytes: no spaces, no `;`)
 const B64 = (text) => { const b = new TextEncoder().encode(String(text)); let s = ''; for (let i = 0; i < b.length; i += 0x8000) s += String.fromCharCode.apply(null, b.subarray(i, i + 0x8000)); return btoa(s); };
 const CHECK = (text) => { try { return JSON.parse(wasmApi.blocks_check(String(text))); } catch (e) { return { ok: false, error: 'проверка не прошла: ' + e }; } };
-// startup2 (train critic 10.12, DEVICES.md C7/C8, M15): the world Worker watchdog credits back the time the page itself
-// did not run (a gap > 1 s between its frames) — but at most WD_CREDIT_SHARE of the time since the Worker was last
-// heard. A slow page (one long block of the page's thread: a 25 s block is credited 12.5+ s) survives; a dead Worker
-// behind a page that runs below 1 fps still trips, after at most timeout / (1 − share) of real time (40 s for 20 s).
-// Pure: `w` = { at: last heard + credit, real: last heard, credit: credit given since }.
-export const WD_CREDIT_SHARE = 0.5;
-export function watchCredit(w, now, last) {
-  if (!w.at || now - last <= 1000) return w;
-  const want = Math.max(0, Math.min(now - last, now - w.at));
-  const room = Math.max(0, WD_CREDIT_SHARE * (now - w.real) - w.credit);
-  const c = Math.min(want, room);
-  w.at += c; w.credit += c;
-  return w;
+// The world Worker's watchdog (startup2 M15; new rule R-LATE-1224-02). The clock on the wall says nothing about a page the browser
+// does not draw: a covered window gets no frames for minutes and `visibilityState` still says «visible» (seen on the live planet
+// 24.12: ten minutes on the loading screen, then «Игра остановилась» with the first frame). So only time in which the page itself
+// got frames counts: a gap between two frames is worth WD_FRAME_MS at most, however long it was. Half-way the Worker is asked
+// once (ping -> alive); it is called dead only at the limit, and never before the question has waited WD_ANSWER_MS of such time.
+// A Worker that is really gone behind a page at 60 fps is found after the limit, behind a page below 1 fps after `limit` frames.
+// Pure: `w` = { ran: such time since the Worker was last heard (-1 = heard since the last frame: that gap is not silence),
+// asked: `ran` at the question, -1 = not asked }.
+export const WD_FRAME_MS = 1000, WD_ANSWER_MS = 5000;
+export function watchWorker(w, gap, limit) {
+  if (w.ran < 0) { w.ran = 0; return ''; }
+  w.ran += Math.min(Math.max(gap, 0), WD_FRAME_MS);
+  if (w.asked < 0) { if (w.ran < limit / 2) return ''; w.asked = w.ran; return 'ask'; }
+  return w.ran >= limit && w.ran - w.asked >= Math.min(WD_ANSWER_MS, limit / 2) ? 'dead' : '';
 }
 export async function start(o) {
   // startup2 step 6: a site warm-up still running stops before the game makes its own device (never two at once)
@@ -408,7 +535,7 @@ export async function start(o) {
   const root = o.root;
   style();
   const emit = (m) => { try { o.onMessage && o.onMessage(m); } catch (e) { console.warn('d37 host: onMessage', e); } };
-  const progress = (phase, done, total) => { try { o.onProgress && o.onProgress({ phase, done, total }); } catch (e) { /* page */ } };
+  const progress = (phase, done, total, more) => { try { o.onProgress && o.onProgress({ phase, done, total, ...more }); } catch (e) { /* page */ } };
   const touch = TOUCH();
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
   const made = [];
@@ -417,12 +544,12 @@ export async function start(o) {
   canvas.setAttribute('tabindex', '0');
   canvas.setAttribute('aria-label', 'Игра D37');
   canvas.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:none';
-  const st = { t0: performance.now(), marks: {}, app: null, pool: [], raf: 0, paused: false, dead: false, loaded: false, error: null, frames: 0, fps: 0, backend: '', listeners: [], keys: new Set(), inputOn: true, config: null, crash: null, log: [], timers: [], poolLog: [] };
+  const st = { t0: performance.now(), clockOff: 0, frozen: false, marks: {}, app: null, pool: [], raf: 0, paused: false, dead: false, loaded: false, error: null, frames: 0, fps: 0, backend: '', listeners: [], keys: new Set(), inputOn: true, config: null, crash: null, log: [], timers: [], poolLog: [] };
   // R-LATE-1213 startup split (PROFILE.md): ms since start() for each step of the way in, the first time it is reached
   const mark = (k) => { if (st.marks[k] == null) st.marks[k] = Math.round(performance.now() - st.t0); };
   // the last 20 lines of what happened (a crash report carries them)
-  // the world Worker was heard (a frame, its 'alive', a fresh start / resume): the watchdog's clock and credit restart
-  const seenWorld = () => { const t = performance.now(); const w = st.wd || (st.wd = { at: 0, real: 0, credit: 0 }); w.at = w.real = t; w.credit = 0; st.worldAt = t; };
+  // the world Worker was heard (a frame, its 'alive', a fresh start / resume): the watchdog (watchWorker) starts again
+  const seenWorld = () => { const w = st.wd || (st.wd = { ran: -1, asked: -1 }); w.ran = -1; w.asked = -1; st.worldAt = performance.now(); };
   const log = (line) => { st.log.push(new Date().toISOString().slice(11, 23) + ' ' + String(line).slice(0, 200)); if (st.log.length > 20) st.log.shift(); };
   const on = (t, ev, f, opt) => { t.addEventListener(ev, f, opt); st.listeners.push([t, ev, f, opt]); };
   // a lost graphics context (WebGL2; a lost WebGPU device fails the next frame) stops the game with the message
@@ -432,14 +559,6 @@ export async function start(o) {
   // gone — a page that still asks for it gets the player's own random planet (REPLACES: scenes/valley.ron)
   const sceneName = typeof o.scene === 'string' && SCENE_ID.test(o.scene) ? (o.scene === 'valley' ? 'world_random' : o.scene) : 'planet';
   const studio = sceneName === 'wardrobe';
-  // real-car (23.12): the machines built of real parts are too long to make in a page: their meshes come as a file (6 MB, gzip inside), beside
-  // the wasm. The scene waits for it at most 9 s; later, or without it, the simple shapes. Rollback: CAR_MESHES = false.
-  const cars = CAR_MESHES && /^(kolesoboy|stand_car)/.test(sceneName) && typeof DecompressionStream === 'function'
-    ? fetch(HERE('cars/kolesoboy.shines') + '?b=' + PAGE_BUILD)
-      .then((r) => (r.ok ? new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer() : Promise.reject(new Error('HTTP ' + r.status))))
-      .then((b) => new Uint8Array(b))
-      .catch((e) => { log('cars: ' + String(e && e.message || e).slice(0, 120)); return null; })
-    : null;
   // a portrait phone: the wardrobe panel takes the lower 44 % — the studio draws the character in the free part above it
   const place = () => { canvas.style.height = studio && typeof matchMedia === 'function' && matchMedia('(max-width: 700px)').matches ? '56%' : '100%'; };
   place();
@@ -622,7 +741,7 @@ export async function start(o) {
   };
   const streamBeforeFirstFrame = () => {
     if (!terrainAttached || st.frames || st.dead || !st.app.is_planet()) return;
-    dispatchPlanetJobs ??= planetJobs(st.app, st.pool);
+    dispatchPlanetJobs ??= planetJobs(st.app, st.pool, st.ring);
     dispatchPlanetJobs(st.pool.filter(s => s.initialized && !s.busy && !s.dead), false);
   };
   const nW = bareMode ? 0 : terrainWorkerCount(navigator.hardwareConcurrency || 2, touch, !!worldStart, o.workers ?? 4);
@@ -652,7 +771,7 @@ export async function start(o) {
           else if (m.type === 'done') { slot.busy = false; st.app.push_result(m.cx, m.cz, m.lo, m.hi, new Uint8Array(m.bytes), m.ms); }
           else if (m.type === 'chunk' || m.type === 'chunk-cancelled') finishChunkJob(st.app, slot, m);
           else if (m.type === 'dig') { finishDigJob(st.app, slot, m); if (m.error) console.warn('d37 cave worker', m.error); }
-          else if (m.type === 'ground') { slot.busy = false; slot.ground = false; st.app.push_ground(new Uint8Array(m.bytes)); }
+          else if (m.type === 'ground') { slot.busy = false; slot.ground = false; st.layersGot = (st.layersGot || 0) + 1; st.app.push_ground(new Uint8Array(m.bytes)); }
           // fly-hitch: a scatter LOD tile built off the page's thread (an error is looks only: logged, not fatal)
           else if (m.type === 'scatter') { slot.busy = false; slot.scatter = false; if (m.error) console.warn('d37 scatter worker', m.error); else st.app.push_scatter(new Uint8Array(m.bytes)); }
           if (m.type === 'ready' || m.type === 'chunk' || m.type === 'bootstrap-done') streamBeforeFirstFrame();
@@ -736,28 +855,16 @@ export async function start(o) {
   // R-LATE-1212-03 (the site's FPS counter and «что не так», js/features/perf.js): per drawn frame the rAF interval and the page's
   // own work (JS + wasm: frame building, submits, the world's messages) in ms — a ring of the last 1024 frames. Nothing is sent from here.
   const pr = { iv: new Float32Array(1024), host: new Float32Array(1024), n: 0, last: 0 };
-  // R-LATE-1222-03: the record of this play (speed-log.js): kept in this browser every 30 s and when the page goes away
-  const speed = new SpeedLog(), speedId = Date.now().toString(36);
-  let speedAt = 0;
-  const keepSpeed = () => {
-    if (st.dead && !speed.frames) return;
-    let all = [];   // «t=12.4s frame 3301 87.2 ms (p50 6.1) cause: … | top: …», one line per freeze
-    let total = 0;  // the log keeps the last freezes; its first line counts them all
-    try { const text = String(st.app && st.app.hitch_log ? st.app.hitch_log() : ''); total = +(/^freezes (\d+)/.exec(text) || [])[1] || 0; all = text.split('\n').map((l) => /frame \d+ ([\d.]+) ms .*?cause: ([^|]*)/.exec(l)).filter(Boolean).map((m) => ({ ms: +m[1], cause: m[2].trim().slice(0, 120) })); } catch (e) { /* an older engine */ }
-    const worst = all.slice().sort((x, y) => y.ms - x.ms).slice(0, 5);
-    speed.keep(speedId, { build: { exe: PAGE_BUILD, commit: PAGE_BUILD, profile: 'timing' }, scene: sceneName, backend: String(st.backend || ''), size: [canvas.width, canvas.height],
-      scale: Math.round(renderScale() * 100) / 100, quality: String(o.quality || ''), capped: true, load_s: st.marks && st.marks.loaded ? Math.round(st.marks.loaded / 100) / 10 : 0, freezes: total, worst });
-  };
-  window.__d37speed = () => speedSaved();
-  const hs = { gen: -1, v: {}, dyn: 1, fpsT: 0, fpsN: 0, gate: { due: 0, prev: 0, dt: 0, last: 0 }, measure: null };
+  const hs = { gen: -1, v: {}, dyn: { k: 1, slow: 0, room: 0, wait: 2 }, fpsT: 0, gate: { due: 0, prev: 0, dt: 0, last: 0 }, measure: null, auto: null, low: false };
+  const phone = PHONE();   // a PC with a touch screen is a PC: its picture is a PC's
   const renderScale = () => {
     let k = (hs.v['gfx.render_scale'] || 100) / 100;
     if (hs.v['gfx.battery']) k = Math.min(k, 0.75);
-    if (hs.v['gfx.dynamic_res']) k *= hs.dyn;
+    if (hs.v['gfx.dynamic_res']) k = Math.min(k, Math.max(DYN_FLOOR, k * hs.dyn.k));   // by itself never under the floor
     return Math.max(0.25, Math.min(1, k));
   };
   const fit = () => {
-    const dpr = Math.min(window.devicePixelRatio || 1, touch ? 1.5 : 2) * renderScale();
+    const dpr = Math.min(window.devicePixelRatio || 1, phone ? 1.5 : 2) * renderScale();
     const w = Math.max(1, Math.round(canvas.clientWidth * dpr)), h = Math.max(1, Math.round(canvas.clientHeight * dpr));
     if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; return true; }
     return false;
@@ -779,6 +886,7 @@ export async function start(o) {
   mark('gpu_created');
   st.gpuDevices = gpuDevices;
   st.app = app;
+  if (st.pool.length && app.push_chunk && app.chunk_selected) st.ring = nearRing(app);
   st.backend = app.backend();
   // train-1212 (R-LATE-1213-07): a WebGPU PC never sits on WebGL2 silently — the engine retried WebGPU; when it still fell
   // back (not asked for), the reason goes to the site's error log (no notice on the player's screen: minimal HUD)
@@ -794,9 +902,15 @@ export async function start(o) {
   const hasSettings = typeof wasmApi.settings_load === 'function' && typeof app.settings_device === 'function';
   if (hasSettings) {
     let saved = '';
-    try { saved = localStorage.getItem(SKEY) || ''; } catch (e) { /* storage off: the defaults */ }
+    try { saved = freeOnce(localStorage, SKEY, phone, (t) => { st.freed = t; log('settings: set free once: ' + t.join(', ')); }); } catch (e) { /* storage off: the defaults */ }
     try { const w = JSON.parse(wasmApi.settings_load(saved)); if (w.length) log('settings: ' + w.slice(0, 3).join('; ')); } catch (e) { log('settings: ' + String(e).slice(0, 120)); }
-    try { app.settings_device(touch, o.quality || 'mid'); } catch (e) { /* an older engine */ }
+    // «Авто»: a tier this game's own measure chose on an earlier start; the setting stays «Авто» (see autoStart)
+    if (!o.quality) try {
+      const all = JSON.parse(localStorage.getItem(SKEY + '.auto') || '{}'), was = autoStart(all[PAGE_BUILD || 'dev']);
+      hs.auto = was.rec; hs.low = was.low;
+      if (was.rec) { all[PAGE_BUILD || 'dev'] = was.rec; localStorage.setItem(SKEY + '.auto', JSON.stringify(all)); }
+    } catch (e) { /* storage off */ }
+    try { app.settings_device(touch, o.quality || (hs.low ? 'low' : 'mid')); } catch (e) { /* an older engine */ }
     try {
       const dt = document.documentElement.dataset.theme;
       wasmApi.settings_theme_hint(dt ? dt === 'light' : typeof matchMedia === 'function' && matchMedia('(prefers-color-scheme: light)').matches);
@@ -819,29 +933,8 @@ export async function start(o) {
         .catch((e) => { st.objTex.failed.push(c + '_' + k); log('object material ' + c + '_' + k + ': ' + String(e && e.message || e).slice(0, 80)); });
     }));
   }
-  if (TREES_IN_WORKER && !bareMode && typeof app.set_baked_trees === 'function' && typeof Worker !== 'undefined') {
-    bakeIn(module, 'bake-trees', { size: touch ? 256 : 512 }).then((b) => {
-      if (st.app !== app || st.dead) return;
-      st.treesBakeMs = b ? Math.round(b.ms || 0) : -1;
-      if (b && !app.set_baked_trees(b.bytes)) log('trees: the pictures were refused');
-      if (!b) log('trees: no pictures came, the near trees stay undrawn');
-    }).catch((e) => log('trees: ' + String(e && e.message || e).slice(0, 120)));
-  }
   progress('gpu', 1, 1);
   mark('gpu_done');
-  if (cars && typeof wasmApi.car_meshes === 'function') {
-    const give = (b) => {
-      if (!b || st.app !== app || st.dead) return;
-      try {
-        wasmApi.car_meshes(b);
-        st.cars = b.length;
-        if (worldStart) worldStart.ready.then(() => { try { worldStart.worker.postMessage({ type: 'cars' }); } catch (e) { /* it ended */ } });
-      } catch (e) { log('cars: ' + String(e && e.message || e).slice(0, 120)); }
-    };
-    const b = await Promise.race([cars, new Promise((resolve) => setTimeout(resolve, 9000))]);
-    if (b === undefined) cars.then(give); else give(b);
-    mark('cars');
-  }
   await takeChars();   // freeze-fix: before the scene load (load_scene_remote / load_scene) takes them
   mark('chars');
 
@@ -857,10 +950,10 @@ export async function start(o) {
   let ww = null;
   if (worldStart) {
     const { worker: w, ready, first, hydroReady } = worldStart;
-    let timeout = 0;
+    let stopWait = () => {};
     try {
       const deadline = new Promise((resolve) => {
-        timeout = setTimeout(() => { first.error = 'no first world frame in 20 s'; resolve(); }, 20000);
+        stopWait = aliveTimer(WORLD_FIRST_MS, () => { first.error = 'no first world frame in ' + WORLD_FIRST_MS / 1000 + ' s'; resolve(); });
       });
       await Promise.race([hydroReady, deadline]);
       mark('hydro');
@@ -911,7 +1004,7 @@ export async function start(o) {
       for (const slot of st.pool) slot.w.postMessage({ type: 'hydro-cancel' });
       if (o.save && o.save.length) { try { app.load_save(o.save); } catch (er) { /* refused before: reported then */ } }
     } finally {
-      clearTimeout(timeout);
+      stopWait();
     }
   }
   st.worldWorker = ww;
@@ -980,7 +1073,8 @@ export async function start(o) {
   if (o.wardrobe || studio) send({ t: 'wardrobe', on: true });
 
   // ── input: the held keys -> one action state (the same as the engine's test page d37-page.js) ──
-  const BTN = { run: 1, jump: 2, crouch: 4, fly: 8, orbit: 16, act: 32, use: 64, guard: 128 };
+  // interact (E) = the second button byte's first bit (d37_mover::BTN2_INTERACT), sent as bit 8 of set_move
+  const BTN = { run: 1, jump: 2, crouch: 4, fly: 8, orbit: 16, act: 32, use: 64, guard: 128, interact: 256, throw: 512 };
   let fly = false, third = true, body = (o.look && o.look.body) || 'girl', touchJump = false, touchCrouch = false, orbitHeld = false, touchGuard = false, guardOn = false;
   // c-settings IN-02c: the gamepad (the Gamepad API, polled each frame): the left stick, the buttons as actions
   const pad = { sx: 0, sy: 0, held: new Map(), present: false };
@@ -1003,7 +1097,9 @@ export async function start(o) {
     if (touchCrouch || k('ControlLeft') || k('ControlRight') || k('KeyC')) b |= BTN.crouch;
     if (fly) b |= BTN.fly;
     if (planet && (!game || creative) && (orbitHeld || k('KeyO'))) b |= BTN.orbit;
-    if (game && (mouse.act || k('KeyE'))) b |= BTN.act;
+    if (game && (mouse.act || k('Mouse0'))) b |= BTN.act; // (the act action's canonical code is Mouse0 since E became interact)
+    if (game && k('KeyE')) b |= BTN.interact;
+    if (game && k('KeyG')) b |= BTN.throw; // R-LATE-1217-06 c: G tap = drop, hold = aim, release = throw
     if (game && mouse.use) b |= BTN.use;
     // combat v1: the one guard button (Q / the phone's shield): hold = block, tap = dodge
     // c-settings: «Защита: нажать, не держать» (ctl.guard_toggle) — Q / the shield toggle the same guard bit
@@ -1083,6 +1179,12 @@ export async function start(o) {
   const tr = (c) => { try { return st.app && typeof st.app.input_code === 'function' ? st.app.input_code(c) : c; } catch (er) { return c; } };
   const down = new Map();
   on(window, 'keydown', (ev) => {
+    // team-pzh-guns (R-LATE-1219-07): Alt + a number = that kind of ammo for the gun in hand (never the browser's tab jump)
+    if (live() && game && ev.altKey && !ev.ctrlKey && !ev.metaKey && /^Digit[1-8]$/.test(ev.code)) {
+      ev.preventDefault();
+      if (!ev.repeat) { try { st.app.game_key('Alt' + ev.code); } catch (er) { /* an older engine: no such key */ } }
+      return;
+    }
     if (!live() || ev.ctrlKey || ev.metaKey || ev.altKey) return;
     // R-LATE-1212-03: F4 (Reserved in the engine) is the site's FPS counter — kept from the browser, passed on to the page
     if (ev.code === 'F4') { ev.preventDefault(); return; }
@@ -1224,9 +1326,8 @@ export async function start(o) {
     : touch
     ? (planet ? 'Слева — идти / лететь · справа — смотреть · 🌍 — на землю и обратно · 👕 — гардероб' : 'Слева — идти · справа — смотреть')
     : 'Нажми на картинку — мышь смотрит · W A S D — идти · Пробел — прыжок · O — на землю и обратно · B — гардероб · V — вид'));
-  if (game) hint.style.bottom = 'calc(105px + env(safe-area-inset-bottom))';
+  if (game) hint.style.bottom = 'calc(21% + env(safe-area-inset-bottom))';   // above the game's own line («[ДЕРЖИ ЛКМ] ВЗЯТЬ»), which ends at 16 to 19 % of the height
   if (s3d) hint.style.display = 'none';
-  setTimeout(() => { hint.style.opacity = '0'; }, 9000);
   let sayT = 0;
   say = (t) => { hint.textContent = t; hint.style.opacity = '1'; clearTimeout(sayT); sayT = setTimeout(() => { hint.style.opacity = '0'; }, 5000); };
 
@@ -1322,6 +1423,14 @@ export async function start(o) {
     b.style.cssText = 'font:inherit;font-weight:700;padding:12px 22px;border-radius:12px;border:0;background:#ffb347;color:#1a1206;cursor:pointer;min-height:48px';
     b.addEventListener('click', (ev) => { ev.stopPropagation(); try { if (typeof o.onReload === 'function') o.onReload(); else location.reload(); } catch (er) { location.reload(); } });
     box.appendChild(b);
+    // the same error may wait in the saved world too: the way out is the site's menu (an earlier save lies there), as from the pause menu
+    const out = el('button', 'd37h-leave', 'На сайт');
+    out.type = 'button';
+    out.style.cssText = 'font:inherit;padding:10px 20px;border-radius:12px;border:1px solid rgba(255,255,255,.35);background:none;color:inherit;cursor:pointer;min-height:44px';
+    out.addEventListener('click', (ev) => { ev.stopPropagation(); emit({ t: 'exit' }); });
+    box.appendChild(out);
+    // the reason, small, to be read out or photographed (the hub's debug line has it too)
+    box.appendChild(el('div', 'd37h-why', 'Причина для отчёта: ' + code + ' · ' + String((st.crash && st.crash.panic) || st.error || '').slice(0, 220))).style.cssText = 'max-width:640px;font-size:11px;line-height:1.35;opacity:.55;overflow-wrap:anywhere;user-select:text;-webkit-user-select:text';
     try { if (document.pointerLockElement) document.exitPointerLock(); } catch (er) { /* not locked */ }
   }
   // NET_JOIN §6 P2P: {ev:'send', link, b: base64 of [u32 len][frame]…} → handle.net.onSend(link, frame) per frame;
@@ -1353,26 +1462,33 @@ export async function start(o) {
     if (!capGate(hs.gate, now, cap)) { st.raf = requestAnimationFrame(frame); return; }
     const prT = performance.now();   // R-LATE-1212-03: the page's own work for this frame starts here
     pollPad();
-    // a world Worker that died without a word (killed for memory): no frame for o.worldTimeoutMs while the game runs
-    // train-1204: only the time the PAGE itself was running counts. A long block of the page's own thread (measured:
-    // a first frame waits 15-18 s inside queue.writeTexture while the GPU process compiles the new pipelines, phone
-    // WebGPU) holds the Worker's frames in the message queue — that silence is not the Worker's. A Worker that is
-    // really gone still fails after o.worldTimeoutMs of running page time (its frames and its 'alive' every 2 s stop).
-    if (st.wd && st.worldAt) { st.wd.at = st.worldAt; watchCredit(st.wd, now, last); st.worldAt = st.wd.at; }
-    if (ww && st.worldAt && now - st.worldAt > (o.worldTimeoutMs || 20000) && document.visibilityState !== 'hidden') { fail('world-worker', 'no world frame for ' + Math.round((now - st.worldAt) / 1000) + ' s'); return; }
+    // a world Worker that died without a word (killed for memory): nothing heard for o.worldTimeoutMs of the page's own frames, and no
+    // answer to the question either. Before the first frame it is silent on purpose (it waits for our `resume`): nothing to watch yet.
+    if (ww && st.wd && st.frames > 0 && document.visibilityState !== 'hidden') {
+      const w = watchWorker(st.wd, now - last, o.worldTimeoutMs || 20000);
+      if (w === 'ask') { log('the world is silent, asked'); ww.postMessage({ type: 'ping' }); }
+      if (w === 'dead') { fail('world-worker', 'no world frame for ' + Math.round(st.wd.ran / 1000) + ' s of drawn time (' + Math.round((now - st.worldAt) / 1000) + ' s on the clock), and no answer when asked'); return; }
+    }
     if (fit()) a.resize(canvas.width, canvas.height);
+    // the interface keeps its size on the screen when the canvas is drawn smaller (an engine build that can: hud.rs Layout::for_drawn)
+    if (st.toldShare !== renderScale()) { st.toldShare = renderScale(); a.set_drawn_share?.(st.toldShare); }
     let idle = st.pool.filter((s) => s.ready && !s.busy && !s.dead);
     try {
       if (planet) {
         const busyGround = st.pool.some((s) => s.busy && s.ground);
-        const g = st.loaded && !busyGround && (idle.length > 0 || !st.pool.length) ? a.ground_jobs(1) : [];
+        // one Worker at a time makes the ground's pictures, the others build the ground itself (a void is worse than a plain ground); behind
+        // the loading screen, and for the first seconds after it, once the ring round the player stands, all of them
+        const up = st.loaded || !!st.ring?.known;   // the short first cut is over (or there was none)
+        const all = up && st.ringLeft === 0 && !(st.openAt && now - st.openAt > 15000);
+        const g = up && (all || !busyGround) && (idle.length > 0 || !st.pool.length) ? a.ground_jobs(all ? Math.max(1, idle.length) : 1) : [];
+        if (g.length > 1) st.layersAsked = true;
         for (let i = 1; i < g.length; i++) {
           if (st.pool.length) { const s = idle[i - 1]; s.busy = true; s.ground = true; s.w.postMessage({ type: 'ground', index: g[i], size: g[0] }); }
           else a.push_ground(ground_layer(g[i], g[0]));
         }
         if (g.length > 1) idle = idle.slice(g.length - 1);
-        dispatchPlanetJobs ??= planetJobs(a, st.pool);
-        dispatchPlanetJobs(idle, st.loaded);
+        dispatchPlanetJobs ??= planetJobs(a, st.pool, st.ring);
+        dispatchPlanetJobs(idle, up);
       } else if (idle.length) {
         const jobs = a.take_jobs(idle.length);
         for (let i = 0; i * 4 < jobs.length; i++) { idle[i].busy = true; idle[i].w.postMessage({ type: 'job', cx: jobs[i * 4], cz: jobs[i * 4 + 1], lo: jobs[i * 4 + 2] >>> 0, hi: jobs[i * 4 + 3] >>> 0 }); }
@@ -1384,9 +1500,14 @@ export async function start(o) {
       if (st.debugPanic) { st.debugPanic = false; wasmApi.debug_panic('page'); }
       // R-LATE-1216-02: long tasks the browser saw since the last frame go into the engine's hitch catcher
       if (st.longMs && typeof a.hitch_fact === 'function') { a.hitch_fact('long task ms', st.longMs); st.longMs = 0; }
-      a.frame(now);
+      // a round played on the page's own thread stands still behind the loading screen: the engine's clock stops (no tick is due)
+      if (st.frozen) st.clockOff += now - last;
+      a.frame(now - st.clockOff);
       st.frames++;
       if (st.frames === 1) mark('frame1');
+      // a new player begins as a cell in its own water: the world is told so at once, not when the planet's ground (which he does not see) is
+      // there. Only his own world, nothing shared. Rollback: CELL_FIRST = false.
+      if (CELL_FIRST && st.frames === 3 && game && newLife() && st.runWorld?.kind === 'scene' && !o.arena && !o.join && !o.joinSession) spawnOnce();
       // ep13-worker: this frame's action state and commands to the world's thread
       if (ww) {
         const b = a.world_out();
@@ -1404,35 +1525,39 @@ export async function start(o) {
         for (const m of JSON.parse(out)) {
           // NET_JOIN §6 P2P: the engine's room frames for the page's data channels, its events (never logged per frame)
           if (m.t === 'mode' && m.data && m.data.kind === 'p2p') { p2pLine(m.data); continue; }
-          if (m.t === 'loaded') { mark('loaded'); st.loaded = true; if (st.tripT) { st.tripT.loaded = Math.round(performance.now() - st.tripT.start); log('run world loaded in ' + st.tripT.loaded + ' ms'); } try { const p = JSON.parse(a.planet_stats()); if (planet && p.alt < 100) levelLook(-12); } catch (e) { /* numbers only */ } spawnOnce(); }
+          if (m.t === 'loaded') { mark('loaded'); const seen = st.open && !cellMode; st.loaded = true; if (st.tripT) { st.tripT.loaded = Math.round(performance.now() - st.tripT.start); log('run world loaded in ' + st.tripT.loaded + ' ms'); } if (!seen) arrived(); }
           if (m.t === 'event' && m.code === 'landed') levelLook(-12);
           if (m.t === 'wardrobe') syncPanel(m.on);
           if (m.t !== 'look_changed') log('engine: ' + m.t + (m.code ? ' ' + m.code : '') + (m.why ? ' ' + m.why : ''));
           // the body changed (a click, G, the page's saved look): the panel shows that body's parts
           if (m.t === 'look_changed' && m.body) { body = m.body; if (wardrobeShown && m.body !== panelBody) buildPanel(); }
+          if (m.t === 'loaded' && st.told) continue;   // opened before it (the cell; the ring of a whole view): said once
+          if (m.t === 'loaded' && !st.open) { st.loadedMsg = m; continue; }   // the page is told when the world stands (openWhenStands)
           emit(m);
         }
       }
+      if (!st.open && (st.loadedMsg || planet)) openWhenStands(now);
     } catch (e) {
       // a surface configured again is not an error; anything else stops the world (the page shows its error screen)
       if (!String(e).includes('reconfigured')) { fail('frame', e); return; }
     }
-    if (hs.measure) measureFrame(hs.measure, now - last, document.visibilityState === 'visible' && !st.paused && !paused());
+    if (hs.measure) measureFrame(hs.measure, now - last, !!st.calm && looking() && !st.paused && !paused());
     acc += now - last; last = now; n++;
     if (now - lastT > 250) {
       st.fps = n * 1000 / Math.max(acc, 1); acc = 0; n = 0; lastT = now;
       if (game) { try { a.game_set_fps(st.fps); } catch (e) { /* numbers only */ } cellSync(); }
+      standTick(now);
+      if (!st.open && planet && st.work) {
+        const bar = st.bar ||= { most: 0, at: 0 }, share = worldShare(bar, st.work), step = worldStep(st.work);
+        progress('world', Math.round(1000 * share), 1000, { step, left: step === 'ring' ? st.work.ringLeft ?? st.work.left : step === 'shaders' ? st.work.shaders : st.work.left, of: step === 'ring' ? bar.most : step === 'shaders' ? bar.shaders : 0 });
+      }
       settingsTick(now);
       // c-settings: the page's touch buttons never sit over the game's menu
       root.classList.toggle('d37h-menuopen', menuOpen());
       // proto-ui: the engine HUD's pose ring asked for the wardrobe (the page owns its panel)
       if (engineTouch) { try { if (a.game_hud_ask() === 'wardrobe') send({ t: 'wardrobe', on: !wardrobeShown }); } catch (e) { /* numbers only */ } }
-      if (!st.loaded && planet) { try { const p = JSON.parse(a.planet_stats()); progress('world', p.shown || 0, (p.shown || 0) + (p.queued || 0) + (p.ready || 0)); } catch (e) { /* numbers only */ } }
     }
-    { const i = pr.n & 1023; pr.iv[i] = pr.last ? now - pr.last : 0; pr.host[i] = performance.now() - prT; pr.n++; pr.last = now;
-      // R-LATE-1222-03: this play's own speed record (this browser only, nothing is sent)
-      speed.frame(now, pr.iv[i], st.loaded && document.visibilityState === 'visible' && !paused());
-      if (now - speedAt > 30000) { speedAt = now; keepSpeed(); } }
+    { const i = pr.n & 1023; pr.iv[i] = pr.last ? now - pr.last : 0; pr.host[i] = performance.now() - prT; pr.n++; pr.last = now; }
     st.raf = requestAnimationFrame(frame);
   }
   // W9 keys, F2: a PNG of the frame just drawn into the page's gallery (onMessage {t:'shot'}); never a download
@@ -1449,25 +1574,32 @@ export async function start(o) {
   }
   // W8 hub: the world is there — a new world / the shortcut / the spawn choice, once, through the admin path (§5.2)
   let spawned = false;
+  // he is there: the engine's `loaded`, or the open screen before it
+  function arrived() {
+    try { const p = JSON.parse(st.app.planet_stats()); if (planet && p.alt < 100) levelLook(-12); } catch (e) { /* numbers only */ }
+    spawnOnce();
+  }
+  // «Играть» without a world, or «Новый мир»: the path begins with the cell
+  function newLife() { return !!o.newWorld || ((o.scene === 'valley' || o.scene === 'world_random') && !(o.save && o.save.length) && !o.skipTribe && o.spawn !== 'orbit' && !o.arena); }
   function spawnOnce() {
     if (spawned || !game) return;
     spawned = true;
     // EP8 fix (play check): «Играть» with no world yet starts the path from the cell, like «Новый мир»
     // cellexit: a run world (the exit's new planet, or its save) is never «fresh»: its own scene starts the creature era
     if (st.runWorld && st.runWorld.kind !== 'scene') return;
-    const fresh = (o.scene === 'valley' || o.scene === 'world_random') && !(o.save && o.save.length) && !o.skipTribe && o.spawn !== 'orbit' && !o.arena;
-    const cmds = o.newWorld || fresh ? ['game progress new'] : o.skipTribe ? ['game progress skip tribe'] : o.spawn === 'orbit' ? ['travel orbit'] : o.spawn === 'home' ? ['game place goto home_valley'] : [];
+    const fresh = newLife();
+    const cmds = fresh ? ['game progress new'] : o.skipTribe ? ['game progress skip tribe'] : o.spawn === 'orbit' ? ['travel orbit'] : o.spawn === 'home' ? ['game place goto home_valley'] : [];
     // cellexit: every new world is its own lineage UNIVERSE (the seed chain's root): two fresh runs never share their
     // exit planets (the root was the home world's seed before: every «Новый мир» exited onto the same first planet)
-    if (o.newWorld || fresh) { const r = crypto.getRandomValues(new Uint32Array(2)); cmds.push('game cell run 0 ' + ((BigInt(r[0]) << 20n | BigInt(r[1] & 0xfffff)) | 1n).toString()); }
+    if (fresh) { const r = crypto.getRandomValues(new Uint32Array(2)); cmds.push('game cell run 0 ' + ((BigInt(r[0]) << 20n | BigInt(r[1] & 0xfffff)) | 1n).toString()); }
     // w11 kit-port: an old site game as an engine mode, started in the player's world (only known modes; the realm
     // comes from the bridge session: an adult arena only for a verified adult)
     if (o.arena === 'klet2') cmds.push('game klet2 play');
     if (o.arena === 'hole2') cmds.push('game hole2 play');
-    if (o.arena === 'kolesoboy') cmds.push('game arena coop'); // «Колесобой» co-op: the lockstep room (a joinSession {game: 'arena'} goes online)
     if (o.arena === 'umode') cmds.push('game umode play'); // ep35: a mode made only of data (assets/modes)
     if (typeof o.modeText === 'string' && CHECK(o.modeText).ok) cmds.push(MODE_CMD(o.modeText)); // ep36: a person's own file
     if (o.arena === 'klet') cmds.push(o.session && o.session.realm === 'adult' && o.session.band === 'adult' ? 'game klet play adult' : 'game klet play');
+    if (/^pzh/.test(o.scene || '')) cmds.push('game combat body human'); // R-LATE-1223-28: this build still starts a new player as the clawtooth
     for (const c of cmds) { const r = run(c); if (typeof r === 'string' && /^отказ|error|no such/i.test(r)) emit({ t: 'error', code: 'spawn', msg: (c + ': ' + r).slice(0, 200) }); }
     // NET_JOIN: straight into a game session (a lobby pick, an invite link ?game=klet2&s=<id>, quick play)
     if (o.joinSession && o.joinSession.url && o.joinSession.game && o.joinSession.id && typeof st.app.join_session === 'function') {
@@ -1497,41 +1629,121 @@ export async function start(o) {
       if (hs.v['ui.hints'] === 0) hint.style.display = 'none'; else hint.style.display = '';
       if (fit()) st.app.resize(canvas.width, canvas.height);
     }
-    // the dynamic resolution: below the target the picture gets coarser by steps, above it finer again
-    if (hs.v['gfx.dynamic_res'] && now - hs.fpsT > 1000) {
+    // the dynamic resolution (dynStep): from the moment the world stood for the first time
+    if (hs.v['gfx.dynamic_res'] && st.stoodAt && now - hs.fpsT > 1000) {
       hs.fpsT = now;
-      const target = Math.min(+hs.v['gfx.fps_cap'] || 60, hs.v['gfx.battery'] ? 30 : 1e9);
-      const was = hs.dyn;
-      if (st.fps < target * 0.85) hs.dyn = Math.max(0.5, hs.dyn - 0.1);
-      else if (st.fps > target * 0.97 && hs.dyn < 1) hs.dyn = Math.min(1, hs.dyn + 0.05);
-      if (was !== hs.dyn && fit()) st.app.resize(canvas.width, canvas.height);
+      dynStep(hs.dyn, Object.assign(lately(), { goalMs: 1000 / Math.min(+hs.v['gfx.fps_cap'] || 60, hs.v['gfx.battery'] ? 30 : 1e9) }));
+      if (fit()) st.app.resize(canvas.width, canvas.height);
     }
-    // «Авто» on its first run: 5 s of visible play are measured once (measureFrame / measureVerdict); a slow device steps down to «Низкая» (stored), a fast
-    // one keeps the site's tier; the result is kept and never measured again
-    if (st.loaded && hs.v && typeof wasmApi.settings_set === 'function') {
-      // 12.12 (a player's laptop: GPU 99 %, CPU 6 %, the forest lags): the dynamic resolution is switched on ONCE for
-      // every player — the picture gets a little coarser only while the frame rate is below the target; turning it off
-      // later in the menu is kept (the flag below is never cleared)
-      try {
-        if (!localStorage.getItem(SKEY + '.dynres1')) {
-          localStorage.setItem(SKEY + '.dynres1', '1');
-          if (!hs.v['gfx.dynamic_res']) wasmApi.settings_set('gfx.dynamic_res', 1);
-        }
-      } catch (e) { /* storage off or an older engine: unchanged */ }
-      let done = true;
-      try { done = !!hs.measuredOnce || !!localStorage.getItem(SKEY + '.measured'); } catch (e) { done = true; }
-      if (!done) {
-        if (!hs.measure) hs.measure = { n: 0, t: 0 };   // fed per drawn frame in frame() (measureFrame)
-        const fps = measureVerdict(hs.measure);
-        if (fps != null) {
-          let picked = 'auto';
-          try { if (fps < 28 && wasmApi.settings_preset() === 'auto') { wasmApi.settings_set('gfx.preset', 1); picked = 'low'; } } catch (e) { /* older engine */ }
-          try { localStorage.setItem(SKEY + '.measured', JSON.stringify({ fps: Math.round(fps), picked })); } catch (e) { /* storage off */ }
-          log('settings: first-run measure ' + Math.round(fps) + ' fps -> ' + picked);
-          hs.measuredOnce = true; hs.measure = null;   // once per page even when storage refuses the write
-        }
+    if (!st.stoodAt || typeof wasmApi.settings_set !== 'function') return;
+    // a phone's shrinking is switched on ONCE; turned off in the menu it stays off (the note is never cleared)
+    try {
+      if (phone && !localStorage.getItem(SKEY + '.dynres1')) {
+        localStorage.setItem(SKEY + '.dynres1', '1');
+        if (!hs.v['gfx.dynamic_res']) wasmApi.settings_set('gfx.dynamic_res', 1);
+      }
+    } catch (e) { /* storage off or an older engine: unchanged */ }
+    // «Авто»: one measure a start, of the full picture (autoStart / autoNext). A quality the player chose (in the game's menu, on the
+    // site's page, ?q=) is never measured or changed, and nothing is written into his settings.
+    let auto = false;
+    try { auto = !hs.measuredOnce && !hs.low && !o.quality && !qUrl && wasmApi.settings_preset() === 'auto'; } catch (e) { /* older engine */ }
+    if (!auto) { hs.measure = null; hs.measuredOnce = true; }
+    else if (now - st.stoodAt >= MEASURE_WAIT_MS) {
+      const m = hs.measure ||= { n: 0, t: 0, gpu: [], host: [] };   // its frames come from frame() (measureFrame)
+      if (st.calm) { const l = lately(); m.gpu.push(l.gpuMs); m.host.push(l.hostMs); }
+      const fps = measureVerdict(m);
+      if (fps != null) {
+        const who = holdsBack(1000 / fps, middle(m.gpu), middle(m.host));
+        const slow = fps < MEASURE_SLOW_FPS && who === 'gpu';
+        hs.auto = autoNext(hs.auto, Math.round(fps), slow);
+        hs.measuredOnce = true; hs.measure = null;
+        st.measured = { fps: Math.round(fps), who, gpu: +middle(m.gpu).toFixed(2), host: +middle(m.host).toFixed(2), picked: hs.auto.tier || 'full' };
+        log('settings: measured ' + JSON.stringify(st.measured));
+        try {
+          const all = JSON.parse(localStorage.getItem(SKEY + '.auto') || '{}');
+          all[PAGE_BUILD || 'dev'] = hs.auto;
+          for (const k of Object.keys(all).slice(0, -6)) delete all[k];
+          localStorage.setItem(SKEY + '.auto', JSON.stringify(all));
+        } catch (e) { /* storage off */ }
+        if (slow) { hs.low = true; try { st.app.settings_device(touch, 'low'); } catch (e) { /* older engine */ } }
       }
     }
+  }
+  // the last second in numbers: the middle frame, the page's own work in it, the graphics card's time (0 = the browser does not tell it)
+  function lately() {
+    const iv = [], host = [];
+    for (let i = pr.n - 1, t = 0; i >= 0 && i > pr.n - 1024 && t < 1000; i--) { const v = pr.iv[i & 1023]; if (!(v > 0)) break; iv.push(v); host.push(pr.host[i & 1023]); t += v; }
+    let gpuMs = 0;
+    try { const g = st.app.gpu_ms(); for (let i = 1; i < g.length; i++) gpuMs += g[i]; } catch (e) { /* older engine */ }
+    return { frameMs: middle(iv), hostMs: middle(host), gpuMs };
+  }
+  // the page is really looked at, and has been for a second (a tab that comes back is slow at first)
+  let lookedAt = 0;
+  function looking() {
+    const t = performance.now(), is = document.visibilityState === 'visible' && document.hasFocus();
+    if (!is) lookedAt = 0; else if (!lookedAt) lookedAt = t;
+    return is && t - lookedAt > 1000;
+  }
+  // four times a second until the screen is open and the measure is done: what of the world is still missing (missing())
+  let plantsAt = 0;
+  function standTick(now) {
+    if (!st.app || (st.open && hs.measuredOnce && st.stoodAt)) return;
+    const w = { planet, settled: true, left: 0, shaders: 0, trees: !!st.treesWait, plantsAgo: 1e9, pictures: 0 };
+    if (planet) {
+      try { const p = JSON.parse(st.app.planet_stats()); w.settled = p.settled !== false; w.left = (p.queued || 0) + (p.ready || 0); w.shown = p.shown || 0; w.built = p.built || 0; w.holes = p.holes || 0; w.alt = p.cam_alt ?? p.alt ?? 0; w.tiles = p.scatter_tiles || 0; } catch (e) { /* numbers only */ }
+      if (st.pool.some((s) => s.busy && s.scatter && !s.dead)) plantsAt = now;
+      w.plantsAgo = now - plantsAt;
+      const ring = st.ring;
+      // (a world without the short first cut: its first frames may still look from a place where nobody stands)
+      if (ring && (st.loaded || (ring.whole && st.frames > 30)) && !ring.known && !(Math.abs(w.alt) > 200)) ring.open();
+      if (ring && ring.known && !w.settled) {
+        // (the first tick after `loaded` still speaks of the old, coarse view: the engine asks for the fine one in its next frame)
+        const seen = st.ringSeen; st.ringSeen = true;
+        w.ringLeft = ring.left();
+        if (!seen || w.ringLeft > 0) st.ringAt = now;
+        w.near = !!seen && w.ringLeft === 0 && (w.holes === st.holesWere || now - st.ringAt > HOLE_MS);
+      }
+      st.holesWere = w.holes;
+      if (ring && st.open && (w.settled || now - st.openAt > 60000)) ring.finish();
+      st.ringLeft = w.settled ? 0 : w.ringLeft ?? w.left;
+      try { w.layers = !!st.layersAsked && !(st.app.ground_ms() > 0); } catch (e) { /* older engine */ }
+      w.loaded = st.loaded || !!ring?.known; st.work = w;
+    }
+    try { const s = JSON.parse(st.app.start_stats()); w.shaders = s.all - s.ready - s.failed.length; } catch (e) { /* older engine */ }
+    if (st.objTex) w.pictures = st.objTex.want - st.objTex.got - st.objTex.failed.length;
+    w.cell = cellMode;
+    const miss = missing(w), veil = curtain(w);
+    if (miss !== st.missing) { st.missing = miss; (st.missLog ||= []).push([Math.round(performance.now() - st.t0), miss]); if (st.missLog.length > 60) st.missLog.shift(); }
+    // (a Worker at work is no sign: small jobs, a cave brick or one new piece, go out in nearly every frame of a world that stands)
+    st.calm = !!st.open && !miss && !(w.shaders > 0);
+    st.veil = veil;
+    st.clear = veil || !(st.loaded || w.cell || st.ring?.known) ? 0 : (st.clear || 0) + 1;   // ticks in a row: the first word after `loaded` may still be about the old view
+    if (st.calm && !st.stoodAt) st.stoodAt = now;
+  }
+  // the site hears `loaded` (and takes its loading screen away) when the world stands, HOLD_MS after the first drawn frame at the latest. The
+  // engine's own `loaded` is not waited for once the ring stands: without a body it means the whole view (Kolesoboy, 58 s on a full PC).
+  function openWhenStands(now) {
+    st.holdFrom ||= now;
+    if (!st.stoodAsked && (o.round ? st.loadedMsg || st.ring?.known : cellMode)) {
+      st.stoodAsked = true;
+      // a game with a round (o.round) stands still meanwhile (its thread's own pause: the time is dropped): no bot plays against somebody who
+      // sees nothing, the round's clock does not run. An open world goes on: its step bakes the near trees and sends them, a paused one would
+      // open on a coarse wood. The cell too: nobody eats it and its welcome words (four seconds of the world's time) are not said before the
+      // player sees them. Not when a server's room is already joined.
+      if (!o.joinSession && !(o.join && o.join.url)) { if (ww) { st.stood = true; ww.postMessage({ type: 'pause' }); } else st.frozen = true; }
+    }
+    // drawn time only: a covered window must not open into a void
+    const w = st.work || {}, h = st.hold ||= { held: 0, still: 0, was: '' };
+    if (planet && holdOn(h, now - last, st.clear >= 2 ? '' : st.veil || 'ground', [w.left, w.ringLeft, w.shown, w.built, w.tiles, w.shaders, w.pictures, st.layersGot].join())) return;
+    st.open = true; st.openAt = now; mark('open');
+    log('open ' + Math.round(now - st.holdFrom) + ' ms after the first frame' + (st.veil ? ', still missing: ' + st.veil : '') + (st.loaded ? '' : ', before the engine\'s loaded'));
+    if (!st.loaded && !cellMode) arrived();
+    st.frozen = false;
+    if (st.stood) { st.stood = false; seenWorld(); ww.postMessage({ type: 'resume' }); }
+    const m = st.loadedMsg; st.loadedMsg = null;
+    if (!m) st.told = true;
+    emit(m || { t: 'loaded' });
+    setTimeout(() => { hint.style.opacity = '0'; }, 9000);   // the keys' hint: from now, not from behind the loading screen
   }
   // c-settings IN-02c: the first connected gamepad — buttons as actions (through the map), the left stick walks, the
   // right stick looks; unplugging releases whatever it held
@@ -1574,8 +1786,7 @@ export async function start(o) {
   on(window, 'gamepaddisconnected', () => padRelease());
   settingsTick(performance.now());
   publish();
-  on(document, 'visibilitychange', () => { pr.last = 0; st.app?.reset_frame_clock?.(); if (document.visibilityState === 'hidden') keepSpeed(); });
-  on(window, 'pagehide', () => keepSpeed());
+  on(document, 'visibilitychange', () => { pr.last = 0; st.app?.reset_frame_clock?.(); });
   // R-LATE-1216-02: long tasks (main thread > 50 ms: GC, shader compile/link, big uploads) for the hitch catcher; the
   // dev freeze line (Shift+F3) and window.__d37hitch() (the session's freezes, for agents and benches)
   try { const po = new PerformanceObserver((l) => { for (const e of l.getEntries()) st.longMs = (st.longMs || 0) + e.duration; }); po.observe({ type: 'longtask', buffered: false }); } catch (e) { /* no longtask API */ }
@@ -1641,7 +1852,7 @@ export async function start(o) {
       try { preset = hasSettings ? String(wasmApi.settings_preset()) : ''; text = hasSettings ? String(wasmApi.settings_text()) : ''; } catch (e) { /* older engine */ }
       const base = /^gfx\.base\s*=\s*([a-z]+)/m.exec(text);
       return { ring: pr, fps: st.fps, backend: st.backend, w: canvas.width, h: canvas.height, cw: canvas.clientWidth, ch: canvas.clientHeight,
-        scale: renderScale(), dyn: hs.dyn, v: Object.assign({}, hs.v), preset, base: base ? base[1] : '', touch: !!touch, quality: o.quality || '',
+        scale: renderScale(), dyn: hs.dyn.k, v: Object.assign({}, hs.v), preset, base: base ? base[1] : '', touch: !!touch, quality: o.quality || '',
         loaded: !!st.loaded, paused: !!st.paused, gamePaused: !!paused(), canSet: hasSettings && typeof wasmApi.settings_set === 'function' };
     },
     // R-LATE-1212-03: one settings value through the engine's own settings (kept in localStorage like a menu change)
@@ -1732,7 +1943,7 @@ export async function start(o) {
       state() { const s = handle.lobby.state(); return s && s.p2p ? s.p2p : null; },
       leave(game) { handle.lobby.leave(game); },
     },
-    resume() { if (!st.paused || st.dead) return; st.paused = false; st.app?.reset_frame_clock?.(); seenWorld(); if (ww && st.frames > 0) ww.postMessage({ type: 'resume' }); try { st.app && st.app.audio_park(false); } catch (e) { /* no sound */ } last = performance.now(); if (!st.raf) st.raf = requestAnimationFrame(frame); },
+    resume() { if (!st.paused || st.dead) return; st.paused = false; st.app?.reset_frame_clock?.(); seenWorld(); if (ww && st.frames > 0 && !st.stood) ww.postMessage({ type: 'resume' }); try { st.app && st.app.audio_park(false); } catch (e) { /* no sound */ } last = performance.now(); if (!st.raf) st.raf = requestAnimationFrame(frame); },
     // everything this start made goes away: the frame loop, listeners, Workers, the GPU device (free), the DOM
     dispose() {
       if (st.disposed) return;
