@@ -14,7 +14,7 @@ const ok = (c, m, x) => { n++; console.log((c ? '  ✓ ' : '  ✗ ') + m + (x !=
 // errlog этой страницы — в window.__errs (настоящий d37Err наружу не зовём)
 const ERRS = `(() => { const cap = () => { const f = (w, e) => { (window.__errs = window.__errs || []).push(String(w) + ' | ' + String(e && e.message || '')); }; f.__w = 1; return f; }; window.d37Err = cap(); setInterval(() => { if (window.d37Err && !window.d37Err.__w) { const f = (w, e) => { (window.__errs = window.__errs || []).push(String(w) + ' | ' + String(e && e.message || '')); }; f.__w = 1; window.d37Err = f; } }, 20); })();`;
 const DIAG = `(D37JoinP2P.diag() || {})`;
-const toastHas = re => `[...document.querySelectorAll('.hub-gtoast')].some(t => ${re}.test(t.textContent))`;
+const toastHas = re => `[...document.querySelectorAll('.hub-gtoast, .jn-wait')].some(t => ${re}.test(t.textContent))`;
 const nP = k => `(() => { const s = ${ST}; return s.online && s.last && s.last.people === ${k} && s.last.phase === 'playing'; })()`;
 const marksOf = s => new Map(((s && s.last && s.last.marks) || []).map(m => [m[0], m[1]]));
 

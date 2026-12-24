@@ -7,7 +7,7 @@ const src = fs.readFileSync(process.argv[2] || path.join(__dirname, '..', 'js/fe
 let bad = 0; const ok = (c, m, x) => { if (!c) bad++; console.log((c ? '  ✓ ' : '  ✗ ') + m + (c || !x ? '' : '  ' + JSON.stringify(x))); };
 const idle = () => new Promise(r => setImmediate(r));
 
-function world() {
+function world(shut) {   // shut: комнаты «Колесобоя» только по приглашению (ROOMS_OPEN)
   const W = { now: 1000, pages: [], chans: new Map(), rtc: { fail: 0, made: 0 } };
   W.post = (p, f, ms = 20) => p.mail.push({ at: W.now + ms, f });
   W.page = name => {
@@ -34,7 +34,7 @@ function world() {
     const g = { console, Uint8Array, DataView, URL, Promise, JSON, Math, Object, Array, Map, Set, String, Number, Error,
       setTimeout: (f, ms) => add(f, ms), setInterval: (f, ms) => add(f, ms, true), clearTimeout: id => p.timers.delete(id), clearInterval: id => p.timers.delete(id),
       Date: class extends Date { static now() { return W.now; } }, performance: { now: () => W.now }, location: { hostname: 'x' }, localStorage: { getItem: () => null }, sessionStorage: { getItem: () => null, setItem() {} },
-      crypto: require('crypto').webcrypto, RTCPeerConnection: RTC, RTCSessionDescription: Object, JOIN_P2P: true, d37Err: (w, e) => p.log.push(w + ' ' + (e && e.message)),
+      crypto: require('crypto').webcrypto, RTCPeerConnection: RTC, RTCSessionDescription: Object, JOIN_P2P: true, ...(shut !== undefined && { ROOMS_OPEN: { kolesoboy: !shut } }), d37Err: (w, e) => p.log.push(w + ' ' + (e && e.message)),
       __d37P2PRelayOk: () => true, __d37P2PIce: relay => ({ iceServers: [], relay, ok: true }),
       __d37P2PChannel: (ch, key) => { const c = { state: {}, on: { presence: [], broadcast: [] }, p, key, meta: null, open: false }, all = () => W.chans.get(ch) || (W.chans.set(ch, []), W.chans.get(ch));
         const sync = () => { const s = {}; for (const x of all()) if (x.meta) s[x.key] = [x.meta]; for (const x of all()) W.post(x.p, () => { x.state = s; x.on.presence.forEach(f => f()); }); };
@@ -45,7 +45,8 @@ function world() {
     g.window = g; g.globalThis = g; vm.createContext(g); vm.runInContext(src, g);
     p.g = g; p.P = g.D37JoinP2P;
     p.h = { net: { ok: () => true, host() {}, join() { p.joined++; }, peerJoined() {}, peerLeft() {}, deliver() {}, failed() {}, onSend() {}, onEvent() {} } };
-    p.enter = host => { p.P.enter(p.h, { game: 'kolesoboy', code: 'ABCDEF' }, { host, toast: t => p.toasts.push(t), meta: host ? { name: 'x', vis: 'open', max: 8 } : null }); };
+    p.enter = (host, vis = 'open', game = 'kolesoboy') => { p.P.enter(p.h, { game, code: 'ABCDEF' }, { host, toast: t => p.toasts.push(t), meta: host ? { name: 'x', vis, max: 8 } : null }); };
+    p.list = async game => { let l; p.P.list(game).then(x => { l = x; }); await W.run(1000); return l; };
     p.stand = ms => { p.until = W.now + ms; };   // страница стоит: ни сроков, ни писем
     p.see = () => { const s = p.P.state() || {}, d = p.P.diag() || {}; return { links: s.links | 0, cause: d.cause || '' }; };
     W.pages.push(p); return p;
@@ -83,5 +84,20 @@ const both = (host, friend) => host.see().links === 1 && friend.see().links === 
     ok(W.rtc.made === made && !B.see().cause, 'вышел сам, пока соединялись: больше никто не звонит', [made, W.rtc.made, B.see()]); }
   { const W = world(), A = W.page('A'), B = W.page('B'); A.enter(true); await W.run(500); B.enter(false); await W.run(3000); B.P.leave(); await W.run(9000); B.enter(false); await W.run(3000);
     ok(both(A, B), 'вышел и вернулся: снова в комнате', [A.see(), B.see()]); }
+  // ── комнаты только по приглашению ──
+  const public_ = W => JSON.stringify((W.chans.get('p2plobby') || []).map(x => [x.meta, x.state]));
+  for (const vis of ['open', 'friends', 'code']) { const W = world(true), A = W.page('A'), B = W.page('B'), C = W.page('C'); A.enter(true, vis); await W.run(500); const l = await C.list('kolesoboy'), all = await C.list(''); B.enter(false); await W.run(3000);
+    ok(both(A, B) && l.length === 0 && all.length === 0 && !/ABCDEF/.test(public_(W)), 'по приглашению, создана как «' + vis + '»: друг с кодом внутри, чужой её не видит, кода в общем канале нет', [A.see(), B.see(), l, public_(W)]);
+    if (vis === 'open') ok(A.P.lobby.mine.vis === 'code' && B.see().links === 1, '«для всех» у хозяина стало «по коду»', A.P.lobby.mine); }
+  { const W = world(true), B = W.page('B'); const l0 = await B.list('kolesoboy'); W.chans.get('p2plobby').push({ p: B, key: 'old', state: {}, on: { presence: [], broadcast: [] }, meta: { code: 'ABCDEF', game: 'kolesoboy', host: 'oldpage12345', name: 'чужой', vis: 'open', n: 1, max: 8, ages: 'all', v: '', ch: 'stable', at: 5 } });
+    B.P.lobby.ch.track(null); await W.run(200); const l = await B.list('kolesoboy'), seen = /oldpage12345/.test(public_(W)); B.enter(false); await W.run(9000);
+    ok(seen && l0.length === 0 && l.length === 0 && B.see().cause === 'missing', 'запись «для всех» от старой или чужой страницы: не в списке, и по коду к ней не войти', [seen, l, B.see()]); }
+  { const W = world(true), A = W.page('A'), B = W.page('B'), C = W.page('C'); A.enter(true, 'open', 'klet2'); await W.run(500); const l = await C.list('klet2'); B.enter(false, 'open', 'klet2'); await W.run(3000);
+    ok(both(A, B) && l.length === 1 && l[0].code === 'ABCDEF' && l[0].vis === 'open', '«Клеточки» рядом — как раньше: в списке и открыты всем', [l, B.see()]); }
+  for (const who of ['друга', 'хозяина']) for (const from of ['who', 'here']) { const W = world(true), A = W.page('A'), B = W.page('B'); A.enter(true); await W.run(500); let stood = false;
+    W.lose = d => { if (d.t === from && !stood) { stood = true; (who === 'друга' ? B : A).stand(who === 'друга' ? 14000 : 6000); } return false; };
+    B.enter(false); await W.run(24000); ok(both(A, B), 'по приглашению, страница ' + who + ' стояла на «' + from + '»: друг в комнате', [A.see(), B.see()]); }
+  { const W = world(true), A = W.page('A'), B = W.page('B'); let k = 0; W.lose = d => d.t === 'who' && k++ < 2; A.enter(true); await W.run(500); B.enter(false); await W.run(9000); ok(both(A, B), 'по приглашению, два вопроса «кто хозяин» потерялись: спрошено ещё', [A.see(), B.see()]); }
+  { const W = world(true), B = W.page('B'); B.enter(false); await W.run(7000); const early = B.see().cause; await W.run(3000); ok(!early && B.see().cause === 'missing', 'по приглашению, хозяина нет: через 8 с так и сказано', [early, B.see()]); }
   console.log(bad ? 'join-patience-test: ' + bad + ' плохо' : 'join-patience-test: всё хорошо'); process.exit(bad ? 1 : 0);
 })();

@@ -24,6 +24,9 @@
   const netGame = g => NET_GAME[g] || g;   // world — общий мир планеты (lane N4: хозяин-авторитет)   // umode: любая арена — файл арены раздаёт движок (ep39)
   try { for (const g of Object.keys(GAMES)) if (ROOMS_ON[g] === false) delete GAMES[g]; } catch (e) { /* без config.js — все игры */ }   // выключатель на игру (js/core/config.js)
   const gameOk = g => Object.prototype.hasOwnProperty.call(GAMES, g);
+  // комнаты игры — и для чужих? (js/core/config.js ROOMS_OPEN; нет строки — да)
+  const openOk = g => { try { return ROOMS_OPEN[g] !== false; } catch (e) { return true; } };
+  const visOk = (g, v) => v === 'open' && !openOk(g) ? 'code' : v;
   const CODE_RE = /^[A-HJKMNP-Z2-9]{6}$/;
   const TAG_RE = /^[a-z0-9]{8,16}$/;
   const BUILD_RE = /^[0-9a-f]{6,16}$/;
@@ -163,7 +166,7 @@
     const rows = new Map();
     for (const metas of Object.values(s)) {
       for (const m of (metas || []).slice(-1)) {
-        const e = entry(m); if (!e) continue;
+        const e = entry(m); if (!e || !openOk(e.game)) continue;   // комнаты по приглашению здесь не живут: такая запись — от старой или чужой страницы
         const old = rows.get(e.code);
         if (!old || e.at >= old.at) rows.set(e.code, e);   // во время переезда хозяина — самая свежая запись
       }
@@ -177,7 +180,7 @@
     const wait = now ? 0 : Math.max(0, 7000 - (Date.now() - lob.trackAt));
     lob.trackT = setTimeout(() => {
       lob.trackAt = Date.now();
-      try { const r = lob.mine ? lob.ch.track(lob.mine) : lob.ch.untrack(); r && r.catch && r.catch(() => {}); } catch (e) {}
+      try { const r = lob.mine && openOk(lob.mine.game) ? lob.ch.track(lob.mine) : lob.ch.untrack(); r && r.catch && r.catch(() => {}); } catch (e) {}
     }, wait);
   }
   const waitFor = (test, ms) => new Promise(res => {
@@ -200,6 +203,16 @@
   async function find(code, ms){
     if (!lobbyOpen()) return null;
     return waitFor(() => lob.rows.get(code) || null, ms || 8000);
+  }
+  // комната по приглашению: в списке её нет ни у кого, поэтому спрашиваем в её собственном канале — его имя знает только тот, у кого код
+  async function askHost(r, ms){
+    r.here = null;
+    let again = null;
+    const ask = () => { if (room !== r || r.here) return; sigSend(r, '*', 'who', null); again = patience(2000, ask); };
+    ask();
+    const e = await waitFor(() => r.here || null, ms);
+    if (again) again();
+    return e;
   }
   async function quick(game){
     const l = await list(game);
@@ -310,8 +323,10 @@
     sigSend(r, c.tag, 'offer', { type: o.type, sdp: o.sdp }, { info: pubInfo(), n: c.n });
   }
   async function onSig(r, d){
+    if (d && d.t === 'who' && d.to === '*' && r.host && lob.mine && lob.mine.code === r.code && TAG_RE.test(String(d.from || '')) && d.from !== tag) { sigSend(r, String(d.from), 'here', lob.mine); return; }
     if (!d || typeof d !== 'object' || d.to !== tag || !TAG_RE.test(String(d.from || '')) || d.from === tag) return;
     const from = String(d.from);
+    if (d.t === 'here') { const e = entry(d.d); if (e && !r.host && !r.here && e.code === r.code && e.game === r.game && e.host === from) { r.here = e; for (const w of [...lob.waiters]) w(); } return; }
     if (d.t === 'knock') { sigSend(r, from, 'info', null, { info: pubInfo() }); return; }
     if (d.t === 'info') { const c = r.conns.get(from); if (c && c.knock && !c.dead) await offer(r, c, d.info); return; }
     if (d.t === 'offer' && d.d && d.d.type === 'offer' && typeof d.d.sdp === 'string' && d.d.sdp.length < 20000) {
@@ -346,12 +361,12 @@
   }
   function myEntry(r, patch){
     const m = Object.assign({}, lob.mine || {}, r.meta || {}, patch || {});
-    return { code: r.code, game: r.game, host: tag, name: cleanName(m.name || ''), vis: ['open', 'friends', 'code'].includes(m.vis) ? m.vis : 'open', n: num(m.n, 99) || 1, max: num(m.max, 16) || 16, ages: m.ages === 'kids' ? 'kids' : 'all', v: r.build || '', ch: r.chan === 'preview' ? 'preview' : 'stable', at: Date.now() };
+    return { code: r.code, game: r.game, host: tag, name: cleanName(m.name || ''), vis: visOk(r.game, ['open', 'friends', 'code'].includes(m.vis) ? m.vis : 'open'), n: num(m.n, 99) || 1, max: num(m.max, 16) || 16, ages: m.ages === 'kids' ? 'kids' : 'all', v: r.build || '', ch: r.chan === 'preview' ? 'preview' : 'stable', at: Date.now() };
   }
   function becameHost(r){
     if (r.host) return;
     r.host = true;
-    const old = lob.rows.get(r.code);
+    const old = lob.rows.get(r.code) || r.here;
     lob.mine = myEntry(r, old ? { name: old.name, vis: old.vis, max: old.max, ages: old.ages, n: Math.max(1, old.n - 1) } : {});
     lobTrack(true);
   }
@@ -410,7 +425,7 @@
       return true;
     };
     if (r.host) return hostNow();
-    const e = await find(t.code, o.world ? 5000 : 8000);
+    const e = openOk(t.game) ? await find(t.code, o.world ? 5000 : 8000) : await askHost(r, 8000);
     if (room !== r) return false;
     // общий мир по ссылке, а хозяина ещё нет: этот игрок и есть хозяин (тот, кто позвал, открывает ссылку первым)
     if (!e && o.world) { r.host = true; r.diag.role = 'host'; return hostNow(); }
@@ -462,5 +477,5 @@
     return r ? { code: r.code, host: r.host, failed: r.failed, links: r.links.size, conns: [...r.conns.values()].map(c => ({ tag: c.tag, open: !!c.link, relay: !!c.relay })), diag: r.diag } : null;
   }
 
-  root.D37JoinP2P = { on: ON, tag, p2pPolicy, meInfo, list, find, quick, enter, presence, meta, leave, state, newCode, relayOk, RELAY_NOTE, CAUSE_TEXT, causeOf, diag: () => last, diagLine: () => diagLine(last), get lobby(){ return lob; } };
+  root.D37JoinP2P = { on: ON, tag, openOk, p2pPolicy, meInfo, list, find, quick, enter, presence, meta, leave, state, newCode, relayOk, RELAY_NOTE, CAUSE_TEXT, causeOf, diag: () => last, diagLine: () => diagLine(last), get lobby(){ return lob; } };
 })();
