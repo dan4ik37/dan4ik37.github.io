@@ -24,6 +24,16 @@
       <span class="so-pic"><img src="img/studio/flat/${esc(r.id)}.webp" alt="" loading="lazy" decoding="async" width="480" height="270"></span>
       <span class="so-mode-b"><b>${esc(r.name)}</b><small>${esc(r.line)}</small><span class="so-mode-f"><span class="so-go">Открыть и поменять →</span></span></span></a>`;
   const flatTile = r => `<a class="so-tile" href="#/games/studio/flat/new/${esc(r.id)}" data-ready="${esc(r.id)}"><span class="so-row-pic so-tile-pic" aria-hidden="true"><img src="img/studio/flat/${esc(r.id)}.webp" alt="" loading="lazy" decoding="async" width="480" height="270"></span><span><b>${esc(r.name)}</b><small>${esc(r.line)}</small></span></a>`;
+  // готовые 3D-места (шаблоны js/games/studio3d.js; картинка — снимок самого места в игре): место без правил, ходи и меняй
+  const PLACES = [
+    ['camp', 'Лагерь у костра', 'Ночь, костёр, палатки и светлячки в лесу.'],
+    ['winter', 'Зимний лес', 'Снег, каток, снеговик и ёлки.'],
+    ['island', 'Остров', 'Песок, деревья и море вокруг.'],
+    ['grass', 'Поляна', 'Ровная трава, дерево, скамейка и стена. Строй дальше.'],
+  ];
+  const placeCard = ([id, name, line]) => `<a class="so-mode so-flat" href="#/games/studio3d/new/${id}" data-place="${id}" style="--c:#22a06b">
+      <span class="so-pic"><img src="img/studio/places/${id}.webp" alt="" loading="lazy" decoding="async" width="480" height="270"></span>
+      <span class="so-mode-b"><b>${name}</b><small>${line}</small><span class="so-mode-f"><span class="so-go">Открыть и поменять →</span></span></span></a>`;
   const flatProjects = () => { try { return flat()?.projects() || []; } catch (e) { return []; } };
   // T-176 S2: «⚡ Арена на нашем движке» (js/games/studio-arena.js) — только при флаге STUDIO_ARENA и загруженном редакторе
   const arenaOn = () => typeof STUDIO_ARENA !== 'undefined' && !!STUDIO_ARENA && !!window.D37StudioArena;
@@ -90,7 +100,9 @@
       ${flat() ? `<div class="so-hero so-calm"><h2>Студия</h2><p>Возьми готовую игру, поменяй что хочешь и сразу играй. Друг откроет её по ссылке.</p></div>
       <section class="so-sec" aria-labelledby="so-h-flat"><h3 class="so-h" id="so-h-flat">2D-игры <small>двигай руками, играй в том же окне</small></h3>
         <div class="so-modes so-flats">${flat().READY.filter(r => !/^empty/.test(r.id)).map(flatCard).join('')}</div>
-        <div class="so-tiles so-flat0">${flat().READY.filter(r => /^empty/.test(r.id)).map(flatTile).join('')}</div></section>` : `<div class="so-hero"><h2>🛠️ Студия</h2><p>Сделай свой режим, игру или 3D-мир и позови друзей по ссылке. Начни с готового режима — он уже играется.</p></div>`}
+        <div class="so-tiles so-flat0">${flat().READY.filter(r => /^empty/.test(r.id)).map(flatTile).join('')}</div></section>
+      <section class="so-sec" aria-labelledby="so-h-places"><h3 class="so-h" id="so-h-places">3D-места <small>погуляй, поменяй и снова играй</small></h3>
+        <div class="so-modes so-flats">${PLACES.map(placeCard).join('')}</div></section>` : `<div class="so-hero"><h2>🛠️ Студия</h2><p>Сделай свой режим, игру или 3D-мир и позови друзей по ссылке. Начни с готового режима — он уже играется.</p></div>`}
       <section class="so-sec" aria-labelledby="so-h-modes"><h3 class="so-h" id="so-h-modes">🎮 Создать режим <small>готовая карта и правила — поменяй и играй</small></h3>
         <div class="so-modes">${arenaOn() ? arenaCard() : ''}${blanks().map(modeCard).join('') || stateHtml('err', 'Режимы не загрузились — обнови страницу.')}</div>
         <p class="so-note">Режимы — в 3D. Если телефон не тянет 3D, ниже есть игры без 3D: шаблоны и «Свой код».</p></section>
@@ -163,5 +175,5 @@
     if (typeof xpQueueBadges === 'function') xpQueueBadges();
   }
 
-  window.D37StudioHome = { render, _test: { modeCard, rowHtml, catCard, stateHtml, ageFits, skeleton, localWorlds } };
+  window.D37StudioHome = { render, _test: { PLACES, placeCard, modeCard, rowHtml, catCard, stateHtml, ageFits, skeleton, localWorlds } };
 })();

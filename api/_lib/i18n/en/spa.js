@@ -2885,6 +2885,16 @@ export const texts = {
   "Идея для видео — dan4ik37": "Video idea — dan4ik37",
   "Ввод": "Enter",   // «5 букв» Enter key label
   // 24.12: the studio's 2D games (js/games/studio-flat.js; the shelf, the cards and the settings come from the engine's own list: crates/d37-flat kit.rs)
+  "3D-места": "3D places",
+  "погуляй, поменяй и снова играй": "walk around, change it and play again",
+  "Лагерь у костра": "Campfire camp",
+  "Ночь, костёр, палатки и светлячки в лесу.": "Night, a campfire, tents and fireflies in the forest.",
+  "Зимний лес": "Winter forest",
+  "Снег, каток, снеговик и ёлки.": "Snow, an ice rink, a snowman and fir trees.",
+  "Остров": "Island",
+  "Песок, деревья и море вокруг.": "Sand, trees and the sea all around.",
+  "Поляна": "Meadow",
+  "Ровная трава, дерево, скамейка и стена. Строй дальше.": "Flat grass, a tree, a bench and a wall. Build on.",
   "Толкни валун в колодец: лёд его не удержит.": "Push the boulder into the well: the ice will not hold it.",
   "Блоки ломаются от удара": "Blocks break from a blow",
   "Валун пробьёт лёд, доски и кирпич. Земля и песок удар гасят.": "A boulder goes through ice, planks and brick. Earth and sand swallow the blow.",

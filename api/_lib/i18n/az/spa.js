@@ -2917,6 +2917,16 @@ export const texts = {
   "Идея для видео — dan4ik37": "Video ideyası — dan4ik37",
   "Ввод": "Daxil et",   // «5 букв» Enter key label
   // 24.12: the studio's 2D games (js/games/studio-flat.js; the shelf, the cards and the settings come from the engine's own list: crates/d37-flat kit.rs)
+  "3D-места": "3D məkanlar",
+  "погуляй, поменяй и снова играй": "gəz, dəyiş və yenidən oyna",
+  "Лагерь у костра": "Tonqal başında düşərgə",
+  "Ночь, костёр, палатки и светлячки в лесу.": "Gecə, tonqal, çadırlar və meşədə işıldaquşlar.",
+  "Зимний лес": "Qış meşəsi",
+  "Снег, каток, снеговик и ёлки.": "Qar, buz meydançası, qar adamı və küknarlar.",
+  "Остров": "Ada",
+  "Песок, деревья и море вокруг.": "Qum, ağaclar və ətrafda dəniz.",
+  "Поляна": "Talalıq",
+  "Ровная трава, дерево, скамейка и стена. Строй дальше.": "Düz ot, ağac, skamya və divar. Davamını qur.",
   "Толкни валун в колодец: лёд его не удержит.": "Qaya parçasını quyuya it: buz onu saxlaya bilməz.",
   "Блоки ломаются от удара": "Bloklar zərbədən qırılır",
   "Валун пробьёт лёд, доски и кирпич. Земля и песок удар гасят.": "Qaya parçası buzu, taxtanı və kərpici dəlib keçir. Torpaq və qum zərbəni udur.",

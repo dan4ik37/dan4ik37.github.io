@@ -159,9 +159,17 @@ Players.PlayerAdded.Connect(player => {
       A('Spawn', { pos: [0, (TR?.sample(0, 0) || 0) + .2, 0] });
       A('Prefab', { kind: 'tree', pos: [6, TR?.sample(6, 4) || 0, 4] });
       A('Prefab', { kind: 'pine', pos: [-8, TR?.sample(-8, -6) || 0, -6] });
+      // рощица там, где сухо: не у воды и не на пути от старта к морю
+      const rnd = window.D37E.rng(11);
+      for (let i = 0, n = 0; i < 90 && n < 16; i++) {
+        const a = rnd() * PI * 2, d = 11 + rnd() * 26, x = Math.cos(a) * d, z = Math.sin(a) * d, y = TR ? TR.sample(x, z) : 0, k = rnd(), s = .75 + rnd() * .7;
+        if (y < 1.6 || (z > 0 && Math.abs(x) < 5)) continue;
+        A('Prefab', { kind: k < .6 ? 'tree' : 'pine', pos: [x, y, z], rot: [0, k * 360, 0], scale: s }); n++;
+      }
+      A('Prefab', { kind: 'bench', pos: [-3.4, TR?.sample(-3.4, 7) || 0, 7] });
     } else if (kind === 'camp') {   // ночь, костёр, палатки, светлячки
       TR?.setEnabled(true);
-      A('Spawn', { pos: [0, .2, 8] });
+      A('Spawn', { pos: [0, .2, 8.5], rot: [0, 180, 0] });   // лицом к костру, а не спиной в его дыму
       const fire = A('Part', { name: 'Костёр', pos: [0, .25, 0], size: [1.6, .5, 1.6], color: '#4a3426', mat: 'rock' });
       A('Effect', { name: 'Огонь', kind: 'fire' }, fire); A('Effect', { name: 'Дым', kind: 'smoke' }, fire);
       A('Light', { name: 'Свет костра', pos: [0, 1.8, 0], color: '#ff9a3c', range: 20, power: 3.2 });
@@ -172,7 +180,7 @@ Players.PlayerAdded.Connect(player => {
         A('Part', { name: 'Палатка', shape: 'wedge', pos: [x - dx, 1, z - dz], rot: [0, r + 180, 0], size: [3, 2, 1.6], color: c, mat: 'fabric' });
       }
       const rnd = window.D37E.rng(37);
-      for (let i = 0; i < 22; i++) { const a = i / 22 * PI * 2 + rnd() * .2, d = 15 + rnd() * 9; A('Prefab', { kind: rnd() < .6 ? 'pine' : 'tree', pos: [Math.cos(a) * d, 0, Math.sin(a) * d], scale: .8 + rnd() * .7 }); }
+      for (let i = 0; i < 22; i++) { const a = i / 22 * PI * 2 + rnd() * .2, d = 15 + rnd() * 9 + (Math.sin(a) > .75 ? 7 : 0); A('Prefab', { kind: rnd() < .6 ? 'pine' : 'tree', pos: [Math.cos(a) * d, 0, Math.sin(a) * d], scale: .8 + rnd() * .7 }); }
       A('Effect', { name: 'Светлячки', kind: 'magic', pos: [5, 1.4, 5], rate: .5, scale: .6, color: '#d9ff8a', color2: '#ffe66d' });
       A('Prefab', { kind: 'lamp', pos: [5, 0, 9] });
       A('Script', { name: 'Приветствие', code: "Players.PlayerAdded.Connect(player => {\n  player.Message('Добро пожаловать в лагерь! Посиди у костра 🔥', 4);\n});" });
@@ -192,9 +200,10 @@ Players.PlayerAdded.Connect(player => {
       light = { time: 12.5, brightness: 1.1, ambient: 1.15, fogEnd: 260, shadows: true, cycle: 0 };
     } else {   // площадка с травой
       TR?.setEnabled(true);
-      A('Spawn', { pos: [0, .2, 0] });
+      A('Spawn', { pos: [0, .2, 0], rot: [0, 180, 0] });   // лицом к дереву и стене
       A('Prefab', { kind: 'tree', pos: [10, 0, -6] }); A('Prefab', { kind: 'bench', pos: [-6, 0, 4], rot: [0, 90, 0] }); A('Prefab', { kind: 'lamp', pos: [-4, 0, -4] });
-      A('Part', { name: 'Дом-стена', pos: [0, 2, -14], size: [12, 4, 1], color: '#c4281c', mat: 'brick' });
+      A('Part', { name: 'Дом-стена', pos: [0, 2, -14], size: [12, 4, 1], color: '#cbb3a4', mat: 'brick' });   // цвет ложится на сам кирпич: ярко-красный давал не стену, а красное пятно
+      light = { time: 16.6, brightness: .85, ambient: .9, fogEnd: 360, shadows: true, cycle: 0 };
     }
     SC.R.setLighting(light);
   }

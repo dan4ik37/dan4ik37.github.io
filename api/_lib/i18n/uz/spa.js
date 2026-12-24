@@ -2917,6 +2917,16 @@ export const texts = {
   "Идея для видео — dan4ik37": "Video gʻoyasi — dan4ik37",
   "Ввод": "Kiritish",   // «5 букв» Enter key label
   // 24.12: the studio's 2D games (js/games/studio-flat.js; the shelf, the cards and the settings come from the engine's own list: crates/d37-flat kit.rs)
+  "3D-места": "3D joylar",
+  "погуляй, поменяй и снова играй": "sayr qil, oʻzgartir va yana oʻyna",
+  "Лагерь у костра": "Gulxan yonidagi lager",
+  "Ночь, костёр, палатки и светлячки в лесу.": "Tun, gulxan, chodirlar va oʻrmondagi yaltiroq qoʻngʻizlar.",
+  "Зимний лес": "Qishki oʻrmon",
+  "Снег, каток, снеговик и ёлки.": "Qor, muz maydoni, qorbobo va archalar.",
+  "Остров": "Orol",
+  "Песок, деревья и море вокруг.": "Qum, daraxtlar va atrofda dengiz.",
+  "Поляна": "Yalanglik",
+  "Ровная трава, дерево, скамейка и стена. Строй дальше.": "Tekis oʻt, daraxt, oʻrindiq va devor. Davomini qur.",
   "Толкни валун в колодец: лёд его не удержит.": "Xarsangtoshni quduqqa itar: muz uni ushlab turolmaydi.",
   "Блоки ломаются от удара": "Bloklar zarbadan sinadi",
   "Валун пробьёт лёд, доски и кирпич. Земля и песок удар гасят.": "Xarsangtosh muz, taxta va gʻishtni yorib oʻtadi. Tuproq va qum zarbani yutadi.",

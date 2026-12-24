@@ -135,6 +135,8 @@ function fakeEl(){
 // ═══ 5. Чужой текст и возраст ═══
 {
   const H = globalThis.D37StudioHome._test;
+  // готовые 3D-места: адрес открывается, картинка есть, имя карточки — имя мира (поляна — «Мой мир»)
+  for (const [id, name] of H.PLACES) { const f = path.join(SITE, 'img/studio/places', id + '.webp'); ok(S3.newKindOk(id) && (id === 'grass' || S3.tplName(id) === name) && fs.existsSync(f) && fs.statSync(f).size < 60e3 && H.placeCard([id, name, '']).includes('#/games/studio3d/new/' + id + '"'), 'место «' + name + '»: адрес, картинка до 60 КБ'); }
   const MARK = 'XSSMARK';
   const bad = [`<img src=x onerror=${MARK}()>`, `"><svg onload=${MARK}()>`, `' onfocus='${MARK}()' x='`, `javascript:${MARK}()`];
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
