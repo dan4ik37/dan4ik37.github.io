@@ -50,7 +50,7 @@ const ok = (c, name, extra) => { if (c) pass++; else { fail++; console.log('FAIL
     const mb = new Map(b.call({ do: 'marks' }).marks), both = a.call({ do: 'marks' }).marks.filter(m => mb.has(m[0]));
     ok(a.info()[29] === 3 && b.info()[29] === 3 && a.info()[30] === 2 && b.info()[31] === 1, 'двое в одной игре', [a.info().slice(29, 32), b.info().slice(29, 32)]);
     ok(b.call({ do: 'file' }).file.name === a.call({ do: 'file' }).file.name, 'у гостя — изменённая игра хозяина'); ok(both.length > 2 && both.every(m => mb.get(m[0]) === m[1]), 'обе программы считают один и тот же мир', both.length);
-    const cfgRooms = /const ROOMS_ON = \{[^}]*\bflat: (true|false)/.exec(conf); ok(cfgRooms, 'выключатель ROOMS_ON.flat на месте'); ok(/flat: 1/.test(src('js/features/join-p2p.js')), 'линия знает 2D-игры');
+    const cfgRooms = /const ROOMS_ON = \{[^}]*\bflat: (true|false)/.exec(conf); ok(cfgRooms, 'выключатель ROOMS_ON.flat на месте'); ok(/flat: 1|\['flat', 1\]/.test(src('js/features/join-p2p.js')), 'линия знает 2D-игры');
   }
   // ── чужое ──
   const no = async s => { try { await unpack(s); return false; } catch (e) { return true; } };
