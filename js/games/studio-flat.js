@@ -132,11 +132,11 @@
     b.firstChild.textContent = text; b.querySelector('[data-r]')?.addEventListener('click', () => { if (st.alive()) retry(); });
   }
   async function start(st, again){
-    const box = st.q('.fl-load'); box.classList.remove('bad'); box.innerHTML = '<i></i><span>Загружаем движок…</span>'; box.hidden = false;
+    const box = st.q('.fl-load'); box.classList.remove('bad'); box.innerHTML = '<i></i><span>Загружаем движок…</span><small data-no-i18n></small>'; box.hidden = false;
     let F;
     try {
       const L = await engine(); if (!st.alive()) return null;
-      F = await L.open(st.q('.fl-cv'), { url: BASE + 'flat.wasm' });
+      F = await L.open(st.q('.fl-cv'), { url: BASE + 'flat.wasm', wait: s => { const e = box.querySelector('small'); if (e && s >= 1) e.textContent = Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0'); } });
     } catch (e) {
       if (!st.alive()) return null;
       const m = String(e?.message || e);

@@ -85,13 +85,16 @@
     };
   }
 
-  function painter(canvas, W){
+  async function painter(canvas, W, wait){
     const gl = canvas.getContext('webgl2', { alpha: false, antialias: false, depth: false, stencil: false, powerPreference: 'high-performance', preserveDrawingBuffer: false });
     if (!gl) throw new Error('webgl2');
     const text = (p, l) => new TextDecoder().decode(new Uint8Array(W.memory.buffer, W.fl_ptr(p), W.fl_len(p)));
     const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); return s; };
     const vs = sh(gl.VERTEX_SHADER, text(5)), fs = sh(gl.FRAGMENT_SHADER, text(6)), pr = gl.createProgram();
     gl.attachShader(pr, vs); gl.attachShader(pr, fs); gl.linkProgram(pr);
+    const par = gl.getExtension('KHR_parallel_shader_compile');
+    // the first time a browser meets this shader Direct3D builds it for half a minute: asking LINK_STATUS at once stops the whole page for that long, so wait for the answer beside it
+    for (const t0 = performance.now(); par && !gl.isContextLost() && !gl.getProgramParameter(pr, par.COMPLETION_STATUS_KHR);) { wait?.((performance.now() - t0) / 1000); await new Promise(r => setTimeout(r, 50)); }
     if (!gl.getProgramParameter(pr, gl.LINK_STATUS) && !gl.isContextLost()) throw new Error('shader: ' + (gl.getShaderInfoLog(vs) || '') + (gl.getShaderInfoLog(fs) || '') + (gl.getProgramInfoLog(pr) || ''));
     const U = n => gl.getUniformLocation(pr, n), u = { cam: U('cam'), px: U('px'), time: U('time'), day: U('day'), lamps: U('lamps'), at: U('lampAt[0]'), of: U('lampOf[0]'), letters: U('letters') };
     const vao = gl.createVertexArray(); gl.bindVertexArray(vao);
@@ -166,7 +169,7 @@
       const wide = chars.map((c, i) => { g.fillText(c, (i % kit.row + 0.5) * CELL, (Math.floor(i / kit.row) + 0.54) * CELL); return +(g.measureText(c).width / EM).toFixed(3); });
       call({ do: 'font', wide });
     }
-    let P = painter(canvas, W); P.letters(sheet);
+    let P = await painter(canvas, W, o.wait); P.letters(sheet);
     const S = sounds();
     const F = {
       kit: kit.kit, shelf: kit.shelf, ready: kit.ready, call, on: {}, sound: S, canvas, info: new Float32Array(40), playing: false, frames: 0, ms: 0,
@@ -257,7 +260,7 @@
     const first = () => S.wake(); window.addEventListener('pointerdown', first); window.addEventListener('keydown', first);
 
     const lost = e => { e.preventDefault(); P = null; F.on.lost?.(true); };
-    const back = () => { try { P = painter(canvas, W); P.letters(sheet); F.on.lost?.(false); } catch (e) {} };
+    const back = async () => { try { P = await painter(canvas, W); P.letters(sheet); F.on.lost?.(false); } catch (e) {} };
     canvas.addEventListener('webglcontextlost', lost); canvas.addEventListener('webglcontextrestored', back);
 
     // ── играть вместе: игра — комната движка (d37_net::party) ──
