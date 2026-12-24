@@ -959,16 +959,8 @@ function gameSfx(kind){
     const k = window.D37Settings ? D37Settings.sfxGain() : 1;   // громкость: ⚙️ Настройки → Звук (общая × эффекты)
     if (k < .01) return;
     gameAudioCtx = gameAudioCtx || new (window.AudioContext || window.webkitAudioContext)();
-    const ctx = gameAudioCtx, o = ctx.createOscillator(), g = ctx.createGain();
-    const map = { ok: [660, .08], bad: [180, .18], win: [880, .25], tick: [520, .03], move: [420, .04] };
-    const [f, d] = map[kind] || map.tick;
-    o.type = kind === 'bad' ? 'sawtooth' : 'sine';
-    o.frequency.value = f;
-    g.gain.setValueAtTime(.07 * k, ctx.currentTime);
-    g.gain.exponentialRampToValueAtTime(.0001, ctx.currentTime + d);
-    o.connect(g); g.connect(ctx.destination);
-    o.start(); o.stop(ctx.currentTime + d);
-    if (kind === 'win') setTimeout(() => gameSfx('ok'), 120);
+    // записи, а не писк из кода (js/core/real-sounds.js); раз от раза чуть иначе
+    window.D37Real?.play(gameAudioCtx, D37Real.has('ui_' + kind) ? 'ui_' + kind : 'ui_tick', k, .94 + Math.random() * .12);
   } catch (e) {}
 }
 function toggleGamesMute(btn){

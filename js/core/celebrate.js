@@ -44,7 +44,7 @@
   ].map(([icon, text, kind, n], i) => ({ day: i + 1, icon, text, kind, n: n || 1 }));
 
   // ═══ Звук: движок (если игра его загрузила) или свой маленький синтез шумом ═══
-  let AC = null, noiseB = null;
+  let AC = null;
   const muted = () => { const O = root.D37Opt; if (O?.mute) return true; try { return root.localStorage?.getItem('d37_games_mute') === '1' && !!doc?.body?.classList.contains('game-on'); } catch (e) { return false; } };
   const gain0 = () => { const O = root.D37Opt; return O ? (O.vol ?? 1) * (O.volFx ?? 1) : 1; };
   const wake = () => { try { if (!AC) { const K = root.AudioContext || root.webkitAudioContext; if (!K) return; AC = new K(); } if (AC.state === 'suspended') AC.resume().catch(() => {}); } catch (e) {} };
@@ -54,15 +54,7 @@
     const A = root.D37E?.synth && root.D37E?.audio ? root.D37E.audio() : null;
     if (A) { A.play('fw_' + kind, { vol: .45 * vol, rate: .9 + Math.random() * .2 }); return; }
     if (!AC || AC.state !== 'running') return;
-    try {
-      if (!noiseB) { noiseB = AC.createBuffer(1, AC.sampleRate, AC.sampleRate); const d = noiseB.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
-      const t = AC.currentTime, src = AC.createBufferSource(), f = AC.createBiquadFilter(), g = AC.createGain();
-      src.buffer = noiseB; src.loop = true; src.connect(f); f.connect(g); g.connect(AC.destination);
-      const G = .35 * vol * gain0();
-      if (kind === 'launch') { f.type = 'bandpass'; f.Q.value = 8; f.frequency.setValueAtTime(900, t); f.frequency.exponentialRampToValueAtTime(3600, t + .8); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(G * .5, t + .2); g.gain.linearRampToValueAtTime(0, t + .85); src.start(t); src.stop(t + .9); }
-      else if (kind === 'boom') { f.type = 'lowpass'; f.frequency.value = 260; g.gain.setValueAtTime(G * 1.6, t); g.gain.exponentialRampToValueAtTime(.001, t + 1.3); src.start(t); src.stop(t + 1.35); }
-      else { f.type = 'highpass'; f.frequency.value = 2500; g.gain.setValueAtTime(0, t); for (let i = 0; i < 14; i++) { const a = t + i * .05 + Math.random() * .02; g.gain.setValueAtTime(G * .5, a); g.gain.exponentialRampToValueAtTime(.001, a + .025); } src.start(t); src.stop(t + .8); }
-    } catch (e) {}
+    root.D37Real?.play(AC, 'fw_' + kind, .45 * vol * gain0(), .9 + Math.random() * .2);   // записи (js/core/real-sounds.js)
   }
 
   // ═══ Холст: салют, конфетти, лепестки, фонарики, капли ═══

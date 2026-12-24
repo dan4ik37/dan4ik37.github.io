@@ -215,13 +215,8 @@
     try {
       const k = window.D37Settings ? D37Settings.sfxGain() : 1;
       if (k < .01) return;
-      const o = ctx.createOscillator(), g = ctx.createGain(), t0 = ctx.currentTime, d = dur || .12;
-      o.type = type || 'triangle';
-      o.frequency.value = freq;
-      g.gain.setValueAtTime((vol || .07) * k, t0);
-      g.gain.exponentialRampToValueAtTime(.0001, t0 + d);
-      o.connect(g); g.connect(ctx.destination);
-      o.start(t0); o.stop(t0 + d);
+      // запись вместо тона (js/core/real-sounds.js): высота — скоростью
+      window.D37Real?.play(ctx, 'ui_ok', (vol || .07) / .07 * k, freq / 600);
     } catch (e) {}
   }
   function buzz(ms){ try { if (window.D37Opt?.shake !== false && navigator.vibrate) navigator.vibrate(ms); } catch (e) {} }

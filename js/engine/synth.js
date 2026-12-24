@@ -286,7 +286,11 @@
     }
     const buf = name => {
       if (A.bufs.has(name)) return A.bufs.get(name);
-      const d = synthRender(name); if (!d || !A.ctx) return null;
+      if (!A.ctx) return null;
+      // настоящая запись вместо звука из кода (js/core/real-sounds.js); файл ещё грузится — тишина
+      const R = root.D37Real;
+      if (R && R.has(name)) { const r = R.buffer(A.ctx, name); if (r) A.bufs.set(name, r); return r; }
+      const d = synthRender(name); if (!d) return null;
       const b = A.ctx.createBuffer(1, d.length, RATE); b.copyToChannel ? b.copyToChannel(d, 0) : b.getChannelData(0).set(d);
       A.bufs.set(name, b); return b;
     };

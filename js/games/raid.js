@@ -46,19 +46,9 @@
       const k = root.D37Settings?.sfxGain?.() ?? 1;
       if (k < .01) return;
       actx = actx || new (root.AudioContext || root.webkitAudioContext)();
-      const c = actx, t = c.currentTime, g = c.createGain();
-      g.connect(c.destination);
-      if (kind === 'boom' || kind === 'down') {
-        const len = kind === 'down' ? .5 : .32, b = c.createBuffer(1, Math.floor(c.sampleRate * len), c.sampleRate), d = b.getChannelData(0);
-        for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / d.length, 2);
-        const s = c.createBufferSource(), f = c.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = kind === 'down' ? 500 : 900;
-        s.buffer = b; s.connect(f); f.connect(g); g.gain.setValueAtTime(.16 * k, t); s.start(t);
-      } else {
-        const o = c.createOscillator(), [f0, f1, d, v, type] = { shot: [900, 300, .06, .05, 'square'], arrow: [1400, 900, .05, .03, 'triangle'], hit: [300, 160, .05, .04, 'square'], deploy: [520, 760, .07, .05, 'sine'], star: [880, 1320, .3, .09, 'sine'], heal: [700, 1050, .12, .03, 'sine'] }[kind] || [600, 400, .05, .03, 'sine'];
-        o.type = type; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + d);
-        g.gain.setValueAtTime(v * k, t); g.gain.exponentialRampToValueAtTime(.0001, t + d + .02);
-        o.connect(g); o.start(t); o.stop(t + d + .03);
-      }
+      // записи (js/core/real-sounds.js)
+      const n = { boom: 'fw_boom', down: 'break', shot: 'shot', arrow: 'arrow', hit: 'hit', deploy: 'land', star: 'ui_win', heal: 'ui_ok' }[kind] || 'ui_tick';
+      root.D37Real?.play(actx, n, .6 * k, .94 + Math.random() * .12);
     } catch (e) {}
   }
 
