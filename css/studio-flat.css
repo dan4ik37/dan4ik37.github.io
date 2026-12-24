@@ -131,12 +131,12 @@
 .fl-body details[open]>summary::before{transform:rotate(45deg)}
 .fl-hints{margin:0 0 8px;padding:9px 12px 9px 26px;border-radius:10px;background:rgba(240,180,41,.13);color:#ffdf9a;font-size:12px}
 .fl-law{padding:10px;margin-bottom:10px;border-radius:12px;background:var(--bg2)}
-.fl-lr{display:flex;align-items:center;gap:6px}
-.fl-lr em{font-style:normal;font-weight:700;color:var(--mu);width:44px;flex:none}
+.fl-lr{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.fl-lr em{font-style:normal;font-weight:700;color:var(--mu);width:100%}
+.fl-lr select{flex:1;width:auto!important;min-width:0}
 .fl-lr.to{margin-top:8px}
 .fl-lr.to em{color:#8fdcab}
-.fl-law .fl-f{padding-left:50px}
-.fl-link{border:0;background:none;padding:8px 0 2px 50px;color:#a9ccff!important;font-weight:600!important}
+.fl-link{border:0;background:none;padding:8px 0 2px;color:#a9ccff!important;font-weight:600!important}
 .fl-link:hover{text-decoration:underline}
 .fl-row{display:flex;gap:8px;flex-wrap:wrap}
 
@@ -255,7 +255,6 @@
   .fl-f input[type=range]{height:32px}
   .fl-hud{left:8px;top:8px;right:8px;gap:6px}
   .fl-h{height:30px;padding:0 10px;font-size:14px}
-  .fl-h-back span,.fl-h-back kbd{display:none}
   .fl-say{top:48px;font-size:15px}
 }
 /* телефон боком: игра во всё окно, полка узкая слева */
@@ -264,7 +263,11 @@
   .fl[data-mode=play] .fl-top{position:absolute;right:0;top:0;z-index:4;background:transparent;border:0}
   .fl[data-mode=play] .fl-top>:not(.fl-go):not([data-a=sound]):not(a){display:none}
   .fl[data-mode=play] .fl-mid{grid-row:1/-1}
-  .fl[data-mode=play]:not(.fl-guest) .fl-hud{right:170px}
+  .fl[data-mode=play] .fl-hud{right:206px}
+  .fl[data-mode=play] .fl-top>:is(a,[data-a=sound]){background:rgba(26,29,36,.6)}
 }
+/* у пальцев нет клавиши R: тот же знак, что на круглой кнопке */
+.fl-h-back em{display:none;font-style:normal;font-size:17px;line-height:1}
+@media (pointer:coarse),(max-width:760px){.fl-h-back span,.fl-h-back kbd{display:none}.fl-h-back em{display:inline}}
 @media (hover:none){.fl-ib:hover{background:transparent}.fl-ib.on:hover{background:rgba(91,157,255,.2)}}
 @media (prefers-reduced-motion:reduce){.fl *{transition:none!important}.fl-load i{animation-duration:2.4s}}

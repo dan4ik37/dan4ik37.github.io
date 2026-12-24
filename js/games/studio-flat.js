@@ -15,7 +15,7 @@
   const ver = () => (typeof GAMES_VER !== 'undefined' ? GAMES_VER : '1');
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const touchy = () => typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches;
-  const num = v => (Math.round(v * 100) / 100).toLocaleString('ru-RU');
+  const num = v => (Math.round(v * 100) / 100).toLocaleString(document.documentElement.lang || 'ru');
   const clock = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 
   // ── Значки кнопок: линии 24×24, цвет — от текста ──
@@ -97,7 +97,7 @@
     const st = S; S = null;
     st.save?.(); st.dead = true;
     for (const f of st.off) { try { f(); } catch (e) {} }
-    st.F?.dispose();
+    st.F?.dispose(); st.el.remove();
     document.documentElement.classList.remove('s3-open');
   }
 
@@ -106,7 +106,9 @@
     unmount(); css();
     const st = S = { root, off: [], dead: false, F: null, mode: o.play ? 'play' : 'edit', ...o };
     document.documentElement.classList.add('s3-open');
-    root.innerHTML = `<div class="fl${o.play ? ' fl-guest' : ''}" data-mode="load">
+    // поверх всей страницы: внутри #games-page свой слой, и шапка сайта закрывала бы кнопки редактора
+    const box = document.createElement('div'); root.textContent = '';
+    box.innerHTML = `<div class="fl${o.play ? ' fl-guest' : ''}" data-mode="load">
       <header class="fl-top"></header>
       <div class="fl-mid"><aside class="fl-shelf" aria-label="Что поставить"></aside>
         <main class="fl-view"><canvas class="fl-cv" aria-label="Поле игры"></canvas>
@@ -116,7 +118,7 @@
           <div class="fl-end" hidden></div><div class="fl-load" role="status"><i></i><span>Загружаем движок…</span></div></main>
         <aside class="fl-side" aria-label="Настройки"></aside></div>
       <div class="fl-pop" hidden></div></div>`;
-    st.el = root.querySelector('.fl'); st.q = s => root.querySelector(s);
+    st.el = box.firstElementChild; st.q = s => st.el.querySelector(s); document.body.appendChild(st.el);
     const on = (t, n, f, x) => { t.addEventListener(n, f, x); st.off.push(() => t.removeEventListener(n, f, x)); };
     st.on = on;
     st.alive = () => S === st && !st.dead;
@@ -157,7 +159,7 @@
   function hud(st){
     const h = st.q('.fl-hud'); let was = '';
     h.innerHTML = `<span class="fl-h fl-h-coin"><i class="coin"></i><b></b></span><span class="fl-h fl-h-life">${ic('heart', 1)}<b></b></span><span class="fl-h fl-h-time">${ic('time')}<b></b></span><span class="fl-h fl-h-keys"></span>
-      <span class="fl-h fl-h-back" title="Держи R — время идёт назад"><kbd>R</kbd><span>назад во времени</span><u><s></s></u></span>`;
+      <span class="fl-h fl-h-back" title="Держи R — время идёт назад"><kbd>R</kbd><em>⟲</em><span>назад во времени</span><u><s></s></u></span>`;
     const p = s => h.querySelector(s), bar = p('s');
     return i => {
       const t = i[16] >= 0 ? Math.ceil(i[16]) : Math.floor(i[15]);
@@ -186,7 +188,7 @@
   const twoBtn = () => touchy() ? '' : `<button type="button" class="fl-btn ghost fl-two" data-a="two" aria-pressed="false" title="${TWO}">${ic('two')}<span>Вдвоём</span></button>`;
   function two(st, on){
     st.F.beside(on ? 2 : 1); st.el.classList.remove('fl-demo');
-    for (const b of st.root.querySelectorAll('.fl-two')) { b.setAttribute('aria-pressed', String(on)); b.classList.toggle('on', on); }
+    for (const b of st.el.querySelectorAll('.fl-two')) { b.setAttribute('aria-pressed', String(on)); b.classList.toggle('on', on); }
     st.tip(on ? (st.F.call({ do: 'state' }).view === 'above' ? 'Первый: W A S D и пробел. Второй: стрелки и Enter.' : 'Первый: A, D и пробел. Второй: стрелки и Enter.') : '', false, 8000);
     st.F.canvas.focus({ preventScroll: true });
   }
@@ -362,7 +364,7 @@
       requestAnimationFrame(go);
     }
     function sideGame(){
-      const s = st.s, set = F.kit.settings, g = (l, t, open) => `<details${open ? ' open' : ''}><summary>${t}</summary>${l.map(id => field(set.find(p => p.id === id), s.set[id], 'g:' + id)).join('')}</details>`;
+      const s = st.s, set = F.kit.settings, g = (l, t, open) => `<details${open ? ' open' : ''}><summary>${t}</summary>${l.map(id => set.find(p => p.id === id)).filter(p => p && (!p.view || p.view === s.view)).map(p => field(p, s.set[p.id], 'g:' + p.id)).join('')}</details>`;
       const known = ['speed', 'jump', 'air', 'wall', 'push', 'arms', 'legs', 'skin', 'suit', 'lives', 'limit', 'need', 'pull', 'show'], more = set.filter(p => !known.includes(p.id)).map(p => p.id);
       return `<span class="fl-l">Где это происходит</span><div class="fl-looks">${F.kit.looks.map(([id, ru]) => `<button type="button" class="fl-look${s.look === id ? ' on' : ''}" data-look="${id}"><i class="l-${id}"></i><span>${esc(ru)}</span></button>`).join('')}</div>
         <div class="fl-chkbox">${checkHtml()}</div>

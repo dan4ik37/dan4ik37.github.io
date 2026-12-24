@@ -375,7 +375,7 @@ Players.PlayerAdded.Connect(player => {
     ed.ro = new ResizeObserver(() => R.resize()); ed.ro.observe(view);
     ed.loop = E.loop(editStep, editFrame);
     q('.s3-loading').remove();
-    hint('ПКМ + мышь — осмотреться, WASD — лететь, колесо — ближе/дальше. ➕ Деталь — добавить, тяни стрелки. ▶ Играть — проверить мир.');
+    if (!E.s3ui) hint('ПКМ + мышь — осмотреться, WASD — лететь, колесо — ближе/дальше. ➕ Деталь — добавить, тяни стрелки. ▶ Играть — проверить мир.');
     let seen = '1'; try { seen = localStorage.getItem('d37_s3_tut') || ''; } catch (e) {}
     if (!seen && !ed.player) { ed.tut = new Set(); const t = document.createElement('div'); t.className = 's3-tut'; view.appendChild(t); renderTut(); }
     ed.autosave = setInterval(() => { if (ed.dirty && !ed.playing) save(true); }, 15000);
@@ -391,7 +391,8 @@ Players.PlayerAdded.Connect(player => {
       try {
         E.s3x?.frameAll?.();
         if (ed.box.classList.contains('s3-port')) ed.cam.pitch = Math.min(1.4, ed.cam.pitch + .32);   // телефон стоя: окно снизу закрывает середину — мир в верхней половине
-        E.s3x?.openModePanel?.();
+        // у готового места без правил настраивать нечего — окно не закрывает мир
+        if ((SC.settings?.game?.mode || 'none') !== 'none') E.s3x?.openModePanel?.();
       } catch (e) { console.warn(e); }
     }
     else if (ed.badAddr) { s3Url('#/games/studio3d'); msg(ed.newKind ? 'Такой заготовки нет — открыт твой последний мир' : 'Этого мира нет в браузере — открыт последний', false); }
