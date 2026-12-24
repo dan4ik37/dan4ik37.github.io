@@ -27,7 +27,7 @@
   const $ = id => document.getElementById(id);
   const me = () => { try { return typeof currentUser !== 'undefined' && currentUser ? currentUser : null; } catch (e) { return null; } };
   const prof = () => { try { return typeof currentProfile !== 'undefined' && currentProfile ? currentProfile : null; } catch (e) { return null; } };
-  const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+  const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) { if (root.D37Ic && /\b(?:hub-btn|hub-pbtn|hub-sheet-h|jn-h|jn-lbl|jn-quick|jn-mk|hc-go|md-h2)\b/.test(cls || '')) root.D37Ic.label(e, text); else e.textContent = text; } return e; };   // «🔗 …» в заголовке и кнопке — линейный значок (js/core/ic.js)
   const S = () => root.D37Settings || null;
   const ym = goal => { try { root.ym && root.ym(113596397, 'reachGoal', goal); } catch (e) {} };
   const report = (where, msg) => { try { root.d37Err && root.d37Err('engine:' + where, new Error(String(msg || '').slice(0, 200))); } catch (e) {} };
@@ -775,6 +775,23 @@
     }
     const stage = el('div', 'hub-stage');
     const load = el('div', 'hub-load');
+    // сзади — настоящий кадр того, куда идём (те же картинки, что на карточках: js/features/hub2.js ENGINE pic): пустого экрана нет
+    const faceId = cre ? 'e-creative' : st.opt === 'klet2' ? 'e-klet' : ROOMS[st.opt] || SOLO[st.opt] ? 'e-' + st.opt : 'e-play';
+    const E = mode !== 'wardrobe' && root.D37Hub2?.ENGINE[faceId] || {};
+    const face = [E.pic, E.shot].find(x => /^img\/hub\/[a-z0-9/-]+\.webp$/.test(x || ''));
+    if (face) {
+      const p = el('div', 'hub-load-pic'), im = new Image(); im.alt = ''; im.decoding = 'async'; im.fetchPriority = 'high';
+      im.addEventListener('load', () => load.classList.add('has-pic')); im.addEventListener('error', () => p.remove());
+      im.src = face; p.appendChild(im); load.appendChild(p);
+      // есть твой снимок этого же мира (F2) — показываем его: возвращаешься туда, где был
+      const place = mode + '/' + (st.opt || ''), gen = st.gen;
+      idbGet(SHOTS).then(l => {
+        const s = (Array.isArray(l) ? l : []).filter(x => x && x.blob instanceof Blob && x.m === place && x.w > x.h).pop();
+        if (!s || gen !== st.gen || !load.isConnected) return;
+        const u = URL.createObjectURL(s.blob), mine = new Image(); mine.alt = '';
+        mine.addEventListener('load', () => { im.replaceWith(mine); load.classList.add('has-pic'); setTimeout(() => URL.revokeObjectURL(u), 0); }); mine.src = u;
+      }).catch(() => {});
+    }
     const cells = st.opt === 'klet2';
     const hole = st.opt === 'hole2';
     const room = st.sub && !st.sub.startsWith('v-');
@@ -792,7 +809,7 @@
     const soloTip = touchDev() ? '' : st.opt === 'pzh' ? 'Нажми на картинку. В начале раунда B — магазин. W A S D — идти, Shift — бежать, ЛКМ — бить или стрелять, ПКМ — целиться, R — перезарядить, 1-8 — в руку.'
       : st.opt === 'kolesoboy' ? 'Нажми на картинку. W и S — газ и назад, A и D — руль, пробел — ручник. Забей мяч в красные ворота.' : '';
     const tip = el('div', 'hub-tip', arenaTip || soloTip || tripTip || (mode === 'wardrobe' ? 'Только персонаж — без мира, поэтому быстро. Образ сохранится сам.' : mode === 'play'
-      ? (touchDev() ? 'Слева — идти, справа — смотреть. Кнопка ДЕЙСТВИЕ — рубить и брать, СУМКА и РЕМЕСЛО — вещи и крафт.' : 'Нажми на картинку. ЛКМ или E — рубить и брать, Q — сумка, T — ремесло, 1-8 — в руку, ПКМ — поставить.')
+      ? (touchDev() ? 'Слева — идти, справа — смотреть. Кнопка ДЕЙСТВИЕ — рубить и брать, СУМКА и РЕМЕСЛО — вещи и крафт.' : 'Нажми на картинку. ЛКМ или E — рубить и брать, Tab — сумка и дела, T — ремесло, 1-8 — в руку, ПКМ — поставить.')
       : touchDev() ? 'Слева на экране — идти, справа — смотреть, 🌍 — с орбиты на землю.' : 'Нажми на картинку, чтобы смотреть мышью. W A S D — идти, O — с орбиты на землю, B — гардероб.'));
     const cancel = el('button', 'hub-cancel', 'Отмена'); cancel.type = 'button';
     cancel.addEventListener('click', () => back.click());
@@ -830,10 +847,48 @@
     if (!ui) return;
     // три этапа на одной полосе: движок 0–45 %, видеокарта 45–55 %, мир 55–99 % (он самый долгий, движок обычно уже скачан)
     const k = p.total > 0 ? Math.max(0, Math.min(1, p.done / p.total)) : (p.phase === 'wasm' ? 0.3 : 0.5);
-    const v = p.phase === 'wasm' ? k * 45 : p.phase === 'gpu' ? 45 + k * 10 : 55 + k * 44;
+    const v = p.phase === 'wasm' ? k * 45 : p.phase === 'gpu' ? 45 + k * 10 : 55 + k * (GROUND_WAIT() ? 33 : 44);
+    if (ui.v !== v) { ui.v = v; ui.moved = performance.now(); }
     ui.barI.style.width = v.toFixed(1) + '%';
     ui.pct.textContent = Math.round(v) + '%' + (p.phase === 'wasm' && p.total > 0 ? ' · ' + (p.done / 1048576).toFixed(1) + ' из ' + (p.total / 1048576).toFixed(1) + ' МБ' : p.step && p.left > 0 ? ' · осталось ' + p.left : '');
     ui.ph.textContent = p.phase === 'world' && (st.opt === 'klet2' || st.opt === 'hole2' || st.opt === 'umode' || SOLO[st.opt]) ? 'Готовим арену' : p.phase === 'world' && st.opt === 'board' ? 'Готовим стол' : (p.phase === 'world' && STEPS[p.step]) || PHASES[p.phase] || '…';
+  }
+  // Экран загрузки уходит, когда картинка собрана, а не когда готова только земля под ногами: по «loaded» движок лишь начинает
+  // раскрашивать землю (13 покровов по одному) и ставить дальние куски — раньше игрок видел голую равнину, которая достраивалась на глазах.
+  // Готово = фоновые потоки движка больше не красят землю и очередь кусков пуста QUIET мс подряд; не дождались — открываем всё равно.
+  const QUIET = 700, GROUND_MAX = { pzh: 3000, kolesoboy: 7000 };   // в раунде с часами долго не держим
+  const GROUND_WAIT = () => (st.mode === 'play' || st.mode === 'creative' || st.mode === 'planet') && !/^(?:klet|klet2|hole2|board|umode)$/.test(st.opt || '');
+  function uncover(){
+    const box = ui, gen = st.gen, t0 = performance.now(); if (!box || box.opening) return;
+    box.opening = true; let held = false;
+    // часы матча отпускаем при любом конце экрана загрузки: 24.12 на медленном ПК его снял запасной срок (ниже, 'ready'), и матч остался на паузе
+    const free = () => { if (held) { held = false; try { st.h?.pauseMenu(false); } catch (e) {} } };
+    if (box.load.hidden) return;   // экран уже снят — ни паузы, ни ожидания
+    const open = () => {
+      free();
+      if (ui !== box) return;
+      st.shownMs = Math.round(performance.now() - t0);   // сколько ждали картинку после «loaded» — в отчёт и тестам
+      box.barI.style.width = '100%';
+      if (!document.documentElement.classList.contains('n-can-move')) { box.load.hidden = true; return; }
+      box.load.classList.add('is-out'); setTimeout(() => { box.load.hidden = true; }, 460);
+    };
+    if (!GROUND_WAIT()) { open(); return; }
+    if (box.ph) box.ph.textContent = 'Раскрашиваем землю';
+    // матч против ботов ждёт вместе с тобой: часы раунда не идут, пока экран загрузки закрывает поле (в комнате с людьми время общее — не трогаем)
+    if (SOLO[st.opt] && !st.sub && typeof st.h?.pauseMenu === 'function') try { st.h.pauseMenu(true); held = true; } catch (e) {}
+    let still = t0, layers = 0, was = false;
+    const look = () => {
+      if (gen !== st.gen || ui !== box) return;
+      if (box.load.hidden) { free(); return; }
+      const now = performance.now(), s = st.h && st.h.state, pool = s && Array.isArray(s.pool) ? s.pool : [];
+      const paint = pool.some(w => w && w.busy && w.ground);
+      let queue = 0; try { queue = +JSON.parse(s.app.planet_stats()).queued || 0; } catch (e) {}
+      if (paint && !was) layers++; was = paint;
+      if (!s || paint || queue > 2) still = now;
+      box.barI.style.width = (88 + Math.min(1, layers / 13) * 11).toFixed(1) + '%'; box.pct.textContent = Math.round(88 + Math.min(1, layers / 13) * 11) + '%';
+      if (now - still >= QUIET || now - t0 >= (GROUND_MAX[st.opt] || 9000)) open(); else setTimeout(look, 60);
+    };
+    look();
   }
   function showError(code, msg){
     if (!ui) return;
@@ -1044,7 +1099,7 @@
     if (m.t === 'travel') { travelTo(m.to); return; }
     if (m.t === 'loaded' && st.tripNew) { st.tripNew = false; saveWorld('travel'); }   // cellexit: новая планета сразу — «Продолжить»
     if (m.t === 'loaded' && st.note) { toast(st.note, 9000); st.note = ''; }   // fix-first 22.12: открыта копия / сохранение повреждено
-    if (m.t === 'loaded') { st.ready = true; if (ui) ui.load.hidden = true; ym('d37_ready'); if (st.opt === 'new') toast('🦠 Новый мир: ты — клетка в приливной луже'); else if (st.opt === 'tribe') toast('🔥 Племя: собирай, строй, зови людей'); }
+    if (m.t === 'loaded') { st.ready = true; uncover(); ym('d37_ready'); if (st.opt === 'new') toast('🦠 Новый мир: ты — клетка в приливной луже'); else if (st.opt === 'tribe') toast('🔥 Племя: собирай, строй, зови людей'); }
     else if (m.t === 'look_changed') onLook(m);
     else if (m.t === 'wardrobe' && m.on === false && st.mode === 'wardrobe') leave('wardrobe');
     else if (m.t === 'save_ready') saveWorld(String(m.why || ''));
@@ -1081,7 +1136,7 @@
     if (!m || !(m.blob instanceof Blob) || m.blob.size > 8e6) return;
     try {
       const list = (await idbGet(SHOTS).catch(() => null)) || [];
-      const next = (Array.isArray(list) ? list : []).concat([{ t: Date.now(), w: +m.w || 0, h: +m.h || 0, blob: m.blob }]).slice(-12);
+      const next = (Array.isArray(list) ? list : []).concat([{ t: Date.now(), w: +m.w || 0, h: +m.h || 0, m: st.mode + '/' + st.opt, blob: m.blob }]).slice(-12);
       await idbPut(SHOTS, next);
     } catch (e) { report('shot', e && e.message); }
   }

@@ -20,7 +20,10 @@
   const ON = () => { try { return typeof MODE_PAGE === 'undefined' || !!MODE_PAGE; } catch (e) { return true; } };
   if (window.D37Mode) return;
   const M = window.D37Mode = {};
-  const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+  // подпись «🏆 Рекорды» в заголовках и кнопках страницы — линейный значок и слово (js/core/ic.js); чужой текст (ники, названия) — как есть
+  const lab = (e, text) => { if (window.D37Ic) window.D37Ic.label(e, text); else e.textContent = text; return e; };
+  const ICONED = /\bmd-(?:h2|play|btn|mini|stat|mk|solo|video)\b/;
+  const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) { if (ICONED.test(cls || '')) lab(e, text); else e.textContent = text; } return e; };
   const sb = () => (typeof sbClient !== 'undefined' && sbClient) || null;
   const go = href => { if (window.D37Route?.go) D37Route.go(href); else location.href = href; };
   const ID_RE = /^[a-z0-9][a-z0-9_-]{1,39}$/i;
@@ -28,6 +31,7 @@
   // адрес кнопки — только свой раздел сайта («/…» или «#/…»), без пробелов, кавычек и схем
   const safeHref = h => (/^(\/|#\/)[A-Za-z0-9/_.%?=&#-]*$/.test(String(h || '')) && !String(h).startsWith('//') ? String(h) : '/play');
   // ролики и дополнительные картинки по режимам: { '<id>': { video: '<id ролика YouTube>', shots: ['img/…'] } } — заполняется по мере появления
+  // (кадры режимов движка — js/features/hub2.js ENGINE more)
   const MEDIA = {};
   const ENGINE = {
     'e-play': { tile: 'play', join: '', rules: '' },
@@ -49,7 +53,7 @@
       const t = (window.D37Hub?.TILES || []).find(x => x.id === ENGINE[id].tile); if (!t) return null;
       const v2 = V2(), t2 = v2 && window.D37Hub2.ENGINE[id] || null;
       // HUB_V2: название, картинка страницы (pic: чистый кадр игры или открытка — из неё берётся только рисунок) и цвет без картинки — js/features/hub2.js ENGINE
-      return { id, kind: 'engine', title: t2 ? t2.title : t.title, icon: t.icon, desc: (t2 && t2.desc) || t.sub, play: t.href, join: ENGINE[id].join, rules: ENGINE[id].rules, rec: ENGINE[id].rec || '', top: (window.D37ModeRecords && ENGINE[id].rec && D37ModeRecords.top(ENGINE[id].rec)) || '', topLabel: '', age: t.age || '', img: t2 ? (t2.pic || '') : (ENGINE[id].img || ''), cover: t2 && !t2.pic ? t2.g : '', lead: 'Режим нового движка D37' };
+      return { id, kind: 'engine', title: t2 ? t2.title : t.title, icon: t.icon, desc: (t2 && t2.desc) || t.sub, play: t.href, join: ENGINE[id].join, rules: ENGINE[id].rules, rec: ENGINE[id].rec || '', more: t2 && t2.more || [], ic: t2 && t2.ic || '', top: (window.D37ModeRecords && ENGINE[id].rec && D37ModeRecords.top(ENGINE[id].rec)) || '', topLabel: '', age: t.age || '', img: t2 ? (t2.pic || '') : (ENGINE[id].img || ''), cover: t2 && !t2.pic ? t2.g : '', lead: 'Режим нового движка D37' };
     }
     const ug = /^(ugc|unity)-(.{1,36})$/.exec(id);
     if (ug) {
@@ -126,23 +130,22 @@
     // картинка — та же ссылка, что и «▶ Играть» (на картинке игры сайта кнопка «Играть» нарисована — нажатие по ней должно работать)
     const pic = el('a', 'md-pic'); pic.href = safeHref(m.play); pic.dataset.nomini = '1'; pic.setAttribute('aria-label', 'Играть: ' + m.title);
     if (m.color) pic.style.setProperty('--gc', m.color);
-    const big = el('span', 'md-pic-ic', m.icon); pic.append(big);
-    // HUB_V2: открытка для соцсетей — только рисунок (без нарисованной кнопки и названия; js/features/hub2.js art); у режима без картинки — свой цвет
-    const artId = v2 && window.D37Hub2.art ? (/^img\/games\/([a-z0-9]+)\.png$/.exec(m.img || '') || [])[1] : '';
+    const big = el('span', 'md-pic-ic'); if (m.kind === 'player') big.textContent = m.icon; else if (window.D37Ic) big.append(window.D37Ic(m.ic || 'gamepad'));   // виден, только пока у игры нет картинки
+    pic.append(big);
+    // игра сайта: её кадр (js/features/hub2.js shotOf) вместо открытки для соцсетей; у режима без картинки — свой цвет
+    const shot = v2 && m.kind !== 'player' && window.D37Hub2.shotOf ? window.D37Hub2.shotOf((/^img\/games\/([a-z0-9]+)\.png$/.exec(m.img || '') || [])[1] || (m.kind === 'engine' ? '' : m.id)) : '';
     if (v2 && m.cover) pic.style.background = m.cover;
-    const shotId = v2 && window.D37Hub2.SHOT && window.D37Hub2.SHOT.has(artId || m.id) ? (artId || m.id) : '';   // настоящий кадр игры (hub2.js SHOT)
-    if (shotId) { const im = new Image(); im.alt = 'Кадр игры «' + m.title + '»'; im.decoding = 'async'; im.loading = 'eager'; im.onload = () => { pic.classList.add('has'); }; im.onerror = () => im.remove(); im.src = 'img/hub/shot/' + shotId + '.webp'; pic.append(im); }
-    else if (artId && window.D37Hub2.art(pic, artId, 16 / 9, false)) pic.classList.add('has', 'md-pic-art');
-    else if (m.img) { const im = new Image(); im.alt = 'Картинка игры «' + m.title + '»'; im.decoding = 'async'; im.loading = 'eager'; im.onload = () => { pic.classList.add('has'); }; im.onerror = () => im.remove(); im.src = m.img; pic.append(im); }
+    if (shot) { const im = new Image(); im.alt = 'Кадр игры «' + m.title + '»'; im.decoding = 'async'; im.loading = 'eager'; im.onload = () => { pic.classList.add('has'); }; im.onerror = () => im.remove(); im.width = 640; im.height = 480; im.src = shot; pic.append(im); }
+    else if (m.img) { const im = new Image(); im.alt = 'Картинка игры «' + m.title + '»'; im.decoding = 'async'; im.loading = 'eager'; im.onload = () => { pic.classList.add('has'); }; im.onerror = () => im.remove(); im.src = m.img; pic.append(im); if (m.kind === 'engine') { im.width = 960; im.height = 540; im.fetchPriority = 'high'; scene(m.img); } }
     const info = el('div', 'md-info');
     const kick = el('div', 'md-kick', m.lead);
-    const h1 = el('h1', 'md-h1'); h1.append(el('span', 'md-ic', m.icon), document.createTextNode(' ' + m.title));
+    const h1 = el('h1', 'md-h1'); h1.append(document.createTextNode(m.title));
     if (m.age) { const b = el('i', 'md-age', m.age); if (m.ageWhy) b.title = m.ageWhy; h1.append(' ', b); }
     const desc = el('p', 'md-desc', m.desc || 'Описания пока нет.');
     const acts = el('div', 'md-acts');
     const play = el('a', 'md-play', '▶ Играть'); play.href = safeHref(m.play); play.dataset.nomini = '1';
     const share = el('button', 'md-btn', '🔗 Поделиться'); share.type = 'button';
-    share.onclick = async () => { const url = (window.D37Ref?.wrap || (u => u))(location.origin + M.href(m.id)); let okc = false; try { await navigator.clipboard.writeText(url); okc = true; } catch (e) {} share.textContent = okc ? '✅ Ссылка скопирована' : '⚠️ Не скопировалось'; setTimeout(() => { share.textContent = '🔗 Поделиться'; }, 1800); };
+    share.onclick = async () => { const url = (window.D37Ref?.wrap || (u => u))(location.origin + M.href(m.id)); let okc = false; try { await navigator.clipboard.writeText(url); okc = true; } catch (e) {} lab(share, okc ? '✅ Ссылка скопирована' : '⚠️ Не скопировалось'); setTimeout(() => lab(share, '🔗 Поделиться'), 1800); };
     // сколько человек играет: GAMES[].players (js/features/games.js) у игр сайта, таблица комнат движка — у режимов
     const pl = m.kind === 'site' && typeof GAMES !== 'undefined' ? ((GAMES.find(x => x.id === m.id) || {}).players || null) : null;
     const SR = v2 && pl && (pl.via === 'room' || pl.via === 'table') && window.D37SiteRooms && window.D37Hub?._ui ? window.D37SiteRooms : null;
@@ -167,15 +170,15 @@
         const quick = ev => { ev.preventDefault(); if (!mp.disabled && mp.isConnected) JN.quickPlay(m.join, mp, { srv: true }); };
         mp.addEventListener('click', quick); pic.addEventListener('click', quick);   // картинка — то же, что главная кнопка
         mk.addEventListener('click', () => JN.createSheet(m.join, { srv: true }));
-        play.className = 'md-btn md-solo'; play.textContent = '🤖 Один, с ботами'; soloLink = play;
+        play.className = 'md-btn md-solo'; lab(play, '🤖 Один, с ботами'); soloLink = play;
         acts.append(mp, mk, play);
-        JN.bridge().then(ok => { if (!acts.isConnected) return; mp.classList.remove('md-wait'); if (ok && JN.avail()) { mp.disabled = mk.disabled = false; return; } mp.remove(); mk.remove(); play.className = 'md-play'; play.textContent = '▶ Играть'; soloLink = null; });
+        JN.bridge().then(ok => { if (!acts.isConnected) return; mp.classList.remove('md-wait'); if (ok && JN.avail()) { mp.disabled = mk.disabled = false; return; } mp.remove(); mk.remove(); play.className = 'md-play'; lab(play, '▶ Играть'); soloLink = null; });
       } else if (SR) {   // игра сайта с комнатой или столом
         const mp = mpBtn('Есть открытый сервер — зайдёшь на него. Нет — создастся твой, он сразу виден в списке'), mk = mkBtn();
         const quick = ev => { ev.preventDefault(); if (!SR.avail()) { window.D37Hub._ui.toast('Нет связи с сайтом — попробуй позже'); return; } SR.quick(m.id); };
         mp.addEventListener('click', quick); pic.addEventListener('click', quick);
         mk.addEventListener('click', () => siteServerSheet(m, pl));
-        play.className = 'md-btn md-solo'; play.textContent = pl.bots ? '🤖 Один, с ботом' : '▶ Открыть игру';
+        play.className = 'md-btn md-solo'; lab(play, pl.bots ? '🤖 Один, с ботом' : '▶ Открыть игру');
         acts.append(mp, mk, play);
       } else if (m.id === 'e-play') {   // главный мир: свой мир и рядом — «Играть с людьми» (сервер для друзей или для всех)
         acts.append(play);
@@ -207,7 +210,7 @@
       info.append(kick, h1, stats, desc, acts, minis);
     }
     if (m.ageWhy) info.append(el('p', 'md-why', m.age + ': ' + m.ageWhy));
-    hero.append(pic, info);
+    if (m.more && m.more.length) { const left = el('div', 'md-left'); left.append(pic, thumbs(pic, [m.img, ...m.more])); hero.append(left, info); } else hero.append(pic, info);
     wrap.append(hero);
 
     if (m.join) {
@@ -247,8 +250,8 @@
     const paintNow = () => {
       if (!now.isConnected) { window.removeEventListener('d37:online', paintNow); return; }
       const L = playing(m);
-      nowH.textContent = L.length ? `🟢 Сейчас играют: ${L.length}` : '🟢 Сейчас играют';
-      statNow.textContent = L.length ? '🟢 Сейчас играют: ' + L.length : srvN ? '🖥 Ждут игроков: ' + srvN + ' ' + plural(srvN, 'сервер', 'сервера', 'серверов') : '⚪ Сейчас никого не видно';
+      lab(nowH, L.length ? `🟢 Сейчас играют: ${L.length}` : '🟢 Сейчас играют');
+      lab(statNow, L.length ? '🟢 Сейчас играют: ' + L.length : srvN ? '🖥 Ждут игроков: ' + srvN + ' ' + plural(srvN, 'сервер', 'сервера', 'серверов') : '⚪ Сейчас никого не видно');
       if (v2) now.hidden = !L.length;   // пустую карточку не показываем: об этом уже говорит строка под названием
       nowB.textContent = '';
       if (!L.length) { nowB.append(el('p', 'md-dim', 'Прямо сейчас никого не видно — зайди первым. Здесь видно только тех, кто сам показывает, чем занят.')); return; }
@@ -301,7 +304,7 @@
       if (F && typeof currentUser !== 'undefined' && currentUser && currentUser.id !== m.author) {
         const fb = el('button', 'md-btn', '🔔 Следить'); fb.type = 'button'; fb.hidden = true; row.append(fb);
         let st = null;
-        const paint = () => { fb.hidden = !st || (!!st.why && !st.on); fb.textContent = st && st.on ? '✓ Слежу за автором' : '🔔 Следить за автором'; fb.setAttribute('aria-pressed', String(!!(st && st.on))); };
+        const paint = () => { fb.hidden = !st || (!!st.why && !st.on); lab(fb, st && st.on ? '✓ Слежу за автором' : '🔔 Следить за автором'); fb.setAttribute('aria-pressed', String(!!(st && st.on))); };
         F.info(m.author).then(v => { st = v; if (fb.isConnected) paint(); });
         fb.onclick = async () => { if (!st) return; fb.disabled = true; const r = await F.set(m.author, !st.on); fb.disabled = false; if (r.ok) { st.on = r.on; paint(); } else if (!r.intent && typeof xpToast === 'function') xpToast('⚠️ ' + r.msg); };
       }
@@ -353,6 +356,30 @@
     }
   };
 
+  // ═══ Кадр режима — ещё и фон за страницей (сцена, css/site/parts.css .n-scene.is-pic); ушли со страницы — снова хребты ═══
+  function scene(src){
+    const s = document.querySelector('.n-scene'); if (!s) return;
+    const im = new Image(); im.alt = ''; im.decoding = 'async'; im.src = src.replace(/(img\/hub\/face\/[a-z0-9]+)\.webp$/, '$1-s.webp');
+    let gone = false;
+    const back = () => { gone = true; im.remove(); if (!s.querySelector('img')) s.classList.remove('is-pic'); window.removeEventListener('d37:route', back); };
+    im.addEventListener('load', () => { if (gone) return; s.querySelectorAll('img').forEach(x => x.remove()); s.prepend(im); s.classList.add('is-pic'); });
+    window.addEventListener('d37:route', back);
+  }
+  // Кадры под картинкой: нажал — он сверху (сама картинка по-прежнему открывает игру)
+  function thumbs(pic, list){
+    const row = el('div', 'md-thumbs'); row.setAttribute('role', 'group'); row.setAttribute('aria-label', 'Кадры игры');
+    list.forEach((src, i) => {
+      const b = el('button', 'md-thumb' + (i ? '' : ' on')); b.type = 'button'; b.setAttribute('aria-label', 'Кадр ' + (i + 1)); b.setAttribute('aria-pressed', String(!i));
+      const im = new Image(); im.alt = ''; im.loading = 'lazy'; im.decoding = 'async'; im.width = 160; im.height = 90; im.src = src.replace(/(img\/hub\/face\/[a-z0-9]+)\.webp$/, '$1-s.webp'); b.append(im);
+      b.addEventListener('click', () => {
+        const top = pic.querySelector('img'); if (top) top.src = src;
+        for (const x of row.children) { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', String(x === b)); }
+      });
+      row.append(b);
+    });
+    return row;
+  }
+
   // ═══ HUB_V2: настройки главного мира на его странице — то, что было в большой плитке «Играть» меню: «Где появиться» (и другие
   // планеты), «Твой путь», сохранение; плюс графика, «Как играть», снимки, «Позвать друга». Творческий мир — своё сохранение и те же кнопки.
   // настройки мира на его странице: сохранение, «Где появиться», «Твой путь», графика / как играть / снимки (плотный блок)
@@ -365,8 +392,8 @@
     try { rec = await h._idb.get(main ? U.WORLD : 'creative'); } catch (e) {}
     if (!sec.isConnected) return;
     const has = !!(rec && rec.bytes && rec.bytes.length);
-    if (main && !has) { play.href = '/hub/play/new'; pic.href = '/hub/play/new'; play.textContent = '▶ Новый мир'; }
-    else if (has) play.textContent = '▶ Продолжить';
+    if (main && !has) { play.href = '/hub/play/new'; pic.href = '/hub/play/new'; lab(play, '▶ Новый мир'); }
+    else if (has) lab(play, '▶ Продолжить');
     sec.append(el('p', 'md-saved', has ? '💾 ' + h.fmtMin(rec.gt) + ' в игре · ' + (rec.cloud && rec.cloud.on && !rec.cloud.dirty ? 'в облаке ☁️' : 'в этом браузере')
       : main ? 'Новый мир начнётся клеткой в приливной луже. Всё сохраняется само.' : 'Мир ещё не начат. Всё сохраняется само — отдельно от главного мира.'));
     const b = (id, text, fn) => { const x = el('button', 'md-mini', text); x.type = 'button'; x.dataset.tile = id; x.addEventListener('click', fn); minis.appendChild(x); return x; };

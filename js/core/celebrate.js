@@ -109,6 +109,7 @@ html.gs-full .cel-adv{--cel-top:8px}
 .cel-adv.done{pointer-events:none;display:flex;flex-direction:column}
 body.cel-ban-on .cel-adv{display:none}
 body[data-route="chat"] .cel-adv,body.game-on .cel-adv,html.ph-open .cel-adv{display:none}
+.cel-adv.col{transition:opacity .15s}.cel-adv.under{opacity:0;pointer-events:none}
 .cel-adv-pw{display:inline-flex;align-items:center;gap:3px}.cel-adv-x{border:0;background:rgba(16,24,48,.75);color:#cbd5e1;border-radius:50%;width:20px;height:20px;padding:0;font-size:11px;line-height:20px;cursor:pointer}
 @media (max-width:700px){.cel-adv:not(.col):not(.done){max-width:min(300px,calc(100vw - 20px));font-size:12px}}
 .cel-ban{position:relative;margin:0 0 20px;width:100%;box-sizing:border-box;padding:10px 16px;border-radius:14px;background:linear-gradient(90deg,rgba(76,201,240,.2),rgba(199,125,255,.2)),var(--n-s1,#151e2d);color:var(--n-text,#e8eef7);border:1px solid rgba(147,197,253,.45);display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline}
@@ -406,7 +407,7 @@ body[data-route="chat"] .cel-adv,body.game-on .cel-adv,html.ph-open .cel-adv{dis
     if (after) { const n = Object.keys(after.done || {}).length; advEl.className = 'cel-adv done'; advEl.innerHTML = `<b>🎆 С Новым годом!</b><span>Новогоднее задание: ${n} из 31</span>`; return; }
     const t = ADVENT[A.day - 1], done = !!adv.done[A.day], n = Object.keys(adv.done).length;
     const left = fmtLeft(A.left);
-    if (!force && advDay === A.day && advEl.dataset.col === String(!!adv.col)) { const el = advEl.querySelector('[data-left]'); if (el) el.textContent = left; return; }
+    if (!force && advDay === A.day && advEl.dataset.col === String(!!adv.col)) { const el = advEl.querySelector('[data-left]'); if (el) el.textContent = left; advSoon(); return; }
     advDay = A.day; advEl.dataset.col = String(!!adv.col);
     advEl.className = 'cel-adv' + (adv.col ? ' col' : '') + (done ? ' ok' : '');
     advEl.innerHTML = adv.col
@@ -414,7 +415,20 @@ body[data-route="chat"] .cel-adv,body.game-on .cel-adv,html.ph-open .cel-adv{dis
       : `<div class="cel-adv-h"><b>🎄 До Нового года</b><span data-left>${left}</span><button type="button" class="cel-adv-c" data-a="col" aria-label="Свернуть">▾</button>${ADV_CALM ? '<button type="button" class="cel-adv-c" data-a="x" aria-label="Скрыть" title="Скрыть">✕</button>' : ''}</div>
         <div class="cel-adv-t">${done ? '✅' : t.icon} <span>День ${A.day}: ${esc(t.text)}</span></div>
         <div class="cel-adv-f"><i style="width:${Math.round(n / 31 * 100)}%"></i><small>${n} из 31</small>${t.kind === 'wish' && !done ? '<button type="button" class="cel-adv-w" data-a="wish">✨ Загадал!</button>' : ''}${srvLine()}</div>`;
+    advSoon();
   }
+  // свёрнутая таблетка не закрывает страницу: под ней текст, карточка или кнопка — прячется, под ней пусто — видна
+  const UNDER = 'a,button,input,select,textarea,summary,label,h1,h2,h3,h4,p,li,small,b,img,video,canvas,td,th';
+  let clrT = 0;
+  function advClear(){
+    if (!advEl?.isConnected || !advEl.classList.contains('col')) { advEl?.classList.remove('under'); return; }
+    if (doc.activeElement && advEl.contains(doc.activeElement)) { advEl.classList.remove('under'); return; }
+    const r = advEl.getBoundingClientRect(); if (!r.width) return;
+    let hit = false;
+    for (const x of [r.left + 2, (r.left + r.right) / 2, r.right - 2]) for (const y of [r.top + 2, r.bottom - 2]) if (!hit) hit = doc.elementsFromPoint(x, y).some(e => !advEl.contains(e) && !e.closest('.cel-fx,.ny-fall,.ny-dust,.n-scene') && e.closest(UNDER));
+    advEl.classList.toggle('under', hit);
+  }
+  const advSoon = () => { if (!clrT) clrT = setTimeout(() => { clrT = 0; advClear(); }, 160); };
   function advTick(now){
     const c = C(); if (!c) return;
     if (!c.advent(now) && !advEl) { const p = c.parts(now, c.localTz(now)); if (!(p.m === 1 && p.d <= 2)) return; }
@@ -422,6 +436,7 @@ body[data-route="chat"] .cel-adv,body.game-on .cel-adv,html.ph-open .cel-adv{dis
   }
   // события сайта → задание дня
   if (root.addEventListener) {
+    root.addEventListener('scroll', advSoon, { passive: true }); root.addEventListener('resize', advSoon, { passive: true });
     root.addEventListener('d37:game', e => advCheck('game', e.detail || {}));
     root.addEventListener('d37:route', () => { advCheck('route', { hash: (root.D37Route ? root.D37Route.hash() : root.location?.hash) || '' }); setTimeout(() => { try { banner(Date.now(), C()?.holidays(Date.now()) || []); } catch (e) {} }, 60); });
     root.addEventListener('d37:chatmsg', e => { const m = e.detail || {}; try { if (typeof currentUser !== 'undefined' && currentUser && m.uid === currentUser.id) advCheck('chat'); } catch (er) {} });   // eslint-disable-line no-undef

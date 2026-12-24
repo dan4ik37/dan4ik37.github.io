@@ -117,9 +117,11 @@ const GAMES_HIDDEN = [
 ];
 // Разделы витрины: у игры может быть несколько. «С друзьями» — есть игра вдвоём/компанией онлайн или на одном экране
 const GAME_CATS = [
-  ['all', '🎮', 'Все'], ['new', '🆕', 'Новые'], ['mini', '🕹', 'Мини-игры'], ['friends', '👥', 'С друзьями'], ['cards', '🃏', 'Карты и настолки'],
-  ['action', '⚔️', 'Экшен'], ['brain', '🧠', 'Головоломки'], ['tools', '🛠', 'Тесты и инструменты'],
+  ['all', 'gamepad', 'Все'], ['new', 'spark', 'Новые'], ['mini', 'bolt', 'Мини-игры'], ['friends', 'users', 'С друзьями'], ['cards', 'dice', 'Карты и настолки'],
+  ['action', 'swords', 'Экшен'], ['brain', 'puzzle', 'Головоломки'], ['tools', 'tools', 'Тесты и инструменты'],
 ];
+// Карточка игры — её кадр (img/hub/shot/<id>.webp, 480×360); у инструментов без кадра — линейный значок
+const GAME_NOPIC = { wardrobe: 'shirt', clicker: 'cursor', quiz: 'puzzle', wheel: 'wheel', random: 'dice', typing: 'keyboard', cps: 'bolt', fonts: 'text' };
 const GAME_TAGS = {
   podzem: 'new action tools',   // «Подземье»: песочница (строить — как инструмент) и бои
   kletochki: 'new friends action', chervyachki: 'new friends action',
@@ -253,7 +255,7 @@ function renderGamesHub(){
   if (!GAME_CATS.some(c => c[0] === gamesCat)) gamesCat = 'all';
   cats.innerHTML = GAME_CATS.map(([k, ic, name]) => {
     const n = k === 'all' ? GAMES.length : GAMES.filter(g => (GAME_TAGS[g.id] || '').split(' ').includes(k)).length;
-    return `<button type="button" role="tab" class="gm-cat${k === gamesCat ? ' active' : ''}" aria-selected="${k === gamesCat}" onclick="setGamesCat('${k}')">${ic} ${name} <i>${n}</i></button>`;
+    return `<button type="button" role="tab" class="gm-cat${k === gamesCat ? ' active' : ''}" aria-selected="${k === gamesCat}" onclick="setGamesCat('${k}')"><span class="ic" data-ic="${ic}" aria-hidden="true"></span> <span>${name}</span> <i>${n}</i></button>`;
   }).join('');
   const list = gamesCat === 'all' ? GAMES : GAMES.filter(g => (GAME_TAGS[g.id] || '').split(' ').includes(gamesCat));
   grid.innerHTML = list.map(g => {
@@ -261,13 +263,14 @@ function renderGamesHub(){
     const rec = st.best ? `<span class="gm-rec">🏆 ${esc(gameBestLabel(g.id, st.best))}</span>` : '';
     return `<a class="gm-card" href="${g.href ? D37Route.href(g.href) : '/play/' + g.id}" style="--gc:${g.color}">
       ${window.D37Age ? D37Age.badge(g.age, { title: g.ageWhy || 'Без ограничений' }) : ''}
-      <span class="gm-ic">${g.icon}</span>
+      ${GAME_NOPIC[g.id] ? `<span class="gm-cov"><span class="ic" data-ic="${GAME_NOPIC[g.id]}" aria-hidden="true"></span></span>` : `<span class="gm-cov"><img src="/img/hub/shot/${g.id}.webp" alt="" width="480" height="360" loading="lazy" decoding="async"></span>`}
       <span class="gm-title">${esc(g.title)}</span>
       <span class="gm-desc">${esc(g.desc)}</span>
       <span class="gm-foot"><span class="gm-play">Играть →</span>${rec}</span>
       ${window.D37Mode && !g.href ? D37Mode.dotHtml(g.id) : ''}
     </a>`;
   }).join('');
+  window.D37Ic?.fill(document.getElementById('gamesHub'));
   window.D37AdPlaces?.feed(grid, { place: 'feed_games', every: 10, max: 2 });   // карточка «Реклама» после каждой 10-й (ad-places.js)
   const tabs = document.getElementById('gamesTopTabs');
   tabs.innerHTML = `<button class="gm-tab duel${gamesTopKey === 'duels' ? ' active' : ''}" data-key="duels" onclick="setGamesTop('duels')">⚔️ Чемпионы дуэлей</button>` +
@@ -629,7 +632,7 @@ async function openGame(id, param){
   // узкий телефон — без названия, только значок и возраст (.gm-tt — gamekit.js)
   document.getElementById('gamesStageTitle').innerHTML = `${g.icon} <span class="gm-tt">${esc(g.title)}</span>${window.D37Age && g.age ? ' ' + D37Age.badge(g.age, { title: g.ageWhy || 'Без ограничений' }) : ''}`;
   // полный экран и настройки (js/core/fullscreen.js, settings.js): телефон лёжа — игра во весь экран; «во весь экран при запуске»
-  stage.dataset.game = id; gamesSyncMute();
+  stage.dataset.game = id; stage.style.setProperty('--gc', g.color || ''); gamesSyncMute();   // цвет игры — свет за полем (css/site/parts.css .gm-stage)
   stage.classList.toggle('gs2', gamesHud2('shell')); stage.classList.remove('gs2-own');   // T-123: шапка «← · ☰ · ⛶» (D37Shell)
   window.D37Full?.auto(stage, { tall: GAMES_TALL.has(id) });   // T-123: игра с персонажем — и телефон стоя на весь экран
   if (window.D37Settings?.get('autoFull') && !window.D37Full?.active()) window.D37Full?.enter(stage);
@@ -637,7 +640,7 @@ async function openGame(id, param){
   try { if (id !== 'world' && sessionStorage.getItem('d37_from_world')) gamesLoadScript('js/games/mir-play.js').then(() => window.MirPlay?.shell(), () => {}); } catch (e) {}
   // Возраст (js/core/age.js): игра не по возрасту — «обложка» вместо игры (12+/16+ — «Взрослый разрешил» до конца визита)
   if (window.D37Age?.cover(box, g.age, { why: g.ageWhy, title: `${g.icon} ${g.title}`, back: () => closeGame(), onOpen: () => { gamesActive = null; openGame(id, param); } })) return;
-  box.innerHTML = '<div class="gm-loading"><div class="spinner"></div>Загружаем игру…</div>';
+  box.innerHTML = `<div class="gm-loading">${GAME_NOPIC[id] ? '' : `<img src="/img/hub/shot/${g.id}.webp" alt="" width="320" height="240" onerror="this.remove()">`}<div class="spinner"></div>Загружаем игру…</div>`;   // кадр игры, а не пустое поле
   const adL = window.D37AdPlaces?.loading({ anchor: box.firstChild, game: id, param: gamesParam });   // реклама, если грузится дольше 1,5 с (ad-places.js)
   try {
     for (const s of g.scripts) await gamesLoadScript(s);

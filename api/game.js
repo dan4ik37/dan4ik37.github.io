@@ -17,6 +17,7 @@ import { GAME_AGE, ageBadge } from './_lib/age.js';
 import { langOf, pageLang, prefix, tr as S, DEFAULT_LANG, LANGS } from './_lib/i18n/langs.js';
 import { ARTICLES } from './_lib/articles.js';
 import { textFor } from './_lib/routes/articles.js';   // статья на языке страницы, только если уже выпущена (pub)   // /en/games…: тексты — i18n/<lang>/games*.js, подписи — ui.js 'g.*'
+import { icon } from '../js/site/icons.js';
 // Возрастная метка игры (как GAMES[].age в js/features/games.js); причина — на языке страницы, если переведена
 const ageOf = (id, code) => { const a = GAME_AGE[id] || [0, '']; const w = code && code !== DEFAULT_LANG ? langOf(code)?.pack?.games?.PAGES?.[id]?.ageWhy : ''; return w ? [a[0], w] : a; };
 // Игра на языке страницы: русские поля + переведённые (у языка без перевода игры страницы нет — 404)
@@ -29,6 +30,10 @@ const playUrl = (code, id) => `${prefix(code)}/play${id ? '/' + id : ''}`;   // 
 
 // Картинки-превью — img/games/<id>.png (рисует img/games/_make-cards.py)
 const cardImage = id => `${SITE}/img/games/${id}.png`;
+// Картинка карточки — кадр самой игры 480×360 (img/hub/shot, та же на /play и в меню /hub); у инструментов без кадра — линейный значок
+const shot = (id, eager) => `<img class="gshot" src="/img/hub/shot/${esc(id)}.webp" alt="" width="480" height="360" ${eager ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async">`;
+const TOOL_IC = { quiz: 'puzzle', wheel: 'wheel', random: 'dice', cps: 'cursor', typing: 'keyboard', photo: 'image', fonts: 'text', nick: 'tag', wardrobe: 'shirt', clicker: 'cursor' };
+const picture = (id, eager) => Object.hasOwn(TOOL_IC, id) && id !== 'photo' ? `<span class="gshot gic">${icon(TOOL_IC[id])}</span>` : shot(id, eager);
 
 export default function handler(req, res) {
   const id = String(req.query.id || '');
@@ -64,11 +69,11 @@ function sendPage(res, html) {
   return res.status(200).send(html);
 }
 
-function card(g, code = DEFAULT_LANG) {
+function card(g, code = DEFAULT_LANG, i = 99) {
   const [a, why] = ageOf(g.id, code);
   return `<a class="gcard" href="${esc(gUrl(code, g.id))}">
     ${ageBadge(a, { title: why || S(code, 'g.ageAll', 'Без ограничений') })}
-    <span class="gic">${g.icon}</span>
+    ${picture(g.id, i < 4)}
     <b>${esc(g.name)}</b>
     <span>${esc(g.description)}</span>
   </a>`;
@@ -110,10 +115,10 @@ function hubPage(code = DEFAULT_LANG) {
   <h1>${esc(HUB_.h1)}</h1>
   <p class="lead">${esc(HUB_.lead)}</p>
   <div class="cta"><a class="btn btn-acc big" href="${esc(playUrl(code))}">${esc(S(code, 'g.open', '▶ Открыть игры'))}</a></div>
-  <section class="more"><h2>${esc(S(code, 'g.what', 'Во что поиграть'))}</h2><div class="ggrid">${LIST.map(g => card(g, code)).join('')}</div></section>
+  <section class="more"><h2>${esc(S(code, 'g.what', 'Во что поиграть'))}</h2><div class="ggrid">${LIST.map((g, i) => card(g, code, i)).join('')}</div></section>
   <div data-ad="seo_game" hidden></div>
-  <section class="more"><h2>${esc(S(code, 'g.more', 'Ещё на сайте'))}</h2><div class="ggrid">${MORE_.map(([href, ic, name, about]) =>
-    `<a class="gcard" href="${href}"${ru ? '' : ' hreflang="ru"'}><span class="gic">${ic}</span><b>${esc(name)}</b><span>${esc(about)}</span></a>`).join('')}</div></section>
+  <section class="more"><h2>${esc(S(code, 'g.more', 'Ещё на сайте'))}</h2><div class="ggrid">${MORE_.map(([href, , name, about]) =>
+    `<a class="gcard" href="${href}"${ru ? '' : ' hreflang="ru"'}>${picture(href.split('/').pop())}<b>${esc(name)}</b><span>${esc(about)}</span></a>`).join('')}</div></section>
   <section class="box">
     <h2>${esc(S(code, 'g.howFriend', 'Как играть с другом'))}</h2>
     <ol>
@@ -212,7 +217,7 @@ function gamePage(g, ch, code = DEFAULT_LANG) {
   ${ch ? (ru ? `<div class="challenge">⚔️ <b>${esc(ch.nick)}</b> ${g.id === 'words' ? 'угадал слово' : 'набрал'} ${esc(score)} в «${esc(g.name)}». <span>Сможешь лучше?</span></div>`
     : `<div class="challenge">⚔️ <b>${esc(ch.nick)}</b> ${esc(S(code, 'g.chScored', 'набрал {score} в {name}.').replace('{score}', () => score).replace('{name}', () => nm))} <span>${esc(S(code, 'g.chBeat', 'Сможешь лучше?'))}</span></div>`) : ''}
   <div class="ghero">
-    <span class="gbig">${g.icon}</span>
+    <a class="gbig" href="${esc(play)}" tabindex="-1" aria-hidden="true">${picture(g.id, true)}</a>
     <div>
       <h1>${esc(g.h1)}</h1>
       <p class="lead">${esc(g.lead)}</p>
@@ -277,8 +282,9 @@ const GAME_CSS = TM_CSS + `
 .crumbs{font-size:.78rem;color:var(--muted);margin-bottom:1rem}
 .crumbs a{text-decoration:none}
 .crumbs a:hover{color:var(--text-hi)}
-.ghero{display:flex;gap:1.4rem;align-items:flex-start}
-.gbig{font-size:4.5rem;line-height:1;flex:none;filter:drop-shadow(0 10px 30px rgba(255,45,85,.35))}
+.ghero{display:flex;gap:2rem;align-items:center}
+.gbig{display:block;flex:0 1 400px;min-width:0;border-radius:20px;overflow:hidden;border:1px solid color-mix(in srgb,var(--n-part) 45%,var(--n-line));box-shadow:var(--n-shadow)}
+.ghero>div{flex:1 1 380px;min-width:0}
 .ghero h1{margin-top:0}
 .lead{margin-top:.8rem;font-size:1rem;color:rgba(var(--text-rgb),.85);max-width:720px}
 .btn.big{padding:.95rem 1.6rem;font-size:.95rem}
@@ -293,11 +299,15 @@ const GAME_CSS = TM_CSS + `
 .faq summary{cursor:pointer;font-weight:700;font-size:.92rem}
 .faq p{margin-top:.5rem;font-size:.9rem;color:rgba(var(--text-rgb),.8)}
 .ggrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:1rem}
-.gcard{position:relative;display:flex;flex-direction:column;gap:.4rem;padding:1.1rem;border-radius:16px;background:var(--card);border:1px solid var(--line);text-decoration:none;transition:transform .25s,border-color .25s}
+.gcard{position:relative;display:flex;flex-direction:column;gap:.4rem;padding:0 0 1.1rem;border-radius:18px;overflow:hidden;background:var(--card);border:1px solid var(--line);text-decoration:none}
+.gshot{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;background:var(--n-s2)}
+.gshot.gic{display:grid;place-items:center;color:var(--n-part);background:radial-gradient(90% 90% at 80% 0%,color-mix(in srgb,var(--n-part) 34%,transparent),transparent 70%),var(--n-s2)}
+.gshot.gic .n-i{width:34%;height:auto}
+.gcard>b{padding:.6rem 1.1rem 0}
+.gcard>span:last-child{padding:0 1.1rem}
 .gcard>.age-b{position:absolute;top:.8rem;right:.8rem}
-.gcard:hover{transform:translateY(-3px);border-color:rgba(255,45,85,.5)}
-.gcard .gic{font-size:2rem}
-.gcard b{font-size:1rem}
+.gcard:hover{border-color:var(--n-part)}
+.gcard b{font-size:1.05rem}
 .gcard span:last-child{font-size:.78rem;color:var(--muted)}
-@media(max-width:600px){.ghero{flex-direction:column;gap:.6rem}.gbig{font-size:3.2rem}}
+@media(max-width:700px){.ghero{flex-direction:column;gap:1rem;align-items:stretch}.gbig,.ghero>div{flex:none}}
 `;

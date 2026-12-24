@@ -340,7 +340,7 @@
       const ft = FILE_TEXT && m.att ? fileText(m) : m.text;
       const r = blocked ? { html: '', cards: [] } : MV.rich(ft, me, { kid: kidView() });
       const hl = !mine && me && (new RegExp('@' + me.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(?![\\p{L}0-9_])', 'iu').test(m.text || '') || (m.reply && V.msgs.get(m.reply)?.mine));
-      const color = st.rgb ? `color:rgb(${st.rgb})` : st.color ? `color:${e(st.color)}` : '';
+      const color = st.rgb ? `color:color-mix(in srgb,rgb(${st.rgb}) var(--n-nc,88%),var(--n-text))` : st.color ? `color:color-mix(in srgb,${e(st.color)} var(--n-nc,88%),var(--n-text))` : '';
       const prof = m.uid ? P.prof(m.uid) : null;
       const ava = isBot(m) ? `<span class="ph-ava mv-ava mv-botava" data-u="" data-n="${e(m.nick)}" style="width:${opt.compact ? 32 : 38}px;height:${opt.compact ? 32 : 38}px">🤖</span>`
         : P.avatar(prof || (st.rgb ? { nick: m.nick, role: st.role } : null), m.nick, opt.compact ? 32 : 38).replace('class="ph-ava"', `class="ph-ava mv-ava" data-u="${e(m.uid || '')}" data-n="${e(m.nick)}"`);

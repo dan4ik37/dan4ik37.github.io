@@ -85,10 +85,10 @@ const HERE = re => `new RegExp(${JSON.stringify(re)}).test(location.pathname + l
         utils: q('.hv-bar [data-tile]').map(b => b.dataset.tile), utilCut: q('.hv-bar .hv-util').filter(b => { const r = b.getBoundingClientRect(); return r.right > innerWidth + 1 || r.left < -1; }).length,
         h1: getComputedStyle(document.querySelector('.hv-h1')).fontSize, h1top: document.querySelector('.hv-h1').getBoundingClientRect().top,
         cont: q('[data-row="continue"] .hv-cont').map(c => [c.dataset.game, c.querySelector('.hv-go').getAttribute('href'), c.querySelector('.hv-tag').textContent]),
-        ws: [...new Set(q('.hv-sec:not([data-row="continue"]) .hv-card .hv-cov').map(c => Math.round(c.getBoundingClientRect().width)))], pics: q('.hv-cov img').length, lazy: q('.hv-cov img').every(i => i.loading === 'lazy'),
+        ws: [...new Set(q('.hv-sec:not([data-row="continue"]) .hv-card .hv-cov').filter(vis).map(c => Math.round(c.getBoundingClientRect().width)))], pics: q('.hv-cov img').length, lazy: q('.hv-cov img').every(i => i.loading === 'lazy'),
         tops: ['world', 'modes', 'mini', 'make'].map(r => [...new Set(q('[data-row="' + r + '"] .hv-card').filter(vis).map(c => Math.round(c.getBoundingClientRect().top)))].length),
         hint: !!document.querySelector('.jn-hint'), news: q('.hv-cov img').filter(i => i.getAttribute('src').indexOf('img/news/') === 0).length }; })()`);
-      ok(['continue', 'world', 'modes', 'mini', 'make'].every(r => m.rows.includes(r)) && !m.old, 'ряды: Продолжить, Наш мир, Режимы, Мини-игры, Творчество; плиток старого меню нет', m.rows);
+      ok(['continue', 'big', 'world', 'modes', 'mini', 'make'].every(r => m.rows.includes(r)) && !m.old, 'ряды: Продолжить, Большие режимы, Наш мир, Режимы, Мини-игры, Творчество; плиток старого меню нет', m.rows);
       ok(m.cards.length >= 25 && m.cards.every(x => /^\/hub\/mode\/[a-z0-9-]+$/.test(x)), 'карточки игр ведут на страницу игры, а не сразу в игру', m.cards.length);
       ok(['e-play', 'e-creative', 'world', 'e-klet', 'e-hole2'].every(id => m.cards.includes('/hub/mode/' + id)) && ['/play', '/hub/wardrobe'].every(x => m.tools.includes(x)) && m.tools.some(x => /^\/play\/studio/.test(x)),
         'прежние плитки на месте: мир, творческий, Мир Денчика, Клеточки, Чёрная дыра 2, Студия, Мини-игры, Гардероб', m.tools);
@@ -120,7 +120,7 @@ const HERE = re => `new RegExp(${JSON.stringify(re)}).test(location.pathname + l
       ok(await C.until(`/Новый сервер/.test(document.querySelector('.hub-sheet .hub-sheet-h')?.textContent || '') && !!document.querySelector('.hub-sheet .jn-mk') && document.querySelectorAll('.hub-sheet .jn-seg').length >= 2`, 4000), 'нажатие «Создать сервер»: лист «Новый сервер» (кто может войти, сколько игроков)');
       await C.ev(`document.querySelector('.hub-sheet-x').click(), true`);
       const k = await C.ev(`(() => { const r = s => document.querySelector(s)?.getBoundingClientRect() || { top: 0, width: 0, left: 0, right: 0 }; return { h1: getComputedStyle(document.querySelector('.md-h1')).fontSize, stat: document.querySelector('.md-stat-now').textContent, mp: document.querySelector('.md-stat-mp')?.textContent || '',
-        art: (document.querySelector('.md-pic img.hv-art')?.getAttribute('src') || '').indexOf('img/hub/art/') === 0, back: r('.md-back').top, rooms: r('.md-rooms').width, now: document.querySelector('.md-now').hidden, srvH: document.querySelector('.md-rooms .md-h2').textContent, ph: document.querySelector('.md-rooms .jn-codei').placeholder,
+        art: (document.querySelector('.md-pic img')?.getAttribute('src') || '') === 'img/hub/shot/kletochki.webp', back: r('.md-back').top, rooms: r('.md-rooms').width, now: document.querySelector('.md-now').hidden, srvH: document.querySelector('.md-rooms .md-h2').textContent, ph: document.querySelector('.md-rooms .jn-codei').placeholder,
         dup: !!document.querySelector('.md-rooms .jn-quick') && getComputedStyle(document.querySelector('.md-rooms .jn-quick')).display !== 'none', minis: document.querySelectorAll('.md-minis .md-mini').length, fr: document.querySelector('.md-friends').hidden }; })()`);
       ok(k.art && /играют|никого/.test(k.stat) && /8 игроков \(можно до 16\)/.test(k.mp) && parseFloat(k.h1) <= 34 && await C.ev(noOverflow), 'страница: рисунок без нарисованной кнопки, «сейчас играют», «до 16 игроков», заголовок не громадный', k);
       ok(mobile ? k.back >= 108 : true, '«← Игры» ниже плавающей плашки сайта', Math.round(k.back));
@@ -206,7 +206,7 @@ const HERE = re => `new RegExp(${JSON.stringify(re)}).test(location.pathname + l
       ok(/Для одного игрока/.test(pills.tower) && /Для одного игрока/.test(pills.planet) && !/Играть с людьми/.test(pills.planet) && /Для одного игрока/.test(pills['e-creative']), 'мини-игра, «Планета» и творческий мир: «Для одного игрока»', [pills.tower, pills.planet]);
       ok(/сервер выбирается в игре/.test(pills.world) && /Играть вместе/.test(pills.kubomir), '«Мир Денчика» и «Кубомир»: честная метка, как играть вместе', [pills.world, pills.kubomir]);
       ok(/базы других игроков/.test(pills.raid) && !/Для одного игрока/.test(pills.raid), '«Набеги»: честная метка — нападаешь на базы других игроков (не «для одного»)', pills.raid);
-      ok(/До 8 игроков/.test(pills['e-hole2']) && await C.ev(`!document.querySelector('.md-pic img') && /gradient/.test(document.querySelector('.md-pic').style.background)`), '«Чёрная дыра 2»: яркая обложка со значком вместо тёмного овала', pills['e-hole2']);
+      ok(/До 8 игроков/.test(pills['e-hole2']) && await C.ev(`document.querySelector('.md-pic img')?.getAttribute('src') === 'img/hub/face/hole2.webp' && document.querySelectorAll('.md-thumb').length === 0`), '«Чёрная дыра 2»: кадр самой игры', pills['e-hole2']);
       await C.ev(`D37Hub._idb.put('planet', null).then(() => true)`);
     }
     // друзья: кто во что играет (список друзей и их занятие подставлены — входа в аккаунт в тесте нет)
@@ -237,12 +237,12 @@ const HERE = re => `new RegExp(${JSON.stringify(re)}).test(location.pathname + l
     await C.ev(`(localStorage.setItem('d37_hub_v2', '0'), localStorage.removeItem('d37_theme'), true)`);
     await C.send('Page.navigate', { url: site.base + '/hub' });
     ok(await C.until(`!!document.querySelector('#hub-page .hub-menu .hub-grid [data-tile="play"] .hub-path') && !document.querySelector('.hv')`, 15000), 'старое меню плитками, нового нет');
-    ok(await C.until(`document.querySelectorAll('[data-row="people"] .hc-card').length >= 3`, 15000) && await C.ev(`document.querySelectorAll('.hub-grid .hub-tile').length === 13`), 'все 13 плиток и строка «Игры игроков» с витриной');
+    ok(await C.until(`document.querySelectorAll('[data-row="people"] .hc-card').length >= 3`, 15000) && await C.ev(`document.querySelectorAll('.hub-grid .hub-tile').length === D37Hub.TILES.length`), 'все плитки и строка «Игры игроков» с витриной');
     ok(await C.until(`!!document.querySelector('.jn:not(.jn-slim) .jn-create')`, 8000) && await C.ev(`/Создать комнату/.test(document.querySelector('.jn .jn-create').textContent) && /Все комнаты/.test(document.querySelector('.jn .jn-all').textContent) && document.querySelector('.jn .jn-codei').placeholder === 'Код комнаты'`), 'старый блок «Играть с людьми» — прежние слова');
     await C.ev(GO('/hub/mode/e-play'));
     ok(await C.until(`!!document.querySelector('.md .md-play')`, 8000) && await C.ev(`!document.querySelector('.md2') && !document.querySelector('.md-opts') && !document.querySelector('.md-stats') && !document.querySelector('.md-minis') && document.querySelector('.md-back').textContent === '← Все игры'`), 'страница игры — прежняя');
     await C.ev(GO('/hub/mode/chess'));
-    ok(await C.until(`/Шахматы/.test(document.querySelector('.md .md-h1')?.textContent || '') && !!document.querySelector('.md-rooms')`, 8000) && await C.ev(`!!document.querySelector('.md-pic > img') && /Комната создаётся в самой игре/.test(document.querySelector('.md-rooms').textContent) && [...document.querySelectorAll('.md-acts > *')].map(x => x.textContent).join('|') === '▶ Играть|📖 Правила и советы|🔗 Поделиться'`), 'страница «Шахматы» — прежняя (открытка целиком, те же кнопки)');
+    ok(await C.until(`/Шахматы/.test(document.querySelector('.md .md-h1')?.textContent || '') && !!document.querySelector('.md-rooms')`, 8000) && await C.ev(`!!document.querySelector('.md-pic > img') && /Комната создаётся в самой игре/.test(document.querySelector('.md-rooms').textContent) && [...document.querySelectorAll('.md-acts > *')].map(x => x.textContent).join('|') === 'Играть|Правила и советы|Поделиться'`), 'страница «Шахматы» — прежняя (открытка целиком, те же кнопки)');
     ok(!C.errs.length, 'ошибок JavaScript нет', C.errs.slice(0, 5));
   } finally { await C.close(); site.stop(); }
   console.log(fails ? `\nhub2-e2e: упало ${fails}` : '\nhub2-e2e: всё прошло');

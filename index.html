@@ -36,7 +36,9 @@
 <!-- 05.11.2026: первый кадр — сразу нужный раздел (карта = PAGES в js/ui/router.js, routes-test сверяет). Раньше до routerStart()
      (в самом конце страницы, после ~70 скриптов) на экране были ВСЕ разделы подряд, потом лишние пропадали — вёрстка прыгала (CLS: /chat 1,0,
      /play 0,26). Стиль d37Boot убирает роутер (showPage), JS не загрузился — остаётся только свой раздел. -->
-<script>(function(){try{var P={home:'hero,home-back,content,ad-mid,home-play,today,home-rooms,community,home-read,home-about,ad-top',about:'about,schedule,socials',donate:'donate,goalbar,leaderboard',poll:'poll',soundboard:'soundboard',clicker:'clicker',chat:'chat',profile:'profile-page',shorts:'shorts-page',ideas:'ideas-page',forum:'forum-page',lfg:'lfg-page',games:'games-page',shop:'shop-page',invite:'invite-page',ads:'ad-bottom,ads',adv:'adv-page',phone:'phone-page',photo:'photo-page',ai3d:'ai3d-page',hub:'hub-page'},p=location.pathname.split('/').filter(Boolean);if(/^(en|uk|kk|be|uz|ky|tg|az|hy|ka)$/.test(p[0]))p.shift();var r=p[0]||'home',h=location.hash||'';if(h.indexOf('#/')===0&&h.length>2)r=h.slice(2).split(/[\/?]/)[0]||r;r=r==='play'?'games':r==='c'?'chat':r==='tools'&&p[1]==='3d'?'ai3d':r;if(!P.hasOwnProperty(r))r='home';document.documentElement.setAttribute('data-boot',r);var on=','+P[r]+',',css=[],k,a,i;for(k in P){a=P[k].split(',');for(i=0;i<a.length;i++)if(on.indexOf(','+a[i]+',')<0&&css.indexOf('#'+a[i])<0)css.push('#'+a[i]);}if(css.length){var s=document.createElement('style');s.id='d37Boot';s.textContent=css.join(',')+'{display:none!important}';document.head.appendChild(s);}}catch(e){}})();</script>
+<script>(function(){try{var P={home:'hero,home-back,content,ad-mid,home-play,today,home-rooms,community,home-read,home-about,ad-top',about:'about,schedule,socials',donate:'donate,goalbar,leaderboard',poll:'poll',soundboard:'soundboard',clicker:'clicker',chat:'chat',profile:'profile-page',shorts:'shorts-page',ideas:'ideas-page',forum:'forum-page',lfg:'lfg-page',games:'games-page',shop:'shop-page',invite:'invite-page',ads:'ad-bottom,ads',adv:'adv-page',phone:'phone-page',photo:'photo-page',ai3d:'ai3d-page',hub:'hub-page'},p=location.pathname.split('/').filter(Boolean);if(/^(en|uk|kk|be|uz|ky|tg|az|hy|ka)$/.test(p[0]))p.shift();var r=p[0]||'home',h=location.hash||'';if(h.indexOf('#/')===0&&h.length>2)r=h.slice(2).split(/[\/?]/)[0]||r;r=r==='play'?'games':r==='c'?'chat':r==='tools'&&p[1]==='3d'?'ai3d':r;if(!P.hasOwnProperty(r))r='home';document.documentElement.setAttribute('data-boot',r);var g=/^\/(?:[a-z]{2}\/)?hub\/play(?:\/([a-z0-9-]+))?/.exec(location.pathname);if(g&&g[1]!=='klet2')document.documentElement.setAttribute('data-boot-game',{kolesoboy:'kolesoboy',pzh:'pzh',hole2:'hole2'}[g[1]]||'planet');var on=','+P[r]+',',css=[],k,a,i;for(k in P){a=P[k].split(',');for(i=0;i<a.length;i++)if(on.indexOf(','+a[i]+',')<0&&css.indexOf('#'+a[i])<0)css.push('#'+a[i]);}if(css.length){var s=document.createElement('style');s.id='d37Boot';s.textContent=css.join(',')+'{display:none!important}'+(r==='hub'?'#hub-page{display:block!important}':'');document.head.appendChild(s);}}catch(e){}})();</script>
+<!-- своя часть сайта — свой цвет и сцена (css/site/tokens.css data-part, css/site/parts.css); та же таблица — js/site/menu.js partOf, сверяет scripts/site-next-test.mjs -->
+<script>window.D37Part=function(r){var m={hub:'play',games:'play',invite:'play',clicker:'play',shorts:'video',chat:'talk',forum:'talk',lfg:'talk',ideas:'talk',poll:'talk',soundboard:'talk',photo:'make',ai3d:'make',shop:'shop',donate:'shop',profile:'me',phone:'me',about:'read',ads:'read',adv:'read'}[r]||'',d=document.documentElement;if(m)d.setAttribute('data-part',m);else d.removeAttribute('data-part')};D37Part(document.documentElement.getAttribute('data-boot'));</script>
 <!-- Вход по ссылке: токены во фрагменте (#access_token… — письма Supabase и Google/Discord/Twitch/GitHub; #d37auth… — VK/Яндекс/Telegram),
      метку своего входа ?oa=… и ошибки входа в адресе забрать и СРАЗУ стереть из адреса — до Метрики (url: location.href) и рекламы.
      Разбирают js/features/auth-guard.js и social-login.js. Ответ Google на разрешение «👍 Лайк на YouTube» (state=ytl.…) — отдельно,
@@ -371,8 +373,8 @@ body.low .profile-avatar-glow{box-shadow:0 0 0 3px rgba(var(--ring-rgb),.35)}
 .sec-title-row .sec-title{margin-bottom:0}
 .sec-edit-btn{font-size:.7rem;font-weight:700;letter-spacing:.8px;text-transform:uppercase;padding:.4rem 1rem;border-radius:8px;border:1.5px solid rgba(255,45,85,.35);background:rgba(255,45,85,.08);color:var(--accent);cursor:pointer;font-family:'Montserrat',sans-serif;transition:all .2s;white-space:nowrap}
 .sec-edit-btn:hover{background:rgba(255,45,85,.2)}
-.sec-edit-btn.tw{border-color:rgba(145,71,255,.35);background:rgba(145,71,255,.08);color:var(--tw)}
-.sec-edit-btn.tw:hover{background:rgba(145,71,255,.2)}
+.sec-edit-btn.tw{border-color:color-mix(in srgb,var(--tw) 35%,transparent);background:color-mix(in srgb,var(--tw) 8%,transparent);color:var(--tw)}
+.sec-edit-btn.tw:hover{background:color-mix(in srgb,var(--tw) 20%,transparent)}
 @media(max-width:480px){.sec-edit-btn{padding:.6rem 1.15rem;font-size:.76rem}}
 .profile-admin-btn{padding:.7rem .6rem;border-radius:10px;border:1.5px solid rgba(255,45,85,.3);background:rgba(255,45,85,.08);color:var(--accent);font-size:.78rem;font-weight:700;cursor:pointer;font-family:'Montserrat',sans-serif;transition:background .2s;text-align:center}
 .profile-admin-btn:hover{background:rgba(255,45,85,.2)}
@@ -483,7 +485,7 @@ body.low .profile-avatar-glow{box-shadow:0 0 0 3px rgba(var(--ring-rgb),.35)}
 .role-result-save:hover{background:rgba(255,45,85,.3)}
 @media(max-width:480px){.role-result-row{gap:.5rem}.role-result-nick{flex:1 1 100%}}
 .day-card{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:.85rem .4rem;text-align:center;transition:transform .2s}
-.day-card.today{background:rgba(145,71,255,.14);border-color:var(--tw)}
+.day-card.today{background:color-mix(in srgb,var(--tw) 14%,transparent);border-color:var(--tw)}
 .day-name{font-size:.62rem;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);margin-bottom:.4rem}
 .day-live{font-size:.75rem;font-weight:800;color:var(--tw)}
 .day-off{font-size:.7rem;color:var(--muted);opacity:.4}
@@ -509,7 +511,7 @@ body.low .profile-avatar-glow{box-shadow:0 0 0 3px rgba(var(--ring-rgb),.35)}
   .chat-wrap{height:420px}
   .chat-frame{min-height:260px}
 }
-.stream-box{background:var(--card);border-radius:var(--r);overflow:hidden;border:1px solid rgba(145,71,255,.22)}
+.stream-box{background:var(--card);border-radius:var(--r);overflow:hidden;border:1px solid color-mix(in srgb,var(--tw) 22%,transparent)}
 
 /* ── DONATE ── */
 .donate-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:1.2rem}
@@ -517,8 +519,8 @@ body.low .profile-avatar-glow{box-shadow:0 0 0 3px rgba(var(--ring-rgb),.35)}
 .dc:hover{transform:translateY(-5px)}
 
 .dc-voice{border-top:3px solid #f5a623}.dc-voice:hover{box-shadow:0 16px 45px rgba(245,166,35,.2)}
-.dc-badge{display:inline-flex;align-items:center;padding:.25rem .75rem;border-radius:50px;font-size:.62rem;font-weight:800;letter-spacing:1px;text-transform:uppercase;background:rgba(255,45,85,.15);color:var(--accent);width:fit-content}
-.dc-badge.hot{background:rgba(245,166,35,.15);color:#f5a623}
+.dc-badge{display:inline-flex;align-items:center;padding:.25rem .75rem;border-radius:50px;font-size:.75rem;font-weight:800;letter-spacing:1px;text-transform:uppercase;background:rgba(255,45,85,.15);color:var(--accent-t);width:fit-content}
+.dc-badge.hot{background:rgba(245,166,35,.15);color:var(--gold-t)}
 .dc-icon{font-size:2.2rem}
 .dc-title{font-family:var(--font-display);font-size:1.6rem;letter-spacing:2px}
 .dc-desc{font-size:.82rem;color:var(--muted);line-height:1.75;flex:1}
@@ -534,7 +536,7 @@ body.low .profile-avatar-glow{box-shadow:0 0 0 3px rgba(var(--ring-rgb),.35)}
 .chat-frame.active{display:block;width:100%;height:100%;min-height:320px}
 /* Локальный чат */
 
-.chat-mention{background:rgba(145,71,255,.2);color:var(--tw);font-weight:700;border-radius:4px;padding:0 .3rem}
+.chat-mention{background:color-mix(in srgb,var(--tw) 20%,transparent);color:var(--tw);font-weight:700;border-radius:4px;padding:0 .3rem}
 
 .chat-user{font-size:.72rem;font-weight:700;color:var(--accent);margin-bottom:.1rem}
 
@@ -574,7 +576,7 @@ body.low .profile-avatar-glow{box-shadow:0 0 0 3px rgba(var(--ring-rgb),.35)}
 .msg-reactions:empty{display:none}
 .react-badge{display:inline-flex;align-items:center;gap:.3rem;background:rgba(var(--fg-rgb),.06);border:1px solid var(--border);border-radius:50px;padding:.15rem .55rem;font-size:.7rem;color:var(--text);cursor:pointer;transition:all .15s}
 .react-badge:hover{background:rgba(var(--fg-rgb),.12)}
-.react-badge.mine{background:rgba(145,71,255,.16);border-color:rgba(145,71,255,.4)}
+.react-badge.mine{background:color-mix(in srgb,var(--tw) 16%,transparent);border-color:color-mix(in srgb,var(--tw) 40%,transparent)}
 .custom-emoji-img{width:22px;height:22px;object-fit:contain;vertical-align:middle}
 .custom-emoji-img.inline-emoji{width:24px;height:24px;vertical-align:text-bottom;margin:0 2px}
 .react-picker-pop{position:fixed;display:none;grid-template-columns:repeat(6,1fr);gap:.2rem;background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:.5rem;box-shadow:0 12px 40px rgba(0,0,0,.6);z-index:800;max-height:210px;overflow-y:auto;width:216px}
@@ -593,14 +595,14 @@ body.low .profile-avatar-glow{box-shadow:0 0 0 3px rgba(var(--ring-rgb),.35)}
 .msg-del-btn:hover{background:rgba(255,45,85,.4)}
 .msg-ban-btn:hover{background:rgba(255,150,0,.3)}
 
-.role-badge{font-size:.55rem;padding:.1rem .35rem;border-radius:4px;margin-left:.35rem;font-weight:800;letter-spacing:.5px;vertical-align:middle}
-.role-badge.admin{background:rgba(255,45,85,.25);color:var(--accent)}
-.role-badge.moderator{background:rgba(145,71,255,.25);color:var(--tw)}
-.role-badge.helper{background:rgba(34,197,94,.25);color:#22c55e}
+.role-badge{font-size:.75rem;line-height:1.3;padding:.08rem .45rem;border-radius:6px;margin-left:.35rem;font-weight:800;letter-spacing:.2px;vertical-align:middle;color:var(--n-on-fill)}
+.role-badge.admin{background:var(--n-fill)}
+.role-badge.moderator{background:var(--n-mod)}
+.role-badge.helper{background:var(--n-help)}
 
 .auth-inp{width:100%;background:rgba(var(--fg-rgb),.05);border:1.5px solid var(--border);border-radius:10px;padding:.7rem 1rem;color:var(--text);font-family:inherit;font-size:.82rem;margin-bottom:.8rem;transition:border .2s}
 .auth-inp:focus{outline:none;border-color:var(--tw)}
-.auth-submit{width:100%;padding:.75rem;border-radius:10px;border:none;background:linear-gradient(135deg,var(--tw),#6d28d9);color:#fff;font-weight:800;font-size:.85rem;cursor:pointer;letter-spacing:1px;transition:opacity .2s;margin-top:.3rem}
+.auth-submit{width:100%;padding:.75rem;border-radius:10px;border:none;background:var(--tw);color:var(--on-tw,#fff);font-weight:800;font-size:.85rem;cursor:pointer;letter-spacing:1px;transition:opacity .2s;margin-top:.3rem}
 .auth-submit:hover{opacity:.85}
 .auth-err{color:var(--accent);font-size:.72rem;margin-top:.5rem;min-height:1rem}
 
@@ -621,7 +623,7 @@ body.low .profile-avatar-glow{box-shadow:0 0 0 3px rgba(var(--ring-rgb),.35)}
 /* ── AURORA (только HIGH) — плавный фон ── */
 
 .ao1{width:500px;height:500px;background:radial-gradient(circle,rgba(255,45,85,.25),transparent 70%);left:-10%;top:-20%;animation-duration:8s}
-.ao2{width:400px;height:400px;background:radial-gradient(circle,rgba(145,71,255,.2),transparent 70%);right:-5%;bottom:-10%;animation-duration:10s;animation-delay:-3s}
+.ao2{width:400px;height:400px;background:radial-gradient(circle,color-mix(in srgb,var(--tw) 20%,transparent),transparent 70%);right:-5%;bottom:-10%;animation-duration:10s;animation-delay:-3s}
 .ao3{width:300px;height:300px;background:radial-gradient(circle,rgba(41,182,246,.15),transparent 70%);left:40%;top:20%;animation-duration:7s;animation-delay:-5s}
 
 /* ── REVEAL при скролле ── */
@@ -637,7 +639,7 @@ body.low .reveal{opacity:1;transform:none;transition:none}
 
 /* ── NEON GLOW на stat cards (HIGH) ── */
 body.high .sc1:hover{box-shadow:0 0 30px rgba(255,64,64,.3),0 12px 35px rgba(0,0,0,.4)}
-body.high .sc4:hover{box-shadow:0 0 30px rgba(145,71,255,.3),0 12px 35px rgba(0,0,0,.4)}
+body.high .sc4:hover{box-shadow:0 0 30px color-mix(in srgb,var(--tw) 30%,transparent),0 12px 35px rgba(0,0,0,.4)}
 body.high .sc5:hover{box-shadow:0 0 30px rgba(41,182,246,.3),0 12px 35px rgba(0,0,0,.4)}
 
 /* ══════════ АВТО-СТРИМ ПЛЕЕР ══════════ */
@@ -653,7 +655,7 @@ body.high .sc5:hover{box-shadow:0 0 30px rgba(41,182,246,.3),0 12px 35px rgba(0,
   position:relative;overflow:hidden;
 }
 .sound-btn:hover{border-color:var(--accent);background:rgba(255,45,85,.08);transform:translateY(-3px)}
-.sound-btn.playing{border-color:var(--tw);background:rgba(145,71,255,.12);animation:soundPulse .4s ease}
+.sound-btn.playing{border-color:var(--tw);background:color-mix(in srgb,var(--tw) 12%,transparent);animation:soundPulse .4s ease}
 @keyframes soundPulse{0%{transform:scale(1)}50%{transform:scale(1.06)}100%{transform:scale(1)}}
 .sound-btn .s-icon{font-size:1.8rem}
 .sound-btn .s-name{font-size:.72rem;font-weight:700;letter-spacing:.5px}
@@ -757,7 +759,7 @@ body.high .sc5:hover{box-shadow:0 0 30px rgba(41,182,246,.3),0 12px 35px rgba(0,
 /* ── GLOBAL AUTH MODAL ── */
 #globalAuthModal{position:fixed;inset:0;background:rgba(0,0,0,.9);backdrop-filter:blur(16px);z-index:9400;display:none;align-items:center;justify-content:center;padding:1.5rem}
 #globalAuthModal.open{display:flex}
-.gauth-box{background:var(--card);border:1px solid rgba(145,71,255,.2);border-radius:20px;width:100%;max-width:360px;position:relative;overflow:hidden}
+.gauth-box{background:var(--card);border:1px solid color-mix(in srgb,var(--tw) 20%,transparent);border-radius:20px;width:100%;max-width:360px;position:relative;overflow:hidden}
 .gauth-head{padding:1.5rem 1.8rem 1rem;border-bottom:1px solid var(--border)}
 .gauth-head h3{font-family:var(--font-display);font-size:1.8rem;letter-spacing:3px;margin-bottom:.2rem}
 .gauth-head p{font-size:.74rem;color:var(--muted)}
@@ -767,8 +769,8 @@ body.high .sc5:hover{box-shadow:0 0 30px rgba(41,182,246,.3),0 12px 35px rgba(0,
 
 /* Profile view */
 
-.push-btn{display:inline-flex;align-items:center;gap:.5rem;padding:.55rem 1.2rem;border-radius:50px;border:1.5px solid rgba(145,71,255,.35);background:rgba(145,71,255,.08);color:var(--tw);font-size:.74rem;font-weight:700;letter-spacing:.8px;text-transform:uppercase;cursor:pointer;transition:all .2s;font-family:'Montserrat',sans-serif}
-.push-btn:hover{background:rgba(145,71,255,.18);border-color:var(--tw)}
+.push-btn{display:inline-flex;align-items:center;gap:.5rem;padding:.55rem 1.2rem;border-radius:50px;border:1.5px solid color-mix(in srgb,var(--tw) 35%,transparent);background:color-mix(in srgb,var(--tw) 8%,transparent);color:var(--tw);font-size:.74rem;font-weight:700;letter-spacing:.8px;text-transform:uppercase;cursor:pointer;transition:all .2s;font-family:'Montserrat',sans-serif}
+.push-btn:hover{background:color-mix(in srgb,var(--tw) 18%,transparent);border-color:var(--tw)}
 .push-btn.subscribed{border-color:rgba(34,197,94,.35);background:rgba(34,197,94,.08);color:#22c55e}
 
 /* ── СЧЁТЧИК ВИДЕО — сегментированный контрол вместо <select> ── */
@@ -785,14 +787,15 @@ body.high .sc5:hover{box-shadow:0 0 30px rgba(41,182,246,.3),0 12px 35px rgba(0,
 }
 
 /* ── ЧАТ-ТОСТ (новое сообщение, если открыта другая страница) ── */
-.chat-toast{position:fixed;left:50%;bottom:1.5rem;transform:translateX(-50%) translateY(20px);display:flex;align-items:center;gap:.6rem;background:var(--panel);border:1px solid rgba(145,71,255,.35);padding:.7rem 1.2rem;border-radius:50px;box-shadow:0 12px 40px rgba(0,0,0,.6);font-size:.78rem;font-weight:700;color:var(--text);cursor:pointer;z-index:700;opacity:0;pointer-events:none;transition:opacity .3s,transform .3s}
+.chat-toast{position:fixed;left:50%;bottom:1.5rem;transform:translateX(-50%) translateY(20px);display:flex;align-items:center;gap:.6rem;background:var(--panel);border:1px solid color-mix(in srgb,var(--tw) 35%,transparent);padding:.7rem 1.2rem;border-radius:50px;box-shadow:0 12px 40px rgba(0,0,0,.6);font-size:.78rem;font-weight:700;color:var(--text);cursor:pointer;z-index:700;opacity:0;pointer-events:none;transition:opacity .3s,transform .3s}
 .chat-toast.show{opacity:1;transform:translateX(-50%) translateY(0);pointer-events:auto}
 @media(max-width:768px){.chat-toast{bottom:calc(58px + env(safe-area-inset-bottom) + .8rem)}}
 
 /* ── ЖИВОЙ АЛЕРТ О ДОНАТЕ (Centrifugo, только сессия админа) ── */
 .donation-alert{position:fixed;top:1.2rem;left:50%;transform:translateX(-50%) translateY(-30px) scale(.95);display:flex;align-items:center;gap:.9rem;background:linear-gradient(135deg,#1a1024,#16161f);border:1.5px solid rgba(255,45,85,.4);padding:1rem 1.6rem;border-radius:18px;box-shadow:0 20px 60px rgba(0,0,0,.7),0 0 40px rgba(255,45,85,.15);z-index:9600;opacity:0;pointer-events:none;transition:opacity .35s ease,transform .35s ease;max-width:90vw}
 .donation-alert.show{opacity:1;transform:translateX(-50%) translateY(0) scale(1)}
-.donation-alert-icon{font-size:2rem;flex-shrink:0;animation:donationBounce 1s ease infinite}
+.donation-alert-icon{font-size:2rem;flex-shrink:0}
+.donation-alert.show .donation-alert-icon{animation:donationBounce 1s ease infinite}
 @keyframes donationBounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
 .donation-alert-title{font-family:var(--font-display);font-size:1.15rem;letter-spacing:1px;color:#fff;margin-bottom:.15rem}
 .donation-alert-title strong{color:var(--accent)}
@@ -826,6 +829,7 @@ body.low .donation-alert-icon{animation:none}
 <link rel="stylesheet" href="css/site/ui.css">
 <link rel="stylesheet" href="css/site/shell.css">
 <link rel="stylesheet" href="css/site/home.css">
+<link rel="stylesheet" href="css/site/parts.css">
 <!-- Модули: ждут разметку и старые скрипты сами. Шапка и меню; главная -->
 <link rel="modulepreload" href="js/site/html.js">
 <link rel="modulepreload" href="js/site/kit.js">
@@ -858,6 +862,7 @@ body.low .donation-alert-icon{animation:none}
 <!-- ШАПКА, НИЖНЯЯ ПАНЕЛЬ И ПОДВАЛ — одни на весь сайт: правим js/site/menu.js и shell.js, потом node scripts/make-shell.mjs -->
 <!-- shell:skip -->
 <a class="n-skip" href="#n-main">Перейти к содержанию</a>
+<div class="n-scene" aria-hidden="true"><i></i><i></i><i></i></div>
 <!-- /shell:skip -->
 <!-- shell:header -->
 <header class="n-top is-app" id="nav">
@@ -929,7 +934,7 @@ body.low .donation-alert-icon{animation:none}
     <button type="button" class="n-tool site-search-btn" data-action="search" aria-label="Поиск по сайту" title="Поиск по сайту (Ctrl+K или /)"><svg class="n-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="10.800" cy="10.800" r="6.300"/><path d="m15.500 15.500 4.700 4.700"/></svg></button>
     <button type="button" class="n-tool phone-btn" id="phoneBtn" data-action="phone" aria-label="Телефон" title="Телефон: сообщения, звонки, друзья, сообщества"><svg class="n-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="7" y="3" width="10" height="18" rx="2.500"/><path d="M11 17.800h2"/></svg><em class="ph-bdg" data-ph-badge="total" hidden></em></button>
     <a id="navGems" class="nav-gems" href="/shop" hidden title="Магазин: кристаллы" aria-label="Магазин кристаллов"><svg class="n-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7.500 5h9l4 5L12 20 3.500 10zM3.500 10h17M9.500 10 12 20l2.500-10L12 5z"/></svg><b class="js-gems"></b></a>
-    <div class="lang-wrap" id="langWrap">
+    <div class="lang-wrap notranslate" id="langWrap" translate="no">
       <button type="button" class="n-tool lang-btn" data-action="lang" aria-label="Язык сайта"><svg class="n-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8.500"/><path d="M3.500 12h17M12 3.500c2.600 2.500 3.800 5.300 3.800 8.500s-1.200 6-3.800 8.500c-2.600-2.500-3.800-5.300-3.800-8.500s1.200-6 3.800-8.500z"/></svg><span id="langLabel">RU</span></button>
       <div class="lang-dropdown" id="langDropdown">
         <input class="lang-search" type="text" aria-label="Поиск языка" placeholder="Найти язык" data-input="lang-filter">
@@ -1114,13 +1119,13 @@ body.low .donation-alert-icon{animation:none}
   <div class="n-rowh"><div><h2 class="n-h2">Во что поиграть</h2><p class="n-small">Игры открываются прямо в браузере, на телефоне и на компьютере. Войдёшь с ником — сохранятся рекорды и уровень.</p></div><a class="n-more" href="/play"><span><!-- home:count -->Все 76 игр<!-- /home:count --></span><svg class="n-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>
   <ul class="nh-play-grid"><!-- home:games -->
       <li><a class="n-card is-game is-big" href="/hub/mode/e-play">
-<span class="n-pic"><img src="/img/hub/world.webp" width="880" height="495" alt="Герой игры стоит в лесу на планете D37" loading="lazy" decoding="async"></span>
+<span class="n-pic"><img src="/img/hub/face/planet.webp" width="960" height="540" alt="Игрок на планете D37 смотрит на снежные горы за лесом" loading="lazy" decoding="async"></span>
 <span class="n-cbody"><span class="n-ct">Планета D37</span><span class="n-cx">Круглый мир, который можно обойти пешком: копай, руби лес, мастерь и строй, спускайся под землю и выходи к морю. Один или вместе с друзьями.</span><span class="n-cm"><span>На нашем движке</span></span></span></a></li>
       <li><a class="n-card is-game" href="/hub/mode/e-kolesoboy">
-<span class="n-pic"><img src="/img/hub/kolesoboy.webp" width="880" height="495" alt="Синий пикап летит с берега через реку" loading="lazy" decoding="async"><span class="n-tag">Пре-демо</span></span>
+<span class="n-pic"><img src="/img/hub/face/kolesoboy.webp" width="960" height="540" alt="Синяя машина «Кабан» рядом с огромным мячом, вдали красные ворота" loading="lazy" decoding="async"><span class="n-tag">Пре-демо</span></span>
 <span class="n-cbody"><span class="n-ct">Колесобой</span><span class="n-cx">Машины, мяч и ворота: с ботами или с друзьями в комнате.</span></span></a></li>
       <li><a class="n-card is-game" href="/hub/mode/e-pzh">
-<span class="n-pic is-icon" style="--n-c:#d1892b"><svg class="n-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="10.500" cy="14" r="6"/><path d="m14.500 9.500 2-2M15.500 6.500l2 2M17.500 6.500c.6-1.700 1.900-2.300 3.500-1.500M7.500 13a3.200 3.200 0 0 1 2.300-2.300"/></svg><span class="n-tag">Пре-демо</span></span>
+<span class="n-pic"><img src="/img/hub/face/pzh.webp" width="960" height="540" alt="Лесопилка: штабель брёвен, жёлтый кран и рука игрока с ножом" loading="lazy" decoding="async"><span class="n-tag">Пре-демо</span></span>
 <span class="n-cbody"><span class="n-ct">Пж Зарегай 2</span><span class="n-cx">Раунды «заложи или обезвредь» с оружием. Пока один против ботов.</span></span></a></li>
       <li><a class="n-card is-game" href="/play/words">
 <span class="n-pic is-icon is-art" style="--n-c:#3fae5a"><img src="/img/hub/art/words.webp" width="220" height="220" alt="" loading="lazy" decoding="async"></span>
@@ -1240,7 +1245,7 @@ body.low .donation-alert-icon{animation:none}
 <!-- ABOUT -->
 <div class="wrap reveal" id="about">
   <div class="divider"></div>
-  <h2 class="sec-title">Кто такой dan4ik37?</h2>
+  <h2 class="sec-title"><span class="ic n-ttl-ic" data-ic="user" aria-hidden="true"></span><span>Кто такой dan4ik37?</span></h2>
   <p class="about-more"><a href="/about" data-server>Подробно: канал, цифры, во что играет, где найти →</a> · <a href="/news" data-server>📰 Что нового: выпуски движка D37 и обновления сайта →</a></p>
   <div class="about-grid">
     <div class="about-card"><span class="about-icon">🎮</span><div class="about-title">Игровой контент</div><div class="about-text">Стримлю и снимаю видео с играми. Весёлая атмосфера и живое общение с чатом!</div></div>
@@ -1254,7 +1259,7 @@ body.low .donation-alert-icon{animation:none}
 <div class="wrap reveal" id="schedule">
   <div class="divider"></div>
   <div class="sec-title-row">
-    <h2 class="sec-title">Когда стримим?</h2>
+    <h2 class="sec-title"><span class="ic n-ttl-ic" data-ic="calendar" aria-hidden="true"></span><span>Когда стримим?</span></h2>
     <button id="schedEditBtn" class="sec-edit-btn" onclick="openSettingsAdmin()" style="display:none">✏️ Редактировать</button>
   </div>
   <div class="stream-countdown" id="streamCountdown"></div>
@@ -1273,7 +1278,7 @@ body.low .donation-alert-icon{animation:none}
 <!-- SOCIALS -->
 <div class="wrap reveal" id="socials">
   <div class="divider"></div>
-  <h2 class="sec-title">Я везде 🔥</h2>
+  <h2 class="sec-title"><span class="ic n-ttl-ic" data-ic="share" aria-hidden="true"></span><span>Я везде</span></h2>
   <div class="hub-grid">
     <a class="hub-card hc-yt"  href="https://www.youtube.com/channel/UCztYAfPrieiG6kI93yE-Hdg" target="_blank"><span class="hub-icon">▶</span><div class="hub-name">YouTube</div><div class="hub-handle">@Dan4ik37</div><div class="hub-desc">Видео, нарезки, Shorts</div></a>
     <a class="hub-card hc-tt"  href="https://www.tiktok.com/@.dan4ik37"   target="_blank"><span class="hub-icon">♪</span><div class="hub-name">TikTok</div><div class="hub-handle">@.dan4ik37</div><div class="hub-desc">Короткие видео и тренды</div></a>
@@ -1294,7 +1299,7 @@ body.low .donation-alert-icon{animation:none}
 <!-- DONATE -->
 <div class="wrap reveal" id="donate">
   <div class="divider"></div>
-  <h2 class="sec-title">Задонатить dan4ik37 💝</h2>
+  <h2 class="sec-title"><span class="ic n-ttl-ic" data-ic="heart" aria-hidden="true"></span><span>Задонатить dan4ik37</span></h2>
   <div class="donate-grid">
 
     <!-- ⚡ БЫСТРЫЙ ДОНАТ через dalink -->
@@ -1334,14 +1339,22 @@ body.low .donation-alert-icon{animation:none}
 
 <!-- ПРОФИЛЬ -->
 <div class="wrap reveal" id="profile-page">
-  <h2 class="sec-title">Профиль</h2>
+  <h2 class="sec-title"><span class="ic n-ttl-ic" data-ic="user" aria-hidden="true"></span><span>Профиль</span></h2>
 
   <!-- Не залогинен -->
-  <div id="profileLoggedOut" style="display:none;text-align:center;padding:3rem 1rem">
-    <div style="font-size:2.5rem;margin-bottom:1rem">👤</div>
-    <p style="color:var(--muted);margin-bottom:1.2rem">Чтобы завести профиль — войди или зарегистрируйся</p>
-    <button onclick="openGlobalAuth()" class="pf-btn pf-btn-primary" style="padding:.8rem 2rem;border-radius:50px">Войти / Зарегистрироваться</button>
-  </div>
+  <div id="profileLoggedOut" style="display:none"><div class="n-join">
+    <div class="n-join-card" aria-hidden="true"><span class="n-join-av"><span class="ic" data-ic="user"></span></span><b></b><i></i><u></u></div>
+    <div class="n-join-t">
+      <h3>Здесь будет твой профиль</h3>
+      <p hidden></p>
+      <ul>
+        <li><span class="ic" data-ic="save" aria-hidden="true"></span><span>Мир и образ хранятся у нас: начал на телефоне, продолжил на компьютере.</span></li>
+        <li><span class="ic" data-ic="trophy" aria-hidden="true"></span><span>Рекорды попадают в таблицы, за игры дают опыт и достижения.</span></li>
+        <li><span class="ic" data-ic="users" aria-hidden="true"></span><span>Видно, кто из друзей сейчас играет, и можно зайти к ним.</span></li>
+      </ul>
+      <button type="button" onclick="openGlobalAuth()" class="n-btn is-main is-big">Войти или создать профиль</button>
+    </div>
+  </div></div>
 
   <!-- Сам профиль -->
   <div id="profileContent" style="display:none">
@@ -1668,15 +1681,13 @@ body.low .donation-alert-icon{animation:none}
 <!-- ФОРУМ -->
 <div class="wrap reveal" id="forum-page">
   <div class="sec-title-row">
-    <h2 class="sec-title">Форум</h2>
+    <h2 class="sec-title"><span class="ic n-ttl-ic" data-ic="forum" aria-hidden="true"></span><span>Форум</span></h2>
     <button id="forumCreateBtn" onclick="openForumCreate()" class="sec-edit-btn" style="display:none">✍️ Новая тема</button>
   </div>
 
   <!-- Список тем -->
   <div id="forumListView">
-    <div id="forumLoggedOutHint" style="display:none;font-size:.78rem;color:var(--muted);margin-bottom:1rem;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:.9rem 1.1rem">
-      👤 Форум открыт всем для чтения. Чтобы создать тему или ответить — <a href="#" onclick="openGlobalAuth();return false" style="color:var(--tw);text-decoration:underline">войди или зарегистрируйся</a>.
-    </div>
+    <div id="forumLoggedOutHint" class="n-guest-w" style="display:none"><div class="n-guest"><span class="ic n-ttl-ic" data-ic="user" aria-hidden="true"></span><p>Читать форум можно всем. Чтобы написать тему или ответить, войди.</p><button type="button" class="n-btn" onclick="openGlobalAuth()">Войти</button></div></div>
     <div id="forumThreadsStatus" style="font-size:.8rem;color:var(--muted);text-align:center;padding:1rem 0"></div>
     <div id="forumThreadsList" style="display:flex;flex-direction:column;gap:.6rem"></div>
   </div>
@@ -1699,7 +1710,7 @@ body.low .donation-alert-icon{animation:none}
 <!-- ИГРЫ (js/features/games.js, сами игры — js/games/*.js, грузятся по клику) -->
 <div class="wrap reveal" id="games-page">
   <div class="sec-title-row">
-    <h2 class="sec-title">🎮 Игры</h2>
+    <h2 class="sec-title"><span class="ic n-ttl-ic" data-ic="gamepad" aria-hidden="true"></span><span>Игры</span></h2>
   </div>
   <div id="gamesHub">
     <p class="gm-lead">Мини-игры прямо на сайте. За победы — XP и монеты 🪙 (на них — свой персонаж и улучшения), рекорды попадают в таблицу.</p>
@@ -1743,7 +1754,7 @@ body.low .donation-alert-icon{animation:none}
 <!-- 👥 ПРИГЛАСИ ДРУЗЕЙ — ссылка, награды, мои приглашения, топ; #/invite/admin — проверка (js/features/invite.js, referrals2.sql) -->
 <div class="wrap reveal" id="invite-page">
   <div class="sec-title-row">
-    <h2 class="sec-title">👥 Пригласи друзей</h2>
+    <h2 class="sec-title"><span class="ic n-ttl-ic" data-ic="users" aria-hidden="true"></span><span>Пригласи друзей</span></h2>
   </div>
   <div id="inviteRoot"></div>
 </div>
@@ -1751,7 +1762,7 @@ body.low .donation-alert-icon{animation:none}
 <!-- 💎 МАГАЗИН КРИСТАЛЛОВ (js/features/shop.js, premium.sql, api/pay.js) -->
 <div class="wrap reveal" id="shop-page">
   <div class="sec-title-row">
-    <h2 class="sec-title">💎 Магазин</h2>
+    <h2 class="sec-title"><span class="ic n-ttl-ic" data-ic="gem" aria-hidden="true"></span><span>Магазин</span></h2>
   </div>
   <div id="shopRoot"></div>
 </div>
@@ -1763,23 +1774,21 @@ body.low .donation-alert-icon{animation:none}
 <div id="ai3d-page" style="display:none"><div id="ai3dRoot"></div></div>
 
 <!-- 🎮 ПЛАТФОРМА D37 /hub (T-159 первая версия): меню-плитки и игра нового движка поверх сайта (js/features/hub.js, css/hub.css; откат — HUB_ON) -->
-<div id="hub-page" style="display:none"></div>
+<div id="hub-page" style="display:none"><div class="n-menu-wait" aria-hidden="true"><i class="n-skel"></i><i class="n-skel"></i><i class="n-skel"></i><i class="n-skel"></i><i class="n-skel"></i><i class="n-skel"></i><i class="n-skel"></i><i class="n-skel"></i></div></div>
 
 <!-- 📣 РЕКЛАМА ЗА 💎 — кабинет рекламодателя (js/features/adcab.js и css/adcab.css грузятся при входе; ads.sql) -->
 <div class="wrap reveal" id="adv-page">
   <div class="sec-title-row">
-    <h2 class="sec-title">📣 Реклама на сайте</h2>
+    <h2 class="sec-title"><span class="ic n-ttl-ic" data-ic="megaphone" aria-hidden="true"></span><span>Реклама на сайте</span></h2>
   </div>
   <div id="advRoot"></div>
 </div>
 
 <div class="wrap reveal" id="lfg-page">
   <div class="sec-title-row">
-    <h2 class="sec-title">🎮 Поиск тиммейтов</h2>
+    <h2 class="sec-title"><span class="ic n-ttl-ic" data-ic="users" aria-hidden="true"></span><span>Поиск тиммейтов</span></h2>
   </div>
-  <div id="lfgLoggedOutHint" style="display:none;font-size:.78rem;color:var(--muted);margin-bottom:1rem;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:.9rem 1.1rem">
-    👤 Список заявок открыт всем. Чтобы создать свою или откликнуться — <a href="#" onclick="openGlobalAuth();return false" style="color:var(--tw);text-decoration:underline">войди или зарегистрируйся</a>.
-  </div>
+  <div id="lfgLoggedOutHint" class="n-guest-w" style="display:none"><div class="n-guest"><span class="ic n-ttl-ic" data-ic="user" aria-hidden="true"></span><p>Заявки видны всем. Чтобы оставить свою или откликнуться, войди.</p><button type="button" class="n-btn" onclick="openGlobalAuth()">Войти</button></div></div>
 
   <div id="lfgCreateBox" style="display:none;margin-bottom:1.2rem;background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:1.1rem">
     <div style="font-size:.75rem;font-weight:800;letter-spacing:.5px;text-transform:uppercase;color:var(--muted);margin-bottom:.7rem">Создать заявку</div>
@@ -1813,7 +1822,7 @@ body.low .donation-alert-icon{animation:none}
      (js/features/community.js, лента — js/features/msgview.js). Разметку рисует community.js в #dsHost. -->
 <div class="wrap reveal" id="chat" style="padding-top:2rem">
   <div class="divider"></div>
-  <h2 class="sec-title">Чат и сообщества 💬</h2>
+  <h2 class="sec-title"><span class="ic n-ttl-ic" data-ic="chat" aria-hidden="true"></span><span>Чат и сообщества</span></h2>
   <div class="chat-status-bar" id="chatStatusBar" role="status" aria-live="polite" style="display:none"></div>
   <div class="chat-wrap ds-wrap" id="dsHost"><div class="mv-load"><i></i>Загружаем чат…</div></div>
   <!-- Старые узлы чата: их трогают global-auth.js и др. — оставлены скрытыми -->
@@ -1829,7 +1838,7 @@ body.low .donation-alert-icon{animation:none}
 <!-- ТЕЛЕФОН 📱 на странице (#/phone): тот же телефон, что открывается кнопкой в шапке -->
 <div class="wrap reveal" id="phone-page" style="padding-top:2rem">
   <div class="divider"></div>
-  <h2 class="sec-title">Телефон 📱</h2>
+  <h2 class="sec-title"><span class="ic n-ttl-ic" data-ic="phone" aria-hidden="true"></span><span>Телефон</span></h2>
   <p class="gm-lead" style="text-align:center;margin:-.4rem auto 1rem;max-width:560px">Личные сообщения, звонки друзьям, сообщества, камера и карта «Мира Денчика». Тот же телефон открывается кнопкой 📱 вверху и клавишей P в мире.</p>
   <div id="phoneDock"></div>
 </div>
@@ -1837,7 +1846,7 @@ body.low .donation-alert-icon{animation:none}
 <!-- ══════════ САУНДБОРД ══════════ -->
 <div class="wrap reveal" id="soundboard">
   <div class="divider"></div>
-  <h2 class="sec-title">Саундборд 🎵</h2>
+  <h2 class="sec-title"><span class="ic n-ttl-ic" data-ic="sound" aria-hidden="true"></span><span>Саундборд</span></h2>
   <div class="sound-vol">
     <label>🔊 Громкость:</label>
     <input type="range" id="soundVol" aria-label="Громкость звука" min="0" max="1" step="0.05" value="0.7">
@@ -1874,7 +1883,7 @@ body.low .donation-alert-icon{animation:none}
 <!-- ══════════ МИНИ-ИГРА КЛИКЕР ══════════ -->
 <div class="wrap reveal" id="clicker">
   <div class="divider"></div>
-  <h2 class="sec-title">Кликер 🎮</h2>
+  <h2 class="sec-title"><span class="ic n-ttl-ic" data-ic="cursor" aria-hidden="true"></span><span>Кликер</span></h2>
   <div style="max-width:500px;margin:0 auto">
     <div class="clicker-wrap" id="clickerWrap">
       <div class="clicker-score" id="clickScore">0</div>
@@ -1897,7 +1906,7 @@ body.low .donation-alert-icon{animation:none}
 <div class="wrap reveal" id="goalbar">
   <div class="divider"></div>
   <div class="sec-title-row">
-    <h2 class="sec-title">Сбор 💝</h2>
+    <h2 class="sec-title"><span class="ic n-ttl-ic" data-ic="heart" aria-hidden="true"></span><span>Сбор</span></h2>
     <button id="goalEditBtn" class="sec-edit-btn" onclick="openSettingsAdmin()" style="display:none">✏️ Редактировать</button>
   </div>
   <div class="goal-bar-wrap">
@@ -1923,7 +1932,7 @@ body.low .donation-alert-icon{animation:none}
 <!-- ══════════ ЗАЛ СЛАВЫ ДОНАТЕРОВ ══════════ -->
 <div class="wrap reveal" id="leaderboard">
   <div class="divider"></div>
-  <h2 class="sec-title">Зал славы 🏆</h2>
+  <h2 class="sec-title"><span class="ic n-ttl-ic" data-ic="trophy" aria-hidden="true"></span><span>Зал славы</span></h2>
   <div class="lb-wrap">
     <div class="lb-head">
       <div class="lb-head-title">Топ донатеров</div>
@@ -1954,7 +1963,7 @@ body.low .donation-alert-icon{animation:none}
 <div class="wrap reveal" id="poll">
   <div class="divider"></div>
   <div class="sec-title-row">
-    <h2 class="sec-title">Опрос 🗳️</h2>
+    <h2 class="sec-title"><span class="ic n-ttl-ic" data-ic="poll" aria-hidden="true"></span><span>Опрос</span></h2>
     <button id="pollEditBtn" class="sec-edit-btn tw" onclick="openPollAdmin()" style="display:none">✏️ Редактировать</button>
   </div>
   <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:1.2rem;align-items:start">
@@ -1967,7 +1976,7 @@ body.low .donation-alert-icon{animation:none}
       </div>
     </div>
     <!-- Push уведомления -->
-    <div style="background:var(--card);border-radius:20px;border:1px solid rgba(145,71,255,.18);padding:1.8rem">
+    <div style="background:var(--card);border-radius:20px;border:1px solid color-mix(in srgb,var(--tw) 18%,transparent);padding:1.8rem">
       <div style="font-size:1.8rem;margin-bottom:.8rem">🔔</div>
       <div style="font-family:var(--font-display);font-size:1.3rem;letter-spacing:2px;color:var(--tw);margin-bottom:.6rem">Уведомления о стримах и видео</div>
       <div style="font-size:.8rem;color:var(--muted);line-height:1.75;margin-bottom:1.2rem">Уведомление придёт, когда dan4ik37 начнёт стрим или выложит новое видео — даже если сайт закрыт.</div>
@@ -1985,69 +1994,36 @@ body.low .donation-alert-icon{animation:none}
 <!-- РЕКЛАМА СЕКЦИЯ -->
 <div class="wrap reveal" id="ads">
   <div class="divider"></div>
-  <h2 class="sec-title">Реклама 📢</h2>
-  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:1.2rem">
-
-    <!-- 📣 Своя реклама на сайте за 💎 — кабинет рекламодателя #/adv (js/features/adcab.js) -->
-      <div style="background:var(--card);border:1px solid var(--border);border-radius:20px;padding:1.8rem;border-top:3px solid #ffd166">
-        <div style="font-size:1.8rem;margin-bottom:.8rem">📣</div>
-        <div style="font-family:var(--font-display);font-size:1.4rem;letter-spacing:2px;color:#ffd166;margin-bottom:.8rem">Разместить рекламу самостоятельно</div>
-        <div style="font-size:.82rem;color:var(--muted);line-height:1.8;margin-bottom:1.2rem">
-          Своя кампания за 💎 без переписки: карточка в ленте, баннер, столбик у игры или щит в 3D-мире. Проверка, статистика по дням, остаток возвращается.
-        </div>
-        <a href="/adv" style="display:inline-flex;align-items:center;gap:.5rem;padding:.65rem 1.3rem;border-radius:50px;background:rgba(255,209,102,.12);border:1.5px solid #ffd166;color:#fff;font-size:.8rem;font-weight:700;text-decoration:none">📣 Открыть кабинет →</a>
-      </div>
-
+  <h2 class="sec-title"><span class="ic n-ttl-ic" data-ic="megaphone" aria-hidden="true"></span><span>Реклама</span></h2>
+  <div class="n-offers">
+    <!-- своя реклама на сайте за 💎 — кабинет рекламодателя /adv (js/features/adcab.js) -->
+    <div class="n-offer" style="--gc:var(--n-gold)">
+      <span class="ic n-offer-i" data-ic="megaphone" aria-hidden="true"></span>
+      <h3>Разместить рекламу самостоятельно</h3>
+      <p>Своя кампания за 💎 без переписки: карточка в ленте, баннер, столбик у игры или щит в 3D-мире. Проверка, статистика по дням, остаток возвращается.</p>
+      <div class="n-offer-a"><a class="n-btn is-main" href="/adv">Открыть кабинет →</a></div>
+    </div>
     <!-- Медиакит: живые цифры канала — серверная страница /reklama (api/_lib/routes/reklama.js) -->
-      <div style="background:var(--card);border:1px solid var(--border);border-radius:20px;padding:1.8rem;border-top:3px solid var(--yt)">
-        <div style="font-size:1.8rem;margin-bottom:.8rem">📊</div>
-        <div style="font-family:var(--font-display);font-size:1.4rem;letter-spacing:2px;color:var(--yt);margin-bottom:.8rem">Медиакит</div>
-        <div style="font-size:.82rem;color:var(--muted);line-height:1.8;margin-bottom:1.2rem">
-          Подписчики, просмотры, сколько роликов вышло за год и во что играю — живые цифры канала на одной странице. Удобно отправить бренду.
-        </div>
-        <a href="/reklama" style="display:inline-flex;align-items:center;gap:.5rem;padding:.65rem 1.3rem;border-radius:50px;background:rgba(255,64,64,.12);border:1.5px solid var(--yt);color:#fff;font-size:.8rem;font-weight:700;text-decoration:none">📊 Открыть медиакит →</a>
-      </div>
-
-      <!-- Прямое сотрудничество -->
-    <div style="background:var(--card);border:1px solid var(--border);border-radius:20px;padding:1.8rem;border-top:3px solid var(--accent)">
-      <div style="font-size:1.8rem;margin-bottom:.8rem">🤝</div>
-      <div style="font-family:var(--font-display);font-size:1.4rem;letter-spacing:2px;color:var(--accent);margin-bottom:.6rem">Прямое сотрудничество</div>
-      <div style="font-size:.82rem;color:var(--muted);line-height:1.8;margin-bottom:1.2rem">
-        Хочешь разместить рекламу у dan4ik37 на стриме, в видео или в соц сетях? Пиши напрямую — обсудим условия!
-      </div>
-      <div style="display:flex;flex-direction:column;gap:.6rem">
-        <a href="https://t.me/+LE25p4pQojkyYjli" target="_blank"
-           style="display:inline-flex;align-items:center;gap:.5rem;padding:.65rem 1.3rem;border-radius:50px;background:rgba(41,182,246,.1);border:1.5px solid var(--tg);color:var(--tg);font-size:.76rem;font-weight:700;letter-spacing:1px;text-transform:uppercase;transition:background .2s"
-           onmouseover="this.style.background='rgba(41,182,246,.2)'" onmouseout="this.style.background='rgba(41,182,246,.1)'">
-          ✈ Написать в Telegram
-        </a>
-        <a href="https://vk.com/dan4ik37" target="_blank"
-           style="display:inline-flex;align-items:center;gap:.5rem;padding:.65rem 1.3rem;border-radius:50px;background:rgba(0,119,255,.1);border:1.5px solid var(--vk);color:var(--vk);font-size:.76rem;font-weight:700;letter-spacing:1px;text-transform:uppercase;transition:background .2s"
-           onmouseover="this.style.background='rgba(0,119,255,.2)'" onmouseout="this.style.background='rgba(0,119,255,.1)'">
-          ✉ Написать в ВКонтакте
-        </a>
-        <a href="mailto:dan4ik37k@gmail.com?subject=%D0%A0%D0%B5%D0%BA%D0%BB%D0%B0%D0%BC%D0%B0"
-           style="display:inline-flex;align-items:center;gap:.5rem;padding:.65rem 1.3rem;border-radius:50px;background:rgba(var(--fg-rgb),.05);border:1.5px solid var(--border);color:var(--text);font-size:.76rem;font-weight:700;letter-spacing:1px;transition:background .2s">
-          📧 dan4ik37k@gmail.com
-        </a>
-      </div>
+    <div class="n-offer" style="--gc:var(--n-accent)">
+      <span class="ic n-offer-i" data-ic="poll" aria-hidden="true"></span>
+      <h3>Медиакит</h3>
+      <p>Подписчики, просмотры, сколько роликов вышло за год и во что играю — живые цифры канала на одной странице. Удобно отправить бренду.</p>
+      <div class="n-offer-a"><a class="n-btn" href="/reklama">Открыть медиакит →</a></div>
     </div>
-
+    <!-- Прямое сотрудничество -->
+    <div class="n-offer" style="--gc:var(--n-part)">
+      <span class="ic n-offer-i" data-ic="users" aria-hidden="true"></span>
+      <h3>Прямое сотрудничество</h3>
+      <p>Хочешь разместить рекламу у dan4ik37 на стриме, в видео или в соц сетях? Пиши напрямую — обсудим условия!</p>
+      <div class="n-offer-a is-col"><a class="n-btn" href="https://t.me/+LE25p4pQojkyYjli" target="_blank"><span class="ic" data-ic="telegram" aria-hidden="true"></span><span>Написать в Telegram</span></a><a class="n-btn" href="https://vk.com/dan4ik37" target="_blank">Написать в ВКонтакте</a><a class="n-btn" href="mailto:dan4ik37k@gmail.com?subject=%D0%A0%D0%B5%D0%BA%D0%BB%D0%B0%D0%BC%D0%B0" translate="no">dan4ik37k@gmail.com</a></div>
+    </div>
     <!-- Аудитория -->
-    <div style="background:var(--card);border:1px solid var(--border);border-radius:20px;padding:1.8rem;border-top:3px solid var(--tw)">
-      <div style="font-size:1.8rem;margin-bottom:.8rem">📊</div>
-      <div style="font-family:var(--font-display);font-size:1.4rem;letter-spacing:2px;color:var(--tw);margin-bottom:.8rem">Аудитория</div>
-      <div style="font-size:.82rem;color:var(--muted);line-height:1.8">
-        YouTube, TikTok, Twitch, ВКонтакте, VK Видео, Telegram — dan4ik37 присутствует на всех популярных платформах.<br><br>
-        Живые цифры YouTube — в медиаките, статистику остальных площадок пришлём по запросу.
-      </div>
-      <a href="/reklama"
-         style="display:inline-flex;align-items:center;gap:.5rem;margin-top:1.2rem;padding:.6rem 1.2rem;border-radius:50px;background:rgba(41,182,246,.1);border:1.5px solid var(--tg);color:var(--tg);font-size:.75rem;font-weight:700;letter-spacing:1px;text-transform:uppercase;transition:background .2s"
-         onmouseover="this.style.background='rgba(41,182,246,.2)'" onmouseout="this.style.background='rgba(41,182,246,.1)'">
-        📊 Статистика в медиаките →
-      </a>
+    <div class="n-offer" style="--gc:var(--n-part)">
+      <span class="ic n-offer-i" data-ic="eye" aria-hidden="true"></span>
+      <h3>Аудитория</h3>
+      <p>YouTube, TikTok, Twitch, ВКонтакте, VK Видео, Telegram — dan4ik37 присутствует на всех популярных платформах.<br><br>Живые цифры YouTube — в медиаките, статистику остальных площадок пришлём по запросу.</p>
+      <div class="n-offer-a"><a class="n-btn" href="/reklama">Статистика в медиаките →</a></div>
     </div>
-
   </div>
 </div>
 
@@ -2056,7 +2032,7 @@ body.low .donation-alert-icon{animation:none}
 <div class="wrap reveal" id="ideas-page">
   <div class="id-head">
     <div>
-      <h2 class="sec-title">Идеи для видео</h2>
+      <h2 class="sec-title"><span class="ic n-ttl-ic" data-ic="bulb" aria-hidden="true"></span><span>Идеи для видео</span></h2>
       <p class="id-lead">Предлагай, что снять или во что сыграть на стриме, и голосуй за чужие идеи. Лучшие уходят в работу — а готовый ролик появится прямо здесь.</p>
     </div>
   </div>
@@ -2071,13 +2047,10 @@ body.low .donation-alert-icon{animation:none}
     <div class="id-form-row">
       <span class="id-count" id="ideaCount">0 / 500</span>
       <span class="id-form-msg" id="ideaMsg" role="status"></span>
-      <button type="submit" class="id-submit" id="ideaSubmit">💡 Предложить</button>
+      <button type="submit" class="id-submit" id="ideaSubmit">Предложить</button>
     </div>
   </form>
-  <div class="id-guest" id="ideasGuest" hidden>
-    <span>Чтобы предложить идею и голосовать — войди или создай профиль.</span>
-    <button type="button" class="id-submit" onclick="openGlobalAuth()">Войти</button>
-  </div>
+  <div class="id-guest-w" id="ideasGuest" hidden><div class="n-guest"><span class="ic n-ttl-ic" data-ic="user" aria-hidden="true"></span><p>Чтобы предложить идею и голосовать, войди.</p><button type="button" class="n-btn" onclick="openGlobalAuth()">Войти</button></div></div>
 
   <div class="id-tools" id="ideasTools">
     <div class="n-chips" role="group" aria-label="Сортировка идей">
@@ -2187,7 +2160,7 @@ body.low .donation-alert-icon{animation:none}
 
 <!-- POLL ADMIN MODAL -->
 <div id="pollAdminModal" onclick="if(event.target===this)closePollAdmin()" style="position:fixed;inset:0;background:rgba(0,0,0,.9);backdrop-filter:blur(16px);z-index:9500;display:none;align-items:center;justify-content:center;padding:1.5rem">
-  <div style="background:var(--card);border:1px solid rgba(145,71,255,.25);border-radius:20px;width:100%;max-width:520px;max-height:85vh;overflow-y:auto;padding:2rem;position:relative">
+  <div style="background:var(--card);border:1px solid color-mix(in srgb,var(--tw) 25%,transparent);border-radius:20px;width:100%;max-width:520px;max-height:85vh;overflow-y:auto;padding:2rem;position:relative">
     <button onclick="closePollAdmin()" aria-label="Закрыть редактор опросов" style="position:absolute;top:1rem;right:1rem;background:rgba(var(--fg-rgb),.08);border:none;color:var(--text);width:30px;height:30px;border-radius:50%;cursor:pointer;font-size:.85rem;display:flex;align-items:center;justify-content:center">✕</button>
     <h3 style="font-family:var(--font-display);font-size:1.8rem;letter-spacing:3px;margin-bottom:.4rem;color:var(--tw)">🗳️ Редактор опросов</h3>
     <p style="font-size:.75rem;color:var(--muted);margin-bottom:1.5rem">Только для администратора</p>
@@ -2199,7 +2172,7 @@ body.low .donation-alert-icon{animation:none}
     </div>
 
     <!-- Форма нового/редактирования -->
-    <div style="background:rgba(145,71,255,.06);border:1px solid rgba(145,71,255,.15);border-radius:14px;padding:1.2rem">
+    <div style="background:color-mix(in srgb,var(--tw) 6%,transparent);border:1px solid color-mix(in srgb,var(--tw) 15%,transparent);border-radius:14px;padding:1.2rem">
       <div style="font-size:.72rem;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:var(--tw);margin-bottom:.8rem" id="pollFormTitle">➕ Новый опрос</div>
       <input id="pAdminQ" aria-label="Вопрос опроса" placeholder="Вопрос опроса..." style="width:100%;background:rgba(var(--fg-rgb),.05);border:1.5px solid var(--border);border-radius:10px;padding:.6rem .9rem;color:var(--text);font-family:'Montserrat',sans-serif;font-size:.8rem;margin-bottom:.7rem;outline:none" onfocus="this.style.borderColor='var(--tw)'" onblur="this.style.borderColor='var(--border)'">
       <div id="pAdminOpts">
@@ -2207,7 +2180,7 @@ body.low .donation-alert-icon{animation:none}
       </div>
       <button onclick="addPollOptInput()" style="background:none;border:1.5px dashed rgba(var(--fg-rgb),.1);border-radius:8px;color:var(--muted);font-size:.72rem;font-weight:700;padding:.4rem .9rem;cursor:pointer;width:100%;margin-bottom:.8rem;font-family:'Montserrat',sans-serif;transition:all .2s" onmouseover="this.style.borderColor='var(--tw)'" onmouseout="this.style.borderColor='rgba(var(--fg-rgb),.1)'">+ Добавить вариант</button>
       <div style="display:flex;gap:.6rem">
-        <button onclick="savePollAdmin()" style="flex:1;padding:.65rem;border-radius:10px;border:none;background:linear-gradient(135deg,var(--tw),#6d28d9);color:#fff;font-weight:800;font-size:.8rem;cursor:pointer;font-family:'Montserrat',sans-serif;transition:opacity .2s" onmouseover="this.style.opacity='.85'" onmouseout="this.style.opacity='1'">💾 Сохранить</button>
+        <button onclick="savePollAdmin()" style="flex:1;padding:.65rem;border-radius:10px;border:none;background:var(--tw);color:var(--on-tw,#fff);font-weight:800;font-size:.8rem;cursor:pointer;font-family:'Montserrat',sans-serif;transition:opacity .2s" onmouseover="this.style.opacity='.85'" onmouseout="this.style.opacity='1'">💾 Сохранить</button>
         <button onclick="clearPollForm()" style="padding:.65rem 1rem;border-radius:10px;border:1.5px solid rgba(var(--fg-rgb),.1);background:none;color:var(--muted);font-size:.8rem;cursor:pointer;font-family:'Montserrat',sans-serif;transition:all .2s" onmouseover="this.style.borderColor='var(--accent)'" onmouseout="this.style.borderColor='rgba(var(--fg-rgb),.1)'">Очистить</button>
       </div>
       <div id="pollSaveStatus" style="font-size:.72rem;margin-top:.6rem;min-height:1rem;text-align:center"></div>
@@ -2251,7 +2224,7 @@ body.low .donation-alert-icon{animation:none}
           вкладку и вернуться позже — продолжит с той же точки).
         </div>
         <div style="display:flex;gap:.5rem;flex-wrap:wrap">
-          <button type="button" id="backfillBtn" onclick="runDonationBackfill(false)" style="padding:.55rem 1rem;border-radius:8px;border:none;background:linear-gradient(135deg,var(--tw),#6d28d9);color:#fff;font-weight:700;font-size:.76rem;cursor:pointer;font-family:'Montserrat',sans-serif">📜 Импортировать всю историю</button>
+          <button type="button" id="backfillBtn" onclick="runDonationBackfill(false)" style="padding:.55rem 1rem;border-radius:8px;border:none;background:var(--tw);color:var(--on-tw,#fff);font-weight:700;font-size:.76rem;cursor:pointer;font-family:'Montserrat',sans-serif">📜 Импортировать всю историю</button>
           <button type="button" onclick="if(confirm('Пройти всю историю донатов заново с самого начала? Уже посчитанные донаты не задвоятся — это просто на случай сбоя.'))runDonationBackfill(true)" style="padding:.55rem .8rem;border-radius:8px;border:1.5px solid var(--border);background:none;color:var(--muted);font-size:.72rem;cursor:pointer">↻ Начать импорт заново</button>
         </div>
         <div id="backfillStatus" style="font-size:.72rem;margin-top:.6rem;line-height:1.6"></div>
@@ -2393,6 +2366,7 @@ body.low .donation-alert-icon{animation:none}
 <script src="js/features/mode-records.js"></script><!-- fix-first 22.12: итоги режимов движка; до modepage.js и join.js -->
 <script src="js/features/modepage.js"></script>
 <script src="js/features/hub-catalog.js"></script>
+<script src="js/core/ic.js"></script>
 <script src="js/features/hub2.js"></script>
 <script src="js/features/hub-rooms.js"></script>
 <script src="js/features/hub-saves.js"></script><!-- fix-first 22.12: копии сохранений мира; обязательно ДО hub.js -->

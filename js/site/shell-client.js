@@ -123,6 +123,9 @@ W.addEventListener('d37:live', e => beacon(e.detail));   // приложение
 if (!app || D.body.dataset.route !== 'home') setTimeout(look, 1200);
 setInterval(look, TTL);
 
+// ── ответ на мышь и палец, «Включить движение» ──
+import('./alive.js').catch(() => {});
+
 // ── Новый год: 15 декабря – 14 января по часам игрока (?ny=1 / ?ny=0 — показать или спрятать в любой день) ──
 const nyAsk = new URLSearchParams(location.search).get('ny'), nyDay = (d => d.getMonth() * 100 + d.getDate())(new Date());
 if (nyAsk ? nyAsk === '1' : (nyDay >= 1115 || nyDay <= 14) && W.D37Settings?.get?.('holidays') !== false) {

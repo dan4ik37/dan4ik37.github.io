@@ -1,0 +1,183 @@
+/* ═══ СВОЯ СЦЕНА У КАЖДОЙ ЧАСТИ САЙТА И ОТВЕТ НА МЫШЬ И ПАЛЕЦ (spec/SITE_NEXT.md, просьба владельца 23.12: «однотонно… всё статично… сливается») ═══
+   Сцена — небо, звёзды и три хребта за заголовком страницы: <div class="n-scene"> из js/site/shell.js. Цвета — tokens.css (--p-…).
+   Движение — только transform и opacity; хребты едут от прокрутки без скрипта (animation-timeline), от мыши — js/site/alive.js.
+   «Слабое» и «меньше движения» (без своего «Включить движение»): остаётся только цвет и оттенок, ничего не едет. */
+
+.n-scene{display:none}
+/* пока скрипты меню игр едут: силуэт меню вместо пустой равнины, подвал ждёт под экраном */
+#hub-page:is(:empty,:has(>.n-menu-wait)){min-height:100vh}
+.n-menu-wait{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;max-width:1288px;margin:0 auto;padding:34px 24px 0}
+.n-menu-wait i{border-radius:20px;aspect-ratio:3/2;opacity:.75}
+.n-menu-wait i:nth-child(-n+2){grid-column:1/-1;aspect-ratio:auto;height:38px;width:min(100%,240px);border-radius:var(--n-pill)}
+.n-menu-wait i:nth-child(2){width:min(100%,820px)}
+@media (max-width:640px){.n-menu-wait{grid-template-columns:1fr 1fr;gap:10px;padding:20px 16px 0}}
+html[data-part] .n-scene{--mx:0;--my:0;display:block;position:absolute;z-index:-1;left:0;right:0;top:0;height:clamp(300px,34vw,500px);overflow:hidden;pointer-events:none;
+  background:
+    radial-gradient(46% 62% at 78% 84%,color-mix(in srgb,var(--p-glow) 62%,transparent),transparent 72%),
+    linear-gradient(180deg,var(--p-sky1) 0%,color-mix(in srgb,var(--p-sky1) 45%,var(--p-sky2)) 46%,color-mix(in srgb,var(--p-sky2) 72%,var(--p-sky3)) 100%)}
+.n-scene i{position:absolute;left:-3%;right:-3%;bottom:0;display:block;transform:translate3d(calc(var(--mx)*var(--p-k)*1px),0,0)}
+.n-scene i:nth-child(1){--p-k:-5;height:62%;background:var(--p-r1);
+  -webkit-mask:var(--p-ridge) repeat-x 0 100%/1180px 100%;mask:var(--p-ridge) repeat-x 0 100%/1180px 100%;
+  --p-ridge:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1180 300' preserveAspectRatio='none'%3E%3Cpath d='M0 190l70-46 52 28 84-92 46 40 40-26 96 88 62-30 90 60 74-70 48 22 92-112 58 62 44-30 96 92 60-34 92 62 34-26 42 12V300H0z'/%3E%3C/svg%3E")}
+.n-scene i:nth-child(2){--p-k:-11;height:46%;background:var(--p-r2);
+  -webkit-mask:var(--p-ridge) repeat-x 200px 100%/960px 100%;mask:var(--p-ridge) repeat-x 200px 100%/960px 100%;
+  --p-ridge:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 960 220' preserveAspectRatio='none'%3E%3Cpath d='M0 120c60-30 96-62 150-58s74 52 130 50 88-66 150-68 92 54 150 58 86-40 140-42 90 44 130 52 74 8 110 8V220H0z'/%3E%3C/svg%3E")}
+/* ближний хребет — лес (ели) и переходит в цвет страницы */
+.n-scene i:nth-child(3){--p-k:-20;height:30%;background:linear-gradient(180deg,var(--p-r3) 0,var(--p-r3) 38%,var(--n-bg) 88%);
+  -webkit-mask:var(--p-ridge) repeat-x 0 0/720px 100%;mask:var(--p-ridge) repeat-x 0 0/720px 100%;
+  --p-ridge:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 720 150' preserveAspectRatio='none'%3E%3Cpath d='M0 62l10 0 9-30 9 30 12-2 8-22 8 22 26-2 10-38 11 38 10 1 8-20 8 20 44 6 34 4 9-26 9 26 13 1 11-40 11 40 38 2 60-2 34-8 8-20 8 20 11-2 10-34 10 34 12 0 8-24 8 24 30 2 52 6 11-36 11 36 14 0 8-22 8 22 40-4 28-6 22-2 29 6V150H0z'/%3E%3C/svg%3E")}
+/* звёзды ночью; днём вместо них свет */
+html[data-part]:not([data-theme="light"]) .n-scene::before{content:'';position:absolute;inset:0 0 30%;opacity:.8;
+  background:radial-gradient(1.4px 1.4px at 30px 40px,var(--n-star),transparent),radial-gradient(1px 1px at 120px 90px,var(--n-star),transparent),radial-gradient(1.6px 1.6px at 210px 30px,var(--n-star),transparent),
+    radial-gradient(1px 1px at 260px 130px,var(--n-star),transparent),radial-gradient(1.2px 1.2px at 330px 70px,var(--n-star),transparent) 0 0/370px 170px;
+  -webkit-mask:linear-gradient(180deg,var(--n-text),transparent);mask:linear-gradient(180deg,var(--n-text),transparent)}
+/* страница игры: вместо гор — кадр этой игры (js/features/modepage.js ставит картинку) */
+.n-scene>img{position:absolute;inset:-4% -2%;width:104%;height:108%;object-fit:cover;opacity:.62;filter:saturate(1.15);transform:translate3d(calc(var(--mx)*-14px),calc(var(--my)*-6px),0) scale(1.03)}
+.n-scene.is-pic{height:clamp(320px,44vw,640px)!important}
+.n-scene.is-pic i{display:none}
+.n-scene.is-pic::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,color-mix(in srgb,var(--n-bg) 52%,transparent),color-mix(in srgb,var(--n-bg) 62%,transparent) 40%,var(--n-bg) 96%)}
+@media (max-width:640px){html[data-part] .n-scene{height:260px}.n-scene i:nth-child(1){height:52%}.n-scene i:nth-child(2){height:38%}.n-scene i:nth-child(3){height:26%}}
+/* там, где экран занят целиком, сцены нет: чат на ПК, игра, студия, Shorts, телефон */
+body:is(.hub-on,.game-on,.ds-appl,[data-route="shorts"],[data-route="phone"]) .n-scene,html.s3-open .n-scene{display:none!important}
+
+/* ── заголовок страницы: одна мерка, метка цвета части, без серой черты над ним ── */
+html[data-part] .wrap>.divider:first-child{display:none}
+html[data-part] .sec-title{font:600 clamp(1.75rem,1.2rem + 2.2vw,2.5rem)/1.15 var(--n-font-title);letter-spacing:0;text-transform:none;text-shadow:none;padding-left:0;display:flex;align-items:center;gap:.45em;margin-bottom:1.4rem;color:var(--n-text)}
+html[data-part] .sec-title::before,html[data-part] .sec-title::after{display:none}
+html[data-part] .sec-title-row{margin-bottom:1.4rem}
+html[data-part] .sec-title-row .sec-title{margin-bottom:0}
+html[data-part] .wrap:has(>:is(.sec-title,.sec-title-row,.divider)){padding-top:calc(var(--n-top-h) + clamp(1.4rem,2.8vw,2.4rem))}   /* шапка приложения лежит поверх страницы */
+html[data-part] .wrap:is(#goalbar,#leaderboard,#schedule,#socials):has(>:is(.sec-title,.sec-title-row,.divider)){padding-top:clamp(1.6rem,4vw,3rem)}   /* второй и третий разделы той же страницы */
+.n-ttl-ic{flex:none;display:inline-grid;place-items:center;width:1.5em;height:1.5em;border-radius:.42em;background:var(--n-part);color:var(--n-on-part)}
+.n-ttl-ic .n-i{width:58%;height:58%}
+.ic{display:inline-grid;place-items:center;flex:none;width:1.25em;height:1.25em;vertical-align:-.24em}
+.ic .n-i{width:100%;height:100%;display:block}
+.ic-t{min-width:0}
+.ic.is-lead{margin-inline-end:.4em}
+html[data-part] main h1+:is(p,.lead){margin-top:.6rem}
+h1>.ic.is-lead{color:var(--n-part);margin-inline-end:.3em}
+/* шапка: у открытого раздела — цвет его части */
+html[data-part] .n-top{border-bottom-color:color-mix(in srgb,var(--n-part) 45%,var(--n-line))}
+html[data-part] .n-tabbar [aria-current]{color:var(--n-part)}
+html[data-part] .n-crumbs a,html[data-part] .n-more{color:var(--n-part)}
+html[data-part] .n-rowh .n-h2,html[data-part] main .n-h2{text-decoration:none}
+
+/* ── кнопка «Включить движение» (js/site/alive.js): только когда движение выключил не человек, а система или сайт ── */
+.n-move{display:inline-flex;align-items:center;gap:8px;box-sizing:border-box;min-height:40px;padding:6px 14px 6px 10px;border:1px solid var(--n-part);border-radius:var(--n-pill);background:color-mix(in srgb,var(--n-part) 16%,var(--n-s1));color:var(--n-text);
+  font:700 var(--n-14)/1.2 var(--n-font);cursor:pointer}
+.n-move:hover{background:color-mix(in srgb,var(--n-part) 28%,var(--n-s1))}
+.n-move .n-i{color:var(--n-part)}
+.n-foot .n-move{margin-top:12px}
+.n-move.is-top{position:absolute;z-index:3;right:max(16px,calc(50vw - 600px));top:calc(var(--n-top-h) + 14px)}
+@media (max-width:899px){.n-move.is-top{position:static;margin:12px 16px 0}}
+
+/* ── ОТВЕТ НА МЫШЬ И ПАЛЕЦ. Нажатие видно всегда, даже без движения: оттенок. Наклон и блик — .is-lean от alive.js ── */
+:is(.n-btn,.n-chip,.n-card,.hv-card,.hv-cont,.hv-go,.hv-util,.md-play,.md-btn,.md-mini,.gm-card,.vcard,.hub-btn,.nh-card,.n-tab,.sound-btn){-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+:is(.n-btn,.n-chip,.hv-go,.hv-util,.md-play,.md-btn,.md-mini,.hub-btn,.sound-btn):active{filter:brightness(1.14)}
+.n-lit{position:relative}
+.n-lit::after{content:'';position:absolute;z-index:2;inset:0;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity var(--n-t2) var(--n-ease);
+  background:radial-gradient(220px circle at var(--gx,50%) var(--gy,0%),color-mix(in srgb,var(--n-part) 34%,transparent),transparent 70%)}
+.n-lit.is-lean::after{opacity:1}
+.n-can-move :is(.n-btn,.n-chip,.hv-go,.hv-util,.md-play,.md-btn,.md-mini,.hub-btn,.sound-btn){transition:transform var(--n-t1) var(--n-ease),background-color var(--n-t1) var(--n-ease),border-color var(--n-t1) var(--n-ease),filter var(--n-t1) var(--n-ease)}
+.n-can-move :is(.n-btn,.n-chip,.hv-go,.hv-util,.md-play,.md-btn,.md-mini,.hub-btn,.sound-btn):active{transform:scale(.96)}
+.n-can-move .n-lit{transition:transform var(--n-t2) var(--n-ease),box-shadow var(--n-t2) var(--n-ease),border-color var(--n-t2) var(--n-ease)}
+.n-can-move .n-lit.is-lean{transform:perspective(820px) rotateX(calc(var(--ry,0)*1deg)) rotateY(calc(var(--rx,0)*1deg)) translateY(-3px);box-shadow:0 18px 40px -14px color-mix(in srgb,var(--n-part) 55%,transparent)}
+.n-can-move .n-lit:active{transform:scale(.98)}
+.n-can-move .n-scene i,.n-can-move .n-scene>img{transition:transform .5s var(--n-ease)}
+
+/* появление один раз при прокрутке — без скрипта; где браузер этого не умеет, всё просто на месте */
+@keyframes n-rise{from{opacity:.0;transform:translateY(26px)}}
+@keyframes n-far{to{translate:0 54px}}
+@keyframes n-mid{to{translate:0 26px}}
+@supports (animation-timeline:view()){
+  .n-can-move :is(.hv-sec,.md-card,.n-row>li,.n-grid>li,.gm-row,.lb-wrap,.goal-bar-wrap,.poll-wrap,.dc,.fr-row){animation:n-rise linear both;animation-timeline:view();animation-range:entry 0% entry 42%}
+  .n-can-move .n-scene i:nth-child(1){animation:n-far linear both;animation-timeline:scroll(root);animation-range:0 480px}
+  .n-can-move .n-scene i:nth-child(2){animation:n-mid linear both;animation-timeline:scroll(root);animation-range:0 480px}
+}
+/* страница открылась: сцена проявляется */
+.n-can-move .n-scene{animation:n-dawn .7s var(--n-ease)}
+@keyframes n-dawn{from{opacity:.0}}
+
+/* ── карточки игр (/play): кадр игры сверху, под ним название; цвет игры — тонкая линия под кадром ── */
+html[data-part] .gm-lead{font-size:var(--n-16);line-height:1.6;color:var(--n-muted);max-width:70ch;margin:0 0 1.4rem}
+html[data-part] .gm-grid{grid-template-columns:repeat(auto-fill,minmax(236px,1fr));gap:18px}
+html[data-part] .gm-card{padding:0 0 14px;gap:0;overflow:hidden;background:var(--n-s1);border-color:var(--n-line);border-radius:18px;transition:border-color var(--n-t2) var(--n-ease)}
+html[data-part] .gm-card:hover{border-color:var(--gc,var(--n-part));transform:none}
+.gm-cov{display:grid;place-items:center;aspect-ratio:4/3;overflow:hidden;background:radial-gradient(90% 90% at 80% 0%,color-mix(in srgb,var(--gc,var(--n-part)) 46%,transparent),transparent 72%),var(--n-s2);border-bottom:3px solid var(--gc,var(--n-part))}
+.gm-cov img{display:block;width:100%;height:100%;object-fit:cover}
+.gm-cov .ic{width:34%;height:auto;aspect-ratio:1;color:var(--n-text)}
+.n-can-move .gm-cov img{transition:transform .45s var(--n-ease)}
+.n-can-move .gm-card:hover .gm-cov img{transform:scale(1.06)}
+html[data-part] .gm-title{font:800 1.1rem/1.25 var(--n-font);letter-spacing:0;text-transform:none;color:var(--n-text);padding:12px 14px 4px}
+html[data-part] .gm-desc{font-size:var(--n-14);line-height:1.5;color:var(--n-muted);padding:0 14px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;flex:0 1 auto}
+html[data-part] .gm-foot{padding:10px 14px 0;margin-top:auto}
+html[data-part] .gm-play{font-size:var(--n-14);color:var(--n-part)}
+html[data-part] .gm-rec{font-size:var(--n-12);color:var(--n-gold)}
+html[data-part] .gm-cats{gap:8px;margin-bottom:18px}
+html[data-part] .gm-cat{display:inline-flex;align-items:center;gap:7px;min-height:42px;padding:0 14px;font:700 var(--n-14)/1 var(--n-font);background:var(--n-s1);border-color:var(--n-line);color:var(--n-text)}
+html[data-part] .gm-cat .ic{color:var(--n-part)}
+html[data-part] .gm-cat i{color:var(--n-muted)}
+html[data-part] .gm-cat.active{background:var(--n-part);border-color:var(--n-part);color:var(--n-on-part)}
+html[data-part] .gm-cat.active :is(i,.ic){color:var(--n-on-part)}
+html[data-part] .gm-me{background:linear-gradient(100deg,color-mix(in srgb,var(--n-part) 22%,var(--n-s1)),var(--n-s1) 70%);border-color:color-mix(in srgb,var(--n-part) 40%,var(--n-line))}
+html[data-part] .gm-me-char{background:var(--n-part);color:var(--n-on-part)}
+html[data-part] .gm-me-body{font-size:var(--n-14)}
+html[data-part] .gm-me-body .js-coins{color:var(--n-gold)}
+html[data-part] .gm-tab.active{background:var(--n-part);border-color:var(--n-part);color:var(--n-on-part)}
+@media (max-width:640px){html[data-part] .gm-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}html[data-part] .gm-title{font-size:var(--n-16);padding:10px 10px 4px}html[data-part] .gm-desc{display:none}html[data-part] .gm-foot{padding:6px 10px 0;flex-wrap:wrap}}
+
+/* ── гостю: что здесь можно и одна кнопка; профиль гостя — что в нём будет ── */
+.n-guest{display:flex;align-items:center;gap:14px;margin:0 0 20px;padding:14px 16px;border:1px solid color-mix(in srgb,var(--n-part) 38%,var(--n-line));border-radius:16px;background:linear-gradient(100deg,color-mix(in srgb,var(--n-part) 18%,var(--n-s1)),var(--n-s1) 62%)}
+.n-guest .n-ttl-ic{font-size:26px}
+.n-guest p{flex:1 1 auto;min-width:0;margin:0;font-size:var(--n-16);line-height:1.5;color:var(--n-text)}
+.n-guest .n-btn{flex:none}
+@media (max-width:560px){.n-guest{flex-wrap:wrap}.n-guest p{flex-basis:calc(100% - 60px)}.n-guest .n-btn{width:100%}}
+.n-join{display:grid;gap:28px;align-items:center;padding:clamp(20px,4vw,40px);border:1px solid var(--n-line);border-radius:24px;background:linear-gradient(120deg,color-mix(in srgb,var(--n-part) 20%,var(--n-s1)),var(--n-s1) 58%)}
+.n-join-t h3{margin:0 0 14px;font:600 var(--n-28)/1.2 var(--n-font-title);color:var(--n-text)}
+.n-join-t ul{display:grid;gap:12px;margin:0 0 22px;padding:0;list-style:none}
+.n-join-t li{display:flex;gap:12px;font-size:var(--n-16);line-height:1.5;color:var(--n-text)}
+.n-join-t li .ic{width:24px;height:24px;color:var(--n-part)}
+.n-join-card{display:grid;justify-items:center;gap:12px;box-sizing:border-box;width:min(280px,100%);margin:0 auto;padding:0 20px 22px;border:1px solid var(--n-line);border-radius:20px;overflow:hidden;background:linear-gradient(180deg,var(--p-sky2) 0,var(--p-sky3) 96px,var(--n-s2) 97px)}
+.n-join-av{display:grid;place-items:center;width:96px;height:96px;margin-top:48px;border:5px solid var(--n-s2);border-radius:50%;background:var(--n-part);color:var(--n-on-part)}
+.n-join-av .ic{width:52px;height:52px}
+.n-join-card :is(b,i,u){display:block;height:12px;border-radius:6px;background:var(--n-edge)}
+.n-join-card b{width:62%;height:16px;border-radius:8px}
+.n-join-card i{width:84%;background:linear-gradient(90deg,var(--n-part) 0 38%,var(--n-line) 38%)}
+.n-join-card u{width:46%;opacity:.6}
+@media (min-width:800px){.n-join{grid-template-columns:300px minmax(0,1fr)}}
+.n-empty .n-empty-p .ic{width:72px;height:72px;color:var(--n-part)}
+html[data-part] .n-empty{background:radial-gradient(70% 90% at 50% 0%,color-mix(in srgb,var(--n-part) 16%,transparent),transparent 72%)}
+
+/* ── старые разделы: ряды и карточки отделены от страницы, видно, на что нажать ── */
+html[data-part] :is(.id-card,.f2-card,.poll-card,.sound-btn,.hc){border-color:var(--n-line);background:var(--n-s1)}
+html[data-part] :is(.id-card,.f2-card):hover{border-color:var(--n-part)}
+html[data-part] :is(#forum-page,#lfg-page,#ideas-page) .sec-edit-btn{background:var(--n-fill);border-color:var(--n-fill);color:var(--n-on-fill)}
+.f2-tab{min-height:42px;box-sizing:border-box;gap:7px;display:inline-flex;align-items:center}
+.f2-tab:not(.on) .ic{color:var(--n-part)}
+:is(.f2-write,.f2-act,.f2-btn) .ic{margin-right:.35em}
+.n-join-t p{margin:0 0 14px;font-size:var(--n-16);line-height:1.5;color:var(--n-text)}
+.n-wait{display:grid;grid-template-columns:54px 1fr;gap:6px 16px;padding:16px;border:1px solid var(--n-line);border-radius:16px;background:var(--n-s1)}
+.n-wait .n-skel:first-child{grid-row:1 / 3;border-radius:12px;min-height:54px}
+.n-wait .n-skel.is-line:last-child{width:60%}
+
+/* ── переход между страницами: мягкая смена за пятую долю секунды, верхняя полоса стоит на месте (Chrome, Edge, Safari; где не умеют — как было) ── */
+@media (prefers-reduced-motion:no-preference){@view-transition{navigation:auto}}
+::view-transition-old(root),::view-transition-new(root){animation-duration:.2s}
+.n-top{view-transition-name:n-top}
+
+/* ── предложения (страница «Реклама»): значок своего цвета, текст, действие внизу ── */
+.n-offers{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:16px}
+.n-offer{--gc:var(--n-part);position:relative;display:flex;flex-direction:column;gap:12px;padding:24px;border:1px solid color-mix(in srgb,var(--gc) 32%,var(--n-line));border-radius:20px;overflow:hidden;
+  background:linear-gradient(180deg,color-mix(in srgb,var(--gc) 12%,var(--n-s1)),var(--n-s1) 60%)}
+.n-offer-i{display:grid;place-items:center;width:48px;height:48px;border-radius:14px;font-size:26px;color:var(--gc);background:color-mix(in srgb,var(--gc) 16%,transparent)}
+.n-offer h3{margin:0;font:600 var(--n-20)/1.25 var(--n-font-title);color:var(--n-text)}
+.n-offer p{margin:0;font:400 var(--n-14)/1.6 var(--n-font);color:var(--n-muted)}
+.n-offer-a{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto;padding-top:8px}
+.n-offer-a.is-col{flex-direction:column}
+html[data-part] #donate .dc{background-color:var(--n-s1)!important}   /* карточки доната — плотные: горы за ними не мешают читать */
+/* мини-игра: за полем — свет цвета самой игры; пока грузится — её кадр */
+html[data-part] .gm-stage{background:radial-gradient(70% 460px at 8% 0,color-mix(in srgb,var(--gc,var(--n-part)) 26%,transparent),transparent 74%),radial-gradient(60% 420px at 96% 100%,color-mix(in srgb,var(--p-r1) 46%,transparent),transparent 72%),var(--n-s1)}
+.gm-loading>img{display:block;width:min(320px,72%);height:auto;margin:0 auto 18px;border-radius:18px;box-shadow:0 18px 40px -18px color-mix(in srgb,var(--gc,var(--n-part)) 60%,transparent)}
+/* пустой профиль гостя: пейзаж шире, чтобы под карточкой не была ровная тьма */
+html[data-part="me"] .n-scene{height:clamp(420px,56vw,820px)}
+@media (max-width:640px){html[data-part="me"] .n-scene{height:260px}}

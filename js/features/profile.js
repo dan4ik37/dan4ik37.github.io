@@ -452,7 +452,7 @@ async function renderProfilePage(viewUserId){
   const focusLogins = viewUserId === 'logins';
   if (focusLogins) viewUserId = null;
   const loHint = loggedOutEl?.querySelector('p');
-  if (loHint) loHint.textContent = focusVip ? 'VIP привязывается к аккаунту — войди или зарегистрируйся, и откроется, как его получить' : 'Чтобы завести профиль — войди или зарегистрируйся';
+  if (loHint) { loHint.textContent = focusVip ? 'VIP привязывается к аккаунту — войди или зарегистрируйся, и откроется, как его получить' : ''; loHint.hidden = !focusVip; }
 
   const targetId = viewUserId || currentUser?.id;
   if (!targetId) {
@@ -996,10 +996,10 @@ async function saveThemeAccent(a1, a2){
 // дублируем — тот же принцип, что и в applyProfileGlow().
 function renderNickWithVip(nick, profile, roleBadgeHtml){
   const st = !roleBadgeHtml ? statusOf(profile) : null, tier = st?.tier;
-  const color = st ? `color:rgb(${st.rgb})` : '';
+  const color = st ? `color:color-mix(in srgb,rgb(${st.rgb}) var(--n-nc,88%),var(--n-text))` : '';
   const vipBadge = !st ? '' : st.kind === 'donor'
-    ? ` <span class="role-badge" style="background:rgba(${st.rgb},.22);color:rgb(${st.rgb})">💛 ${window.D37Donor.roman(st.lv)}</span>`
-    : ` <span class="role-badge" style="background:rgba(${tier.rgb},.22);color:rgb(${tier.rgb})">${tier.key==='gold'?'✨':tier.key==='silver'?'⭐':'🔸'} ${tier.key.toUpperCase()}</span>`;
+    ? ` <span class="role-badge" style="background:rgba(${st.rgb},.22);color:color-mix(in srgb,rgb(${st.rgb}) var(--n-nc,88%),var(--n-text))">💛 ${window.D37Donor.roman(st.lv)}</span>`
+    : ` <span class="role-badge" style="background:rgba(${tier.rgb},.22);color:color-mix(in srgb,rgb(${tier.rgb}) var(--n-nc,88%),var(--n-text))">${tier.key==='gold'?'✨':tier.key==='silver'?'⭐':'🔸'} ${tier.key.toUpperCase()}</span>`;
   return `<span style="${color}">${esc(nick)}</span>${roleBadgeHtml||''}${vipBadge}`;
 }
 
@@ -1064,7 +1064,7 @@ async function renderProfileGuests(profile){
       const avatarStyle = v.profiles?.avatar_url ? `background-image:url('${safeImgUrl(v.profiles.avatar_url)}')` : '';
       return `
         <div onclick="openMiniProfile('${v.viewer_id}',${jsAttr(nick)},this)" class="card-fade-in" style="display:flex;align-items:center;gap:.6rem;cursor:pointer;padding:.4rem 0">
-          <div style="width:32px;height:32px;border-radius:50%;background:var(--tw) center/cover;flex-shrink:0;${avatarStyle};display:flex;align-items:center;justify-content:center;font-size:.65rem;font-weight:800;color:#fff">${v.profiles?.avatar_url ? '' : esc(nick.slice(0,2).toUpperCase())}</div>
+          <div style="width:32px;height:32px;border-radius:50%;background:var(--tw) center/cover;flex-shrink:0;${avatarStyle};display:flex;align-items:center;justify-content:center;font-size:.65rem;font-weight:800;color:var(--on-tw,#fff)">${v.profiles?.avatar_url ? '' : esc(nick.slice(0,2).toUpperCase())}</div>
           <div style="min-width:0;flex:1">
             <div style="font-size:.8rem;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(nick)}</div>
             <div style="font-size:.68rem;color:var(--muted)">${ago}</div>
@@ -1111,7 +1111,7 @@ function renderVipPromo(){
   const D = window.D37Donor, mode = donateMode();
   if (mode === 'off' && D) {
     const rows = D.LEVELS.map(l => { const t = VIP_TIERS.find(x => x.key === l.perk); return `
-      <div class="vp-row"><span style="color:rgb(${D.rgb(l.lv)})">💛 ${D.roman(l.lv)}</span><span>от ${l.min} ₽ за ${D.RULES.days} дней — как ${esc(t.label)}: ${tierPerkLine(t)}</span></div>`; }).join('');
+      <div class="vp-row"><span style="color:color-mix(in srgb,rgb(${D.rgb(l.lv)}) var(--n-nc,88%),var(--n-text))">💛 ${D.roman(l.lv)}</span><span>от ${l.min} ₽ за ${D.RULES.days} дней — как ${esc(t.label)}: ${tierPerkLine(t)}</span></div>`; }).join('');
     box.innerHTML = `
       <div class="vp-lead">💛 <b>Донатер — статус за поддержку стрима, с бонусами.</b> Донат — это поддержка, а не покупка: взамен — спасибо
         и статус на ${D.RULES.days} дней. Уровень — по сумме донатов за последние ${D.RULES.days} дней; бонусы — как у VIP (на игры и рейтинги не влияют):</div>
@@ -1126,7 +1126,7 @@ function renderVipPromo(){
     <div class="vp-lead">✨ <b>VIP — 100₽ в месяц</b> (донат больше — месяцев больше, остаток копится) или за 💎 кристаллы в <a href="#/shop" style="color:#ffd166">магазине</a>.
       Всем VIP: анимированные аватар и фон, цветной ник в чате и на форуме, своя тема сайта, форматирование постов, стикеры, закреп сообщения и список гостей профиля.
       Уровень растёт с суммой поддержки (донаты и кристаллы) за всё время:</div>
-    <div class="vp-rows">${[...VIP_TIERS].reverse().map(t => `<div class="vp-row"><span style="color:rgb(${t.rgb})">${t.icon} ${t.key === 'bronze' ? 'VIP' : t.key === 'silver' ? 'Silver' : 'Gold'}</span><span>${t.min ? 'от ' + t.min + '₽ за всё время — ' : 'с первого месяца — '}${tierPerkLine(t)}</span></div>`).join('')}</div>
+    <div class="vp-rows">${[...VIP_TIERS].reverse().map(t => `<div class="vp-row"><span style="color:color-mix(in srgb,rgb(${t.rgb}) var(--n-nc,88%),var(--n-text))">${t.icon} ${t.key === 'bronze' ? 'VIP' : t.key === 'silver' ? 'Silver' : 'Gold'}</span><span>${t.min ? 'от ' + t.min + '₽ за всё время — ' : 'с первого месяца — '}${tierPerkLine(t)}</span></div>`).join('')}</div>
     <input type="hidden" id="vipBuyMonths" value="${current}">
     <div id="vipMonthBtns" class="vip-month-btns" style="display:flex;gap:.4rem;flex-wrap:wrap;margin:.7rem 0"></div>
     <div class="vp-act"><div id="vipCalcTotal" style="font-size:.85rem;font-weight:800;color:var(--text)"></div><button type="button" onclick="openVipBuyGuide()" class="pf-btn pf-btn-gold">✨ Хочу VIP</button></div>`;
@@ -1174,12 +1174,12 @@ function renderVipPerksPanel(profile, isOwn){
   const lines = [];
   if (dl) {
     const nx = me.next;
-    lines.push(`<div style="font-size:1.05rem;font-weight:800;color:rgb(${D.rgb(dl)});margin-bottom:.3rem">${esc(D.label(dl))} <small style="font-weight:600;color:var(--muted)">${esc(D.untilText(D.untilOf(profile.id)))}</small></div>
+    lines.push(`<div style="font-size:1.05rem;font-weight:800;color:color-mix(in srgb,rgb(${D.rgb(dl)}) var(--n-nc,88%),var(--n-text));margin-bottom:.3rem">${esc(D.label(dl))} <small style="font-weight:600;color:var(--muted)">${esc(D.untilText(D.untilOf(profile.id)))}</small></div>
       <div style="font-size:.74rem;color:var(--muted);margin-bottom:.5rem">За ${D.RULES.days} дней — ${Math.round(+me.sum || 0)} ₽ донатов. ${nx ? `До «Донатер ${D.roman(nx.level)}» ещё ${Math.round(+nx.need)} ₽.` : 'Это высший уровень — спасибо, что с нами 💛'} Статус временный: донат считается ${D.RULES.days} дней.</div>`);
   }
   if (vt) {
     const until = typeof vipEffectiveUntil === 'function' ? vipEffectiveUntil(profile) : profile.vip_until;
-    lines.push(`<div style="font-size:${dl ? '.82rem' : '1.05rem'};font-weight:800;color:rgb(${vt.rgb});margin-bottom:.5rem">${vt.icon} ${esc(vt.label)}${until ? ` <small style="font-weight:600;color:var(--muted)">до ${new Date(until).toLocaleDateString('ru-RU')}</small>` : ''}</div>`);
+    lines.push(`<div style="font-size:${dl ? '.82rem' : '1.05rem'};font-weight:800;color:color-mix(in srgb,rgb(${vt.rgb}) var(--n-nc,88%),var(--n-text));margin-bottom:.5rem">${vt.icon} ${esc(vt.label)}${until ? ` <small style="font-weight:600;color:var(--muted)">до ${new Date(until).toLocaleDateString('ru-RU')}</small>` : ''}</div>`);
   }
   panel.style.display = 'block';
   panel.innerHTML = `

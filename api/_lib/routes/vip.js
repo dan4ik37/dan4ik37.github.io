@@ -9,6 +9,7 @@
 // Поменялись условия в коде → поправить и здесь.
 import { SITE, esc } from '../yt.js';
 import { page } from '../page.js';
+import { icon } from '../../../js/site/icons.js';
 import { ITEMS, DONOR_LEVELS, DONOR_RULES } from '../premium.js';
 
 const VIP_GEMS = ITEMS.filter(i => i.kind === 'vip');
@@ -49,7 +50,7 @@ export default function handler(req, res) {
 <main class="wrap">
   <nav class="crumbs"><a href="/">Главная</a> › <span>Донатер и VIP</span></nav>
   <div class="vp-hero">
-    <span class="vp-gem">💛</span>
+    <span class="vp-gem" aria-hidden="true">${icon('heart')}</span>
     <div>
       <h1>«Донатер» и VIP на сайте dan4ik37</h1>
       <p class="lead"><b>💛 Донатер</b> — статус за поддержку стрима, с бонусами: сайт без рекламы, цветной ник, GIF-аватарка, стикеры, закреп в чате и не только. Донат — это поддержка, а не покупка: взамен — спасибо и статус на ${days} дней. <b>✨ VIP</b> — отдельно: пробный за уровень или за кристаллы 💎.</p>
@@ -59,7 +60,7 @@ export default function handler(req, res) {
 
   <section class="box vp-table-wrap">
     <table class="vp-table">
-      <thead><tr><th></th><th class="b">🔸 VIP · 💛 ${esc(byPerk('bronze'))}</th><th class="s">⭐ Silver · 💛 ${esc(byPerk('silver'))}</th><th class="g">✨ Gold · 💛 ${esc(byPerk('gold'))}</th></tr></thead>
+      <thead><tr><th></th><th class="b">🔸 VIP<i> · </i><span>💛 ${esc(byPerk('bronze'))}</span></th><th class="s">⭐ Silver<i> · </i><span>💛 ${esc(byPerk('silver'))}</span></th><th class="g">✨ Gold<i> · </i><span>💛 ${esc(byPerk('gold'))}</span></th></tr></thead>
       <tbody>${ROWS.map(([name, ...v]) => `<tr><td>${esc(name)}</td>${v.map(x => `<td>${esc(x)}</td>`).join('')}</tr>`).join('')}</tbody>
     </table>
   </section>
@@ -98,8 +99,8 @@ const CSS = `
 .crumbs{font-size:.78rem;color:var(--muted);margin-bottom:1rem}
 .crumbs a{text-decoration:none}
 .vp-hero{display:flex;gap:1.4rem;align-items:flex-start}
-.vp-gem{font-size:4rem;line-height:1;filter:drop-shadow(0 10px 30px rgba(255,195,40,.45))}
-.vp-hero h1{margin-top:0;background:linear-gradient(135deg,#ffe58a,#ffb020);-webkit-background-clip:text;background-clip:text;color:transparent}
+.vp-gem{flex:none;display:grid;place-items:center;width:76px;height:76px;border-radius:22px;font-size:42px;color:var(--n-gold);background:color-mix(in srgb,var(--n-gold) 16%,var(--n-s1));border:1px solid color-mix(in srgb,var(--n-gold) 40%,var(--n-line))}
+.vp-hero h1{margin-top:0;color:var(--gold-t)}
 .lead{margin-top:.8rem;color:rgba(var(--text-rgb),.85);max-width:720px}
 .btn-gold{background:linear-gradient(135deg,#ffd700,#ff9500);color:#1a1020}
 .small{font-size:.78rem;margin-top:.6rem}
@@ -112,8 +113,8 @@ const CSS = `
 .vp-table tr:last-child td{border-bottom:0}
 .vp-table th{font-family:Oswald,sans-serif;font-size:1rem;letter-spacing:.04em}
 .vp-table th.b{color:#cd8c3c}.vp-table th.s{color:#c8d2e1}.vp-table th.g{color:#ffc328}
-:root[data-theme="light"] .vp-hero h1{background-image:linear-gradient(135deg,#a86a00,#8a3c00)}
 :root[data-theme="light"] .vp-table th.b{color:#9a5a12}:root[data-theme="light"] .vp-table th.s{color:#56657a}:root[data-theme="light"] .vp-table th.g{color:var(--gold-t)}
+.vp-table th i{font-style:normal}
 .vp-table td:last-child{background:rgba(255,195,40,.05)}
 .vp-steps{padding-left:1.2rem;display:flex;flex-direction:column;gap:.45rem;font-size:.9rem}
 .vp-steps a{color:var(--accent)}
@@ -126,5 +127,5 @@ const CSS = `
 .faq details:first-of-type{border-top:0;padding-top:0}
 .faq summary{cursor:pointer;font-weight:700;font-size:.92rem}
 .faq p{margin-top:.5rem;font-size:.9rem;color:rgba(var(--text-rgb),.8)}
-@media(max-width:600px){.vp-table{min-width:0;font-size:.7rem}.vp-table th,.vp-table td{padding:.5rem .25rem}.vp-table th{font-size:.78rem}.vp-table td:first-child{width:42%}.vp-table-wrap{padding:.3rem}.vp-hero{flex-direction:column;gap:.4rem}.vp-gem{font-size:3rem}.vp-free{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:600px){.vp-gem{width:56px;height:56px;border-radius:16px;font-size:30px}.vp-table{min-width:0;font-size:.7rem}.vp-table th,.vp-table td{padding:.5rem .25rem}.vp-table th{font-size:.78rem;white-space:nowrap}.vp-table th i{display:none}.vp-table th span{display:block}.vp-table td:first-child{width:42%}.vp-table-wrap{padding:.3rem}.vp-hero{flex-direction:column;gap:.4rem}.vp-gem{font-size:3rem}.vp-free{grid-template-columns:repeat(2,1fr)}}
 `;

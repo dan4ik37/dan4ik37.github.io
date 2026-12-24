@@ -137,7 +137,7 @@ async function renderFriendsPanel(){
       const avatarStyle = p.avatar_url ? `background-image:url('${safeImgUrl(p.avatar_url)}')` : '';
       return `
       <div class="role-result-row card-fade-in" style="display:flex;align-items:center;gap:.6rem">
-        <div data-mini-uid="${esc(f.id)}" data-mini-nick="${esc(nick)}" style="width:32px;height:32px;border-radius:50%;background:var(--tw) center/cover;${avatarStyle};display:flex;align-items:center;justify-content:center;font-size:.65rem;font-weight:800;color:#fff;cursor:pointer;flex-shrink:0">${p.avatar_url ? '' : esc(nick.substring(0,2).toUpperCase())}</div>
+        <div data-mini-uid="${esc(f.id)}" data-mini-nick="${esc(nick)}" style="width:32px;height:32px;border-radius:50%;background:var(--tw) center/cover;${avatarStyle};display:flex;align-items:center;justify-content:center;font-size:.65rem;font-weight:800;color:var(--on-tw,#fff);cursor:pointer;flex-shrink:0">${p.avatar_url ? '' : esc(nick.substring(0,2).toUpperCase())}</div>
         <span class="role-result-nick" style="cursor:pointer;flex:1;min-width:0" data-mini-uid="${esc(f.id)}" data-mini-nick="${esc(nick)}">${nickHtml}</span>
         <button class="role-result-save" onclick="openDmWith('${f.id}',${jsAttr(nick)})">✉</button>
         <button onclick="removeFriendship('${f.id}')" style="background:none;border:1px solid var(--border);color:var(--muted);border-radius:8px;padding:.4rem .6rem;font-size:.72rem;cursor:pointer">✕</button>

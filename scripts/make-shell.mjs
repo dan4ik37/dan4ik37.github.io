@@ -1,13 +1,13 @@
-// node scripts/make-shell.mjs — кладёт шапку, нижнюю панель и подвал (js/site/shell.js) в index.html и 404.html между метками
+// node scripts/make-shell.mjs — кладёт шапку, нижнюю панель и подвал (js/site/shell.js) в index.html, 404.html и privacy.html между метками
 //   <!-- shell:header --> … <!-- /shell:header -->, так же tabbar и footer. После любой правки menu.js / shell.js / icons.js.
 // node scripts/make-shell.mjs --check — код 1, если что-то отстало (проверяет scripts/site-next-test.mjs).
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
-import { header, tabbar, footer, skipLink } from '../js/site/shell.js';
+import { header, tabbar, footer, skipLink, scene } from '../js/site/shell.js';
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
-export const parts = () => ({ skip: skipLink(), header: header({ app: true }), tabbar: tabbar({ app: true }), footer: footer({ app: true }) });
+export const parts = () => ({ skip: skipLink() + '\n' + scene(), header: header({ app: true }), tabbar: tabbar({ app: true }), footer: footer({ app: true }) });
 const plain = () => ({ skip: skipLink(), header: header({ path: '' }), tabbar: tabbar({ path: '' }), footer: footer({}) });   // 404.html — обычная страница, не приложение
 export function fill(src, list = parts()) {
   const nl = src.includes('\r\n') ? '\r\n' : '\n';
@@ -20,7 +20,7 @@ export function fill(src, list = parts()) {
 }
 if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.argv[1])) {
   let late = 0;
-  for (const [name, list] of [['index.html', parts()], ['404.html', plain()]]) {
+  for (const [name, list] of [['index.html', parts()], ['404.html', plain()], ['privacy.html', plain()]]) {
     const FILE = path.join(ROOT, name), old = fs.readFileSync(FILE, 'utf8'), now = fill(old, list);
     if (process.argv.includes('--check')) { if (now !== old) { console.error(name + ' отстал: node scripts/make-shell.mjs'); late = 1; } }
     else { fs.writeFileSync(FILE, now); console.log(name + (now === old ? ': без изменений' : ': шапка, панель и подвал записаны')); }
