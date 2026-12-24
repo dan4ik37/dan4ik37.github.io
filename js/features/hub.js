@@ -859,7 +859,7 @@
   // Экран загрузки уходит, когда картинка собрана, а не когда готова только земля под ногами: по «loaded» движок лишь начинает
   // раскрашивать землю (13 покровов по одному) и ставить дальние куски — раньше игрок видел голую равнину, которая достраивалась на глазах.
   // Готово = фоновые потоки движка больше не красят землю и очередь кусков пуста QUIET мс подряд; не дождались — открываем всё равно.
-  const QUIET = 700, GROUND_MAX = { pzh: 3000, kolesoboy: 7000 };   // в раунде с часами долго не держим
+  const QUIET = 700, GROUND_MAX = { pzh: 1500, kolesoboy: 1500 };   // в раунде с часами долго не держим
   const GROUND_WAIT = () => (st.mode === 'play' || st.mode === 'creative' || st.mode === 'planet') && !/^(?:klet|klet2|hole2|worms|board|umode)$/.test(st.opt || '');
   function uncover(){
     const box = ui, gen = st.gen, t0 = performance.now(); if (!box || box.opening) return;
@@ -889,7 +889,7 @@
       if (paint && !was) layers++; was = paint;
       if (!s || paint || queue > 2) still = now;
       box.barI.style.width = (88 + Math.min(1, layers / 13) * 11).toFixed(1) + '%'; box.pct.textContent = Math.round(88 + Math.min(1, layers / 13) * 11) + '%';
-      if (now - still >= QUIET || now - t0 >= (GROUND_MAX[st.opt] || 9000)) open(); else setTimeout(look, 60);
+      if (now - still >= QUIET || now - t0 >= (GROUND_MAX[st.opt] || 3000)) open(); else setTimeout(look, 60);
     };
     look();
   }
