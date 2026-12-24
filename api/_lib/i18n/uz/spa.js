@@ -2917,6 +2917,7 @@ export const texts = {
   "Идея для видео — dan4ik37": "Video gʻoyasi — dan4ik37",
   "Ввод": "Kiritish",   // «5 букв» Enter key label
   // 24.12: the studio's 2D games (js/games/studio-flat.js; the shelf, the cards and the settings come from the engine's own list: crates/d37-flat kit.rs)
+  "Играть вместе": "Birga oʻynash",
   "Ссылка другу": "Doʻstga havola",
   "Этой комнаты уже нет: друг закрыл игру. Попроси новую ссылку.": "Bu xona endi yoʻq: doʻsting oʻyinni yopdi. Yangi havola soʻra.",
   "В этой комнате уже восемь человек.": "Bu xonada allaqachon sakkiz kishi bor.",

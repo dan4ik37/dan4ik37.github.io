@@ -2917,6 +2917,7 @@ export const texts = {
   "Идея для видео — dan4ik37": "Video ideyası — dan4ik37",
   "Ввод": "Daxil et",   // «5 букв» Enter key label
   // 24.12: the studio's 2D games (js/games/studio-flat.js; the shelf, the cards and the settings come from the engine's own list: crates/d37-flat kit.rs)
+  "Играть вместе": "Birlikdə oyna",
   "Ссылка другу": "Dosta keçid",
   "Этой комнаты уже нет: друг закрыл игру. Попроси новую ссылку.": "Bu otaq artıq yoxdur: dostun oyunu bağladı. Yeni keçid istə.",
   "В этой комнате уже восемь человек.": "Bu otaqda artıq səkkiz nəfər var.",

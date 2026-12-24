@@ -2885,6 +2885,7 @@ export const texts = {
   "Идея для видео — dan4ik37": "Video idea — dan4ik37",
   "Ввод": "Enter",   // «5 букв» Enter key label
   // 24.12: the studio's 2D games (js/games/studio-flat.js; the shelf, the cards and the settings come from the engine's own list: crates/d37-flat kit.rs)
+  "Играть вместе": "Play together",
   "Ссылка другу": "Link for a friend",
   "Этой комнаты уже нет: друг закрыл игру. Попроси новую ссылку.": "This room is gone: your friend closed the game. Ask for a new link.",
   "В этой комнате уже восемь человек.": "There are already eight people in this room.",

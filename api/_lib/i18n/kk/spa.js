@@ -2923,6 +2923,7 @@ export const texts = {
   "Идея для видео — dan4ik37": "Видео идеясы — dan4ik37",
   "Ввод": "Енгізу",   // «5 букв» Enter key label
   // 24.12: the studio's 2D games (js/games/studio-flat.js; the shelf, the cards and the settings come from the engine's own list: crates/d37-flat kit.rs)
+  "Играть вместе": "Бірге ойнау",
   "Ссылка другу": "Досқа сілтеме",
   "Этой комнаты уже нет: друг закрыл игру. Попроси новую ссылку.": "Бұл бөлме енді жоқ: досың ойынды жапты. Жаңа сілтеме сұра.",
   "В этой комнате уже восемь человек.": "Бұл бөлмеде сегіз адам бар.",

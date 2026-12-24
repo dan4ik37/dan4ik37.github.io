@@ -178,7 +178,7 @@
   const END_STILL = 1000;
   function ended(st, over, i, extra){
     const e = st.q('.fl-end'), win = over > 0;
-    e.innerHTML = `<div class="fl-card"><h3>${win ? 'Победа!' : 'Не получилось'}</h3><p><span>Время</span> <b>${clock(i[15])}</b> · <span>Монеты</span> <b>${i[12]}</b></p><div class="fl-row"><button type="button" class="fl-btn go" data-e="again">${ic('again')}<span>Ещё раз</span></button>${extra || ''}</div>${win ? '' : '<small>Держи <kbd>R</kbd> — время пойдёт назад, и ты исправишь ошибку.</small>'}</div>`;
+    e.innerHTML = `<div class="fl-card"><h3>${win ? 'Победа!' : 'Не получилось'}</h3><p><span>Время</span> <b>${clock(i[15])}</b> · <span>Монеты</span> <b>${i[12]}</b></p><div class="fl-row"><button type="button" class="fl-btn go" data-e="again">${ic('again')}<span>Ещё раз</span></button>${extra || ''}</div>${win || st.code ? '' : '<small>Держи <kbd>R</kbd> — время пойдёт назад, и ты исправишь ошибку.</small>'}</div>`;
     // победитель ещё держит прыжок, второй жмёт Enter: первую секунду клавиши карточку не закрывают
     const b = e.querySelector('[data-e=again]'); b.addEventListener('keydown', k => { if (k.repeat) k.preventDefault(); });
     e.hidden = false; st.endAt = performance.now(); setTimeout(() => { if (st.alive() && b.isConnected && !e.hidden) b.focus({ preventScroll: true }); }, END_STILL);
@@ -224,6 +224,13 @@
     if (n > was) st.tip('Друг в игре!', false, 3000); else if (n < was) st.tip('Друг вышел. Игра идёт дальше.', false, 3500);
     try { window.D37JoinP2P.presence({ session: st.code, n, max: 8, vis: 'code' }); } catch (e) {}
   }
+  // игра на экране становится комнатой: начинаем сразу, ссылка уже скопирована
+  function together(st){
+    const F = st.F; if (F.playing) F.stop();
+    if (!F.room({}).ok) { st.tip(notIn('version'), true); return false; }
+    st.waiting = false; st.pals = 1; connect(st, window.D37JoinP2P.newCode(), true); giveLink(st); return true;
+  }
+  const togBtn = () => rooms() ? `<button type="button" class="fl-btn ghost fl-tog" data-a="tog" aria-label="Играть вместе" title="Играть вместе">${ic('two')}<span>Играть вместе</span></button>` : '';
   async function giveLink(st){ const ok = await copyText(roomUrl(st.code)); if (st.alive()) st.tip(ok ? 'Ссылка скопирована — отправь её другу, и он окажется в этой игре.' : roomUrl(st.code), !ok, 9000); }
 
   // Пришёл по ссылке в комнату: игра приходит от друга, вход и нажатия «Играть» не нужны
@@ -258,7 +265,7 @@
   async function guest(root, o){
     const st = shell(root, { play: true });
     const top = st.q('.fl-top');
-    top.innerHTML = `<a class="fl-ib" href="#/games/studio" aria-label="В студию" title="В студию">${ic('back')}</a><b class="fl-title" data-no-i18n></b><span class="fl-mark"></span><span class="fl-gap"></span><span class="fl-acts"></span>${twoBtn()}${soundBtn()}<button type="button" class="fl-ib" data-a="full" aria-label="На весь экран" title="На весь экран">${ic('full')}</button>`;
+    top.innerHTML = `<a class="fl-ib" href="#/games/studio" aria-label="В студию" title="В студию">${ic('back')}</a><b class="fl-title" data-no-i18n></b><span class="fl-mark"></span><span class="fl-gap"></span><span class="fl-acts"></span>${palBtn()}${togBtn()}${twoBtn()}${soundBtn()}<button type="button" class="fl-ib" data-a="full" aria-label="На весь экран" title="На весь экран">${ic('full')}</button>`;
     const F = await start(st, () => guest(root, o)); if (!F) return;
     let text, row = null;
     try { ({ text, row } = await o.load()); } catch (e) { if (st.alive()) fail(st, String(e?.say || 'Игра в ссылке испорчена: скопируй ссылку целиком.')); return; }
@@ -272,19 +279,19 @@
     { const u = document.createElement('small'); u.textContent = row && row.unchecked === false ? 'проверено модератором' : 'игра от игрока, сайт её не проверял'; mark.appendChild(u); }
     o.ready?.(st, row);
     const draw = hud(st);
-    F.on.play = draw; F.hands = false; st.el.dataset.mode = 'play'; F.call({ do: 'look' });
-    const go = () => { st.waiting = false; st.q('.fl-end').hidden = true; F.play({}); st.q('.fl-hands').hidden = !touchy(); if (!st.counted) { st.counted = true; o.played?.(); } };
+    F.on.play = i => { draw(i); pals(st, i); }; F.hands = false; st.el.dataset.mode = 'play'; F.call({ do: 'look' });
+    const go = mates => { st.q('.fl-end').hidden = true; if (st.code) F.again(); else if (mates) { if (!together(st)) return; } else { st.waiting = false; F.play({}); } F.canvas.focus({ preventScroll: true }); st.q('.fl-hands').hidden = !touchy(); if (!st.counted) { st.counted = true; o.played?.(); } };
     F.on.over = (v, i) => ended(st, v, i, o.remix ? '<button type="button" class="fl-btn ghost" data-e="mine">Переделать по-своему</button>' : '<a class="fl-btn ghost" href="#/games/studio">Сделать свою игру</a>');
     // первая картинка — сама игра; играть начинаем по нажатию (иначе браузер не даёт звук)
     F.play({}); F.call({ do: 'pause', on: true }); st.waiting = true;
     const e = st.q('.fl-end');
-    e.innerHTML = `<div class="fl-card"><h3 data-no-i18n></h3><p class="fl-how"></p><div class="fl-row"><button type="button" class="fl-btn go big" data-e="go">${ic('play', 1)}<span>Играть</span></button></div><small>Это игра от игрока, сайт её не проверял. Никогда не вводи в играх пароли и личные данные.</small></div>`;
+    e.innerHTML = `<div class="fl-card"><h3 data-no-i18n></h3><p class="fl-how"></p><div class="fl-row"><button type="button" class="fl-btn go big" data-e="go">${ic('play', 1)}<span>Играть</span></button>${rooms() ? `<button type="button" class="fl-btn ghost big" data-e="tog">${ic('two')}<span>Играть вместе</span></button>` : ''}</div><small>Это игра от игрока, сайт её не проверял. Никогда не вводи в играх пароли и личные данные.</small></div>`;
     e.querySelector('h3').textContent = st.q('.fl-title').textContent;
     e.querySelector('.fl-how').textContent = touchy() ? 'Слева — круг для бега, справа — прыжок.' : s.view === 'above' ? 'Ходи стрелками, пробел — рывок, R — назад во времени.' : 'Беги стрелками, прыгай пробелом, R — назад во времени.';
     e.hidden = false; e.querySelector('button').focus({ preventScroll: true });
     st.on(st.el, 'click', ev => {
       const b = ev.target.closest('[data-e],[data-a]'); if (!b) return;
-      if (b.dataset.e === 'mine') mine(root, st); else if (b.dataset.e) go(); else common(st, b.dataset.a, b);
+      if (b.dataset.e === 'mine') mine(root, st); else if (b.dataset.a === 'tog' || b.dataset.e === 'tog') go(true); else if (b.dataset.e) go(); else common(st, b.dataset.a, b);
     });
     window.__flat = st;
   }
@@ -503,7 +510,7 @@
       }
       st.save(); document.activeElement?.blur?.(); closePop();
       if (at?.show) { const r2 = F.play({ do: 'show' }); if (!r2.ok) { st.tip(r2.error, true); return; } st.el.classList.add('fl-demo'); }
-      else if (at?.room) { const r2 = F.room({}); if (!r2.ok) { st.tip(notIn('version'), true); return; } st.pals = 1; connect(st, at.room, true); giveLink(st); }
+      else if (at?.room) { if (!together(st)) return; }
       else F.play(at || {});
       st.el.dataset.mode = 'play'; st.q('.fl-end').hidden = true; st.q('.fl-hands').hidden = !touchy();
       const b = st.q('.fl-go'); b.classList.add('stop'); b.innerHTML = `${ic('stop', 1)}<span>Стоп</span>`;
@@ -653,7 +660,7 @@ ${JSON.stringify(f)}`;
     };
     d.addEventListener('click', async e => {
       const b = e.target.closest('[data-s]'); if (!b || busy) return;
-      if (b.dataset.s === 'room') { if (st.F.playing) st.play(); st.play({ room: window.D37JoinP2P.newCode() }); return; }
+      if (b.dataset.s === 'room') { if (st.F.playing) st.play(); st.play({ room: true }); return; }
       if (b.dataset.s === 'copy') { if (!inp.value || inp.value === '…') return; const ok = await copyText(inp.value); say(ok ? 'Ссылка скопирована — отправь её другу.' : 'Сама не скопировалась. Ссылка выделена — скопируй её.', !ok); if (!ok) inp.select(); if (touchy() && navigator.share) navigator.share({ title: f.name, url: inp.value }).catch(() => {}); return; }
       busy = true; b.disabled = true;
       try {
