@@ -57,7 +57,7 @@
   ];
   // у игры из списка нет своей плитки выше — она делается сама (menu: false — без плитки: её открывают не из меню)
   for (const g of LIST) if (g.menu && !TILES.some(t => t.href === '/hub/play/' + g.id) && !(g.id === 'board' && typeof ENGINE_BOARD !== 'undefined' && !ENGINE_BOARD))
-    TILES.splice(TILES.findIndex(t => t.id === 'mini'), 0, { id: g.id, page: g.page, icon: g.icon, title: g.title, sub: g.about + (typeof ROOMS_ON !== 'undefined' && ROOMS_ON[g.id] === false ? '. С ботами' : '. С ботами, а в комнате — с друзьями'), href: '/hub/play/' + g.id, cls: 'hub-t-mini', ...(g.age ? { age: g.age + '+' } : {}) });
+    TILES.splice(TILES.findIndex(t => t.id === 'mini'), 0, { id: g.id, page: g.page, icon: g.icon, title: g.title, sub: g.about + (typeof ROOMS_ON !== 'undefined' && ROOMS_ON[g.id] === false ? '. С ботами' : '. С ботами, а в комнате — с друзьями'), href: '/hub/play/' + encodeURIComponent(g.id), cls: 'hub-t-mini', ...(g.age ? { age: g.age + '+' } : {}) });
   // Графика игры (только вид — игра одинаковая): выбор живёт в этом браузере; «Простой режим» — WebGL2 вместо WebGPU
   const GFX = [
     { id: 'auto', label: 'Авто', sub: 'Телефон — быстро, ПК — обычно' },

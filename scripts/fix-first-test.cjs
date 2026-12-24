@@ -98,7 +98,7 @@ function site(o = {}){
   const ctx = { console, setTimeout: (f, ms) => setTimeout(f, ms >= 3000 ? 3000 : Math.min(ms || 0, 30)),   // плашки (3 с и дольше) должны успеть попасть в проверку
     clearTimeout, setInterval: () => 0, clearInterval(){}, setImmediate, queueMicrotask, structuredClone, Math, JSON, Promise, Map, Set, WeakMap, Object, Array, Uint8Array, Uint32Array, Error, String, Number, Boolean, RegExp, Symbol,
     TextDecoder, TextEncoder, URL, URLSearchParams, Blob, crypto: require('crypto').webcrypto, Date: D, performance: { now: () => clock.now - Date.UTC(2026, 11, 22, 0, 0, 0) },
-    document: doc, location: loc, history: { state: null, replaceState: (s, t, u) => go(u) }, matchMedia: () => ({ matches: false, addEventListener(){} }), Element: El, HTMLElement: El,
+    document: doc, location: loc, history: { state: null, replaceState: (s, t, u) => go(u) }, matchMedia: () => ({ matches: false, addEventListener(){} }), Element: El, HTMLElement: El, Option: class extends El { constructor(t, v){ super('option'); this.textContent = t; this.value = v; } },
     navigator: { onLine: true, gpu: { requestAdapter: async () => ({}) }, hardwareConcurrency: 6, clipboard: { writeText: async t => { shares.push({ url: String(t) }); } }, ...(o.share ? { share: async d => { shares.push(d); } } : {}) },
     localStorage: stor(ls), sessionStorage: stor(ss), indexedDB: o.noIdb ? undefined : idb.api, HUB_ENGINE: '/d37/', HUB_ON: true,
     confirm: t => { confirms.push(String(t)); return o.confirm !== false; }, alert(){}, CustomEvent: class { constructor(t, i){ this.type = t; this.detail = i && i.detail; } }, dispatchEvent: e => { events.push(e); }, addEventListener(){}, removeEventListener(){},
@@ -114,7 +114,7 @@ function site(o = {}){
     ctx.gameLocalStats = id => { try { return JSON.parse(ls.get('d37_game_' + id) || '{}'); } catch (e) { return {}; } };
     ctx.gameSaveLocal = (id, p) => { const s = { plays: 0, wins: 0, best: 0, ...ctx.gameLocalStats(id), ...p }; ls.set('d37_game_' + id, JSON.stringify(s)); return s; };
   }
-  ctx.D37JoinP2P = { on: () => o.p2p !== false, enter: async (h, t, opt) => { ctx.__enter = { h, t, opt }; return o.enter ? o.enter(h, t, opt) : true; }, leave(){}, state: () => ({ failed: o.failed || '' }), list: async () => [], diagLine: () => '' };
+  ctx.D37JoinP2P = { on: () => o.p2p !== false, enter: async (h, t, opt) => { ctx.__enter = { h, t, opt }; return o.enter ? o.enter(h, t, opt) : true; }, leave(){}, state: () => ({ failed: o.failed || '' }), list: async () => [], relayOk: () => true, diagLine: () => '' };
   vm.createContext(ctx);
   const load = f => { const p = path.join(SITE, f); if (!fs.existsSync(p)) return false; let s = fs.readFileSync(p, 'utf8'); if (o.list && f.endsWith('engine-games.js')) s = o.list; if (f.endsWith('hub.js')) { const n = s.replace('await import(', 'await __import('); if (n === s) throw new Error('hub.js: нет «await import(»');
     // общий мир на сайте может быть выключен (ROOMS_ON.world в config.js, 24.12): его правила проверяем включённым (ctx.ROOMS_ON выше), а выключенный — своим разделом
