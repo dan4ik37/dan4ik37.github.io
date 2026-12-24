@@ -123,8 +123,10 @@ const ok = (c, name, extra) => { if (c) pass++; else { fail++; console.log('FAIL
   const C = { tpls: () => [] };
   ok(!w2.D37StudioHome._test.skeleton(C).includes('so-arena'), 'флаг выкл — карточки «Арена» нет');
   global.STUDIO_ARENA = true; w2.D37StudioArena = A;
+  ok(/^const STUDIO_ARENA_DOOR = false;/m.test(cfg) && !w2.D37StudioHome._test.skeleton(C).includes('so-arena'), 'R-LATE-1224-27: карточки «Арена» на главной студии нет');
+  global.STUDIO_ARENA_DOOR = true;
   const sk = w2.D37StudioHome._test.skeleton(C);
-  ok(sk.includes('so-arena') && sk.includes('#/games/studio/arena/new') && sk.includes('#/games/studio/arena/demo') && !/скоро/.test(sk), 'флаг вкл — карточка «Арена»: «С нуля» и «Из примера»');
+  ok(sk.includes('so-arena') && sk.includes('#/games/studio/arena/new') && sk.includes('#/games/studio/arena/demo') && !/скоро/.test(sk), 'откат (STUDIO_ARENA_DOOR = true) — карточка «Арена»: «С нуля» и «Из примера»');
   const row = w2.D37StudioHome._test.rowHtml({ src: 'arena', id: 'abcd1234', name: XSS });
   ok(row.includes('#/games/studio/arena/open/abcd1234') && !row.includes('<img') && /только в этом браузере/.test(row), '«Мои проекты»: строка «Арена» (только этот браузер), имя экранировано');
   const studio = fs.readFileSync(path.join(SITE, 'js/games/studio.js'), 'utf8');

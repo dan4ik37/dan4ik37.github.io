@@ -474,6 +474,7 @@
     const [mode, pid] = String(rest || '').split('/');
     if (mode === 'play' && shareOn()) { playPage(root, String(pid || ''), api); return; }   // T-176 S3: страница выложенной арены
     if (mode === 'edit' && shareOn()) { editFromSite(root, String(pid || ''), api); return; }
+    if (mode !== 'open' && !(typeof STUDIO_ARENA_DOOR !== 'undefined' && STUDIO_ARENA_DOOR)) { const h = '#/games/studio'; if (window.D37Route) D37Route.go(h, { replace: true }); else location.replace(h); return; }   // R-LATE-1224-27: новых арен не заводим
     const st = S = { root, api, id: mode === 'open' && /^[a-z0-9]{4,24}$/.test(pid || '') ? pid : newId(), file: null, name: 'Моя арена', h: null, hostP: null, report: null, seq: 0, timer: 0, running: false, dead: false };
     root.innerHTML = screenHtml(st.name);
     const q = s => root.querySelector(s);

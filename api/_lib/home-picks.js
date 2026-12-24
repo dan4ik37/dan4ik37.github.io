@@ -18,4 +18,4 @@ export const HOME_GAMES = [
 // Чтение: три карточки и список. Названия и день выхода на других языках — из переводов статей (scripts/make-updates.mjs → js/site/updates.js)
 // третья статья видна на других языках вместо дневника разработки (он только по-русски)
 export const HOME_CARDS = ['razrusheniya', 'derevo-ot-semechka', 'zhurnal-sobytiy'];
-export const HOME_READS = ['svoy-dvizhok-na-rust', 'ot-unity-k-rust', 'kubomir-gaid', 'shahmaty-gaid', 'igry-dlya-strima', 'svoy-rezhim-v-studii'];
+export const HOME_READS = ['svoy-dvizhok-na-rust', 'ot-unity-k-rust', 'kubomir-gaid', 'shahmaty-gaid', 'igry-dlya-strima', 'studiya-3d-gaid'];

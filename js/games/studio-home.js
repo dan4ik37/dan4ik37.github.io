@@ -12,7 +12,7 @@
 // Запросы, черновики, метки возраста, адреса игр — из studio.js (homeCore), второй копии нет. Стили — css/studio-one.css.
 (() => {
   const S3_INDEX = 'd37_s3_index';
-  const PIC = id => `img/studio/modes/${id}.webp`;
+  const PIC = id => `img/studio/modes/${id}.webp?v=${ver()}`;
   const ver = () => (typeof GAMES_VER !== 'undefined' ? GAMES_VER : '1');
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const playOf = g => (g.kind === 'place' ? `#/games/studio3d/play/${esc(g.id)}` : g.kind === 'arena' ? `#/games/studio/arena/play/${esc(g.id)}` : `#/games/studio/play/${esc(g.id)}`);   // как playHref в studio.js
@@ -32,7 +32,7 @@
     ['grass', 'Поляна', 'Луг у пруда: деревья, кусты и камни. Строй дальше.'],
   ];
   const placeCard = ([id, name, line]) => `<a class="so-mode so-flat" href="#/games/studio3d/new/${id}" data-place="${id}" style="--c:#22a06b">
-      <span class="so-pic"><img src="img/studio/places/${id}.webp" alt="" loading="lazy" decoding="async" width="480" height="270"></span>
+      <span class="so-pic"><img src="img/studio/places/${id}.webp?v=${ver()}" alt="" loading="lazy" decoding="async" width="480" height="270"></span>
       <span class="so-mode-b"><b>${name}</b><small>${line}</small><span class="so-mode-f"><span class="so-go">Открыть и поменять →</span></span></span></a>`;
   const flatProjects = () => { try { return flat()?.projects() || []; } catch (e) { return []; } };
   // T-176 S2: «⚡ Арена на нашем движке» (js/games/studio-arena.js) — только при флаге STUDIO_ARENA и загруженном редакторе
@@ -104,7 +104,7 @@
       <section class="so-sec" aria-labelledby="so-h-places"><h3 class="so-h" id="so-h-places">3D-места <small>погуляй, поменяй и снова играй</small></h3>
         <div class="so-modes so-flats">${PLACES.map(placeCard).join('')}</div></section>` : `<div class="so-hero"><h2>🛠️ Студия</h2><p>Сделай свой режим, игру или 3D-мир и позови друзей по ссылке. Начни с готового режима — он уже играется.</p></div>`}
       <section class="so-sec" aria-labelledby="so-h-modes"><h3 class="so-h" id="so-h-modes">🎮 Создать режим <small>готовая карта и правила — поменяй и играй</small></h3>
-        <div class="so-modes">${arenaOn() ? arenaCard() : ''}${blanks().map(modeCard).join('') || stateHtml('err', 'Режимы не загрузились — обнови страницу.')}</div>
+        <div class="so-modes">${arenaOn() && typeof STUDIO_ARENA_DOOR !== 'undefined' && STUDIO_ARENA_DOOR ? arenaCard() : ''}${blanks().map(modeCard).join('') || stateHtml('err', 'Режимы не загрузились — обнови страницу.')}</div>
         <p class="so-note">Режимы — в 3D. Если телефон не тянет 3D, ниже есть игры без 3D: шаблоны и «Свой код».</p></section>
       <section class="so-sec" aria-labelledby="so-h-new"><h3 class="so-h" id="so-h-new">✨ Создать</h3>
         <div class="so-tiles">${createTile('#/games/studio3d/new/grass', '🧱', '3D-мир', 'Пустой мир с травой: строй из деталей, деревьев и фонарей, оживляй скриптами.', ' so-tile-3d')}

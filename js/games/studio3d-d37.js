@@ -82,8 +82,23 @@
   function worldText(){
     const ed = api?.ed; if (!ed?.SC) return '';
     const d = ed.SC.toJSON();
+    if (landScene() !== 'studio') { d.terrain = null; return JSON.stringify(d); }   // место на планете: земля — её, своей у мира нет
     try { d.terrain = ed.TR?.toJSONSync ? ed.TR.toJSONSync() : null; } catch (e) { d.terrain = null; }
     return JSON.stringify(d);
+  }
+  // R-LATE-1224-26: место на самой планете (settings.land = { src: 'planet', spot }): её земля, трава, лес, вода и свет — всё новое на
+  // планете сразу новое и здесь. Сцена движка scenes/studio_<spot>.ron; обычный мир — сцена 'studio'
+  const LAND_SPOTS = ['meadow', 'camp', 'winter', 'shore'];
+  const landScene = () => { const l = api?.ed?.SC?.settings?.land; return l?.src === 'planet' ? 'studio_' + (LAND_SPOTS.includes(l.spot) ? l.spot : 'meadow') : 'studio'; };
+  // высоты планеты вокруг места (движок шлёт один раз): в сетку ландшафта студии — по ней кладутся вещи; у нового мира вещи встают на землю
+  function landEv(m){
+    const ed = api?.ed, TR = ed?.TR, h = m.h; if (!TR || !Array.isArray(h) || h.length !== TR.n * TR.n || +m.size !== TR.size) return;
+    for (let i = 0; i < h.length; i++) TR.H[i] = (+h[i] || 0) / 20;
+    TR.setEnabled(true); TR.brush('smooth', 0, 0, TR.size, 0, 0);
+    const l = ed.SC.settings.land; if (!l?.fresh) return;
+    delete l.fresh;
+    for (const o of ed.SC.all()) if (o.pos) ed.SC.set(o, 'pos', [o.pos[0], o.pos[1] + TR.sample(o.pos[0], o.pos[2]), o.pos[2]]);
+    S.objsOk = false; S.loadedSig = ''; pushWorld(true); api.core?.save?.(true);
   }
   // дёшево: счётчик правок (SC add / remove / change) + свет и настройки мира; файл мира собирается, только когда сдвинулось
   const sigNow = () => { const ed = api?.ed; let l = ''; try { l = JSON.stringify(ed?.R?.lighting || {}) + JSON.stringify(ed?.SC?.settings || {}) + (ed?.TR?.dirty ? 'T' : '') + (ed?.TR?.enabled ? 'E' : ''); } catch (e) {} return S.changed + ':' + l.length + ':' + l.slice(0, 400); };
@@ -186,7 +201,7 @@
       const host = await import(BASE + 'engine-host.js' + (/^[0-9a-f]{6,16}$/.test(String(b.id || '')) ? '?v=' + b.id : ''));
       const touch = typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches;
       let gl = ''; try { gl = new URLSearchParams(location.search).get('gl') || ''; } catch (e) {}
-      const h = await host.start({ assetBase: (typeof HUB_ASSETS === 'string' && /^https:\/\/[a-z0-9.-]+$/i.test(HUB_ASSETS) && /^\/[a-z0-9\/_-]*\/$/i.test(BASE)) ? HUB_ASSETS + BASE : '', root: s.querySelector('.s3d-host'), scene: 'studio', world: 'main', rawSize: +b.wasm_raw || 0, quality: touch ? 'low' : '', gl: gl === '1',
+      const h = await host.start({ assetBase: (typeof HUB_ASSETS === 'string' && /^https:\/\/[a-z0-9.-]+$/i.test(HUB_ASSETS) && /^\/[a-z0-9\/_-]*\/$/i.test(BASE)) ? HUB_ASSETS + BASE : '', root: s.querySelector('.s3d-host'), scene: (S.scene = landScene()), world: 'main', rawSize: +b.wasm_raw || 0, quality: touch ? 'low' : '', gl: gl === '1',
         onMessage: m => onMsg(m), onProgress: () => {} });
       H = h;
       try { h.studio.hud(false); h.input(false); } catch (e) {}
@@ -202,6 +217,7 @@
       (S.evlog ||= []).push(m.data.ev); if (S.evlog.length > 24) S.evlog.shift();   // для проверок: последние события движка
       if (m.data.ev === 'patched') S.patchedSeen = true;
       if (m.data.ev === 'loaded' || m.data.ev === 'patched') { S.engHash = String(m.data.hash || ''); S.engN = +m.data.objects || 0; }   // для проверок: мир у движка
+      if (m.data.ev === 'land') { landEv(m.data); return; }
       if (m.data.ev === 'gz' || m.data.ev === 'xf') { gzEv(m.data); return; }
       if (m.data.ev === 'hist') { S.histOk = true; S.hist = m.data; return; }
       if (m.data.ev === 'pick' && S.centerAsk) { S.centerAsk = false; S.center = { id: m.data.id || '', point: m.data.point || null, key: S.centerKey }; return; }
@@ -215,6 +231,8 @@
     if (!H) return;
     const sig = sigNow();
     if (!force && sig === S.loadedSig) return;
+    if (S.scene && S.scene !== landScene()) { S.scene = ''; S.resetting = true; try { api?.core?.save?.(true); } catch (e) {} location.reload(); return; }   // другое место планеты — другая сцена движка
+    if (S.resetting) return;
     S.loadedSig = sig;
     S.dirty.clear(); S.envSig = envSig();
     H.studio.load(worldText());
