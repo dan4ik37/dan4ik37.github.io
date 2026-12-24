@@ -159,7 +159,8 @@ Players.PlayerAdded.Connect(player => {
         for (const [x, z, r] of [[3.1, .4, 8], [-3, -.5, -12], [.5, -3.2, 97]]) A('Part', { name: 'Бревно', shape: 'cyl', pos: [x, .24, z - 7], rot: [90, r, 0], size: [.55, 2.8, .55], color: '#7c5c46', mat: 'wood' });
         A('Script', { name: 'Приветствие', code: "Players.PlayerAdded.Connect(player => {\n  player.Message('Добро пожаловать в лагерь! Посиди у костра 🔥', 4);\n});" });
       } else if (kind !== 'winter') A('Prefab', { kind: 'bench', pos: [-3.5, 0, -4], rot: [0, 160, 0] });
-      SC.R.setLighting({ ...light, time: { camp: 21.5, winter: 13, island: 16 }[kind] || 16.6 });
+      if (kind === 'winter') SC.settings.weather = { mode: 'fixed', days: 1, season: 'winter', weather: 'snow', climate: 'snow' };   // снег кладёт климат места
+      SC.R.setLighting({ ...light, time: { camp: 21.5, winter: 13, island: 15 }[kind] || 14.5 });
       return;
     }
     if (kind === 'empty') {
