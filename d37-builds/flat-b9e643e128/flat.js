@@ -271,7 +271,7 @@
         if (d.ev !== 'send') { try { line.event?.(d); } catch (e) {} continue; }
         if (!line.send) continue;
         const bin = atob(d.b), b = Uint8Array.from(bin, x => x.charCodeAt(0)), v = new DataView(b.buffer);
-        for (let o = 0; o + 4 <= b.length;) { const k = v.getUint32(o, true); o += 4; if (o + k > b.length) break; try { line.send(d.link, b.slice(o, o + k)); } catch (e) {} o += k; }
+        for (let o = 0; o + 4 <= b.length;) { const k = v.getUint32(o, true); o += 4; if (o + k > b.length) break; const f = b.slice(o, o + k); /* третье слово: этот кусок можно потерять (engine-host.js onSend) */ try { line.send(d.link, f, k > 6 && f[0] === 0 && f[1] === 30 && f[6] === 0); } catch (e) {} o += k; }
       }
     }
     // окно закрыто другим (хозяин ушёл отправить ссылку): картинки нет, а комната живёт — по часам и по каждому пришедшему слову
@@ -286,6 +286,7 @@
       join: (game, code, nick, tag, host) => call({ do: 'line', code, tag, host, ...F.who }).ok,
       peerJoined: (link, tag) => { if (!dead) call({ do: 'up', link, tag }); }, peerLeft: link => { if (!dead) call({ do: 'down', link }); }, failed: tag => { if (!dead) call({ do: 'failed', tag }); },
       deliver(link, b){ if (dead) return; b = b instanceof Uint8Array ? b : new Uint8Array(b); const p = W.fl_alloc(b.length); new Uint8Array(W.memory.buffer, p, b.length).set(b); W.fl_deliver(p, b.length, link); breathe(); },
+      quickUp(link){ this.deliver(link, Uint8Array.of(0x51)); },
       onSend(f){ line.send = f; }, onEvent(f){ line.event = f; },
     };
     // место в комнате узнаёт эту вкладку по 128 случайным битам (тот же ключ, что у большого движка): перезагрузил — сел на своё место
