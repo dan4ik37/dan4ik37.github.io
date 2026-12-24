@@ -67,6 +67,8 @@ const both = (host, friend) => host.see().links === 1 && friend.see().links === 
   for (const who of ['друга', 'хозяина']) for (const from of ['knock', 'info', 'offer', 'answer']) { const W = world(), A = W.page('A'), B = W.page('B'); A.enter(true); await W.run(500); let stood = false;
     W.lose = d => { if (d.t === from && !stood) { stood = true; (who === 'друга' ? B : A).stand(14000); } return false; };
     B.enter(false); await W.run(24000); ok(both(A, B), 'страница ' + who + ' простояла 14 с на «' + from + '»: друг в комнате', [A.see(), B.see()]); }
+  { const W = world(), A = W.page('A'), B = W.page('B'); A.enter(true); await W.run(500); W.lose = d => { if (d.t === 'offer' && !W.once) { W.once = 1; A.stand(11950); } return false; }; B.enter(false); await W.run(20000);
+    ok(both(A, B) && W.rtc.made === 2, 'ответ хозяина пришёл на последней секунде: тот же звонок доведён до конца, без второго', [A.see(), B.see(), W.rtc.made]); }
   { const W = world(), A = W.page('A'), B = W.page('B'); W.rtc.fail = 1; A.enter(true); await W.run(500); B.enter(false); await W.run(30000);
     ok(both(A, B) && B.joined === 1, 'первое соединение не сложилось: страница пробует ещё раз сама', [A.see(), B.see(), W.rtc.made]); }
   { const W = world(), A = W.page('A'), B = W.page('B'); let k = 0; W.lose = d => d.t === 'knock' && k++ === 0; A.enter(true); await W.run(500); B.enter(false); await W.run(14000);

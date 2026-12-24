@@ -332,6 +332,7 @@
     } else if (d.t === 'answer' && d.d && d.d.type === 'answer' && typeof d.d.sdp === 'string' && d.d.sdp.length < 20000) {
       const c = r.conns.get(from); if (!c || !c.pc || c.dead) return;
       if (d.n !== undefined && d.n !== c.n) return;   // ответ на прошлый звонок (старая страница хозяина номера не шлёт)
+      if (c.timer && !c.link) { c.timer(); c.timer = patience(CONNECT_MS, () => closeConn(r, c, 'timeout')); }   // ответ пришёл — срок на само соединение сначала
       await c.pc.setRemoteDescription({ type: 'answer', sdp: d.d.sdp });
       for (const x of c.cands.splice(0)) { try { await c.pc.addIceCandidate(x); } catch (e) {} }
     } else if (d.t === 'ice' && d.d && typeof d.d === 'object') {

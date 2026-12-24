@@ -5,7 +5,7 @@
   "scene": "pzh_lesopilka",
   "engine": {
     "channel": "stable",
-    "build": "bcdc26b360"
+    "build": "2a7f88772c"
   },
   "values": {}
 }

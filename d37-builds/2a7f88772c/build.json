@@ -1,9 +1,9 @@
 {
- "id": "bcdc26b360",
+ "id": "2a7f88772c",
  "bridge": 1,
  "config_build": 0,
  "wasm_raw": 26817759,
- "made": "2026-12-24T01:08:35.009Z",
+ "made": "2026-12-24T03:45:37.098Z",
  "files": {
   "blocks.json": 43322,
   "build-id.txt": 11,
@@ -13,7 +13,7 @@
   "d37-world-worker.js": 10446,
   "d37_web.js": 310366,
   "d37_web_bg.wasm": 26817759,
-  "engine-host.js": 144958,
+  "engine-host.js": 145260,
   "index.html": 9521,
   "LICENSES.txt": 224,
   "planet-cache.js": 2734,

@@ -229,7 +229,7 @@ function collectDevices(list) {
 }
 // ep38 A2: the build this page script belongs to — stamped by scripts/pack.mjs into this file, d37-page.js, d37_web.js
 // (D37_GLUE_BUILD) and the wasm (custom section «d37_build»); '' = an unpacked page (the repo's web/): no check.
-export const PAGE_BUILD = '746fa1815a';
+export const PAGE_BUILD = '7c776d257b';
 export function wasmBuildOf(module) {
   try { const s = WebAssembly.Module.customSections(module, 'd37_build'); return s.length ? new TextDecoder().decode(s[0]) : ''; } catch (e) { return ''; }
 }
@@ -1417,7 +1417,10 @@ export async function start(o) {
     box.style.cssText = 'position:absolute;inset:0;z-index:6;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px;background:rgba(8,10,16,.82);color:#fff;font:15px/1.4 system-ui,sans-serif;text-align:center';
     const lost = code === 'context-lost';
     box.appendChild(el('div', '', lost ? 'Видеокарта сбросила картинку' : 'Игра остановилась из-за ошибки')).style.cssText = 'font-weight:700;font-size:19px';
-    box.appendChild(el('div', '', lost ? 'Так бывает, если не хватает памяти. Мир сохранён до ошибки — перезагрузи, и продолжим.' : 'Мы уже получили отчёт. Мир сохранён до ошибки — перезагрузи, и продолжим.')).style.cssText = 'max-width:420px;opacity:.85';
+    // (a match and a world without a save begin anew: nothing of them was kept, so nothing is promised)
+    const anew = !!o.round || o.saves === false;
+    const next = !anew ? 'Мир сохранён до ошибки — перезагрузи, и продолжим.' : o.round ? 'Перезагрузи — матч начнётся заново.' : 'Этот мир не сохраняется: после перезагрузки он начнётся заново.';
+    box.appendChild(el('div', '', (lost ? 'Так бывает, если не хватает памяти. ' : 'Мы уже получили отчёт. ') + next)).style.cssText = 'max-width:420px;opacity:.85';
     const b = el('button', 'd37h-reload', 'Перезагрузить');
     b.type = 'button';
     b.style.cssText = 'font:inherit;font-weight:700;padding:12px 22px;border-radius:12px;border:0;background:#ffb347;color:#1a1206;cursor:pointer;min-height:48px';
