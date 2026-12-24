@@ -360,10 +360,8 @@
       const c = F.icons(st.s.look, st.s.view, [0.137, 0.149, 0.184]); st.iconsOf = st.s.look + st.s.view;
       st.el.style.setProperty('--sheet', `url(${c.toDataURL('image/webp', 0.9)})`); st.el.style.setProperty('--rows', String(c.height / 96));
     };
-    const pos = i => `background-position:${(i % 8) / 7 * 100}% calc(${Math.floor(i / 8)} / (var(--rows) - 1) * 100%)`;
-    st.pos = pos;   // место картинки на листе: только числа
     function shelf(){
-      st.q('.fl-shelf').innerHTML = F.shelf.map(g => `<section><h4>${esc(g.ru)}</h4><div class="fl-items">${g.items.map(t => `<button type="button" class="fl-item" data-i="${esc(t.i)}" title="${esc(t.ru)}"><i class="fl-pic" style="${esc(st.pos(t.i))}"></i><span>${esc(t.ru)}</span></button>`).join('')}</div></section>`).join('');
+      st.q('.fl-shelf').innerHTML = F.shelf.map(g => `<section><h4>${esc(g.ru)}</h4><div class="fl-items">${g.items.map(t => `<button type="button" class="fl-item" data-i="${esc(t.i)}" title="${esc(t.ru)}"><i class="fl-pic" style="background-position:${(t.i % 8) / 7 * 100}% calc(${Math.floor(t.i / 8)} / (var(--rows) - 1) * 100%)"></i><span>${esc(t.ru)}</span></button>`).join('')}</div></section>`).join('');
     }
     const items = F.shelf.flatMap(g => g.items);
     const take = i => {
@@ -400,7 +398,8 @@
     function sideThing(){
       const s = st.s, o = s.sel[0], k = kindOf('kinds', o.b);
       const many = s.many > 1;
-      return `<div class="fl-head">${many ? '' : `<i class="fl-pic" style="${esc(st.pos(items[oneIcon(o.b, o.v.what)]?.i ?? 0))}"></i>`}<b>${many ? `Выбрано: ${esc(s.many)}` : esc(nameOf(o.id, o.b))}</b><span class="fl-gap"></span><button type="button" class="fl-ib" data-a="copy" aria-label="Копия" title="Копия (Ctrl+D)">${ic('copy')}</button><button type="button" class="fl-ib" data-a="del" aria-label="Удалить" title="Удалить (Del)">${ic('trash')}</button></div>
+      const at = many ? 0 : +(items[oneIcon(o.b, o.v.what)]?.i ?? 0);
+      return `<div class="fl-head">${many ? '' : `<i class="fl-pic" style="background-position:${(at % 8) / 7 * 100}% calc(${Math.floor(at / 8)} / (var(--rows) - 1) * 100%)"></i>`}<b>${many ? `Выбрано: ${esc(s.many)}` : esc(nameOf(o.id, o.b))}</b><span class="fl-gap"></span><button type="button" class="fl-ib" data-a="copy" aria-label="Копия" title="Копия (Ctrl+D)">${ic('copy')}</button><button type="button" class="fl-ib" data-a="del" aria-label="Удалить" title="Удалить (Del)">${ic('trash')}</button></div>
         ${many ? '<p class="fl-note">Двигай их вместе мышкой или стрелками.</p>' : `${k.hint ? `<p class="fl-note">${esc(k.hint)}</p>` : ''}${o.kg != null ? thing(o) : ''}${k.params.map(p => field(p, o.v[p.id], 'o:' + o.id)).join('')}<button type="button" class="fl-btn ghost wide" data-a="here">${ic('play', 1)}<span>Играть отсюда</span></button>`}`;
     }
     // бот проходит игру теми же руками, что человек: можно ли дойти до финиша и как (движок: solve.rs)
