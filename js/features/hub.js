@@ -894,6 +894,7 @@
     const jc = mode === 'play' ? joinCode() : '';   // W11: общий мир по коду
     // fix-first 22.12: на общую планету свой мир не берём (иначе у хозяина и друга планеты разные) и в свой слот её не пишем (slot())
     const shared = jc && !Object.hasOwn(ROOMS, opt) && !Object.hasOwn(SOLO, opt) && sharedOn() ? jc : '';
+    const noWorld = !!jc && !shared && !Object.hasOwn(ROOMS, opt) && !Object.hasOwn(SOLO, opt);   // 24.12: старая ссылка на общую планету, а она выключена (ROOMS_ON.world): раньше молча открывался свой мир
     // новый мир поверх сохранённого — только с согласия (иначе — продолжить свой)
     if ((opt === 'new' || opt === 'tribe') && !shared) {
       const old = await idbGet(WORLD).catch(() => null);
@@ -925,7 +926,7 @@
     st.game = { id: game.id, channel: game.channel, build: String(info.id || ''), base: game.base, note: game.note, config: '' };
     st.crashed = false;
     const fresh = opt === 'new' || opt === 'tribe';
-    Object.assign(st, { shared, first: true, hold: false, refused: false, note: noRoom ? '🔧 Игра с друзьями здесь сейчас чинится, пока с ботами' : '', pin: shared ? '' : trip ? 'travel' : fresh ? 'new' : '' });
+    Object.assign(st, { shared, first: true, hold: false, refused: false, note: noRoom ? '🔧 Игра с друзьями здесь сейчас чинится, пока с ботами' : noWorld ? '🔧 Общая планета сейчас чинится, пока это твой мир' : '', pin: shared ? '' : trip ? 'travel' : fresh ? 'new' : '' });
     const save = SAVES(mode, opt) && !fresh && !trip && !shared ? await pickSave() : null;
     if (gen !== st.gen || !st.active || !ui) { if (gen === st.gen) st.starting = false; return; }   // ушли со страницы, пока ждали
     st.playBase = save && +save.gt || 0;

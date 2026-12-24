@@ -137,9 +137,15 @@ const marksOf = s => new Map(((s && s.last && s.last.marks) || []).map(m => [m[0
     await sleep(1500);
     await A.ev(GO('/hub/play?join=WWWW22'));
     ok(await A.until(LOADED, 180000), 'A: мир по ссылке загрузился');
+    // 24.12: комнаты планеты выключены (ROOMS_ON.world = false, с v24): хозяина и комнаты нет, а человек читает, почему он один; включат — ниже прежние проверки
+    if (await A.ev('ROOMS_ON.world === false')) {
+      ok(await A.until(toastHas('/Общая планета сейчас чинится/'), 20000), 'A: по ссылке на общую планету читает, что пока это свой мир');
+      ok(await A.ev(`(() => { const s = D37JoinP2P.state(), d = ${DIAG}; return !(s && s.host) && d.game !== 'world'; })()`), 'A: комнаты планеты никто не открыл', await A.ev(DIAG));
+    } else {
     const worldOk = await A.ev('!!(D37Hub._st.h && D37Hub._st.h.net && D37Hub._st.h.net.worldOk && D37Hub._st.h.net.worldOk())');
     if (worldOk) ok(await A.until(`(() => { const s = D37JoinP2P.state(); return s && s.host && ${DIAG}.role === 'host' && !${DIAG}.cause; })()`, 30000), 'A: хозяин общего мира (движок считает мир)', await A.ev(DIAG));
     else ok(await A.until(`${DIAG}.cause === 'engine' && ${DIAG}.game === 'world'`, 30000), 'A: движок без хозяина-авторитета → причина engine (пакет ещё старый)', await A.ev(DIAG));
+    }
 
     // ═══ 9. errlog: p2p:<код> на каждую причину, без тегов, номеров аккаунтов и IP ═══
     const errC = await C.ev('window.__errs || []'), errB = await B.ev('window.__errs || []');
