@@ -45,6 +45,7 @@ const marksOf = s => new Map(((s && s.last && s.last.marks) || []).map(m => [m[0
 
     // ═══ 1. A создаёт комнату ═══
     await A.ev(FRIENDS(UIDS[0]));
+    ok(await A.until(`!!document.querySelector('.jn-create')`, 20000), 'A: кнопка «Создать комнату» на странице');   // блок комнат приходит после ответа о мосте лобби, позже самой страницы
     await A.ev(`document.querySelector('.jn-create').click(), 1`);
     ok(await A.until(`!!document.querySelector('.jn-bg .jn-mk')`, 8000), 'A: лист «Новая комната»');
     await A.ev(`document.querySelector('.jn-bg .jn-mk').click(), 1`);
