@@ -437,7 +437,7 @@ const findBtn = (S, re) => S.doc.body.querySelectorAll('button').find(b => re.te
       const S = site({ list: m.out, more: ['js/features/hub2.js', 'js/features/modepage.js', 'js/features/join-p2p.js'] }), C = S.ctx;
       const t = C.D37Hub.TILES.find(t => t.id === 'zzz');
       ok(t && t.href === '/hub/play/zzz' && t.title === 'Зызыка' && t.icon === '🪱' && t.age === '12+' && /с друзьями/.test(t.sub), 'плитка', t);
-      ok(C.D37Hub2.ROWS.find(r => r.id === 'modes').items.includes('e-zzz'), 'карточка в ряду «Режимы»');
+      ok(C.D37Hub2.ROWS.find(r => r.id === 'big').items.includes('e-zzz'), 'карточка в ряду «Большие режимы»');
       const it = C.D37Hub2.item('e-zzz'); ok(it && it.play === '/hub/play/zzz' && it.join === 'zzz' && it.href === '/hub/mode/e-zzz', 'карточка ведёт на страницу и в игру', it);
       const p = await C.D37Mode._resolve('e-zzz'); ok(p && p.kind === 'engine' && p.join === 'zzz' && p.play === '/hub/play/zzz', 'страница игры с «Играть с людьми»', p);
       ok(C.D37Join.GAMES.zzz && C.D37Join.GAMES.zzz.max === 12 && await C.D37Join.bridge() === true, 'комнаты: 12 человек', C.D37Join.GAMES.zzz);

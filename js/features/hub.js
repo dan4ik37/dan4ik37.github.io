@@ -798,7 +798,7 @@
         mine.addEventListener('load', () => { im.replaceWith(mine); load.classList.add('has-pic'); setTimeout(() => URL.revokeObjectURL(u), 0); }); mine.src = u;
       }).catch(() => {});
     }
-    const cells = st.opt === 'klet2', hole = st.opt === 'hole2';   // подсказка об управлении
+    const cells = st.opt === 'klet2', hole = st.opt === 'hole2', worms = st.opt === 'worms';   // подсказка об управлении
     const room = st.sub && !st.sub.startsWith('v-');
     // cellexit: выход из клетки ведёт на новую планету — экран загрузки про неё и про существо (не про племя: рубить и крафт — потом)
     const trip = mode === 'play' && st.tripNew;
@@ -863,7 +863,7 @@
   // раскрашивать землю (13 покровов по одному) и ставить дальние куски — раньше игрок видел голую равнину, которая достраивалась на глазах.
   // Готово = фоновые потоки движка больше не красят землю и очередь кусков пуста QUIET мс подряд; не дождались — открываем всё равно.
   const QUIET = 700, GROUND_MAX = { pzh: 1500, kolesoboy: 1500 };   // в раунде с часами долго не держим
-  const GROUND_WAIT = () => (st.mode === 'play' || st.mode === 'creative' || st.mode === 'planet') && !/^(?:klet|klet2|hole2|worms|board|umode)$/.test(st.opt || '');
+  const GROUND_WAIT = () => (st.mode === 'play' || st.mode === 'creative' || st.mode === 'planet') && st.opt !== 'klet' && !(OWN[st.opt] && !GROUND_MAX[st.opt]);   // у игр движка со своей ареной земли планеты нет
   function uncover(){
     const box = ui, gen = st.gen, t0 = performance.now(); if (!box || box.opening) return;
     box.opening = true; let held = false;

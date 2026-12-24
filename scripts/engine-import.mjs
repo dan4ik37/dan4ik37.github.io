@@ -31,7 +31,10 @@ if (!/export function bridge_version\b/.test(glue) || !/host_in\(/.test(glue)) d
 const wasm = fs.readFileSync(path.join(dist, 'd37_web_bg.wasm'));
 // owner-side limit is load time; 14.11 coordinator raised for w12 content (was 16 MiB); binaryen wasm-opt would need the owner yes
 // 19.12 coordinator: 26 MiB for the pre-demo (kolesoboy + pzh guns); websize q16 (05578597) brings it back under 24 MiB next
-if (wasm.length > 26 * 1048576) die(`wasm ${wasm.length} байт — больше 26 МБ, так не выкладываем`);
+// 25.12: считаем то, что человек качает: сжатый файл не больше 12 МБ (владелец: «без разницы, можешь ужать»; записка RESUME-1230); без сжатия — не больше 34 МБ
+const zipped = (await import('node:zlib')).gzipSync(wasm, { level: 6 }).length;
+if (zipped > 12 * 1048576 || wasm.length > 34 * 1048576) die(`wasm ${wasm.length} байт, сжатый ${zipped} — больше 12 МБ, так не выкладываем`);
+console.log(`engine-import: wasm ${wasm.length} байт, сжатый ${zipped}`);
 
 fs.mkdirSync(path.join(out, 'scenes'), { recursive: true });
 const copied = {};
