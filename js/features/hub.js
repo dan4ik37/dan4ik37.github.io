@@ -950,7 +950,7 @@
         config: { build: String(info.id || ''), poll: 300000, layers: [{ name: 'engine', url: CFG_DIR + 'engine.json' }].concat(game.text ? [{ name: 'game:' + game.id, text: game.text }] : [], game.site ? [{ name: 'site', text: game.site }] : []) },
         // «Перезагрузить» после вылета — страница целиком: упавший wasm страницы не переиспользуем; игра продолжится с последнего
         // целого сохранения
-        build: String(info.id || ''), onReload: () => { try { location.reload(); } catch (e) {} },
+        build: String(info.id || ''), onReload: () => { try { if (/^\/hub\/play\/(new|tribe)\b/.test(location.pathname)) history.replaceState(history.state, '', '/hub/play'); location.reload(); } catch (e) {} },   // после вылета — в свой сохранённый мир, а не «Начать новый мир?»
       });
       if (gen !== st.gen || !st.active || !ui) { h.dispose(); return; }
       st.h = h; st.t0 = performance.now();
