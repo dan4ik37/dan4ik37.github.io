@@ -183,6 +183,9 @@ onmessage = async (ev) => {
     try { api.debug_panic('worker'); } catch (e) { fail(e); }
   } else if (m.type === 'profile' && world) {
     postMessage({ type: 'profile', report: world.profile() });
+  } else if (m.type === 'ping') {
+    // the page's watchdog asks before it calls the world dead (engine-host.js watchWorker): answered in every state, paused too
+    postMessage({ type: 'alive' });
   } else if (m.type === 'quiet') {
     // an engine build without the method: frames go on as before
     try { if (world && typeof world.set_quiet === 'function') world.set_quiet(!!m.on); } catch (e) { fail(e); }

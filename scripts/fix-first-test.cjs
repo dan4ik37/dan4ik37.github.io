@@ -106,7 +106,7 @@ function site(o = {}){
     d37Err: (w, e) => reports.push(w + ': ' + (e && e.message)), currentUser: o.user || null, currentProfile: o.user ? { nick: 'Тест' } : null,
     sbClient: o.sb === null ? null : { rpc: async (fn, a) => { rpc.push([fn, a]); return o.rpc ? o.rpc(fn, a) : { data: { ok: false, reason: 'game' }, error: null }; } },
     currentRoute: () => 'hub', currentRouteParam: () => loc.pathname.replace(/^\/hub\/?/, ''), __import: async () => host,
-    JOIN_ON: true, JOIN_P2P: o.p2p !== false };
+    JOIN_ON: true, JOIN_P2P: o.p2p !== false, ROOMS_ON: { world: o.p2pWorld !== false, kolesoboy: o.kolRooms !== false } };
   ctx.window = ctx.globalThis = ctx.self = ctx;
   ctx.D37Route = { abs: p => 'https://site.test' + p, go: p => { go(p); events.push({ go: p }); }, hash: () => '' };
   if (o.cloud) ctx.D37Cloud = o.cloud;
@@ -116,7 +116,9 @@ function site(o = {}){
   }
   ctx.D37JoinP2P = { on: () => o.p2p !== false, enter: async (h, t, opt) => { ctx.__enter = { h, t, opt }; return o.enter ? o.enter(h, t, opt) : true; }, leave(){}, state: () => ({ failed: o.failed || '' }), list: async () => [], diagLine: () => '' };
   vm.createContext(ctx);
-  const load = f => { const p = path.join(SITE, f); if (!fs.existsSync(p)) return false; let s = fs.readFileSync(p, 'utf8'); if (f.endsWith('hub.js')) { const n = s.replace('await import(', 'await __import('); if (n === s) throw new Error('hub.js: нет «await import(»'); s = n; } vm.runInContext(s, ctx, { filename: f }); return true; };
+  const load = f => { const p = path.join(SITE, f); if (!fs.existsSync(p)) return false; let s = fs.readFileSync(p, 'utf8'); if (f.endsWith('hub.js')) { const n = s.replace('await import(', 'await __import('); if (n === s) throw new Error('hub.js: нет «await import(»');
+    // общий мир на сайте может быть выключен (ROOMS_ON.world в config.js, 24.12): его правила проверяем включённым (ctx.ROOMS_ON выше), а выключенный — своим разделом
+    s = n; } vm.runInContext(s, ctx, { filename: f }); return true; };
   for (const f of ['js/features/hub-saves.js', 'js/features/hub.js', 'js/features/mode-records.js', 'js/features/join.js']) load(f);
   const H = ctx.D37Hub;
   const S = { ctx, H, clock, ls, idb, host, world, starts, toasts, reports, rpc, shares, confirms, events, go, doc, page: doc._page,
@@ -220,6 +222,28 @@ const findBtn = (S, re) => S.doc.body.querySelectorAll('button').find(b => re.te
     ok(ja && jb && ja.code === jb.code && ja.code === (code || 'ABCDEF'), 'движок обоих получает один код планеты', { ja, jb });
     ok(a.starts[0] && !(a.starts[0].save && a.starts[0].save.length), 'в общую планету свой мир не подсовывается (иначе у хозяина другая планета)');
     ok(a.starts[0] && a.starts[0].world === 'worker', 'мир считается в Worker, как и раньше', a.starts[0] && a.starts[0].world);
+  });
+  await sec('shared', 'общий мир выключен (ROOMS_ON.world = false): ссылка с кодом открывает свой мир с сохранением и говорит об этом', async () => {
+    const S = site({ scene: 'world_random', p2pWorld: false });
+    ok(S.H.sharedOn() === false, 'сайт знает, что общего мира нет');
+    await S.H._idb.put('planet', { bytes: save('мой мир 40 часов'), at: 1, gt: 144000 });
+    await S.open('/hub/play?join=ABCDEF'); await tick();
+    const st = S.starts[0] || {};
+    ok(!st.join && textOf(st.save) === 'мой мир 40 часов', 'движок получает свой мир, а не код (сервер мира не запускается)', { join: st.join });
+    ok(S.doc.body.textContent.includes('Игра с друзьями на планете сейчас чинится, вот твой мир'), 'и это сказано игроку одной простой строкой, а не молча', S.doc.body.textContent.slice(-200));
+    const load = S.doc.body.querySelectorAll('.hub-load')[0]; if (load) load.hidden = false;   // вылет, пока идёт загрузка
+    S.host.emit({ t: 'error', code: 'world-worker', msg: 'x', crash: { panic: 'no world frame for 20 s', log: [] } });
+    ok(load && load.hidden === true, 'вылет во время загрузки: экран загрузки не закрывает сообщение игры');
+    ok(/вылет: world-worker: no world frame for 20 s/.test(S.H.debugLine()), 'причина вылета читается в строке отладки', S.H.debugLine());
+    S.shares.length = 0; await S.H.invite(); await tick();
+    ok(/\/hub\/play$/.test(String((S.shares[0] || {}).url || '')), '«Позвать друга» даёт ссылку на игру без кода', S.shares);
+  });
+  await sec('shared', 'комнаты «Колесобоя» выключены (ROOMS_ON.kolesoboy = false): ссылка в комнату открывает игру с ботами и говорит об этом', async () => {
+    for (const on of [false, true]) {
+      const S = site({ kolRooms: on, scene: 'kolesoboy' }); await S.open('/hub/play/kolesoboy/ABCDEF'); await tick();
+      const said = S.doc.body.textContent.includes('Игра с друзьями здесь сейчас чинится, пока с ботами');
+      ok(S.starts.length === 1 && said === !on && S.st.sub === (on ? 'ABCDEF' : ''), on ? 'включены: ссылка ведёт в комнату, как раньше' : 'выключены: игра открыта, комнаты нет, сказано одной строкой', { starts: S.starts.length, said, sub: S.st.sub });
+    }
   });
   await sec('shared', 'общая планета не затирает свой мир', async () => {
     const S = site();

@@ -159,7 +159,10 @@ body.hub-on :is(#bottomTabbar,footer){display:none!important}
 .hub-load[hidden],.hub-err[hidden]{display:none}
 .hub-lt{font:900 clamp(24px,5vw,38px)/1.1 'Montserrat',system-ui,sans-serif;letter-spacing:-.01em}
 .hub-ph{font-size:15px;opacity:.85}
-.hub-pb{width:min(420px,80vw);height:10px;border-radius:999px;background:rgba(255,255,255,.12);overflow:hidden}
+.hub-pb{position:relative;width:min(420px,80vw);height:10px;border-radius:999px;background:rgba(255,255,255,.12);overflow:hidden}
+/* блик бежит и тогда, когда страница занята: видно, что игра не зависла */
+.hub-pb::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.38),transparent);transform:translateX(-100%);animation:hub-pb-run 1.7s linear infinite}
+@keyframes hub-pb-run{to{transform:translateX(100%)}}
 .hub-pb i{display:block;height:100%;width:0;border-radius:inherit;background:linear-gradient(90deg,#38bdf8,#22c55e);transition:width .25s ease}
 .hub-pct{font:700 13px/1 ui-monospace,Consolas,monospace;opacity:.8}
 .hub-tip{max-width:460px;font-size:13.5px;opacity:.75;line-height:1.45}

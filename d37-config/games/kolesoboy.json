@@ -5,7 +5,7 @@
   "scene": "kolesoboy_s1_w1001",
   "engine": {
     "channel": "stable",
-    "build": "7b9a96a53e"
+    "build": "70ce869a53"
   },
   "values": {}
 }

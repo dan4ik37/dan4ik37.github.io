@@ -44,7 +44,7 @@
     { id: 'klet', icon: '🟢', title: 'Клеточки', sub: 'Ешь, расти, делись — теперь на движке D37: с ботами, а в комнате — с друзьями', href: '/hub/play/klet2', cls: 'hub-t-mini' },
     ...(typeof ENGINE_BOARD !== 'undefined' && ENGINE_BOARD ? [{ id: 'board', icon: '❌', title: 'Крестики-нолики', sub: 'На движке D37: один, с ботами — или с людьми на сервере, вдвоём на одном экране', href: '/hub/play/board', cls: 'hub-t-mini' }] : []),   // R-LATE-1204-01 тип 1 (sys/board), откат — ENGINE_BOARD
     { id: 'hole2', icon: '🕳️', title: 'Чёрная дыра 2', sub: 'Глотай всё вокруг и расти — на движке D37: с ботами, а в комнате — с друзьями', href: '/hub/play/hole2', cls: 'hub-t-mini' },   // T-176 S3: движок game hole2 play, комнаты — как у klet2
-    { id: 'kolesoboy', icon: '🚗', title: 'Колесобой — пре-демо', sub: 'Пре-демо: машины и мяч на настоящей планете — с ботами, а в комнате — с друзьями', href: '/hub/play/kolesoboy', cls: 'hub-t-mini' },   // 19.12 владелец: «выложить, но написать пре-демо»
+    { id: 'kolesoboy', icon: '🚗', title: 'Колесобой — пре-демо', sub: 'Пре-демо: машины и мяч на настоящей планете — с ботами' + (typeof ROOMS_ON !== 'undefined' && ROOMS_ON.kolesoboy === false ? '' : ', а в комнате — с друзьями'), href: '/hub/play/kolesoboy', cls: 'hub-t-mini' },   // 19.12 владелец: «выложить, но написать пре-демо»
     { id: 'pzh', icon: '💣', title: 'Пж Зарегай 2 — пре-демо', sub: 'Пре-демо: раунды «заложи / обезвредь» с оружием — один против ботов', href: '/hub/play/pzh', cls: 'hub-t-mini' },
     { id: 'mini', icon: '🎲', title: 'Мини-игры', sub: 'Шахматы, «5 букв», дурак, клеточки и ещё 50 игр', href: '/play', cls: 'hub-t-mini' },
     { id: 'invite', icon: '📍', title: 'Позвать друга', sub: 'Ссылка с кодом — и вы на одной планете', act: 'invite', cls: 'hub-t-invite' },
@@ -132,6 +132,8 @@
   const SPAWNS = { home: 1, orbit: 1, new: 1, tribe: 1, large: 1, random: 1, klet: 1, klet2: 1, hole2: 1, umode: 1, board: 1, kolesoboy: 1, pzh: 1 };   // board — настольные игры движка (R-LATE-1204-01, первая — крестики-нолики; ENGINE_BOARD)   // hole2 — «Чёрная дыра 2» движка с комнатами, как klet2 (T-176 S3)
   // ep39: файл арены, который страница арены положила перед переходом в комнату (эта вкладка, не старше 30 минут)
   const arenaText = () => { try { const a = JSON.parse(sessionStorage.getItem('d37_umode_file') || 'null'); return a && typeof a.text === 'string' && a.text.length <= 65536 && Date.now() - (+a.t || 0) < 1800000 ? a.text : undefined; } catch (e) { return undefined; } };
+  // «играть с людьми» включено у этой игры? (js/core/config.js ROOMS_ON; без него общий мир выключен)
+  const roomsOn = g => { try { return ROOMS_ON[g] !== false; } catch (e) { return g !== 'world'; } };
   const ROOMS = { klet2: 1, hole2: 1, umode: 1, board: 1, kolesoboy: 1 };   // kolesoboy (19.12): «Колесобой — пре-демо» с комнатой (движок: game arena coop; в сети игра зовётся «arena» — join-p2p.js NET_GAME)   // umode — арены игроков (ep39: та же комната, файл арены движок раздаёт сам)   // режимы с комнатами (js/features/join.js GAMES)   // klet — «Клеточки» в движке (w11), мир игрока не меняется; klet2 — они же с комнатами (T-174)
   const J = () => root.D37Join && root.D37Join.ON() ? root.D37Join : null;   // T-174: комнаты, вход по коду и ссылке, «к другу» (js/features/join.js)
   // W11 «Играть вместе»: общий мир на нашем сервере миров (движок: crates/d37-server, deploy/oracle). /hub/play?join=<КОД>
@@ -146,29 +148,60 @@
   const CHANNELS = { stable: () => BASE(), preview: () => '/d37-preview/' };
   const gameId = (mode, opt) => EXTRA_WORLDS[opt]?.scene || (opt === 'klet' ? 'klet' : ROOMS[opt] || SOLO[opt] ? opt : mode === 'play' ? 'valley' : mode === 'planet' ? 'creative' : mode);
   const cfgLive = () => { try { return typeof HUB_CONFIG_LIVE !== 'undefined' && !!HUB_CONFIG_LIVE; } catch (e) { return false; } };
-  async function getText(url, ms){
+  // 24.12: срок ожидания считается только пока страница жива. Раньше это был один setTimeout: при занятом компьютере (страница стояла
+  // 3 с) он срабатывал первым и выбрасывал уже пришедший ответ — закреплённая сборка «не находилась», и игра молча открывалась на
+  // старом движке. Сбой связи пробуем ещё дважды; «нет файла» (404) — сразу null. HUB_ASK — для теста.
+  const HUB_ASK = { step: 250, pause: [300, 900] };
+  async function askText(url, ms){
     const ctl = typeof AbortController === 'function' ? new AbortController() : null;
-    const to = setTimeout(() => { try { ctl && ctl.abort(); } catch (e) {} }, ms || 2500);
-    try { const r = await fetch(url, { cache: 'no-cache', signal: ctl ? ctl.signal : undefined }); return r.ok ? await r.text() : null; } catch (e) { return null; } finally { clearTimeout(to); }
+    let left = Math.ceil((ms || 2500) / HUB_ASK.step);
+    const iv = setInterval(() => { if (--left <= 0) { clearInterval(iv); try { ctl && ctl.abort(); } catch (e) {} } }, HUB_ASK.step);
+    try { const r = await fetch(url, { cache: 'no-cache', signal: ctl ? ctl.signal : undefined }); return r.ok ? await r.text() : r.status >= 500 ? undefined : null; } catch (e) { return undefined; } finally { clearInterval(iv); }
   }
+  async function getText(url, ms){
+    for (let i = 0; ; i++) {
+      const t = await askText(url, ms);
+      if (t !== undefined) return t;
+      if (i >= HUB_ASK.pause.length) return null;
+      await new Promise(res => setTimeout(res, HUB_ASK.pause[i]));
+    }
+  }
+  // последний прочитанный файл игры: сеть подвела — берём его, а не старый движок
+  const PACK_KEY = 'd37_pack_';
+  async function packText(id){
+    const t = await getText(CFG_DIR + 'games/' + id + '.json', 6000);
+    try {
+      if (t) { JSON.parse(t); if (t.length < 16384) localStorage.setItem(PACK_KEY + id, t); return t; }
+      const old = localStorage.getItem(PACK_KEY + id);
+      if (old) { report('pin', 'games/' + id + ' не прочитан — прошлый'); return old; }
+    } catch (e) { return t; }
+    report('pin', 'games/' + id + ' не прочитан');
+    return t;
+  }
+  // То же для любого обещания: ждём не дольше ms ЖИВОГО времени страницы; ответ, который пришёл, пока страница стояла, не теряется
+  const within = (p, ms) => new Promise(res => {
+    let left = Math.ceil(ms / HUB_ASK.step);
+    const done = v => { clearInterval(iv); res(v); }, iv = setInterval(() => { if (--left < 0) done(null); }, HUB_ASK.step);
+    Promise.resolve(p).then(done, () => done(null));
+  });
   // строка владельца site_config 'engine_config' (тот же формат, что у файлов) — мгновенно, без выкладки; только по флагу
   async function siteLayer(){
     if (!cfgLive()) return null;
     try {
       if (typeof sbClient === 'undefined' || !sbClient) return null;
       const q = sbClient.from('site_config').select('value').eq('key', 'engine_config').maybeSingle();
-      const r = await Promise.race([q, new Promise(res => setTimeout(() => res(null), 1500))]);
+      const r = await within(q, 1500);
       const v = r && r.data && r.data.value;
       return typeof v === 'string' && v.length < 65536 ? v : null;
     } catch (e) { return null; }
   }
   async function buildAt(base){
-    const t = await getText(base + 'build.json', 3000);
+    const t = await getText(base + 'build.json', 6000);
     try { const b = t && JSON.parse(t); return b && /^[0-9a-f]{6,16}$/.test(String(b.id || '')) ? b : null; } catch (e) { return null; }
   }
   // пакет игры + выбор движка: { id, text (файл игры или null), base, build, channel, pin, note }
   async function resolveGame(id){
-    const [text, stable, site] = await Promise.all([getText(CFG_DIR + 'games/' + id + '.json'), buildInfo(), siteLayer()]);
+    const [text, stable, site] = await Promise.all([packText(id), buildInfo(), siteLayer()]);
     let pack = null; try { pack = text ? JSON.parse(text) : null; } catch (e) { pack = null; }
     const eng = pack && pack.engine && typeof pack.engine === 'object' ? pack.engine : {};
     const channel = CHANNELS[eng.channel] ? eng.channel : 'stable';
@@ -686,6 +719,8 @@
   function toast(t, ms){ if (!ui) return; const x = el('div', 'hub-gtoast', t); ui.box.appendChild(x); setTimeout(() => x.remove(), ms || 3200); }
   const EVENTS = { net_join: '🤝 Ты в общем мире — все, кто зашёл по этой ссылке, рядом', landed: '🛬 Приземлился! Теперь можно гулять и плавать', wade: '🌊 Вброд по воде', swim: '🏊 Плывёшь — пробел вверх', dive: '🤿 Нырнул!', orbit: '🚀 Снова на орбите' };
   const PHASES = { wasm: 'Загружаем движок', gpu: 'Готовим видеокарту', world: 'Строим мир' };
+  // что движок делает прямо сейчас, пока строится мир (p.step от страницы движка; старая сборка его не шлёт)
+  const STEPS = { feet: 'Строим землю под ногами', ring: 'Строим землю вокруг', shaders: 'Готовим картинку' };
   function buildUi(mode){
     // долина: своя строка подсказок движка вверху — полоса сайта над картинкой, не поверх неё
     const box = el('div', 'hub-play' + (mode === 'play' ? ' hub-game' : ''));
@@ -779,7 +814,7 @@
     const g = st.game; if (!g) return '';
     // lane N (N0): строка последней попытки войти в комнату (политика, TURN, ICE, сборки, причина) — в F3
     let net = ''; try { net = (ROOMS[st.opt] || st.join) && root.D37JoinP2P && root.D37JoinP2P.diagLine ? root.D37JoinP2P.diagLine() : ''; } catch (e) {}
-    return 'игра ' + g.id + ' · движок ' + (g.build || '?') + ' · ' + g.channel + (g.note ? ' (' + g.note + ')' : '') + (g.config ? ' · ' + g.config : '') + (net ? ' · ' + net : '');
+    return 'игра ' + g.id + ' · движок ' + (g.build || '?') + ' · ' + g.channel + (g.note ? ' (' + g.note + ')' : '') + (g.config ? ' · ' + g.config : '') + (net ? ' · ' + net : '') + (st.crash ? ' · вылет: ' + st.crash : '');
   }
   const touchDev = () => { try { return matchMedia('(pointer: coarse)').matches; } catch (e) { return false; } };
   function toggleFull(box){
@@ -792,12 +827,12 @@
   }
   function progress(p){
     if (!ui) return;
-    // три этапа на одной полосе: движок 0–60 %, видеокарта 60–70 %, планета 70–100 %
+    // три этапа на одной полосе: движок 0–45 %, видеокарта 45–55 %, мир 55–99 % (он самый долгий, движок обычно уже скачан)
     const k = p.total > 0 ? Math.max(0, Math.min(1, p.done / p.total)) : (p.phase === 'wasm' ? 0.3 : 0.5);
-    const v = p.phase === 'wasm' ? k * 60 : p.phase === 'gpu' ? 60 + k * 10 : 70 + k * 29;
+    const v = p.phase === 'wasm' ? k * 45 : p.phase === 'gpu' ? 45 + k * 10 : 55 + k * 44;
     ui.barI.style.width = v.toFixed(1) + '%';
-    ui.pct.textContent = Math.round(v) + '%' + (p.phase === 'wasm' && p.total > 0 ? ' · ' + (p.done / 1048576).toFixed(1) + ' из ' + (p.total / 1048576).toFixed(1) + ' МБ' : '');
-    ui.ph.textContent = p.phase === 'world' && (st.opt === 'klet2' || st.opt === 'hole2' || st.opt === 'umode' || SOLO[st.opt]) ? 'Готовим арену' : p.phase === 'world' && st.opt === 'board' ? 'Готовим стол' : PHASES[p.phase] || '…';
+    ui.pct.textContent = Math.round(v) + '%' + (p.phase === 'wasm' && p.total > 0 ? ' · ' + (p.done / 1048576).toFixed(1) + ' из ' + (p.total / 1048576).toFixed(1) + ' МБ' : p.step && p.left > 0 ? ' · осталось ' + p.left : '');
+    ui.ph.textContent = p.phase === 'world' && (st.opt === 'klet2' || st.opt === 'hole2' || st.opt === 'umode' || SOLO[st.opt]) ? 'Готовим арену' : p.phase === 'world' && st.opt === 'board' ? 'Готовим стол' : (p.phase === 'world' && STEPS[p.step]) || PHASES[p.phase] || '…';
   }
   function showError(code, msg){
     if (!ui) return;
@@ -813,7 +848,7 @@
     e.appendChild(row);
   }
   async function canRun3d(){
-    try { if (navigator.gpu) { const a = await Promise.race([navigator.gpu.requestAdapter(), new Promise(r => setTimeout(() => r(null), 600))]); if (a) return true; } } catch (e) {}
+    try { if (navigator.gpu) { if (await within(navigator.gpu.requestAdapter(), 1500)) return true; } } catch (e) {}
     try { const c = document.createElement('canvas'); const g = c.getContext('webgl2'); if (g) { const x = g.getExtension('WEBGL_lose_context'); x && x.loseContext(); return true; } } catch (e) {}
     return false;
   }
@@ -825,15 +860,34 @@
     // мир для взрослых — только с надёжной проверкой возраста (поставщика ещё нет): пока у всех детский
     return { uid: u && /^[A-Za-z0-9-]{1,64}$/.test(String(u.id)) ? String(u.id) : null, nick: String(p && p.nick || (u ? 'игрок' : 'Гость')).slice(0, 40), realm: 'kids', band, staff: role === 'admin' || role === 'moderator' };
   }
+  // 24.12 (R-LATE-1224-02): движок до сих пор сам, без спроса, вдвое уменьшал картинку и на ПК, а после одного замера во время загрузки
+  // навсегда записывал игроку «Низкую». Застрявших освобождаем один раз — перед запуском любой сборки, и старой /d37/ тоже («Клеточки»,
+  // арены). Правило то же, что freeOnce в engine-host.js новых сборок (пометка общая — d37.settings.free1):
+  // «Низкая» — у выбора игры есть её пометка (.measured, picked: low); без пометки или при любом другом качестве выбор сделал игрок — не
+  // трогаем. Уменьшение («Чёткость сама по FPS») — игра записывала его той же строкой, что и игрок, отличить нельзя: на ПК снимаем один
+  // раз, включит снова — останется. На телефоне остаётся. Обе старые пометки ставим, чтобы старая сборка не сделала это заново.
+  function freePicture(store, phone){
+    const K = 'd37.settings', text = store.getItem(K) || '';
+    if (store.getItem(K + '.free1')) return false;
+    let picked = ''; try { picked = JSON.parse(store.getItem(K + '.measured') || '{}').picked || ''; } catch (e) {}
+    const low = picked === 'low' && /^\s*gfx\.preset\s*=\s*low\s*(#.*)?$/m.test(text);
+    const shrunk = !phone && !!store.getItem(K + '.dynres1') && /^\s*gfx\.dynamic_res\s*=\s*(on|true|1|yes)\s*(#.*)?$/mi.test(text);
+    if (low || shrunk) store.setItem(K, text.split('\n').filter(l => !(low && /^\s*gfx\.(preset|base|cover|distance|bloom|look)\s*=/.test(l)) && !(shrunk && /^\s*gfx\.dynamic_res\s*=/.test(l))).join('\n'));
+    store.setItem(K + '.free1', '1');
+    if (!phone) store.setItem(K + '.dynres1', '1');
+    if (!store.getItem(K + '.measured') || low) store.setItem(K + '.measured', '{"fps":0,"picked":"auto","by":"free1"}');
+    return low || shrunk;
+  }
   async function buildInfo(){
     if (st.build) return st.build;
-    try { const r = await fetch(BASE() + 'build.json', { cache: 'no-cache' }); if (r.ok) st.build = await r.json(); } catch (e) {}
+    try { const t = await getText(BASE() + 'build.json', 6000); if (t) st.build = JSON.parse(t); } catch (e) {}
     return st.build || {};
   }
 
   async function open(mode, opt, sub){
     opt = mode === 'play' && SPAWNS[opt] ? opt : '';
     sub = ROOMS[opt] ? String(sub || '') : '';
+    const noRoom = !!sub && !sub.startsWith('v-') && !roomsOn(opt); if (noRoom) sub = '';   // ссылка в комнату, а комнаты этой игры выключены
     if (st.active && st.mode === mode && st.opt === opt && (st.sub || '') === sub && (st.join || '') === (mode === 'play' ? joinCode() : '')) return;   // W11: другой код — другой мир
     if (st.active) await close('switch');
     const jc = mode === 'play' ? joinCode() : '';   // W11: общий мир по коду
@@ -866,7 +920,7 @@
     st.game = { id: game.id, channel: game.channel, build: String(info.id || ''), base: game.base, note: game.note, config: '' };
     st.crashed = false;
     const fresh = opt === 'new' || opt === 'tribe';
-    Object.assign(st, { shared, first: true, hold: false, refused: false, note: '', pin: shared ? '' : trip ? 'travel' : fresh ? 'new' : '' });
+    Object.assign(st, { shared, first: true, hold: false, refused: false, note: noRoom ? '🔧 Игра с друзьями здесь сейчас чинится, пока с ботами' : '', pin: shared ? '' : trip ? 'travel' : fresh ? 'new' : '' });
     const save = SAVES(mode, opt) && !fresh && !trip && !shared ? await pickSave() : null;
     if (gen !== st.gen || !st.active || !ui) { if (gen === st.gen) st.starting = false; return; }   // ушли со страницы, пока ждали
     st.playBase = save && +save.gt || 0;
@@ -878,13 +932,14 @@
     } catch (e) { report('import', e && e.message); showError('import', e); st.starting = false; return; }
     if (gen !== st.gen || !st.active || !ui) return;
     try {
+      try { freePicture(localStorage, touchDev()); } catch (e) {}
       const look = lookNow(), g = gfxNow().id;
       st.look = look;
       const h = await host.start({
         root: ui.stage, scene: entryScene || MODES[mode] || 'valley', rawSize: +(info && info.wasm_raw) || 0, gl: st.gl || g === 'gl',
         // ORACLE шаг 1: тяжёлые файлы — сначала с нашего сервера (HUB_ASSETS, js/core/config.js), запасной — эта папка
         assetBase: (typeof HUB_ASSETS === 'string' && /^https:\/\/[a-z0-9.-]+$/i.test(HUB_ASSETS) && /^\/[a-z0-9\/_-]*\/$/i.test(game.base)) ? HUB_ASSETS + game.base : '',
-        quality: g === 'max' || g === 'mid' || g === 'low' ? g : touchDev() ? 'low' : '', session: sessionMsg(), look, save: save && save.bytes, wardrobe: mode === 'wardrobe',
+        quality: g === 'max' || g === 'mid' || g === 'low' ? g : touchDev() ? 'low' : '', session: sessionMsg(), look, save: save && save.bytes, wardrobe: mode === 'wardrobe', round: Object.hasOwn(SOLO, opt),   // игра с раундом стоит, пока её закрывает загрузочный экран
         newWorld: opt === 'new' && !trip, skipTribe: opt === 'tribe' && !trip, trip: trip || undefined, spawn: opt === 'home' || opt === 'orbit' ? opt : 'last', arena: opt === 'klet' ? 'klet' : isolated && !entryScene ? opt : '',
         world: ROOMS[opt] ? 'main' : shared && !NET_URL && (navigator.hardwareConcurrency || 2) >= 2 ? 'worker' : undefined,   // общая планета без сервера — в Worker, как и свой мир (движок с join сам взял бы поток страницы)
           modeText: opt === 'umode' ? arenaText() : undefined,   // ep39: файл арены со страницы арены (кто без него — получит из комнаты)   // T-174: комната — мир в потоке страницы, как у общих миров движка (ключ возврата set_rejoin_key доходит до мира)
@@ -895,7 +950,7 @@
         config: { build: String(info.id || ''), poll: 300000, layers: [{ name: 'engine', url: CFG_DIR + 'engine.json' }].concat(game.text ? [{ name: 'game:' + game.id, text: game.text }] : [], game.site ? [{ name: 'site', text: game.site }] : []) },
         // «Перезагрузить» после вылета — страница целиком: упавший wasm страницы не переиспользуем; игра продолжится с последнего
         // целого сохранения
-        build: String(info.id || ''), onReload: () => { try { location.reload(); } catch (e) {} },
+        build: String(info.id || ''), onReload: () => { try { if (/^\/hub\/play\/(new|tribe)\b/.test(location.pathname)) history.replaceState(history.state, '', '/hub/play'); location.reload(); } catch (e) {} },   // после вылета — в свой сохранённый мир, а не «Начать новый мир?»
       });
       if (gen !== st.gen || !st.active || !ui) { h.dispose(); return; }
       st.h = h; st.t0 = performance.now();
@@ -940,12 +995,15 @@
     }, 1500);
   }
   // lane N (N4): общий мир без сервера игр — /hub/play?join=<КОД>: есть хозяин с этим кодом → входим к нему (его движок считает мир),
-  // нет → хозяин я (позвавший открывает ссылку первым). Без P2P или со старым движком — честная причина. Откат — P2P_WORLD = false.
-  const P2P_WORLD = true;
+  // нет → хозяин я (позвавший открывает ссылку первым). Без P2P или со старым движком — честная причина. Откат — ROOMS_ON.world = false.
+  // 24.12: ВЫКЛЮЧЕНО до новой сборки движка. «Запустить сервер» останавливал игру у каждого, кто его нажимал («cannot recursively acquire
+  // mutex» в p2p_host_world, контроль 23.12: 2 из 2). Кнопок общего мира нет, ссылка ?join= открывает свой мир и говорит об этом.
+  // Починят в движке — ROOMS_ON.world = true (js/core/config.js, выключатель на каждую игру).
+  const P2P_WORLD = roomsOn('world');
   const sharedOn = () => !!NET_URL || !!(P2P_WORLD && root.D37JoinP2P && root.D37JoinP2P.on());
   function p2pWorld(){
     const P = root.D37JoinP2P, gen = st.gen;
-    if (!st.shared || !P || !P.on()) { toast('🌍 Общие миры скоро — пока играешь в своём мире'); return; }
+    if (!st.shared || !P || !P.on()) { toast('🔧 Игра с друзьями на планете сейчас чинится, вот твой мир', 8000); return; }
     let n = 0;
     const go = () => {
       if (gen !== st.gen || !st.active) return;
@@ -960,6 +1018,17 @@
         .catch(e => { report('p2p-world', e && e.message); if (gen === st.gen) ownWorld(); });
     };
     go();
+  }
+  // запасной срок экрана загрузки: секунды, в которые игра рисовала кадры. Закрытое другим окном окно кадров не получает (visibilityState при
+  // этом «visible»): по часам срок выходил, и игрок возвращался в пустоту
+  function screenLimit(gen, left){
+    let was = -1;
+    const iv = setInterval(() => {
+      if (!ui || gen !== st.gen || ui.load.hidden) { clearInterval(iv); return; }
+      const n = st.h && st.h.state ? st.h.state.frames : undefined;
+      if (n !== undefined && n === was) return;
+      was = n; if (--left <= 0) { clearInterval(iv); ui.load.hidden = true; }
+    }, 1000);
   }
   function onMsg(m){
     if (!m || typeof m.t !== 'string') return;
@@ -983,8 +1052,10 @@
       // T-166: движок упал и сам показал сообщение с «Перезагрузить»; отчёт — с текстом паники, сборкой, настройками, режимом мира и
       // последними строками журнала (errlog берёт до 400 знаков на запись: журнал — второй записью); сохранение после вылета не пишем
       st.crashed = true;
+      if (ui) ui.load.hidden = true;   // 24.12: вылет во время загрузки был не виден — экран загрузки лежал поверх сообщения, и игрок ждал на 70 % вечно
       const c = m.crash;
-      st.errors.push(String(m.code) + ': ' + String(c.panic || m.msg || ''));
+      st.crash = (String(m.code) + ': ' + String(c.panic || m.msg || '')).slice(0, 300);   // причина остаётся читаемой: debugLine (F3) и «Перезагрузить» её не стирает
+      st.errors.push(st.crash);
       report('crash:' + String(m.code).replace(/[^a-z_-]/gi, '').slice(0, 20), String(c.panic || m.msg || '').slice(0, 220) + ' | b=' + String(c.build || '').slice(0, 16) + ' cfg=' + String(c.config || '').slice(0, 8) + ' rules=' + String(c.rules || '').slice(0, 8) + ' w=' + String(c.world || '').slice(0, 8) + ' ' + String(c.backend || '').slice(0, 12) + ' g=' + (st.game ? st.game.id + '/' + st.game.channel : ''));
       report('crashlog', (Array.isArray(c.log) ? c.log : []).slice(-20).map(String).join(' ⏎ ').slice(-380));
     }
@@ -994,8 +1065,9 @@
       if (m.code === 'save' && SAVES(st.mode, st.opt) && !st.shared) { st.hold = true; st.refused = true; if (!st.starting && st.h) saveRefused(); }   // fix-first 22.12: пустой мир вместо сохранения не пишем поверх него
       if (m.code === 'frame' || m.code === 'worker-result') { st.crashed = true; showError('start', m.msg); }   // старый движок без своего экрана
     }
-    // ready приходит после первого кадра; экран загрузки уходит на loaded (или через 25 с — планета видна и так)
-    if (m.t === 'ready' && ui) setTimeout(() => { if (ui) ui.load.hidden = true; }, 25000);
+    // ready приходит после первого кадра; экран загрузки уходит на loaded — его новые сборки присылают, когда мир стоит (земля, вода, первые
+    // деревья). 24.12: запасной срок был 25 с — на занятом компьютере он открывал пустоту раньше, чем появлялась земля
+    if (m.t === 'ready' && ui) screenLimit(st.gen, 60);
   }
   // F2 в игре: снимки (PNG) — в галерею на этом устройстве, последние 12 (IndexedDB, ключ 'shots'); ничего не скачивается.
   // Первая версия: показать галерею в меню платформы — следующим шагом.
