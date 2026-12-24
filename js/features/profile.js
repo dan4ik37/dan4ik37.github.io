@@ -692,8 +692,16 @@ function renderDonateVipHint(){
   const txt = document.getElementById('donateVipText'), act = document.getElementById('donateVipAct'), title = document.getElementById('donateVipTitle');
   if (!txt || !act) return;
   const D = window.D37Donor;
-  if (D && D.ready() === null && !renderDonateVipHint._wait) {
-    renderDonateVipHint._wait = D.sync().then(() => { renderDonateVipHint._wait = null; if (document.body.dataset.route === 'donate') renderDonateVipHint(); });
+  const F = renderDonateVipHint;
+  if (D && D.ready() === null && !F._wait) {
+    // нет ответа (база лежит) — спрашиваем ещё пять раз, всё реже: через 30 с, 1, 2, 4 и 8 минут, потом тихо, пока страницу не откроют заново.
+    // (До 24.12 новый вопрос уходил сразу и без конца: страница росла на 100 МБ в секунду и била по базе, когда той и так плохо.)
+    F._wait = D.sync().then(() => {
+      const again = () => { F._wait = null; if (document.body.dataset.route === 'donate') renderDonateVipHint(); };
+      if (D.ready() !== null) { F._n = 0; return again(); }
+      F._n = (F._n || 0) + 1;
+      if (F._n <= 5) setTimeout(again, 30000 * 2 ** (F._n - 1));
+    });
   }
   const login = currentUser && currentProfile?.donate_login;
   const mode = donateMode();

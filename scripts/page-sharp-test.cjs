@@ -60,6 +60,22 @@ const block = ms => { const t = Date.now(); while (Date.now() - t < ms); };
       return [g, p].map(src => { const GAMES = { klet2: 1, kolesoboy: 1 }; new Function('GAMES', 'ROOMS_ON', src)(GAMES, on); return Object.keys(GAMES).join(); }).join('|'); };
     ok(left({ kolesoboy: false }) === 'klet2|klet2' && left({ kolesoboy: true }) === 'klet2,kolesoboy|klet2,kolesoboy' && left({}) === 'klet2,kolesoboy|klet2,kolesoboy' && /D37Join\.GAMES\[m\.join\]/.test(read('js/features/modepage.js')), 'выключенная игра уходит из таблиц комнат');
   }
+  { // control 24.12: блок «Серверы» с полем для кода стоял на странице игры, комнаты которой выключены; вылет обещал «мир сохранён» матчу
+    const mp = read('js/features/modepage.js'), box = mp.indexOf("'md-card md-rooms'"), cond = mp.lastIndexOf('if (m.join', box);
+    ok(/^if \(m\.join && window\.D37Join\?\.lobby && D37Join\.GAMES\[m\.join\]\) \{/.test(mp.slice(cond, box)), 'блок «Серверы» — только у игры с включёнными комнатами');
+    ok(/round: Object\.hasOwn\(SOLO, opt\), saves: SAVES\(mode, opt\),/.test(hub), 'движку сказано, сохраняется ли этот мир (слова после вылета)');
+  }
+  { // control 24.12: закреплённой сборки нет на сервере — раньше молча открывалась игра недельной давности поверх нового мира
+    const m = /    let game = await resolveGame\(gameId\(mode, opt\)\);[^\n]*\n([\s\S]*?)    const entryScene/.exec(hub);
+    const run = async notes => { const seen = [], st = { gen: 1, starting: true }; let asked = 1;
+      const r = await new Function('game', 'gen', 'st', 'mode', 'opt', 'HUB_ASK', 'gameId', 'resolveGame', 'showError', 'return (async () => {' + (m ? m[1] : '') + ' return "started"; })()')(
+        { note: notes[0] }, 1, st, 'play', '', { pause: [1, 2] }, () => 'valley', async () => { asked++; return { note: notes[1] }; }, c => seen.push(c));
+      return [r || 'stopped', asked, seen.join(), st.starting].join('|'); };
+    ok(await run(['', '']) === 'started|1||true', 'сборка на месте: игра запускается сразу, лишнего вопроса нет');
+    ok(await run(['pin нет', '']) === 'started|2||true', 'сборка нашлась со второго раза: игра запускается');
+    ok(await run(['pin нет', 'pin нет']) === 'stopped|2|gone|false', 'сборки нет: «Игра обновляется», старая игра не запущена, мир не тронут');
+    ok(/code === 'gone' \? 'Игра обновляется'/.test(hub) && /code !== 'nogpu' && code !== 'gone' && !st\.gl/.test(hub), 'экран «Игра обновляется» есть, «Простой режим» на нём не предлагается');
+  }
   console.log(`page-sharp-test: ${n - bad}/${n} ок`);
   process.exit(bad ? 1 : 0);
 })();

@@ -264,7 +264,7 @@
     window.addEventListener('d37:online', paintNow);
     paintNow();
     // ── комнаты (T-174): список лобби движка прямо здесь; у игр сайта комнаты создаются внутри игры ──
-    if (m.join && window.D37Join?.lobby) {
+    if (m.join && window.D37Join?.lobby && D37Join.GAMES[m.join]) {   // комнаты игры выключены (js/core/config.js ROOMS_ON) — блока и поля для кода нет
       const rooms = el('section', 'md-card md-rooms');
       rooms.append(el('h2', 'md-h2', v2 ? '🖥 Серверы' : '👥 Комнаты'));
       const box = el('div', 'md-lobby'); rooms.append(box);

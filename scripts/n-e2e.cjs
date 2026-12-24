@@ -14,7 +14,7 @@ const ok = (c, m, x) => { n++; console.log((c ? '  ✓ ' : '  ✗ ') + m + (x !=
 // errlog этой страницы — в window.__errs (настоящий d37Err наружу не зовём)
 const ERRS = `(() => { const cap = () => { const f = (w, e) => { (window.__errs = window.__errs || []).push(String(w) + ' | ' + String(e && e.message || '')); }; f.__w = 1; return f; }; window.d37Err = cap(); setInterval(() => { if (window.d37Err && !window.d37Err.__w) { const f = (w, e) => { (window.__errs = window.__errs || []).push(String(w) + ' | ' + String(e && e.message || '')); }; f.__w = 1; window.d37Err = f; } }, 20); })();`;
 const DIAG = `(D37JoinP2P.diag() || {})`;
-const toastHas = re => `[...document.querySelectorAll('.hub-gtoast')].some(t => ${re}.test(t.textContent))`;
+const toastHas = re => `[...document.querySelectorAll('.hub-gtoast, .jn-wait')].some(t => ${re}.test(t.textContent))`;
 const nP = k => `(() => { const s = ${ST}; return s.online && s.last && s.last.people === ${k} && s.last.phase === 'playing'; })()`;
 const marksOf = s => new Map(((s && s.last && s.last.marks) || []).map(m => [m[0], m[1]]));
 
@@ -45,6 +45,7 @@ const marksOf = s => new Map(((s && s.last && s.last.marks) || []).map(m => [m[0
 
     // ═══ 1. A создаёт комнату ═══
     await A.ev(FRIENDS(UIDS[0]));
+    ok(await A.until(`!!document.querySelector('.jn-create')`, 20000), 'A: кнопка «Создать комнату» на странице');   // блок комнат приходит после ответа о мосте лобби, позже самой страницы
     await A.ev(`document.querySelector('.jn-create').click(), 1`);
     ok(await A.until(`!!document.querySelector('.jn-bg .jn-mk')`, 8000), 'A: лист «Новая комната»');
     await A.ev(`document.querySelector('.jn-bg .jn-mk').click(), 1`);
@@ -120,7 +121,7 @@ const marksOf = s => new Map(((s && s.last && s.last.marks) || []).map(m => [m[0
     ok(await C.until(`!!D37JoinP2P.lobby.rows.get('QQQQ22')`, 20000), 'C: запись-призрак видна');
     await C.ev(GO('/hub/play/klet2/QQQQ22'));
     ok(await C.until(`${DIAG}.cause === 'timeout'`, 60000), 'C: хозяин молчит 12 с → причина timeout', await C.ev(DIAG));
-    ok(await C.until(toastHas('/не ответил за 12 секунд/'), 5000), 'C: текст «не ответил»');
+    ok(await C.until(toastHas('/не ответил за 20 секунд/'), 15000), 'C: текст «не ответил»');
 
     // ═══ 8. C: нет связи с сервером входа (Supabase Realtime не на связи) → nosig ═══
     await C.ev(GO('/hub/lobby/klet2'));

@@ -106,7 +106,7 @@ function site(o = {}){
     d37Err: (w, e) => reports.push(w + ': ' + (e && e.message)), currentUser: o.user || null, currentProfile: o.user ? { nick: 'Тест' } : null,
     sbClient: o.sb === null ? null : { rpc: async (fn, a) => { rpc.push([fn, a]); return o.rpc ? o.rpc(fn, a) : { data: { ok: false, reason: 'game' }, error: null }; } },
     currentRoute: () => 'hub', currentRouteParam: () => loc.pathname.replace(/^\/hub\/?/, ''), __import: async () => host,
-    JOIN_ON: true, JOIN_P2P: o.p2p !== false, ROOMS_ON: { world: o.p2pWorld !== false, kolesoboy: o.kolRooms !== false } };
+    JOIN_ON: true, JOIN_P2P: o.p2p !== false, ROOMS_ON: { world: o.p2pWorld !== false, kolesoboy: o.kolRooms !== false }, ROOMS_OPEN: { kolesoboy: !!o.kolOpen } };
   ctx.window = ctx.globalThis = ctx.self = ctx;
   ctx.D37Route = { abs: p => 'https://site.test' + p, go: p => { go(p); events.push({ go: p }); }, hash: () => '' };
   if (o.cloud) ctx.D37Cloud = o.cloud;
@@ -392,6 +392,49 @@ const findBtn = (S, re) => S.doc.body.querySelectorAll('button').find(b => re.te
     free(); await p; await q; await tick(20);
     const rec = S.idb.data.get('planet');
     ok(textOf(rec.bytes) === 'последнее перед выходом' && rec.cloud && rec.cloud.ver >= 1, 'отправка кончилась — запись цела, версия облака известна', rec.cloud);
+  });
+
+  // ═══ 24.12: комнаты по приглашению и плашка доната при больной базе ═══
+  await sec('open', 'занятие человека → кнопка «Присоединиться»: в игру по приглашению — только от друга', async () => {
+    const at = (S, g, v) => S.ctx.D37Join.joinTarget({ d: { g, c: 'K7M2QX', v, n: 1, m: 4 } });
+    const S = site();
+    ok(at(S, 'kolesoboy', 'o') === null, '«для всех» «Колесобоя» (старая страница, написано руками) → кнопки нет', at(S, 'kolesoboy', 'o'));
+    ok((at(S, 'kolesoboy', 'f') || {}).code === 'K7M2QX', 'друг в «Колесобое» → кнопка есть', at(S, 'kolesoboy', 'f'));
+    ok((at(S, 'klet2', 'o') || {}).href === '/hub/play/klet2/K7M2QX', '«Клеточки» для всех → как раньше', at(S, 'klet2', 'o'));
+    ok((at(site({ kolOpen: true }), 'kolesoboy', 'o') || {}).code === 'K7M2QX', 'выключатель открыт → «Колесобой» как все');
+  });
+  await sec('donate', 'плашка доната: база не отвечает — вопросы всё реже, а не без конца', async () => {
+    const src = f => fs.readFileSync(path.join(SITE, f), 'utf8').replace(/\r\n/g, '\n');
+    const prof = src('js/features/profile.js'), a = prof.indexOf('function donateMode(){'), z = prof.indexOf("window.addEventListener('d37:auth'", a);
+    ok(a > 0 && z > a && z - a < 9000, 'плашка нашлась в profile.js');
+    const page = answers => {   // настоящие premium.js и плашка, свои часы; answers(k) — что ответил сервер на вопрос k
+      const el = {}, P = { now: 0, q: [], asked: [], el, ls: {} }, ls = new Map();
+      const box = id => (el[id] = el[id] || { id, textContent: '', innerHTML: '', appendChild(){}, append(){}, classList: { add(){}, remove(){}, toggle(){} }, setAttribute(){} });
+      const ctx = { console, Promise, Math, JSON, Date, Map, Set, Object, Array, String, Number, Boolean, RegExp, Error, parseInt, isNaN, URL, esc: String, currentUser: null, currentProfile: null,
+        document: { body: { dataset: { route: 'donate' } }, head: box('head'), getElementById: box, createElement: () => box('x'), querySelector: () => null, querySelectorAll: () => [], addEventListener(){}, readyState: 'complete' },
+        localStorage: { getItem: k => ls.has(k) ? ls.get(k) : null, setItem: (k, v) => ls.set(k, String(v)), removeItem: k => ls.delete(k) }, location: { href: '', hash: '' }, navigator: {},
+        CustomEvent: class { constructor(t, i){ this.type = t; this.detail = i && i.detail; } }, addEventListener: (t, f) => { (P.ls[t] = P.ls[t] || []).push(f); }, dispatchEvent: e => { for (const f of P.ls[e.type] || []) f(e); },
+        setTimeout: (f, ms) => { const t = { at: P.now + (ms || 0), f }; P.q.push(t); return t; }, clearTimeout: t => { P.q = P.q.filter(x => x !== t); }, setInterval: () => 0, clearInterval(){},
+        sbClient: { rpc: async name => { if (name !== 'donor_me') return { data: null, error: { code: '500' } }; P.asked.push(P.now); if (P.asked.length > 200) return new Promise(() => {}); return answers(P.asked.length) || { data: null, error: { code: '500', message: 'timeout' } }; } } };
+      ctx.window = ctx.globalThis = ctx.self = ctx; vm.createContext(ctx);
+      vm.runInContext(src('js/core/premium.js'), ctx, { filename: 'premium.js' }); vm.runInContext(prof.slice(a, z), ctx, { filename: 'profile.js' });
+      P.ctx = ctx; P.draw = () => vm.runInContext('renderDonateVipHint()', ctx);
+      ctx.addEventListener('d37:donor', () => { if (ctx.document.body.dataset.route === 'donate') P.draw(); });   // как в profile.js
+      P.go = async ms => { const end = P.now + ms; await tick(12); for (;;) { P.q.sort((x, y) => x.at - y.at); const t = P.q[0]; if (!t || t.at > end) break; P.q.shift(); P.now = Math.max(P.now, t.at); t.f(); await tick(12); } P.now = end; };
+      return P;
+    };
+    const P = page(() => null); P.draw(); await P.go(1000);
+    ok(P.asked.length === 1, 'в начале — один вопрос', P.asked.length);
+    P.draw(); P.draw(); await P.go(28000); ok(P.asked.length === 1, 'плашку рисуют ещё — новых вопросов нет', P.asked.length);
+    await P.go(2000); ok(P.asked.length === 2, 'через 30 с — второй', P.asked);
+    await P.go(3600e3); ok(P.asked.length === 6, 'за час не больше шести', P.asked);
+    ok(P.asked.map(t => Math.round(t / 1000)).join() === '0,30,90,210,450,930', 'всё реже: 30 с, 1, 2, 4, 8 минут', P.asked);
+    ok(/Донатер|VIP/.test(P.el.donateVipTitle.textContent) && P.el.donateVipText.innerHTML.length > 40, 'и без ответа человек видит, что даёт донат', P.el.donateVipTitle.textContent);
+    const rt = src('js/ui/router.js'), line = rt.split('\n').find(l => l.includes("route==='donate' && typeof renderDonateVipHint")); ok(!!line, 'строка страницы в router.js');
+    P.ctx.route = 'donate'; vm.runInContext(line, P.ctx); await P.go(1000); ok(P.asked.length === 7, 'страницу открыли заново — спросили ещё раз', P.asked.length);
+    const Q = page(k => k === 2 ? { data: { ok: false, mode: 'off', level: 0 }, error: null } : null); Q.draw(); await Q.go(31000); const shown = Q.el.donateVipText.innerHTML;
+    await Q.go(3600e3); ok(Q.asked.length === 2 && Q.ctx.D37Donor.ready() === true && /поддержка стрима/.test(shown), 'ответ пришёл со второго раза: плашка нарисована, вопросов больше нет', [Q.asked, shown.slice(0, 80)]);
+    const L = page(() => null); L.draw(); await L.go(1000); L.ctx.document.body.dataset.route = 'home'; await L.go(3600e3); ok(L.asked.length === 1, 'ушёл со страницы — тихо', L.asked);
   });
 
   console.log('fix-first-test: ' + pass + ' прошло, ' + fail + ' упало');

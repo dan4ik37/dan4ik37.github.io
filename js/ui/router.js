@@ -351,7 +351,7 @@ function finishShowPage(route, activeIds){
   if (route==='games' && typeof renderGamesPage==='function') renderGamesPage(param);
   if (route==='ideas' && typeof renderIdeasPage==='function') renderIdeasPage(param);
   if (route==='poll' && typeof openPollPage==='function') openPollPage();
-  if (route==='donate' && typeof renderDonateVipHint==='function') renderDonateVipHint();
+  if (route==='donate' && typeof renderDonateVipHint==='function') { if (renderDonateVipHint._n > 5) renderDonateVipHint._n = renderDonateVipHint._wait = 0; renderDonateVipHint(); }   // открыл заново — можно спросить ещё
   if (route==='shop' && typeof renderShopPage==='function') renderShopPage(param);
   if (route==='invite' && typeof renderInvitePage==='function') renderInvitePage(param);   // 👥 приглашения
   if (route==='adv') window.D37AdDirect?.cabinet?.(param);                            // 📣 реклама за 💎

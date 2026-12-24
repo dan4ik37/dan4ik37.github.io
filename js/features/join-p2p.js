@@ -24,11 +24,22 @@
   const netGame = g => NET_GAME[g] || g;   // world — общий мир планеты (lane N4: хозяин-авторитет)   // umode: любая арена — файл арены раздаёт движок (ep39)
   try { for (const g of Object.keys(GAMES)) if (ROOMS_ON[g] === false) delete GAMES[g]; } catch (e) { /* без config.js — все игры */ }   // выключатель на игру (js/core/config.js)
   const gameOk = g => Object.prototype.hasOwnProperty.call(GAMES, g);
+  // комнаты игры — и для чужих? (js/core/config.js ROOMS_OPEN; нет строки — да)
+  const openOk = g => { try { return ROOMS_OPEN[g] !== false; } catch (e) { return true; } };
+  const visOk = (g, v) => v === 'open' && !openOk(g) ? 'code' : v;
   const CODE_RE = /^[A-HJKMNP-Z2-9]{6}$/;
   const TAG_RE = /^[a-z0-9]{8,16}$/;
   const BUILD_RE = /^[0-9a-f]{6,16}$/;
   const RELAY_NOTE = 'Нужен сервер-посредник — пока играть можно только с друзьями';
-  const CONNECT_MS = 12000;
+  const CONNECT_MS = 12000, KNOCK_MS = 20000, KNOCK_AGAIN = 4000, DIALS = 3, HOST_MS = 40000;   // HOST_MS: сколько хозяин держит место тому, чья страница стоит
+  // срок, который идёт только по живой странице (24.12, «Колесобой» вдвоём): пока собирается мир, страница стоит до 10 с, а письма от
+  // хозяина ждут в очереди. Обычный setTimeout за это время кончался, и друг оставался с ботами, хотя хозяин ответил сразу. Стоянка любой
+  // длины стоит здесь не больше секунды, и до следующего шага пришедшее успевает прочитаться. Возвращает «отменить».
+  function patience(ms, f){
+    let left = ms, was = Date.now();
+    const t = setInterval(() => { const now = Date.now(); left -= Math.min(Math.max(now - was, 0), 1000); was = now; if (left <= 0) { clearInterval(t); f(); } }, 250);
+    return () => clearInterval(t);
+  }
   const rnd = (n, abc) => { const b = new Uint8Array(n); try { crypto.getRandomValues(b); } catch (e) { for (let i = 0; i < n; i++) b[i] = Math.random() * 256 | 0; } return Array.from(b, x => abc[x % abc.length]).join(''); };
   // тег этой вкладки (не номер аккаунта): переживает перезагрузку вкладки — так хозяин узнаёт вернувшегося
   const tag = (() => { let t = ''; try { t = sessionStorage.getItem('d37p2p_tag') || ''; } catch (e) {} if (!TAG_RE.test(t)) { t = rnd(12, 'abcdefghijkmnpqrstuvwxyz23456789'); try { sessionStorage.setItem('d37p2p_tag', t); } catch (e) {} } return t; })();
@@ -47,7 +58,7 @@
     full: 'Комната полная',
     relay: RELAY_NOTE + ': сервер-посредник сейчас недоступен (без него соединяются дети, гости и не-друзья)',
     ice: 'Сеть не пропустила соединение (нет пути через интернет и нет сервера-посредника) — играешь с ботами',
-    timeout: 'Хозяин не ответил за 12 секунд — играешь с ботами',
+    timeout: 'Хозяин не ответил за 20 секунд — играешь с ботами',
     engine: 'Комнаты без сервера появятся с новой версией игры — пока играешь с ботами',
     desync: 'Твоя игра всё время расходилась с комнатой (3 выравнивания за минуту не помогли) — тебя отключили',
     rules: 'У хозяина другие правила мира — обновите страницу оба',
@@ -155,7 +166,7 @@
     const rows = new Map();
     for (const metas of Object.values(s)) {
       for (const m of (metas || []).slice(-1)) {
-        const e = entry(m); if (!e) continue;
+        const e = entry(m); if (!e || !openOk(e.game)) continue;   // комнаты по приглашению здесь не живут: такая запись — от старой или чужой страницы
         const old = rows.get(e.code);
         if (!old || e.at >= old.at) rows.set(e.code, e);   // во время переезда хозяина — самая свежая запись
       }
@@ -169,13 +180,13 @@
     const wait = now ? 0 : Math.max(0, 7000 - (Date.now() - lob.trackAt));
     lob.trackT = setTimeout(() => {
       lob.trackAt = Date.now();
-      try { const r = lob.mine ? lob.ch.track(lob.mine) : lob.ch.untrack(); r && r.catch && r.catch(() => {}); } catch (e) {}
+      try { const r = lob.mine && openOk(lob.mine.game) ? lob.ch.track(lob.mine) : lob.ch.untrack(); r && r.catch && r.catch(() => {}); } catch (e) {}
     }, wait);
   }
   const waitFor = (test, ms) => new Promise(res => {
     const v0 = test(); if (v0) { res(v0); return; }
-    const w = () => { const v = test(); if (v) { lob.waiters.delete(w); clearTimeout(t); res(v); } };
-    const t = setTimeout(() => { lob.waiters.delete(w); res(test() || null); }, ms);
+    const w = () => { const v = test(); if (v) { lob.waiters.delete(w); stop(); res(v); } };
+    const stop = patience(ms, () => { lob.waiters.delete(w); res(test() || null); });
     lob.waiters.add(w);
   });
   // список: строки как у сервера игр (join.js row()); null — канал не на связи
@@ -192,6 +203,16 @@
   async function find(code, ms){
     if (!lobbyOpen()) return null;
     return waitFor(() => lob.rows.get(code) || null, ms || 8000);
+  }
+  // комната по приглашению: в списке её нет ни у кого, поэтому спрашиваем в её собственном канале — его имя знает только тот, у кого код
+  async function askHost(r, ms){
+    r.here = null;
+    let again = null;
+    const ask = () => { if (room !== r || r.here) return; sigSend(r, '*', 'who', null); again = patience(2000, ask); };
+    ask();
+    const e = await waitFor(() => r.here || null, ms);
+    if (again) again();
+    return e;
   }
   async function quick(game){
     const l = await list(game);
@@ -222,7 +243,7 @@
   }
   function closeConn(r, c, why){
     if (c.dead) return;
-    c.dead = true; clearTimeout(c.timer); clearTimeout(c.dropT);
+    c.dead = true; for (const k of ['timer', 'dropT', 'again']) if (c[k]) c[k]();
     if (r.conns.get(c.tag) === c) r.conns.delete(c.tag);
     if (c.link) { r.links.delete(c.link); try { r.h.net.peerLeft(c.link); } catch (e) {} }
     try { c.dc && c.dc.close(); } catch (e) {}
@@ -234,6 +255,12 @@
   function fail(r, c, why){
     // c.knock: хозяин так и не ответил на «тук-тук» (правило адреса ещё не знали — посредник тут ни при чём)
     const cause = why === 'relay' ? 'relay' : c.knock ? 'timeout' : c.relay && !relayOk() ? 'relay' : 'ice';
+    // хозяин ответил, а соединение не сложилось (стояла его страница, потерялось письмо): звоним ещё, движок всё это время ждёт
+    if (cause === 'ice' && why !== 'nope' && r.dials < DIALS) {
+      if (r.dials === 1) say(r, '🔁 Соединение не сложилось — пробую ещё раз…');
+      patience(700, () => { if (room === r && !r.links.size) connect(r, c.tag, false).catch(e => report('connect', e && e.message)); });
+      return;
+    }
     r.failed = cause === 'relay' ? 'relay' : 'connect';
     setCause(r, cause);
   }
@@ -243,10 +270,11 @@
     dc.binaryType = 'arraybuffer';
     dc.onopen = () => {
       if (c.dead || room !== r) return;
-      clearTimeout(c.timer);
+      if (c.timer) c.timer();
       c.link = r.next++;
       r.links.set(c.link, c);
       try { r.h.net.peerJoined(c.link, c.tag); } catch (e) {}
+      if (c.quickUp) c.quickUp();
     };
     dc.onmessage = e => {
       if (r.diag && r.diag.firstMs < 0) r.diag.firstMs = Date.now() - r.diag.at;
@@ -254,6 +282,32 @@
     };
     dc.onclose = () => closeConn(r, c, 'closed');
     dc.onerror = () => closeConn(r, c, 'error');
+  }
+  // Быстрый канал рядом с главным (d37-core/spec/NET_ENGINE.md §5): тики комнаты можно терять и обгонять, и за одним потерянным пакетом
+  // не стоят все. Делает его звонящий; считается он с первого слова другой стороны: у старой страницы его никто не слушает.
+  function quick(r, c, q, caller){
+    q.binaryType = 'arraybuffer';
+    const up = () => {
+      if (c.quick || c.dead || room !== r) return;
+      if (!c.link) { c.quickUp = up; return; }   // главный ещё не открылся
+      c.quick = q;
+      try { r.h.net.quickUp(c.link); } catch (e) {}
+    };
+    q.onopen = () => { if (!caller) { try { q.send(new Uint8Array(1)); } catch (e) {} up(); } };
+    q.onmessage = e => {
+      up();
+      if (e.data.byteLength > 1 && c.link && !c.dead && room === r) { try { r.h.net.deliver(c.link, new Uint8Array(e.data)); } catch (er) {} }
+    };
+    q.onclose = () => { if (c.quick === q) c.quick = null; };
+  }
+  const canQuick = r => typeof r.h.net.quickUp === 'function';   // сборка движка, которая помечает, что можно терять
+  // lossy: движок говорит, что этот кадр можно потерять (третье слово onSend); забитому каналу старые тики не нужны
+  function sendTo(c, bytes, lossy){
+    const q = lossy && c.quick;
+    try {
+      if (q && q.readyState === 'open') { if (!(q.bufferedAmount > 65536)) q.send(bytes); }
+      else if (c.dc && c.dc.readyState === 'open') c.dc.send(bytes);
+    } catch (e) {}
   }
   async function makePc(r, c){
     const cfg = await iceFor(c.relay);
@@ -269,31 +323,38 @@
       sigSend(r, c.tag, 'ice', ev.candidate.toJSON ? ev.candidate.toJSON() : ev.candidate);
     };
     // оборвалось (вкладку закрыли, пропала сеть): ждём 5 с — вернулось ли, иначе соединение закрыто (движок узнаёт peerLeft)
-    pc.onconnectionstatechange = () => { const cs = pc.connectionState; clearTimeout(c.dropT); if (cs === 'failed' || cs === 'closed') closeConn(r, c, cs); else if (cs === 'disconnected') c.dropT = setTimeout(() => { if (pc.connectionState === 'disconnected') closeConn(r, c, 'lost'); }, 5000); };
+    pc.onconnectionstatechange = () => { const cs = pc.connectionState; if (c.dropT) c.dropT(); if (cs === 'failed' || cs === 'closed') closeConn(r, c, cs); else if (cs === 'disconnected') c.dropT = patience(5000, () => { if (pc.connectionState === 'disconnected') closeConn(r, c, 'lost'); }); };
     return pc;
   }
   // к хозяину (вход; или к новому хозяину после переезда — migr)
   async function connect(r, to, migr){
     if (!TAG_RE.test(to) || to === tag) return;
     const old = r.conns.get(to); if (old && !old.dead) return;
-    const c = { tag: to, migr: !!migr, relay: true, link: 0, cands: [], knock: true };
+    const c = { tag: to, migr: !!migr, relay: true, link: 0, cands: [], knock: true, n: r.dials = (r.dials || 0) + 1 };
     r.conns.set(to, c);
-    c.timer = setTimeout(() => closeConn(r, c, 'timeout'), CONNECT_MS);
+    c.timer = patience(migr ? CONNECT_MS : KNOCK_MS, () => closeConn(r, c, 'timeout'));
     // сначала «тук-тук»: правило адреса нужно до соединения, а данные другой стороны (друг? 18+? скрыт?) приходят в ответе
-    sigSend(r, to, 'knock', null, { info: pubInfo() });
+    const knock = () => { if (c.dead || !c.knock) return; sigSend(r, to, 'knock', null, { info: pubInfo() }); c.again = patience(KNOCK_AGAIN, knock); };   // письма канала могут теряться
+    knock();
   }
   async function offer(r, c, info){
     c.knock = false;
+    if (c.timer) c.timer();
+    c.timer = patience(CONNECT_MS, () => closeConn(r, c, 'timeout'));   // на само соединение — свой полный срок
     c.relay = (await policyFor(info)) === 'relay';
+    if (c.dead) return;
     const pc = await makePc(r, c); if (!pc || c.dead) return;
     wire(r, c, pc.createDataChannel('room', { ordered: true }));
+    if (canQuick(r)) quick(r, c, pc.createDataChannel('quick', { ordered: false, maxRetransmits: 0 }), true);
     const o = await pc.createOffer();
     await pc.setLocalDescription(o);
-    sigSend(r, c.tag, 'offer', { type: o.type, sdp: o.sdp }, { info: pubInfo() });
+    sigSend(r, c.tag, 'offer', { type: o.type, sdp: o.sdp }, { info: pubInfo(), n: c.n });
   }
   async function onSig(r, d){
+    if (d && d.t === 'who' && d.to === '*' && r.host && lob.mine && lob.mine.code === r.code && TAG_RE.test(String(d.from || '')) && d.from !== tag) { sigSend(r, String(d.from), 'here', lob.mine); return; }
     if (!d || typeof d !== 'object' || d.to !== tag || !TAG_RE.test(String(d.from || '')) || d.from === tag) return;
     const from = String(d.from);
+    if (d.t === 'here') { const e = entry(d.d); if (e && !r.host && !r.here && e.code === r.code && e.game === r.game && e.host === from) { r.here = e; for (const w of [...lob.waiters]) w(); } return; }
     if (d.t === 'knock') { sigSend(r, from, 'info', null, { info: pubInfo() }); return; }
     if (d.t === 'info') { const c = r.conns.get(from); if (c && c.knock && !c.dead) await offer(r, c, d.info); return; }
     if (d.t === 'offer' && d.d && d.d.type === 'offer' && typeof d.d.sdp === 'string' && d.d.sdp.length < 20000) {
@@ -302,17 +363,19 @@
       if (r.links.size >= 15) return;
       const c = { tag: from, relay: (await policyFor(d.info)) === 'relay', link: 0, cands: [] };
       r.conns.set(from, c);
-      c.timer = setTimeout(() => closeConn(r, c, 'timeout'), CONNECT_MS);
+      c.timer = patience(HOST_MS, () => closeConn(r, c, 'timeout'));
       const pc = await makePc(r, c);
       if (!pc || c.dead) { sigSend(r, from, 'nope', c.relay ? 'relay' : 'busy'); return; }
-      pc.ondatachannel = ev => { if (ev.channel && ev.channel.label === 'room') wire(r, c, ev.channel); };
+      pc.ondatachannel = ev => { if (ev.channel && ev.channel.label === 'room') wire(r, c, ev.channel); else if (ev.channel && ev.channel.label === 'quick' && canQuick(r)) quick(r, c, ev.channel, false); };
       await pc.setRemoteDescription({ type: 'offer', sdp: d.d.sdp });
       for (const x of c.cands.splice(0)) { try { await pc.addIceCandidate(x); } catch (e) {} }
       const ans = await pc.createAnswer();
       await pc.setLocalDescription(ans);
-      sigSend(r, from, 'answer', { type: ans.type, sdp: ans.sdp }, { info: pubInfo() });
+      sigSend(r, from, 'answer', { type: ans.type, sdp: ans.sdp }, { info: pubInfo(), n: d.n });
     } else if (d.t === 'answer' && d.d && d.d.type === 'answer' && typeof d.d.sdp === 'string' && d.d.sdp.length < 20000) {
       const c = r.conns.get(from); if (!c || !c.pc || c.dead) return;
+      if (d.n !== undefined && d.n !== c.n) return;   // ответ на прошлый звонок (старая страница хозяина номера не шлёт)
+      if (c.timer && !c.link) { c.timer(); c.timer = patience(CONNECT_MS, () => closeConn(r, c, 'timeout')); }   // ответ пришёл — срок на само соединение сначала
       await c.pc.setRemoteDescription({ type: 'answer', sdp: d.d.sdp });
       for (const x of c.cands.splice(0)) { try { await c.pc.addIceCandidate(x); } catch (e) {} }
     } else if (d.t === 'ice' && d.d && typeof d.d === 'object') {
@@ -326,12 +389,12 @@
   }
   function myEntry(r, patch){
     const m = Object.assign({}, lob.mine || {}, r.meta || {}, patch || {});
-    return { code: r.code, game: r.game, host: tag, name: cleanName(m.name || ''), vis: ['open', 'friends', 'code'].includes(m.vis) ? m.vis : 'open', n: num(m.n, 99) || 1, max: num(m.max, 16) || 16, ages: m.ages === 'kids' ? 'kids' : 'all', v: r.build || '', ch: r.chan === 'preview' ? 'preview' : 'stable', at: Date.now() };
+    return { code: r.code, game: r.game, host: tag, name: cleanName(m.name || ''), vis: visOk(r.game, ['open', 'friends', 'code'].includes(m.vis) ? m.vis : 'open'), n: num(m.n, 99) || 1, max: num(m.max, 16) || 16, ages: m.ages === 'kids' ? 'kids' : 'all', v: r.build || '', ch: r.chan === 'preview' ? 'preview' : 'stable', at: Date.now() };
   }
   function becameHost(r){
     if (r.host) return;
     r.host = true;
-    const old = lob.rows.get(r.code);
+    const old = lob.rows.get(r.code) || r.here;
     lob.mine = myEntry(r, old ? { name: old.name, vis: old.vis, max: old.max, ages: old.ages, n: Math.max(1, old.n - 1) } : {});
     lobTrack(true);
   }
@@ -368,7 +431,7 @@
     lobbyOpen();
     r.sig = sigOpen(r);
     if (!r.sig || !lob.ch) { r.failed = 'nosig'; setCause(r, 'nosig'); room = null; return false; }
-    h.net.onSend((link, bytes) => { const c = r.links.get(link); if (c && c.dc && c.dc.readyState === 'open') { try { c.dc.send(bytes); } catch (e) {} } });
+    h.net.onSend((link, bytes, lossy) => { const c = r.links.get(link); if (c) sendTo(c, bytes, lossy); });
     h.net.onEvent(ev => {
       if (room !== r || !ev) return;
       if (r.diag && ev.ev && ev.ev !== 'send') r.diag.net = String(ev.ev).slice(0, 16);
@@ -390,7 +453,7 @@
       return true;
     };
     if (r.host) return hostNow();
-    const e = await find(t.code, o.world ? 5000 : 8000);
+    const e = openOk(t.game) ? await find(t.code, o.world ? 5000 : 8000) : await askHost(r, 8000);
     if (room !== r) return false;
     // общий мир по ссылке, а хозяина ещё нет: этот игрок и есть хозяин (тот, кто позвал, открывает ссылку первым)
     if (!e && o.world) { r.host = true; r.diag.role = 'host'; return hostNow(); }
@@ -442,5 +505,5 @@
     return r ? { code: r.code, host: r.host, failed: r.failed, links: r.links.size, conns: [...r.conns.values()].map(c => ({ tag: c.tag, open: !!c.link, relay: !!c.relay })), diag: r.diag } : null;
   }
 
-  root.D37JoinP2P = { on: ON, tag, p2pPolicy, meInfo, list, find, quick, enter, presence, meta, leave, state, newCode, relayOk, RELAY_NOTE, CAUSE_TEXT, causeOf, diag: () => last, diagLine: () => diagLine(last), get lobby(){ return lob; } };
+  root.D37JoinP2P = { on: ON, tag, openOk, p2pPolicy, meInfo, list, find, quick, enter, presence, meta, leave, state, newCode, relayOk, RELAY_NOTE, CAUSE_TEXT, causeOf, diag: () => last, diagLine: () => diagLine(last), get lobby(){ return lob; } };
 })();

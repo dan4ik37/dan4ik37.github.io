@@ -114,7 +114,7 @@
 @media (max-width:420px){.hub-path-n{font-size:9px}.hub-path-ic{font-size:16px}.hub-chip{font-size:12px;padding:8px 10px}}
 
 /* ── игра поверх сайта: всегда тёмная, на весь экран, шапка «← На сайт · название · ⛶» ── */
-body.hub-on{overflow:hidden}
+body.hub-on,html:has(body.hub-on){overflow:hidden}   /* html — 24.12: со страницы игры в игру приходила её полоса прокрутки */
 body.hub-on :is(#bottomTabbar,footer){display:none!important}
 .hub-play{position:fixed;inset:0;z-index:9000;background:#05070b;color:#eef2f8;color-scheme:dark;font-family:system-ui,sans-serif;overscroll-behavior:contain}
 .hub-stage{position:absolute;inset:0}
@@ -289,7 +289,7 @@ body.hub-on :is(#bottomTabbar,footer){display:none!important}
 .jn-back{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 12px;border-radius:14px;background:rgba(34,197,94,.12);border:1px solid rgba(34,197,94,.35);font-size:13.5px}
 .jn-back[hidden]{display:none}
 .jn-note{padding:9px 12px;border-radius:12px;background:rgba(245,158,11,.12);border:1px solid rgba(245,158,11,.4);font-size:13px;line-height:1.35;overflow-wrap:anywhere}
-.jn-note[hidden]{display:none}
+.jn-note[hidden],.jn-filt[hidden],.jn-quick[hidden]{display:none}
 .jn-back>span{flex:1 1 200px}
 .jn-party{display:flex;flex-direction:column;gap:8px;padding-top:12px;border-top:1px solid var(--line)}
 .jn-lbl{color:var(--text-hi);font-size:14.5px}
@@ -321,6 +321,7 @@ body.hub-on :is(#bottomTabbar,footer){display:none!important}
 .jn-drop{position:absolute;z-index:8;left:50%;top:calc(10px + env(safe-area-inset-top));transform:translateX(-50%);display:flex;align-items:center;gap:10px;padding:8px 10px 8px 14px;
   border-radius:14px;background:rgba(10,14,22,.82);color:#fff;font-size:13.5px;max-width:calc(100% - 120px)}
 .jn-dropb{font:800 13px/1 'Montserrat',system-ui,sans-serif;padding:8px 12px;border-radius:10px;border:0;background:#16a34a;color:#fff;cursor:pointer}
+.jn-wait{top:calc(96px + env(safe-area-inset-top));width:max-content;max-width:min(92vw,560px)}   /* 24.12: «заходим к другу» — под счётом игры, не на нём */
 @media (max-width:480px){
   .jn{padding:14px 12px;border-radius:18px}
   .jn-acts>.hub-btn{flex:1 1 calc(50% - 8px);justify-content:center}
