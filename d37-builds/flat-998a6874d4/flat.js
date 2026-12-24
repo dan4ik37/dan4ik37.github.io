@@ -75,6 +75,8 @@
       (p, hz, ring, v) => { hiss(1300, 0.34, 0.24, p, 0.5); tone(260, 90, 0.20, 0.08, 'sine', p); },
       p => hiss(1500, 0.18, 0.16, p, 1.5),
       () => {},
+      // блок ломается: треск его материала, осколки звенят вразнобой
+      (p, hz, ring, v) => { hiss(Math.min(3200, hz * 3), 0.24, 0.34 * v, p, 0.4); tone(hz, hz * 0.6, 0.12, 0.22 * v, 'square', p); for (let i = 1; i < 5; i++) tone(hz * (1.4 + Math.random() * 1.6), hz, Math.min(ring, 0.12), 0.07 * v, 'triangle', p, 0.05 * i + Math.random() * 0.03); },
     ];
     return {
       wake, set on(v){ on = !!v; if (!on && ac) ac.suspend().catch(() => {}); else if (on) wake(); }, get on(){ return on; },
