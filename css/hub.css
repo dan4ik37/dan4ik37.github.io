@@ -115,7 +115,8 @@
 
 /* ── игра поверх сайта: всегда тёмная, на весь экран, шапка «← На сайт · название · ⛶» ── */
 body:has(.hub-sheet-bg) .cel-adv{visibility:hidden}   /* 24.12: новогодний отсчёт ложился на кнопку «Создать и играть» в низком окне */
-body.hub-on,html:has(body.hub-on){overflow:hidden}   /* html — 24.12: со страницы игры в игру приходила её полоса прокрутки */
+body.hub-on{overflow:hidden}
+html:has(>body.hub-on){overflow:hidden}   /* у html свой overflow-x: без этой строки полоса прокрутки высокой страницы (/hub/mode/…) остаётся у края игры */
 body.hub-on :is(#bottomTabbar,footer){display:none!important}
 .hub-play{position:fixed;inset:0;z-index:9000;background:#05070b;color:#eef2f8;color-scheme:dark;font-family:system-ui,sans-serif;overscroll-behavior:contain}
 .hub-stage{position:absolute;inset:0}
