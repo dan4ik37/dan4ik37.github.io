@@ -1,9 +1,9 @@
 {
- "id": "de459a2ec6",
+ "id": "91c0e8b8b3",
  "bridge": 1,
  "config_build": 0,
- "wasm_raw": 31094536,
- "made": "2026-12-24T22:07:16.487Z",
+ "wasm_raw": 31098431,
+ "made": "2026-12-25T03:13:24.558Z",
  "files": {
   "blocks.json": 43322,
   "build-id.txt": 11,
@@ -12,7 +12,7 @@
   "d37-warm-worker.js": 1028,
   "d37-world-worker.js": 11060,
   "d37_web.js": 284493,
-  "d37_web_bg.wasm": 31094536,
+  "d37_web_bg.wasm": 31098431,
   "engine-host.js": 154985,
   "games.json": 2230,
   "index.html": 9521,

@@ -5,7 +5,7 @@
   "scene": "world_large",
   "engine": {
     "channel": "stable",
-    "build": "de459a2ec6"
+    "build": "91c0e8b8b3"
   },
   "values": {}
 }
