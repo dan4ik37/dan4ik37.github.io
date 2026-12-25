@@ -96,6 +96,12 @@ const RT = `localStorage.setItem('d37_age_ask', String(Date.now() + 864e6)); loc
       await go('/hub/mode/e-kolesoboy'); await until(both); await click('a.md-solo');
       ok(await at('/hub/play/kolesoboy/v-solo') && await until(`D37Hub._st.active && D37Hub._st.opt === 'kolesoboy'`), 'Колесобой: «Один, с ботами» открывает игру', await where());
       ok(await load('/hub/play/hole2/KLMNPQ') && await until(`D37Hub._st.active && D37Hub._st.sub === 'KLMNPQ'`), 'ссылка-приглашение → сразу в комнату', await where());
+      // перезагрузка посреди игры — та же игра; «Назад» не ходит по кругу
+      ok(await load('/hub/play/hole2/KLMNPQ') && await until(`D37Hub._st.active && D37Hub._st.sub === 'KLMNPQ'`), 'перезагрузка в комнате: та же комната', await where());
+      ok(await load('/hub/play/kolesoboy/v-solo') && await until(`D37Hub._st.active && D37Hub._st.opt === 'kolesoboy'`), 'перезагрузка в игре с ботами: та же игра', await where());
+      await load('/hub'); await go('/hub/play/hole2'); await at('/hub/mode/e-hole2'); await until(both); await go('/hub/play/hole2/KLMNPQ'); await until('D37Hub._st.active');
+      await ev('(history.back(), true)'); ok(await at('/hub/mode/e-hole2') && await until(both), '«Назад» из комнаты → страница игры, игра закрыта', await where());
+      await ev('(history.back(), true)'); ok(await at('/hub') && (await sleep(700), await ev(`location.pathname === '/hub'`)), '«Назад» ещё раз → меню, без круга', await where());
       ok(await load('/hub/play/hole2/KLM') && await at('/hub/mode/e-hole2'), 'обрезанная ссылка → страница с выбором', await where());
       ok(await load('/hub/play/umode') && await at('/hub/lobby/umode') && await until(`!!document.querySelector('.jn-full .jn-quick') && document.querySelector('.jn-solo').getBoundingClientRect().width > 0`), 'Арена игрока: прямая ссылка → серверы и «Один, с ботами»', await where());
       // страница арены
