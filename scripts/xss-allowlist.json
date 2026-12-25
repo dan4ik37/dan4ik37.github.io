@@ -2218,6 +2218,46 @@
    ]
   },
   {
+   "f": "js/features/entry.js",
+   "fn": "link",
+   "k": "sink:href [a]",
+   "c": "url-checked",
+   "n": "общее меню: адреса — свои пути /hub/…; код комнаты и её номер проверены в join.js row() (CODE_RE, ID_RE), id вариантов — в hub.js resolveGame",
+   "xs": [
+    "href"
+   ]
+  },
+  {
+   "f": "js/features/entry.js",
+   "fn": "face",
+   "k": "sink:innerHTML",
+   "c": "html-helper",
+   "n": "P.avatar (phone.js) сам экранирует буквы ника, картинку пропускает через safeImgUrl",
+   "xs": [
+    "P().avatar(prof || null, nick, 40)"
+   ]
+  },
+  {
+   "f": "js/features/entry.js",
+   "fn": "gamePage",
+   "k": "sink:href [solo]",
+   "c": "const",
+   "n": "свой путь режима /hub/play/<игра> из списка движка",
+   "xs": [
+    "m.base + '/v-practice'"
+   ]
+  },
+  {
+   "f": "js/features/entry.js",
+   "fn": "preload",
+   "k": "sink:import() [import(g.base + 'engine-host.js?v=' + g.]",
+   "c": "const",
+   "n": "тот же адрес, что импортирует хаб (hub.js open): своя папка сборки из D37Hub.resolveGame, номер сборки — hex 6–16",
+   "xs": [
+    "g.base + 'engine-host.js?v=' + g.build.id + '&k=3'"
+   ]
+  },
+  {
    "f": "js/features/d37-warmup.js",
    "fn": "run",
    "k": "sink:import() [import(base + 'engine-host.js?v=' + buil]",

@@ -1,0 +1,326 @@
+// ═══════════════════════════════════════
+//  🚪 ОБЩЕЕ МЕНЮ ПЕРЕД ИГРОЙ (владелец 25.12: «не очень удобно, что сразу везде начинает — нужно сделать одно общее меню красивое
+//  перед созданием мира, а не просто запуск»). Одно на все режимы движка.
+// ═══════════════════════════════════════
+// Экраны (адреса раздаёт js/features/hub.js render → D37Entry.takes):
+//   /hub/mode/<страница>             — страница игры: кадр, «Играть с людьми», «Своя комната», «Один, с ботами», друзья, открытые комнаты
+//   /hub/mode/<страница>/new         — своя комната: название, кто войдёт, сколько мест
+//   /hub/party/<группа>/<игра>       — ожидание: кто пришёл, позвать ещё, «Начать»; по этой же ссылке приходят друзья
+// Про игру здесь ничего не написано: название, слова, кадры — D37Hub2.ENGINE, список режимов движка — js/core/engine-games.js, кого можно
+// впускать и сколько мест — D37Join. Новый режим движка получает эти экраны сам. Чего режим или движок не умеет, того на экране нет.
+// Комнаты, вход, группа «Идём вместе» — js/features/join.js (второй копии здесь нет); друзья и приглашения — телефон (phone.js).
+// Комната живёт в браузере хозяина и появляется, когда у него открылась игра, поэтому ждут в группе: «Начать» открывает комнату,
+// остальные попадают в неё сами. Чужой текст (ники, названия) — только textContent. Откат — ENTRY_MENU = false (js/core/config.js).
+// Проверка: node scripts/entry-e2e.cjs
+(() => {
+  'use strict';
+  const root = window, doc = document;
+  if (root.D37Entry) return;
+  const LIST = Array.isArray(root.D37_ENGINE_GAMES) ? root.D37_ENGINE_GAMES : [];
+  const ON = () => { try { return typeof ENTRY_MENU !== 'undefined' && !!ENTRY_MENU && !!(root.D37Hub2 && root.D37Mode && root.D37Join); } catch (e) { return false; } };
+  const J = () => root.D37Join, P = () => root.D37Phone || null;
+  const me = () => { try { return typeof currentUser !== 'undefined' && currentUser ? currentUser : null; } catch (e) { return null; } };
+  const myNick = () => { try { return String((currentProfile && currentProfile.nick) || '').slice(0, 20); } catch (e) { return ''; } };
+  const go = (href, o) => { if (root.D37Route) D37Route.go(href, o); else location.href = href; };
+  const abs = href => { try { return D37Route.abs(href); } catch (e) { return location.origin + href; } };
+  const toast = t => { try { root.D37Hub._ui.toast(t); } catch (e) {} };
+  const ss = { get(k){ try { return JSON.parse(sessionStorage.getItem(k) || 'null'); } catch (e) { return null; } }, set(k, v){ try { sessionStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
+  const plural = (n, a, b, c) => (n % 10 === 1 && n % 100 !== 11 ? a : [2, 3, 4].includes(n % 10) && ![12, 13, 14].includes(n % 100) ? b : c);
+  // el('div', 'класс', дети…): строка — всегда текст
+  const el = (tag, cls, ...kids) => { const e = doc.createElement(tag); if (cls) e.className = cls; for (const k of kids) if (k != null && k !== false) e.append(k); return e; };
+  const ic = name => (root.D37Ic ? root.D37Ic(name) : '');
+  const btn = (cls, icon, text, on, sub) => {
+    const b = el('button', 'ent-btn' + (cls ? ' ' + cls : ''), icon ? ic(icon) : null, el('span', '', text, sub ? el('small', '', sub) : null));
+    b.type = 'button'; if (on) b.addEventListener('click', on); return b;
+  };
+  const link = (cls, icon, text, href, sub) => { const a = el('a', 'ent-btn' + (cls ? ' ' + cls : ''), icon ? ic(icon) : null, el('span', '', text, sub ? el('small', '', sub) : null)); a.href = href; a.dataset.nomini = '1'; return a; };
+  const sub = (b, t) => { const s = b.querySelector('small'); if (s && s.textContent !== t) s.textContent = t; };
+  // пустое место: что случилось и ОДНА кнопка, что делать
+  const empty = (text, label, on) => el('div', 'ent-empty', el('p', '', text), btn('ent-s', '', label, on));
+
+  // ═══ Паспорт режима: всё, что экранам нужно знать об игре ═══
+  function passport(page){
+    const t = root.D37Hub2.ENGINE[page], it = t && root.D37Hub2.item(page);
+    if (!it) return null;
+    const g = LIST.find(x => x.page === page) || null, join = g && J().ON() && J().GAMES[g.id] ? g.id : '';
+    const [title, tag] = String(t.title).split(' — ');
+    const vis = join ? J().visChoices(join).map(([v, label, hint]) => ({ v, label: label.replace(/^[^\p{L}]+/u, ''), hint: hint.replace(/^[^\p{L}]+/u, '') })) : [];
+    return { page, game: g ? g.id : '', join, title, tag: tag || '', desc: (g && !t.desc ? g.about : t.desc || t.tag) || '', pics: [t.pic || t.shot, ...(t.more || [])].filter(Boolean), g: t.g || '',
+      solo: it.play + (g ? '/v-solo' : ''), base: it.play, max: join ? J().GAMES[join].max : 1, vis, open: vis.some(x => x.v === 'open'), rec: g ? g.id : '' };
+  }
+  const byGame = game => { const g = LIST.find(x => x.id === game); return g ? passport(g.page) : null; };
+  const WORLDS = new Set(['e-play', 'e-creative']);   // свои миры: их экран — отдельно (новая планета), пока прежняя страница
+  function takes(parts){
+    if (!ON()) return false;
+    if (parts[0] === 'mode') return !WORLDS.has(parts[1]) && !!passport(parts[1]);
+    if (parts[0] === 'party') return /^[a-z0-9]{8}$/.test(parts[1] || '') && !!(byGame(parts[2]) || {}).join;
+    return false;
+  }
+
+  // ═══ Общее для экранов ═══
+  let run = 0;   // номер открытого экрана: старые таймеры и ответы сами сдаются
+  function every(ms, screen, fn){ const t = setInterval(() => { if (!screen.isConnected) { clearInterval(t); return; } if (!doc.hidden) fn(); }, ms); }
+  function frame(host, m, cls, back, backText){
+    host.textContent = '';
+    const pic = el('div', 'ent-bg'), s = el('main', 'ent ' + cls, pic);
+    if (m.g) pic.style.background = m.g;
+    m.pics.slice(0, cls.includes('ent-game') ? 4 : 1).forEach((src, i) => {
+      const im = new Image(); im.alt = ''; im.decoding = 'async'; if (i) im.loading = 'lazy';
+      im.onload = () => { if (!i) im.classList.add('on'); }; im.onerror = () => im.remove(); im.src = '/' + src; pic.append(im);
+    });
+    const b = el('a', 'ent-back', '← ' + backText); b.href = back;
+    s.append(b); host.append(s);
+    return s;
+  }
+  const VIS_IC = { open: 'globe', friends: 'users', code: 'lock' };
+  // «кто может войти» — один и тот же выбор до игры, в ожидании и в самой игре
+  function visPick(m, cur, on){
+    const box = el('div', 'ent-vis'), row = el('div', 'ent-seg'), hint = el('p', 'ent-dim', '');
+    row.setAttribute('role', 'radiogroup'); row.setAttribute('aria-label', 'Кто может войти'); hint.setAttribute('aria-live', 'polite');
+    const paint = v => { for (const b of row.children) { b.classList.toggle('on', b.dataset.v === v); b.setAttribute('aria-checked', String(b.dataset.v === v)); } hint.textContent = (m.vis.find(x => x.v === v) || {}).hint || ''; };
+    for (const x of m.vis) { const b = btn('', VIS_IC[x.v], x.label, () => { paint(x.v); on(x.v); }); b.setAttribute('role', 'radio'); b.dataset.v = x.v; row.append(b); }
+    paint(cur); box.append(row, hint); box.set = paint;
+    return box;
+  }
+
+  // ═══ Друзья: кто где, «Войти» к нему или «Позвать» ═══
+  async function friends(game){
+    const p = P();
+    if (!me()) return { why: 'guest', rows: [] };
+    if (!p || !p.friends || !p.friendStatus) return { why: 'off', rows: [] };
+    let ids = [], st = new Map();
+    try { ids = ((await p.friends(false)) || {}).list || []; ids = ids.slice(0, 200); if (ids.length) st = await p.friendStatus(ids); } catch (e) { return { why: 'off', rows: [] }; }
+    if (!ids.length) return { why: 'none', rows: [] };
+    const rows = ids.map(id => {
+      const s = st.get(id), a = (s && s.online && s.a) || null, d = a && a.d;
+      let to = null; try { to = a && J().joinTarget(a); } catch (e) {}
+      const here = !!(d && d.g === game);
+      const text = !a ? 'Не в сети' : here ? 'Играет здесь, ' + d.n + ' из ' + d.m : String(p.actText ? p.actText(a) : 'На сайте').replace(/^[^\p{L}]+/u, '') || 'На сайте';
+      return { id, prof: p.prof(id) || {}, nick: String((p.prof(id) || {}).nick || 'друг').slice(0, 24), on: !!a, here, to: to && to.href, text };
+    });
+    rows.sort((x, y) => (y.here - x.here) || (!!y.to - !!x.to) || (y.on - x.on) || x.nick.localeCompare(y.nick));
+    return { why: '', rows };
+  }
+  function face(nick, prof, on){
+    const a = el('span', 'ent-av' + (on ? ' on' : ''));
+    if (P() && P().avatar) a.innerHTML = P().avatar(prof || null, nick, 40); else a.textContent = nick.slice(0, 1);   // avatar сам экранирует ник
+    a.setAttribute('aria-hidden', 'true');
+    return a;
+  }
+  const asked = new Set();   // кого уже позвали в эту группу: «группа:человек»
+  // o: { game, join: показывать «Войти», call(человек) — позвать, key — группа }
+  function friendsBox(o){
+    const box = el('div', 'ent-frs'); let all = false;
+    const paint = r => {
+      if (r.why === 'guest') { box.replaceChildren(empty('Войди, и здесь будут твои друзья: кто во что играет и к кому можно зайти.', 'Войти', () => root.openGlobalAuth && openGlobalAuth())); return; }
+      if (r.why === 'none') { box.replaceChildren(empty('Друзей пока нет.', 'Найти друзей', () => { try { P().open('friends'); } catch (e) {} })); return; }
+      if (r.why) { box.replaceChildren(empty('Список друзей сейчас не загрузился.', 'Повторить', load)); return; }
+      const list = all ? r.rows : r.rows.slice(0, 6);
+      box.replaceChildren(...list.map(f => {
+        const nick = el('button', 'ent-nick', f.nick); nick.type = 'button'; nick.dataset.miniUid = f.id; nick.dataset.miniNick = f.nick;
+        const row = el('div', 'ent-fr' + (f.here ? ' here' : ''), face(f.nick, f.prof, f.on), el('div', '', nick, el('small', '', f.text)));
+        if (o.join && f.to) row.append(link('ent-s' + (f.here ? ' ent-pri' : ''), '', 'Войти', f.to));
+        else if (o.call) {
+          const k = o.key + ':' + f.id;
+          if (asked.has(k)) row.append(el('span', 'ent-asked', 'Позван'));
+          else { const b = btn('ent-s', '', 'Позвать', async () => { b.disabled = true; if (await o.call(f)) { asked.add((o.key || '') + ':' + f.id); if (b.isConnected) b.replaceWith(el('span', 'ent-asked', 'Позван')); } else b.disabled = false; }); row.append(b); }
+        }
+        return row;
+      }));
+      if (r.rows.length > list.length) box.append(btn('ent-s ent-more', '', 'Все друзья: ' + r.rows.length, () => { all = true; paint(r); }));
+    };
+    const load = async () => { const r = await friends(o.game); if (box.isConnected) paint(r); };
+    box.load = load;
+    return box;
+  }
+  const partyHref = (id, game) => '/hub/party/' + id + '/' + game;
+  // позвать друга в группу: сообщение со ссылкой в личку (тот же путь и те же правила возраста, что у «Позвать» в телефоне)
+  async function call(m, id, f){
+    const p = P(), url = abs(partyHref(id, m.join)), text = '🎮 Заходи ко мне в «' + m.title + '»! ' + url;
+    try { const no = root.D37Age && D37Age.contact ? await D37Age.contact(f.id) : null; if (no) { toast(D37Age.kidMsg ? D37Age.kidMsg(no) : 'Этому игроку написать нельзя'); return false; } } catch (e) {}
+    if (p && p.sendDm) return !!(await p.sendDm(f.id, text));
+    await copy(url, 'Ссылка скопирована, отправь её сообщением'); try { p.open('msgs/' + f.id); } catch (e) {}
+    return true;
+  }
+  async function copy(text, okText){ try { await navigator.clipboard.writeText(text); toast(okText); } catch (e) { toast(text); } }
+
+  // ═══ Комнаты этой игры: общий список и комнаты друзей, которых в нём нет ═══
+  async function rooms(m){
+    const [l, fr] = await Promise.all([J().list(m.join).catch(() => null), J().friendsIn().catch(() => new Map())]);
+    if (!l) return null;
+    const out = l.map(r => Object.assign({}, r, { mates: (fr.get(r.code) || {}).nicks || [] }));
+    for (const [code, x] of fr) if (x.g === m.join && !out.some(r => r.code === code) && !(x.v === 'o' && !m.open)) out.push({ game: x.g, id: '', code, vis: x.v === 'o' ? 'open' : 'friends', players: x.n, max: x.m, name: 'Комната ' + x.nicks[0], full: x.n >= x.m, mates: x.nicks });
+    return out.sort((a, b) => (b.mates.length - a.mates.length) || (a.full - b.full) || (b.players - a.players));
+  }
+  function seats(n, max){ const s = el('span', 'ent-seats'); for (let i = 0; i < Math.min(max, 16); i++) s.append(el('i', i < n ? 'f' : '')); s.setAttribute('aria-hidden', 'true'); return s; }
+  function roomRow(m, r){
+    const who = r.mates.length ? 'Здесь ' + r.mates.slice(0, 2).join(', ') + (r.mates.length > 2 ? ' и ещё ' + (r.mates.length - 2) : '') : r.ages === 'kids' ? 'Только до 18' : r.vis === 'friends' ? 'Для друзей' : 'Войти могут все';
+    const d = el('div', 'ent-room' + (r.mates.length ? ' here' : ''), el('div', '', el('b', '', r.name || 'Комната'), el('small', '', who), el('span', 'ent-cnt', seats(r.players, r.max), r.players + ' из ' + r.max)));
+    if (r.full || !(r.id || r.code)) { const b = btn('ent-s', '', 'Мест нет'); b.disabled = true; d.append(b); }
+    else d.append(link('ent-s', '', 'Войти', '/hub/play/' + r.game + '/' + (r.id ? 's-' + r.id : r.code)));
+    return d;
+  }
+
+  // ═══ 1. Страница игры ═══
+  function gamePage(host, m){
+    const my = ++run, s = frame(host, m, 'ent-game', '/hub', 'Игры'), newHref = '/hub/mode/' + m.page + '/new';
+    try { doc.title = m.title + ' — играть онлайн | Dan4ik37'; root.D37Hub2.seen(m.page); } catch (e) {}
+    const live = el('span', 'ent-live'); live.hidden = true;
+    const meta = el('div', 'ent-meta', live, el('span', '', m.join ? 'до ' + m.max + ' ' + plural(m.max, 'игрока', 'игроков', 'игроков') + ' в комнате' : 'для одного игрока, против ботов'));
+    const acts = el('div', 'ent-acts'), left = el('section', 'ent-l', el('h1', '', m.title, m.tag ? el('i', 'ent-tag', m.tag) : null), meta, el('p', 'ent-desc', m.desc), acts);
+    s.append(left);
+    const solo = link('', 'robot', 'Один, с ботами', m.solo);
+    let paintRooms = null;
+    if (!m.join) { solo.className = 'ent-btn ent-pri ent-big'; solo.replaceChildren(ic('play'), el('span', '', 'Играть', el('small', '', 'Один, с ботами'))); acts.append(solo); }
+    else {
+      const mp = btn('ent-pri ent-big ent-mp', 'users', 'Играть с людьми', async () => {
+        if (!m.open) { go(newHref); return; }   // комнаты по приглашению: чужих нет, сразу своя
+        mp.disabled = true; const q = await J().quick(m.join).catch(() => null); mp.disabled = false;
+        if (my !== run || !s.isConnected) return;
+        if (!q) { toast('Нет связи с комнатами. Попробуй ещё раз'); paintRooms(); return; }
+        if (q.code && q.fresh) go(newHref + '/first'); else go('/hub/play/' + m.join + '/' + (q.code || 's-' + q.id));
+      }, m.open ? 'Ищем комнаты…' : 'Позови друзей по ссылке');
+      const own = link('', 'plus', 'Своя комната', newHref);
+      const inp = el('input'); inp.type = 'text'; inp.maxLength = 6; inp.placeholder = 'Код от друга'; inp.autocomplete = 'off'; inp.spellcheck = false; inp.setAttribute('aria-label', 'Код комнаты из 6 знаков'); inp.setAttribute('autocapitalize', 'characters');
+      inp.addEventListener('input', () => { const v = inp.value.toUpperCase().replace(/[^A-Z0-9]/g, ''); if (v !== inp.value) inp.value = v; });
+      const enter = btn('', '', 'Войти'); enter.type = 'submit';
+      const code = el('form', 'ent-code', inp, enter);
+      code.addEventListener('submit', e => { e.preventDefault(); if (J().parseTarget(m.join, inp.value)) go('/hub/play/' + m.join + '/' + inp.value); else { toast('В коде 6 знаков: буквы и цифры, без O, I, L, 0 и 1'); inp.focus(); } });
+      acts.append(mp, el('div', 'ent-two', own, solo), code);
+
+      const fb = friendsBox({ game: m.join, join: true, key: '', call: async f => { const id = J().partyNew(); if (!id) return false; const ok = await call(m, id, f); if (!ok) { J().partyLeave(); return false; } asked.add(id + ':' + f.id); savePlan(id, m, {}); go(partyHref(id, m.join)); return true; } });
+      s.append(el('aside', 'ent-r ent-panel', el('h2', '', 'Друзья'), fb));
+      const list = el('div', 'ent-row'), sec = el('section', 'ent-rooms', el('h2', '', m.open ? 'Открытые комнаты' : 'Комнаты друзей'), list);
+      s.append(sec);
+      paintRooms = async () => {
+        const l = J().avail() ? await rooms(m) : null;
+        if (my !== run || !s.isConnected) return;
+        const free = (l || []).filter(r => !r.full), n = Math.max((l || []).reduce((a, r) => a + r.players, 0), playing(m));
+        live.hidden = !n; live.replaceChildren(ic('users'), n + ' ' + plural(n, 'играет', 'играют', 'играют') + ' сейчас');
+        mp.disabled = !l; own.classList.toggle('off', !l); own.toggleAttribute('inert', !l);
+        if (!l) { sub(mp, 'Нет связи с комнатами'); list.replaceChildren(empty('Список комнат не загрузился. Одному с ботами играть можно и без связи.', 'Повторить', () => paintRooms())); return; }
+        if (m.open) sub(mp, free.length ? free.length + ' ' + plural(free.length, 'комната', 'комнаты', 'комнат') + ', места есть' : 'Сейчас никого, открой первую комнату');
+        if (!l.length) { list.replaceChildren(empty(m.open ? 'Открытых комнат сейчас нет.' : 'Сюда заходят по приглашению. Друзья пока не играют.', 'Открыть свою', () => go(newHref))); return; }
+        list.replaceChildren(...l.slice(0, 12).map(r => roomRow(m, r)));
+      };
+      const auth = () => { if (!s.isConnected) root.removeEventListener('d37:auth', auth); else { fb.load(); paintRooms(); } };
+      root.addEventListener('d37:auth', auth);
+      fb.load(); paintRooms(); every(10000, s, paintRooms); every(20000, s, fb.load);
+    }
+    // другие правила этой игры (d37-config/variants) — готовые сцены движка
+    if (m.game) root.D37Hub.resolveGame(m.game).then(g => {
+      if (my !== run || !s.isConnected) return;
+      const more = [];
+      for (const v of g.variants) if (v.id === 'practice') solo.href = m.base + '/v-practice'; else more.push(link('ent-s', '', v.title, m.base + '/v-' + v.id));
+      if (more.length) left.append(el('div', 'ent-vars', el('span', 'ent-dim', 'Другие правила, с ботами:'), ...more));
+    }).catch(() => {});
+    const rec = m.rec && root.D37ModeRecords && D37ModeRecords.card(m.rec); if (rec) s.append(el('section', 'ent-rec', rec));
+    slides(s);
+  }
+  const playing = m => { try { return root.D37Mode._playing({ id: m.page, join: m.join, kind: 'engine' }).length; } catch (e) { return 0; } };
+  // кадры игры сменяют друг друга; без движения — стоит первый
+  function slides(s){
+    let i = 0;
+    every(9000, s, () => {
+      if (!doc.documentElement.classList.contains('n-can-move')) return;
+      const l = [...s.querySelectorAll('.ent-bg img')].filter(x => x.complete && x.naturalWidth); if (l.length < 2) return;
+      i = (i + 1) % l.length; l.forEach((x, k) => x.classList.toggle('on', k === i));
+    });
+  }
+
+  // ═══ 2. Своя комната ═══
+  const PLAN = 'd37entry_plan';
+  const plan = (m, o) => Object.assign({ game: m.join, name: '', vis: m.vis[0].v, max: Math.min(8, m.max), ages: 'all' }, o);
+  function savePlan(id, m, o){ ss.set(PLAN, Object.assign(plan(m, o), { id })); }
+  const roomName = o => o.name || 'Комната ' + (myNick() || 'игрока');
+  function start(m, o){ if (!J().createRoom(m.join, { vis: o.vis, max: o.max, ages: o.ages, name: o.name })) toast('Нет связи с комнатами. Попробуй ещё раз'); }
+  function gather(m, o){ const id = J().partyNew(); if (!id) return; savePlan(id, m, o); go(partyHref(id, m.join)); }
+  function ownPage(host, m, first){
+    ++run;
+    const s = frame(host, m, 'ent-own', '/hub/mode/' + m.page, m.title), o = plan(m, {});
+    const name = el('input', 'ent-inp'); name.type = 'text'; name.maxLength = 24; name.placeholder = roomName(o); name.autocomplete = 'off'; name.addEventListener('input', () => { o.name = name.value.trim(); });
+    const go1 = btn('ent-pri ent-big', '', '', () => (o.vis === 'open' ? start : gather)(m, o), ' '), go2 = btn('', '', '', () => (o.vis === 'open' ? gather : start)(m, o));
+    const paint = () => {
+      const open = o.vis === 'open';
+      go1.replaceChildren(ic(open ? 'play' : 'users'), el('span', '', open ? 'Открыть и играть' : 'Собрать друзей', el('small', '', open ? 'Люди зайдут по ходу игры' : 'Начнёте вместе, когда все придут')));
+      go2.replaceChildren(ic(open ? 'users' : 'play'), el('span', '', open ? 'Сначала собрать друзей' : 'Начать сразу'));
+    };
+    const val = el('b', '', String(o.max)), less = btn('', '', '−'), more = btn('', '', '+');
+    less.setAttribute('aria-label', 'Меньше мест'); more.setAttribute('aria-label', 'Больше мест'); val.setAttribute('aria-live', 'polite');
+    const step = d => { o.max = Math.max(2, Math.min(m.max, o.max + d)); val.textContent = String(o.max); less.disabled = o.max <= 2; more.disabled = o.max >= m.max; };
+    less.addEventListener('click', () => step(-1)); more.addEventListener('click', () => step(1)); step(0);
+    const kids = el('input'); kids.type = 'checkbox'; kids.addEventListener('change', () => { o.ages = kids.checked ? 'kids' : 'all'; });
+    const fld = (t, ...k) => el('div', 'ent-fld', el('b', '', t), ...k);
+    s.append(el('section', 'ent-l ent-form', el('h1', '', 'Своя комната'),
+      first ? el('p', 'ent-desc', 'Свободных комнат сейчас нет. Открой первую, остальные зайдут к тебе.') : null,
+      el('label', 'ent-fld', el('b', '', 'Название'), name),
+      fld('Кто может войти', visPick(m, o.vis, v => { o.vis = v; paint(); })),
+      el('div', 'ent-two', fld('Мест', el('div', 'ent-step', less, val, more)), el('label', 'ent-sw', kids, el('i'), el('span', '', 'Только до 18 лет'))),
+      el('p', 'ent-dim', 'Пока людей мало, с вами играют боты.'),
+      el('div', 'ent-stick', go1, go2)));
+    paint();
+  }
+
+  // ═══ 3. Ожидание ═══
+  function waitPage(host, m, id){
+    const my = ++run, s = frame(host, m, 'ent-wait', '/hub/mode/' + m.page, m.title);
+    const was = ss.get('d37join_party'), lead = !!(was && was.id === id && was.lead);
+    J().partyJoin(id, lead);
+    let o = ss.get(PLAN); if (!o || o.id !== id || o.game !== m.join) o = Object.assign(plan(m, {}), { id });
+    const at = Date.now(), url = abs(partyHref(id, m.join));
+    const h1 = el('h1', '', lead ? roomName(o) : 'Собираемся'), meta = el('div', 'ent-meta'), list = el('div', 'ent-slots');
+    const main = el('section', 'ent-panel ent-who', el('h2', '', 'Кто здесь'), list);
+    if (lead) main.append(el('div', 'ent-fld', el('b', '', 'Кто может войти'), visPick(m, o.vis, v => { o.vis = v; ss.set(PLAN, o); paint(true); })));
+    const fb = friendsBox({ game: m.join, key: id, call: f => call(m, id, f) });
+    const share = el('div', 'ent-share', btn('', 'link', 'Скопировать ссылку', () => copy(url, 'Ссылка скопирована, отправь другу')));
+    if (navigator.share) share.append(btn('', 'share', 'Поделиться', () => navigator.share({ title: m.title, text: 'Заходи ко мне в «' + m.title + '»', url }).catch(() => {})));
+    const load = el('p', 'ent-dim ent-load'); load.setAttribute('role', 'status');
+    const leave = btn('', '', 'Уйти', () => { J().partyLeave(); go('/hub/mode/' + m.page); });
+    const begin = lead ? btn('ent-pri ent-big', 'play', 'Начать', () => start(m, o), ' ') : null;
+    const foot = el('div', 'ent-stick ent-foot', el('div', '', load), leave, begin);
+    s.append(el('header', 'ent-wh', h1, meta), main, el('aside', 'ent-panel ent-inv', el('h2', '', 'Позвать'), share, fb), foot);
+    let sig = '';
+    const paint = force => {
+      if (my !== run) return;
+      const p = J().state.party, mem = p && p.id === id ? p.members : [], L = mem.find(x => x.lead), lost = !lead && !L && Date.now() - at > 9000;
+      const now = JSON.stringify([mem, lost, !!p]); if (now === sig && !force) return; sig = now;
+      if (!p) { list.replaceChildren(empty('Нет связи с сайтом, друзья тебя пока не видят.', 'Повторить', () => { J().partyJoin(id, lead); paint(true); })); return; }
+      if (!lead) h1.textContent = L ? 'Комната ' + L.nick : 'Собираемся';
+      meta.replaceChildren(el('span', '', m.title), ...(lead ? [el('span', '', 'до ' + o.max + ' ' + plural(o.max, 'игрока', 'игроков', 'игроков')), el('span', '', ic(VIS_IC[o.vis]), (m.vis.find(x => x.v === o.vis) || {}).label || '')] : []));
+      const rows = mem.slice().sort((a, b) => b.lead - a.lead).map(x => el('div', 'ent-slot', face(x.nick, null, true), el('div', '', el('b', '', x.nick), el('small', '', x.c ? 'Уже в игре' : x.lead ? 'Хозяин комнаты' : 'Ждёт начала'))));
+      if (!rows.length) rows.push(el('div', 'ent-slot e', 'Подключаемся…'));
+      else if (lost) rows.push(empty('Того, кто позвал, сейчас нет. Можно подождать или открыть игру.', 'К игре', () => { J().partyLeave(); go('/hub/mode/' + m.page); }));
+      else if (lead && mem.length < o.max) rows.push(el('div', 'ent-slot e', mem.length < 2 ? 'Позови друзей, они появятся здесь' : 'Ещё ' + (o.max - mem.length) + ' ' + plural(o.max - mem.length, 'место', 'места', 'мест')));
+      list.replaceChildren(...rows);
+      if (begin) sub(begin, mem.length > 1 ? 'Вас ' + mem.length + ', все зайдут вместе' : 'Пока ты один, поиграешь с ботами');
+      else if (L && !L.c) load.dataset.wait = 'Игра откроется сама, когда ' + L.nick + ' нажмёт «Начать».';
+      say();
+    };
+    let state = '';
+    const say = () => { load.textContent = [state, lead ? '' : load.dataset.wait || ''].filter(Boolean).join(' '); };
+    preload(m, t => { if (s.isConnected) { state = t; say(); } });
+    paint(true); every(700, s, () => paint(false)); fb.load(); every(20000, s, fb.load);
+    root.addEventListener('d37:auth', function auth(){ if (!s.isConnected) root.removeEventListener('d37:auth', auth); else fb.load(); });
+  }
+  // пока ждут — программа игры уже качается: та же сборка и тот же адрес, что откроет hub.js (потом браузер берёт её из памяти)
+  async function preload(m, say){
+    if (navigator.connection && navigator.connection.saveData) return;
+    try {
+      const g = await root.D37Hub.resolveGame(m.game);
+      if (!g.build || !/^[0-9a-f]{6,16}$/.test(String(g.build.id || ''))) return;
+      const host = await import(g.base + 'engine-host.js?v=' + g.build.id + '&k=3');
+      if (typeof host.warm !== 'function') return;
+      say('Игра уже загружается.');
+      const r = await host.warm({ shaders: false }).done;
+      say(r && r.fetchedMs != null ? 'Игра загружена.' : '');
+    } catch (e) { say(''); }
+  }
+
+  function page(host, parts){
+    if (!host) return;
+    if (parts[0] === 'party') { waitPage(host, byGame(parts[2]), parts[1]); return; }
+    const m = passport(parts[1]);
+    if (parts[2] === 'new' && m.join && J().avail()) ownPage(host, m, parts[3] === 'first'); else gamePage(host, m);
+  }
+  root.D37Entry = { ON, takes, page, passport };
+})();
