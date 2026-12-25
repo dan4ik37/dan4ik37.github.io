@@ -866,8 +866,11 @@
   const GROUND_WAIT = () => (st.mode === 'play' || st.mode === 'creative' || st.mode === 'planet') && st.opt !== 'klet' && !(OWN[st.opt] && !GROUND_MAX[st.opt]);   // у игр движка со своей ареной земли планеты нет
   // 25.12 (владелец: «даже при загрузке есть неуместный звук»): пока на экране наша загрузка, мир молчит. Движок снимает свою тишину, когда
   // готов он сам, а наш экран держится дольше — поэтому тишину ведёт тот, кто закрывает картинку. Старая сборка без audio_veil — как раньше.
+  // 25.12 (владелец: «всё убери и нормальные звуки добавь»): на планете играло то, чего рядом нет (стук камня, вода, дождь и ветер под землёй),
+  // поэтому на своей планете движок молчит целиком, пока звуки не проверены по одному. Вернуть — PLANET_QUIET = false.
+  const PLANET_QUIET = true, planetWorld = () => (st.mode === 'play' || st.mode === 'creative' || st.mode === 'planet') && !OWN[st.opt] && !ROOMS[st.opt] && !SOLO[st.opt] && st.opt !== 'klet';
   function hush(box){
-    const gen = st.gen, veil = on => { try { const a = st.h?.state?.app; if (!a) return false; a.audio_veil?.(on); return true; } catch (e) { return false; } };   // false — движок ещё не отдал себя: спросим снова
+    const gen = st.gen, veil = on => { try { const a = st.h?.state?.app; if (!a) return false; if (PLANET_QUIET && planetWorld()) a.audio_mute?.(true); a.audio_veil?.(on); return true; } catch (e) { return false; } };   // false — движок ещё не отдал себя: спросим снова
     const t = setInterval(() => {
       if (gen !== st.gen || ui !== box) { clearInterval(t); return; }
       if (box.load.hidden || box.load.classList.contains('is-out')) { if (veil(false)) clearInterval(t); } else veil(true);
