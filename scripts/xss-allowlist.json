@@ -3537,7 +3537,7 @@
    "c": "url-checked",
    "n": "Штатный путь режима и id из проверенного манифеста своего сайта. safeHref принимает только локальный адрес.",
    "xs": [
-    "safeHref(m.play + '/v-' + variant.id)"
+    "safeHref(m.base + '/v-' + variant.id)"
    ]
   },
   {
@@ -3577,7 +3577,7 @@
    "c": "url-checked",
    "n": "HUB_V2: адрес «Один, с ботами» — свой путь режима + /v-practice через safeHref (только /… или #/… без схем)",
    "xs": [
-    "safeHref(m.play + '/v-practice')"
+    "safeHref(m.base + '/v-practice')"
    ]
   },
   {
