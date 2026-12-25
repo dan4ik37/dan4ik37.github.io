@@ -103,7 +103,7 @@ const RT = `localStorage.setItem('d37_age_ask', String(Date.now() + 864e6)); loc
       await ev('(sessionStorage.clear(), true)'); await load('/hub/mode/e-kolesoboy'); await ev(login);
       await ev(`(() => { const g = document.createElement('div'); g.className = 'hub-play fake'; g.style.cssText = 'position:fixed;inset:0;z-index:9000;background:url(/img/hub/more/kolesoboy-2.webp) center/cover'; document.body.append(g);
         const s = D37Join.state; window.__gp = false; s.gameBox = g; s.online = true; s.h = { perf: () => ({ gamePaused: __gp }), pauseMenu(v) { __gp = v; }, lobby: { state: () => null } };
-        s.cur = { game: 'kolesoboy', session: 'HKQMNP', vis: 'code', n: 3, max: 8, joinable: true }; s.last = { me: 1, host: 1, members: [1, 2, 3], names: ['Денчик', 'Тимур', '<i>Арсен</i>'] }; D37Join.setVis = v => { window.__vis = v; s.cur.vis = v; };
+        s.cur = { game: 'kolesoboy', session: 'HKQMNP', vis: 'code', n: 3, max: 8, joinable: true }; s.last = { me: 1, host: 1, members: [1, 2, 3], names: ['Тимур', '<i>Арсен</i>'] }; D37Join.setVis = v => { window.__vis = v; s.cur.vis = v; };
         __gp = true; window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' })); return true; })()`);
       ok(await has('.ent-side', '/Денчик[^]*хозяин комнаты[^]*Тимур[^]*<i>Арсен/') && await ev('__gp === false'), 'в игре: Esc открывает «Комнату», пауза движка снята', await txt('.ent-side'));
       ok(await has('.ent-side .ent-frs', '/Тимур[^]*Здесь[^]*Мира[^]*Позвать/'), 'в игре: кто уже здесь, кого позвать', await txt('.ent-side .ent-frs'));
