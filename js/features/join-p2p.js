@@ -222,9 +222,11 @@
     const code = String(m.code || ''), game = String(m.game || ''), host = String(m.host || '');
     if (!CODE_RE.test(code) || !gameOk(game) || !TAG_RE.test(host)) return null;
     const max = num(m.max, 16) || 16;
-    return { code, game, host, name: cleanName(m.name || ''), vis: ['open', 'friends', 'code', 'closed'].includes(m.vis) ? m.vis : 'open', n: num(m.n, 99), max,
+    return { code, game, host, name: cleanName(m.name || ''), vis: m.shut === true ? 'closed' : ['open', 'friends', 'code', 'closed'].includes(m.vis) ? m.vis : 'open', n: num(m.n, 99), max,
       ages: ['all', 'kids', 'adults'].includes(m.ages) ? m.ages : 'all', v: BUILD_RE.test(String(m.v || '')) ? String(m.v) : '', ch: m.ch === 'preview' ? 'preview' : 'stable', at: num(m.at, 9e15), map: mapStr(m.map) };
   }
+  // прошлая версия сайта не знает «закрыта» и прочла бы её как «для всех»: ей говорим «по коду», новым — ещё и shut
+  const wireEntry = e => e.vis === 'closed' ? Object.assign({}, e, { vis: 'code', shut: true }) : e;
   const mapStr = v => /^[a-z0-9_-]{1,16}$/.test(String(v == null ? '' : v)) ? String(v) : '';
   // группа, которая ещё собирается и пускает всех: её пишет страница ведущего вместо комнаты
   function waitEntry(m){
@@ -511,7 +513,7 @@
     sigSend(r, c.tag, 'offer', { type: o.type, sdp: o.sdp }, { info: pubInfo(), n: c.n, q: qMine(r) });
   }
   async function onSig(r, d){
-    if (d && d.t === 'who' && d.to === '*' && r.host && lob.mine && lob.mine.code === r.code && TAG_RE.test(String(d.from || '')) && d.from !== tag) { sigSend(r, String(d.from), 'here', lob.mine); return; }
+    if (d && d.t === 'who' && d.to === '*' && r.host && lob.mine && lob.mine.code === r.code && TAG_RE.test(String(d.from || '')) && d.from !== tag) { sigSend(r, String(d.from), 'here', wireEntry(lob.mine)); return; }
     if (d && d.t === 'house' && d.to === '*' && String(d.from || '') === r.hostTag) { hearHouse(r, d.d); return; }
     if (!d || typeof d !== 'object' || d.to !== tag || !TAG_RE.test(String(d.from || '')) || d.from === tag) return;
     const from = String(d.from);
