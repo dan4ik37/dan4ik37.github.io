@@ -191,7 +191,7 @@
   }
   // 25.12 (владелец: «звук на сайте остался»): в мирах студии движок дышал за игрока («пыхтит»). Исправлено в движке; до сборки с этим
   // исправлением студия молчит, вместе со звуками скриптов. Вернуть — STUDIO_QUIET = false.
-  const STUDIO_QUIET = true, hush = () => { if (STUDIO_QUIET) try { H?.state?.app?.audio_mute?.(true); } catch (e) {} };
+  const STUDIO_QUIET = false, hush = () => { if (STUDIO_QUIET) try { H?.state?.app?.audio_mute?.(true); } catch (e) {} };
   async function engine(){
     if (H) return H;
     if (hostP) return hostP;
