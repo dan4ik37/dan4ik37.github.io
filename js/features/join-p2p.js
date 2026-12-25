@@ -115,6 +115,7 @@
     const A = root.D37Age, P = root.D37Phone;
     let admin = false; try { admin = typeof currentRole !== 'undefined' && currentRole === 'admin'; } catch (e) {}
     let uid = ''; try { uid = typeof currentUser !== 'undefined' && currentUser && currentUser.id || (root.__d37P2PUid ? String(root.__d37P2PUid()) : ''); } catch (e) {}   // __d37P2PUid — тест (без входа)
+    if (uid && root.D37Streamer && D37Streamer.on()) uid = D37Streamer.alias();   // режим стримера: чужим — номер-подмена (js/core/streamer.js)
     const hideSet = P && P.set && P.set.hide || 'auto';
     // «Скрыть мой адрес» — как в звонках (T-141: 'auto' — скрыт всем, кроме 18+); без calls.js — скрыт
     let hide = true; try { hide = C() && C().hideIp ? !!C().hideIp() : (hideSet === 'on' || (hideSet === 'auto' && !(A && A.group && A.group() === 'adult'))); } catch (e) {}
@@ -127,7 +128,9 @@
     if (!frCache.ids || Date.now() - frCache.at > 60000) {
       try { const f = await P.friends(false); frCache = { at: Date.now(), ids: new Set((f && f.list) || []) }; } catch (e) { frCache = { at: Date.now(), ids: new Set() }; }
     }
-    return frCache.ids.has(uid);
+    if (frCache.ids.has(uid) || !frCache.ids.size || !P.friendStatus) return frCache.ids.has(uid);
+    try { for (const s of (await P.friendStatus([...frCache.ids])).values()) if (s && s.a && s.a.m === uid) return true; } catch (e) {}   // друг в режиме стримера: свою подмену он сказал друзьям через сервер
+    return false;
   }
   // 🚫 Чёрный список (25.12): кого я заблокировал, в мою комнату не войдёт, и к нему в комнату я не попаду. Свой список каждая страница
   // спрашивает у сайта сама; кто пришёл, страница другого говорит о себе сама (pubInfo), поэтому гостя без входа и подделанную страницу

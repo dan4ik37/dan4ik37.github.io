@@ -52,7 +52,8 @@
   const P = () => root.D37Phone || null;
   const S = () => root.D37Settings || null;
   const me = () => { try { return typeof currentUser !== 'undefined' && currentUser ? currentUser : null; } catch (e) { return null; } };
-  const prof = () => { try { return typeof currentProfile !== 'undefined' && currentProfile ? currentProfile : null; } catch (e) { return null; } };
+  const mask = () => root.D37Streamer && D37Streamer.on() ? D37Streamer : null;   // режим стримера: отсюда уходит другой ник (js/core/streamer.js)
+  const prof = () => { try { const p = typeof currentProfile !== 'undefined' && currentProfile ? currentProfile : null, m = mask(); return m && p ? Object.assign({}, p, { nick: m.nick() }) : p; } catch (e) { return null; } };
   const el = (tag, cls, text) => { const e = doc.createElement(tag); if (cls) e.className = cls; if (text != null) { if (root.D37Ic && /\b(?:hub-btn|hub-pbtn|hub-sheet-h|jn-h|jn-lbl|jn-quick|jn-mk|hc-go|md-h2)\b/.test(cls || '')) root.D37Ic.label(e, text); else e.textContent = text; } return e; };   // «🔗 …» в заголовке и кнопке — линейный значок (js/core/ic.js)
   const btn = (cls, text, on) => { const b = el('button', cls, text); b.type = 'button'; if (on) b.addEventListener('click', on); return b; };
   const ss = { get(k){ try { const v = sessionStorage.getItem(k); return v ? JSON.parse(v) : null; } catch (e) { return null; } }, set(k, v){ try { if (v == null) sessionStorage.removeItem(k); else sessionStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
@@ -158,14 +159,17 @@
     };
     // pub — общее «кто онлайн» (видят все): туда «d:» только у открытой для всех комнаты
     p.actCode = (a, pub) => {
-      let s = oc(a);
-      const d = a && a.d;
+      const m = mask(); if (m && pub) return '';   // всем — ничего, друзьям — номер-подмена, чтобы узнали в комнате
+      let s = m && !m.where() ? '' : oc(a);
+      if (m) s = (s ? s + '|' : '') + 'm:' + m.alias();
+      const d = a && (!m || m.where()) && a.d;
       if (d && gameOk(d.g) && CODE_RE.test(d.c) && (d.v === 'o' || (d.v === 'f' && !pub))) s = (s ? s + '|' : '') + 'd:' + [d.g, d.c, d.v, num(d.n, 999), num(d.m, 999)].join('.');
       return s;
     };
     if (op) p.actParse = code => {
       const a = op(code);
       for (const part of String(code || '').slice(0, 200).split('|')) {
+        if (/^m:[0-9a-f-]{36}$/.test(part)) a.m = part.slice(2);
         if (part.slice(0, 2) !== 'd:') continue;
         const m = D_RE.exec(part.slice(2));
         if (m && gameOk(m[1])) a.d = { g: m[1], c: m[2], v: m[3], n: +m[4], m: +m[5] };

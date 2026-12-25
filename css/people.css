@@ -1,0 +1,58 @@
+/* 👥 Друзья и кто играет (js/features/people.js). Кнопки, строки и поля — те же, что в общем меню (css/entry.css); цвета — токены части сайта */
+.ent-ppl{grid-template-columns:minmax(0,330px) minmax(0,1fr);gap:20px 32px}
+.pl{display:grid;gap:26px;min-width:0;align-content:start;font-family:var(--n-font);color:var(--n-text)}
+.pl *{box-sizing:border-box}
+.pl :is(h2,h3,p){margin:0}.pl h2{font:700 20px/1.2 var(--n-font);color:var(--n-text)}
+.pl .ic{display:inline-flex;flex:none;width:20px;height:20px}.pl .ic svg{width:100%;height:100%}
+.pl :is(button,a,input):focus-visible{outline:3px solid var(--n-part);outline-offset:2px}
+
+.pl-me{display:grid;gap:18px}
+.pl-me[hidden]{display:none}
+/* слева я, под мной частые напарники и режим стримера, справа список; на телефоне список встаёт сразу под моей карточкой */
+@media (min-width:1000px){.ent-ppl{grid-template-rows:auto auto 1fr;align-items:start}.ent-ppl>.ent-back{grid-area:1/1/2/-1}.ent-ppl>.pl-me{grid-area:2/1}.ent-ppl>.pl-more{grid-area:3/1}.ent-ppl>.pl{grid-area:2/2/4/3}}
+.pl-me h1{font-size:32px;overflow-wrap:anywhere}
+.pl-who{display:grid;justify-items:center;gap:8px;text-align:center}
+.pl-who .ent-av{width:88px;height:88px}.pl-who .ent-av.on::after{width:20px;height:20px;border-width:3px;right:2px;bottom:2px}
+.pl-nums{display:grid;grid-template-columns:repeat(3,1fr);text-align:center;border-block:1px solid var(--n-line);padding:12px 0}
+.pl-nums b{display:block;font-size:20px}.pl-nums small{color:var(--n-muted);font-size:14px}
+.pl-links{display:grid;gap:8px}
+
+.str{display:grid;gap:10px;border-top:1px solid var(--n-line);padding-top:14px}
+.str-n{display:flex;gap:8px}.str-n .ent-inp{flex:1;min-width:0;min-height:44px}
+
+.pl-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px;margin-top:12px}
+.pl-now>.ent-dim{margin-top:8px}
+.pl-card{overflow:hidden;border:1px solid var(--n-line);border-radius:16px;background:var(--n-s1)}
+.pl-pic{position:relative;display:grid;place-items:center;aspect-ratio:16/8;background:var(--n-s2);color:var(--n-muted)}
+.pl-pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.pl-pic .ic{width:36px;height:36px}
+.pl-in{display:flex;align-items:center;gap:12px;padding:12px}
+.pl-in>div{flex:1;min-width:0}
+.pl-in small{display:block;overflow:hidden;color:var(--n-muted);font-size:14px;text-overflow:ellipsis;white-space:nowrap}
+
+.pl-head{display:flex;align-items:baseline;gap:12px}
+.pl-bar{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0 8px}
+.pl-tabs{display:flex;flex-wrap:wrap;gap:8px}
+.pl-tabs .on{border-color:var(--n-part);box-shadow:inset 0 0 0 1px var(--n-part)}
+.pl-find{flex:1 1 200px;width:auto;min-height:44px}
+.pl-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,380px),1fr));gap:0 28px}
+.pl-list>:is(.pl-g,.ent-dim,.ent-more){grid-column:1/-1}
+.pl-g{margin-top:14px!important;font:700 16px/1.3 var(--n-font);color:var(--n-text)}
+.pl-list .ent-fr{border-bottom:1px solid var(--n-line);min-width:0}
+
+.pl-one{gap:10px;margin-top:10px}
+.pl-big{display:flex;overflow:hidden;border:1px solid var(--n-part);border-radius:16px;background:var(--n-s1)}
+.pl-big .pl-pic{flex:0 0 42%;aspect-ratio:auto;min-height:130px}
+.pl-big>div:last-child{display:grid;gap:4px;align-content:center;justify-items:start;padding:14px 16px;min-width:0}
+.pl-big small{color:var(--n-part);font-size:14px;font-weight:700}.pl-big b{font-size:20px}.pl-big span{font-size:14px}
+.pl-big .ent-btn{margin-top:8px}
+.pl-past{font-size:14px;color:var(--n-muted)}.pl-past b{color:var(--n-text)}
+
+.pl-x{width:44px;padding:0!important;color:var(--n-muted)}
+
+@media (max-width:999px){.ent-ppl{grid-template-columns:minmax(0,1fr)}.pl-who{grid-template-columns:auto 1fr;justify-items:start;text-align:left;gap:0 16px}.pl-who .ent-av{grid-row:1/3}}
+@media (max-width:600px){
+  .pl-tabs{display:grid;grid-template-columns:1fr 1fr;width:100%}.pl-find{flex-basis:100%}
+  .pl-dm{width:44px;padding:0!important}.pl-dm>span:last-child{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .pl-cards{grid-auto-flow:column;grid-template-columns:none;grid-auto-columns:min(78vw,300px);overflow-x:auto;scroll-snap-type:x proximity;padding-bottom:6px}.pl-card{scroll-snap-align:start}
+}

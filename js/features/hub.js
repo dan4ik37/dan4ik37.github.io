@@ -438,7 +438,7 @@
     const row = el('div', 'hub-acc');
     if (u) {
       row.appendChild(el('span', 'hub-acc-ic', '👤'));
-      const t = el('span', 'hub-acc-t'); t.append('Ты играешь как ', el('b', '', String(p && p.nick || 'игрок').slice(0, 40)), ' — мир и образ сохраняются в аккаунте');
+      const t = el('span', 'hub-acc-t'); t.append('Ты играешь как ', el('b', '', String(root.D37Streamer && D37Streamer.nick() || p && p.nick || 'игрок').slice(0, 40)), ' — мир и образ сохраняются в аккаунте');
       row.appendChild(t);
     } else {
       row.appendChild(el('span', 'hub-acc-ic', '🙂'));
@@ -940,7 +940,7 @@
     try { const g = root.D37Age && D37Age.group(); band = ['child', 'teen', 'teen16', 'adult'].includes(g) ? g : 'u'; } catch (e) {}
     const role = p && p.role;
     // мир для взрослых — только с надёжной проверкой возраста (поставщика ещё нет): пока у всех детский
-    return { uid: u && /^[A-Za-z0-9-]{1,64}$/.test(String(u.id)) ? String(u.id) : null, nick: String(p && p.nick || (u ? 'игрок' : 'Гость')).slice(0, 40), realm: 'kids', band, staff: role === 'admin' || role === 'moderator' };
+    return { uid: u && /^[A-Za-z0-9-]{1,64}$/.test(String(u.id)) ? String(u.id) : null, nick: String(root.D37Streamer && D37Streamer.nick() || p && p.nick || (u ? 'игрок' : 'Гость')).slice(0, 40), realm: 'kids', band, staff: role === 'admin' || role === 'moderator' };
   }
   // 24.12 (R-LATE-1224-02): движок до сих пор сам, без спроса, вдвое уменьшал картинку и на ПК, а после одного замера во время загрузки
   // навсегда записывал игроку «Низкую». Застрявших освобождаем один раз — перед запуском любой сборки, и старой /d37/ тоже («Клеточки»,
@@ -1263,6 +1263,8 @@
     const ask = ON() && p === 'play' ? choiceOf(parts[1] || '', parts[2] || '') : '';
     if (ask && root.D37Route) { D37Route.go(ask, { replace: true }); return; }
     if (ON() && MODES[p]) { open(p, parts[1] || '', parts[2] || ''); return; }
+    // друзья и кто играет (js/features/people.js)
+    if (ON() && p === 'people' && root.D37People && D37People.ON()) { if (st.active) close('menu'); D37People.page($('hub-page')); return; }
     // общее меню перед игрой: страница игры, своя комната, ожидание (js/features/entry.js, ENTRY_MENU)
     if (ON() && root.D37Entry && D37Entry.takes(parts)) { if (st.active) close('menu'); D37Entry.page($('hub-page'), parts); return; }
     // T-174: /hub/lobby[/игра] — все комнаты; /hub/party/<id> — группа «Идём вместе»
@@ -1293,7 +1295,7 @@
       if (e.key !== 'Escape' || !p || p.hidden || !p.closePause || ui.box.querySelector('.hub-sheet-bg')) return;
       e.stopPropagation(); e.preventDefault(); p.closePause();
     }, true);
-    window.addEventListener('d37:auth', () => { if (st.h) st.h.send(Object.assign({ t: 'session' }, sessionMsg())); if (!st.active && typeof currentRoute === 'function' && currentRoute() === 'hub') { const q = String(currentRouteParam() || ''); if (!/^(mode|party|lobby|games)\b/.test(q)) renderMenu(); else if (!(root.D37Entry && D37Entry.takes(q.split('/')))) render(q); } setTimeout(profileCard, 1200); });
+    window.addEventListener('d37:auth', () => { if (st.h) st.h.send(Object.assign({ t: 'session' }, sessionMsg())); if (!st.active && typeof currentRoute === 'function' && currentRoute() === 'hub') { const q = String(currentRouteParam() || ''); if (!/^(mode|party|lobby|games|people)\b/.test(q)) renderMenu(); else if (!(root.D37Entry && D37Entry.takes(q.split('/')))) render(q); } setTimeout(profileCard, 1200); });
     setTimeout(watchSettings, 0);
     // меню сайта: пункт «🪐 Играть» виден, только когда раздел включён; в нижнем меню телефона он стоит на месте «🌍 Мир»
     // (Мир — плитка внутри платформы), раздел выключен — «Мир» возвращается
