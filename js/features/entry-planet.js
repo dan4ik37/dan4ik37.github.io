@@ -15,8 +15,8 @@ void main(){
   float cloud=smoothstep(.15,.85,texture2D(m,uv+vec2(a*.12,0.)).g)*cover;
   float e=1./256.;vec2 slope=vec2(texture2D(m,uv+vec2(e,0.)).b-texture2D(m,uv-vec2(e,0.)).b,texture2D(m,uv+vec2(0.,e*2.)).b-texture2D(m,uv-vec2(0.,e*2.)).b)*(1.-w.r);
   float day=dot(n,L),lit=clamp(day+dot(slope,vec2(-1.,1.))*1.4*n.z,0.,1.);
-  float glint=pow(max(dot(n,normalize(L+vec3(0.,0.,1.))),0.),90.)*w.r*(1.-cloud);
-  vec3 col=mix(ground,vec3(.92),cloud)*(lit*1.5+.012)+vec3(1.,.93,.82)*glint*.9;
+  float glint=pow(max(dot(n,normalize(L+vec3(0.,0.,1.))),0.),160.)*w.r*(1.-cloud);
+  vec3 col=mix(ground,vec3(.92),cloud)*(lit*1.5+.012)+vec3(1.,.93,.82)*glint*.4;
   float rim=pow(1.-n.z,3.);col=mix(col,air*clamp(day+.25,0.,1.),rim*haze*.8);
   float edge=1.-smoothstep(.992,1.,d);gl_FragColor=vec4(sqrt(col)*edge,edge);
 }`;
@@ -41,7 +41,7 @@ void main(){
     const b = {
       show(kind, seed){
         if (job) job.stop();
-        job = G.planet_card(kind, seed, { w: 256, onMap(m){
+        job = G.planet_card(kind, seed, { w: 512, onMap(m){
           if (dead) return;
           [m.ground, m.more].forEach((px, i) => { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, tex[i]); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, m.w, m.h, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(px.buffer)); });
           const c = m.card, air = c.air || null;
