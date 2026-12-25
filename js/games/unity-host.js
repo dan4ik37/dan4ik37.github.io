@@ -453,6 +453,7 @@
     return id;
   }
   function nickNow(){
+    if (window.D37Streamer?.on()) return window.D37Streamer.nick();   // режим стримера: чужим — подмена
     if (window.GameRoom?.nick) return window.GameRoom.nick();
     if (typeof currentProfile !== 'undefined' && currentProfile?.nick) return currentProfile.nick;
     let n = '';

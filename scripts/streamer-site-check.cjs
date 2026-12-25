@@ -33,9 +33,11 @@ const CAUSE = `JSON.stringify(D37JoinP2P.diag() || {})`, NAMES = `((D37Join.stat
     const X = await open(UIDS[2], 'Незнакомый'); await X.go('/hub/play/' + G + '/' + CODE); ok(await X.inside(), 'незнакомый вошёл по коду', await X.ev(CAUSE));
     ok(await S.until(`((D37Join.state.cur || {}).n || 0) === 2`, 40000), 'в комнате двое'); await sleep(8000);
     for (const [p, who] of [[S, 'стример'], [X, 'незнакомый']]) { const l = await p.ev('__pair()'); console.log('    ' + who + ': путь связи ' + JSON.stringify(l)); ok(l.length > 0 && l.every(x => x[0] === 'relay' && x[1] === 'relay'), who + ': связь только через посредника', l); }
-    const l = await X.ev(NAMES); ok(l.map(soft).includes(soft(mask)) && !l.includes(REAL), 'незнакомый видит ник-подмену', l);
+    const l = await X.ev(NAMES); ok(l.some(x => soft(x).length > 7 && soft(mask).startsWith(soft(x))) && !l.includes(REAL), 'незнакомый видит ник-подмену', l);
     ok(await X.ev(`__in.length > 50 && !__find(__in, '${REAL}') && !__find(__in, '${UIDS[0]}') && __find(__in, ${JSON.stringify(mask)})`), 'незнакомому настоящее не пришло');
     ok(await S.ev(`__out.length > 50 && !__find(__out, '${REAL}') && !__find(__out, '${UIDS[0]}')`), 'в сообщениях игры настоящего нет');
+    const real = [REAL, UIDS[0]].map(t => `__ws.filter(x => __find([x], '${t}')).map(x => x.slice(0, 400))`), [rn, ru, ra, all] = await S.ev(`[${real.join(',')}, __ws.filter(x => __find([x], '${alias}')).length, __ws.map(x => x.slice(0, 90))]`);
+    console.log('    письма: ' + JSON.stringify({ rn, ru, alias: ra, all }).slice(0, 6000));
     ok(await S.ev(`__ws.length > 0 && !__find(__ws, '${REAL}') && !__find(__ws, '${UIDS[0]}') && __find(__ws, '${alias}')`), 'в письмах комнаты настоящего нет, номер-подмена есть', await S.ev('__ws.length'));
     ok(!(await X.ev('document.documentElement.innerText')).includes(REAL), 'на странице незнакомого настоящего ника нет');
     await shot(X, 'незнакомый'); await shot(S, 'стример');

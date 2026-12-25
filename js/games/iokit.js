@@ -603,7 +603,7 @@
   function seed(){ return (Math.floor(Math.random() * 2147483646) + 1) | 0; }
   function guestKey(){ try { return root.GameRoom?.guestId?.() || ((typeof currentUser !== 'undefined' && currentUser?.id) || 'g-' + Math.random().toString(36).slice(2, 10)); } catch (e) { return 'g-' + Math.random().toString(36).slice(2, 10); } }
   function myKey(){ try { return (typeof currentUser !== 'undefined' && currentUser?.id) || root.GameRoom?.guestId?.() || guestKey(); } catch (e) { return guestKey(); } }
-  function myNick(){ try { if (typeof currentProfile !== 'undefined' && currentProfile?.nick) return currentProfile.nick; } catch (e) {} return root.GameRoom?.nick?.() || 'Игрок'; }
+  function myNick(){ try { if (window.D37Streamer?.on()) return window.D37Streamer.nick(); } catch (e) {} try { if (typeof currentProfile !== 'undefined' && currentProfile?.nick) return currentProfile.nick; } catch (e) {} return root.GameRoom?.nick?.() || 'Игрок'; }
 
   // ═══ Плавающий джойстик (палец): где коснулся — там центр; вне кнопок ═══
   // touchStick(el, { zone(x, y, rect) → bool, onChange(state, t), max (px) }) → { st: { on, x, y, m, ox, oy, px, py }, off() }

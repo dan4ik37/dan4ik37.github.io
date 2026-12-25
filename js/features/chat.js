@@ -601,6 +601,7 @@ function subscribeRealtime() {
 // ─── «Кто онлайн»: ник; у вошедших — id, роль, VIP (список участников); невидимка — только ник ───
 // Чем занят (мир и сервер, игра и комната — для «📍 К другу», phone.js) — только у профилей «видят все» (privacy.sql)
 function onlineMeta(){
+  if (window.D37Streamer?.on()) return { nick: 'Гость', ts: Date.now() };   // режим стримера: в списке «В сети» (его видят все) — гость, без ника и номера
   const meta = { nick: chatNick || 'Гость', ts: Date.now() };
   let pplInv = false; try { pplInv = !!currentUser && localStorage.getItem('d37_ppl_inv') === currentUser.id; } catch (e) {}   // ds-people: статус «невидимка»
   if (currentUser && !currentProfile?.privacy_invisible && !pplInv) {
@@ -631,6 +632,7 @@ function trackOnline(){
     onlineSig = sig; onlineTrackAt = Date.now(); onlineChannel?.track(m).catch(() => {});
   }, wait);
 }
+window.addEventListener('d37:streamer', () => trackOnline());
 function subscribeOnline(){
   if (!sbClient || onlineChannel) return;
   onlineChannel = sbClient.channel('online-users', { config: { presence: { key: PRESENCE_KEY } } });

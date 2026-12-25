@@ -44,7 +44,7 @@
       inp.addEventListener('change', keep);
       w.append(el('div', 'str-n', inp, U.btn('ent-s', 'dice', 'Другой', () => set({ nick: newNick() }))), say,
         tick('Друзья видят, где я играю', st.where !== false, v => set({ where: v })),
-        el('p', 'ent-dim', 'Код комнаты в игре скрыт, но он есть в адресе страницы: показывай игру на весь экран. В чате сайта и звонках ник остаётся твой.'));
+        el('p', 'ent-dim', 'Код комнаты в игре скрыт, но он есть в адресе страницы: показывай игру на весь экран. В чате сайта, в звонках и в старом «Мире» ник остаётся твой.'));
     };
     const f = () => { if (w.isConnected) paint(); else root.removeEventListener('d37:streamer', f); };
     root.addEventListener('d37:streamer', f); paint(); return w;
