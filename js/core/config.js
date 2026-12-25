@@ -42,7 +42,7 @@ const HUB_ON = true;
 const HUB_ENGINE = '/d37/';
 // Движок Студии (3D и арены) — та же сборка, что у творческой планеты: новое в движке попадает в Студию вместе с режимами (R-LATE-1224-26).
 // Строку переписывает scripts/engine-import.mjs --pin creative; сверяет scripts/studio-engine-test.cjs. Откат — STUDIO_ENGINE = HUB_ENGINE.
-const STUDIO_ENGINE = '/d37-builds/4b4ca9afee/';
+const STUDIO_ENGINE = '/d37-builds/91a61215ab/';
 // R-LATE-1224-26: места студии (луг, лагерь, зима, берег) стоят на самой планете. Нужна сборка движка со сценами studio_*.ron; откат: false
 const STUDIO_LAND = true;
 // ORACLE шаг 1 (владелец 18.12 «давай»): тяжёлые файлы движка (wasm, пакеты персонажей) — сначала с нашего сервера Oracle
