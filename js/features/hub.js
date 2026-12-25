@@ -1254,6 +1254,8 @@
     const ask = ON() && p === 'play' ? choiceOf(parts[1] || '', parts[2] || '') : '';
     if (ask && root.D37Route) { D37Route.go(ask, { replace: true }); return; }
     if (ON() && MODES[p]) { open(p, parts[1] || '', parts[2] || ''); return; }
+    // общее меню перед игрой: страница игры, своя комната, ожидание (js/features/entry.js, ENTRY_MENU)
+    if (ON() && root.D37Entry && D37Entry.takes(parts)) { if (st.active) close('menu'); D37Entry.page($('hub-page'), parts); return; }
     // T-174: /hub/lobby[/игра] — все комнаты; /hub/party/<id> — группа «Идём вместе»
     if (ON() && (p === 'lobby' || p === 'party') && J()) { if (st.active) close('menu'); lobbyPage(p === 'lobby' ? parts[1] : '', p === 'party' ? parts[1] : ''); return; }
     if (ON() && p === 'games' && root.D37HubCat) { if (st.active) close('menu'); D37HubCat.page($('hub-page')); return; }
@@ -1282,7 +1284,7 @@
       if (e.key !== 'Escape' || !p || p.hidden || !p.closePause || ui.box.querySelector('.hub-sheet-bg')) return;
       e.stopPropagation(); e.preventDefault(); p.closePause();
     }, true);
-    window.addEventListener('d37:auth', () => { if (st.h) st.h.send(Object.assign({ t: 'session' }, sessionMsg())); if (!st.active && typeof currentRoute === 'function' && currentRoute() === 'hub') renderMenu(); setTimeout(profileCard, 1200); });
+    window.addEventListener('d37:auth', () => { if (st.h) st.h.send(Object.assign({ t: 'session' }, sessionMsg())); if (!st.active && typeof currentRoute === 'function' && currentRoute() === 'hub') { const q = String(currentRouteParam() || ''); if (!/^(mode|party|lobby|games)\b/.test(q)) renderMenu(); else if (!(root.D37Entry && D37Entry.takes(q.split('/')))) render(q); } setTimeout(profileCard, 1200); });
     setTimeout(watchSettings, 0);
     // меню сайта: пункт «🪐 Играть» виден, только когда раздел включён; в нижнем меню телефона он стоит на месте «🌍 Мир»
     // (Мир — плитка внутри платформы), раздел выключен — «Мир» возвращается
