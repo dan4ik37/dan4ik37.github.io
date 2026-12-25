@@ -643,13 +643,18 @@
     if (b) b.disabled = false;
     if (!q) { toast(P2P() ? 'Нет связи с сайтом — попробуй позже' : 'Сервер игр недоступен — попробуй позже'); return; }
     if (q.code) {   // T-175: без сервера — в комнату по коду; новой комнаты хозяин — я
-      if (q.fresh) ss.set('d37join_host', { code: q.code, vis: visOk(game, 'open'), max: Math.min(8, GAMES[game].max), ages: 'all', name: nameFor(x), map: mapOk(x && x.map), t: Date.now() });
+      if (q.fresh) { createSheet(game, Object.assign({}, x, { alone: true })); return; }   // никого нет — комната будет своя: сначала сказано, кто в неё войдёт, и дан выбор (25.12)
       go('/hub/play/' + game + '/' + q.code); return;
     }
     go('/hub/play/' + game + '/s-' + q.id);
   }
   const newId = () => { const A = 'abcdefghijkmnpqrstuvwxyz23456789', b = new Uint8Array(8); try { crypto.getRandomValues(b); } catch (e) { for (let i = 0; i < 8; i++) b[i] = Math.random() * 256 | 0; } return Array.from(b, x => A[x % A.length]).join(''); };
   const sizes = max => [...new Set([4, 8, 12, 16].filter(n => n < max).concat(max))].map(n => [String(n), String(n)]);   // сколько человек: не больше, чем пускает игра
+  // кто может войти — словами, под самим выбором
+  const VIS_HINT = {
+    open: '🌍 Войти сможет любой игрок сайта, и незнакомый тоже: комната видна в общем списке.',
+    friends: '👥 Комнату увидят только твои друзья. По коду или ссылке войдёт и тот, кому ты их дашь.',
+    code: '🔒 В списках её нет: войдут только те, кому ты дашь код или ссылку.' };
   function createSheet(game, x){
     if (!avail()) { toast('Сервер игр недоступен — попробуй позже'); return; }
     const G = GAMES[game];
@@ -657,10 +662,12 @@
     const o = { vis: x.codeOnly ? 'code' : visOk(game, 'open'), max: Math.min(8, G.max), ages: 'all' };
     sheet(null, x.srv ? '＋ Новый сервер' : '＋ Новая комната', (box, close) => {
       box.appendChild(el('p', 'hub-sheet-p jn-muted', G.icon + ' ' + G.title + ' · пока людей мало, с тобой играют боты'));
+      if (x.alone) box.appendChild(el('p', 'hub-sheet-p jn-alone', 'Свободных открытых комнат сейчас нет — создай свою. Выбери, кто сможет войти.'));
       const nl = el('label', 'jn-field'); nl.appendChild(el('small', 'jn-muted', 'Название'));
       const name = el('input', 'jn-name-in'); name.type = 'text'; name.maxLength = 24; name.placeholder = nameFor(x); name.autocomplete = 'off';
       nl.appendChild(name); box.appendChild(nl);
-      box.append(el('small', 'jn-muted', 'Кто может войти'), seg('Кто может войти', x.codeOnly ? [['code', '🔒 По коду']] : !openOk(game) ? INVITE : [['open', '🌍 Все'], ['friends', '👥 Друзья'], ['code', '🔒 По коду']], o.vis, v => { o.vis = v; }));
+      const hint = el('small', 'jn-muted jn-vis-hint', VIS_HINT[o.vis]); hint.setAttribute('aria-live', 'polite');
+      box.append(el('small', 'jn-muted', 'Кто может войти'), seg('Кто может войти', x.codeOnly ? [['code', '🔒 По коду']] : !openOk(game) ? INVITE : [['open', '🌍 Все'], ['friends', '👥 Друзья'], ['code', '🔒 По коду']], o.vis, v => { o.vis = v; hint.textContent = VIS_HINT[v] || ''; }), hint);
       box.append(el('small', 'jn-muted', 'Сколько игроков'), seg('Сколько игроков', sizes(G.max), String(o.max), v => { o.max = +v; }));
       box.append(el('small', 'jn-muted', 'Возраст'), seg('Возраст', [['all', 'Для всех'], ['kids', 'Только до 18']], o.ages, v => { o.ages = v; }));
       const go1 = btn('hub-btn jn-mk', '▶ Создать и играть', () => {

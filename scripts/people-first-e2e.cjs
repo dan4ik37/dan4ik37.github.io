@@ -70,11 +70,16 @@ const RT = `localStorage.setItem('d37_age_ask', String(Date.now() + 864e6)); loc
         ok(await at('/hub/mode/' + pg) && await until(both), g + ': «Продолжить» ▶ → страница с выбором', await where());
         await ev('(history.back(), true)'); await until(`location.pathname === '/hub' && !!document.querySelector('[data-row="continue"] .hv-go')`);
       }
-      // «Быстрая игра» в меню: никого — своя открытая комната в игре, куда пускают всех; есть люди — к ним
+      // «Быстрая игра» в меню: никого — лист «кто может войти» со словами про незнакомых, потом своя комната; есть люди — к ним
       const code = `location.pathname.split('/').pop()`;
       const quick = `!!document.querySelector('.jn-slim .jn-quick') && !document.querySelector('.jn-slim .jn-quick').disabled && !/Ищем/.test(document.querySelector('.jn-slim .jn-list').textContent)`;
       await until(quick); await click('.jn-slim .jn-quick');
-      ok(await until(`/^\\/hub\\/play\\/klet2\\/[A-Z2-9]{6}$/.test(location.pathname)`) && await ev(`(() => { const p = JSON.parse(sessionStorage.getItem('d37join_host')); return p.vis === 'open' && p.code === ${code}; })()`), 'быстрая игра, никого нет: своя открытая комната', await where());
+      const hint = re => until(`${re}.test(document.querySelector('.hub-sheet .jn-vis-hint')?.textContent || '')`);
+      ok(await hint('/незнакомый/') && await ev(`location.pathname === '/hub'`), 'быстрая игра, никого нет: сначала сказано, что войти сможет любой');
+      await shot(name + '-open-room');
+      await click('.hub-sheet [data-v="code"]'); ok(await hint('/код или ссылку/'), '… выбор «по коду» меняет слова');
+      await click('.hub-sheet [data-v="open"]'); await click('.hub-sheet .jn-mk');
+      ok(await until(`/^\\/hub\\/play\\/klet2\\/[A-Z2-9]{6}$/.test(location.pathname)`) && await ev(`(() => { const p = JSON.parse(sessionStorage.getItem('d37join_host')); return p.vis === 'open' && p.code === ${code}; })()`), '… создал: своя открытая комната', await where());
       await ev(`(sessionStorage.removeItem('d37join_host'), window.__rooms = [{ code: 'HQRSTU', game: 'hole2', host: 'hosttag00002', name: 'Люди', vis: 'open', n: 3, max: 8, ages: 'all', at: 5 }], true)`);
       // список уже подписан: новое присутствие приходит со следующей загрузкой меню
       await load('/hub'); await ev(`(window.__rooms = [{ code: 'HQRSTU', game: 'hole2', host: 'hosttag00002', name: 'Люди', vis: 'open', n: 3, max: 8, ages: 'all', at: 5 }], window.__hosts = { WKLMNP: 'worms' }, true)`);
