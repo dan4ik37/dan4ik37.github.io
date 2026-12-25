@@ -1002,7 +1002,11 @@
     // старый мир писался поверх нового сохранения (формат записи у них один). Спрашиваем ещё раз, нет и тогда — говорим и не запускаем
     if (game.note) { await new Promise(res => setTimeout(res, HUB_ASK.pause[1])); game = await resolveGame(gameId(mode, opt)); }
     if (game.note) { if (gen === st.gen) { showError('gone'); st.starting = false; } return; }
-    const entryScene = game.variants.find(v => v.id === variantId)?.scene || game.scene || OWN[opt]?.scene || EXTRA_WORLDS[opt]?.scene;
+    // карта комнаты со своей сценой (picks — описание режима из сборки): какая карта у кода, знает join.js
+    const picks = isolated && !variantId && sub && (((typeof D37_ENGINE_GAMES === 'undefined' ? [] : D37_ENGINE_GAMES).find(g => g.id === opt) || {}).picks || []).filter(p => p[2]) || [];
+    const roomMap = picks.length ? await roomMapOf(sub) : '', roomPick = picks.find(p => String(p[0]) === roomMap);
+    if (gen !== st.gen || !st.active || !ui) { if (gen === st.gen) st.starting = false; return; }
+    const entryScene = game.variants.find(v => v.id === variantId)?.scene || roomPick && roomPick[2] || game.scene || OWN[opt]?.scene || EXTRA_WORLDS[opt]?.scene;
     const info = game.build;
     st.game = { id: game.id, channel: game.channel, build: String(info.id || ''), base: game.base, note: game.note, config: '' };
     st.crashed = false;
@@ -1226,6 +1230,11 @@
       await open('play', keep, '');
     } catch (e) { report('travel', e && e.message); }
     finally { st.tripBusy = false; }
+  }
+  // карта комнаты по её коду: хозяин знает из своего плана, гость — из списка комнат (join-p2p.js)
+  async function roomMapOf(code){
+    try { const h = JSON.parse(sessionStorage.getItem('d37join_host') || 'null'); if (h && h.code === code) return String(h.map || ''); } catch (e) {}
+    try { return String((await root.D37JoinP2P.gameOf(code) || {}).map || ''); } catch (e) { return ''; }
   }
   async function restart(){ const m = st.mode, o = st.opt, sub = st.sub; await close('restart'); if (m) open(m, o === 'new' || o === 'tribe' ? '' : o, sub); }
 

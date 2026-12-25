@@ -15,7 +15,7 @@ const RT = `localStorage.setItem('d37_age_ask', String(Date.now() + 864e6)); loc
     on(t, f, c) { cb.push([t, c]); return ch; }, subscribe(f) { setTimeout(() => { f && f('SUBSCRIBED'); cb.forEach(([t, c]) => t === 'presence' && c()); }, 20); return ch; }, unsubscribe() {}, track() { return Promise.resolve(); }, untrack() { return Promise.resolve(); },
     presenceState() { return name === 'p2plobby' ? Object.fromEntries(window.__rooms.map((r, i) => ['k' + i, [r]])) : {}; },
     send(m) { const p = m.payload || {}, code = name.slice(4), game = window.__hosts[code]; if (p.t === 'who' && game) setTimeout(() => cb.forEach(([t, c]) => t === 'broadcast' && c({ payload: { t: 'here', from: 'hosttag00001', to: p.from, d: { code, game, host: 'hosttag00001', name: 'Комната', vis: 'code', n: 1, max: 8, ages: 'all', at: 1 } } })), 20); return Promise.resolve(); } }; return ch; }; }
-  window.__mates = []; window.__d37PartyChannel = (id, key) => { let sync = null, mine = null; const ch = window.__party = { id, on(t, f, c) { sync = c; return ch; }, subscribe(f) { setTimeout(() => f('SUBSCRIBED'), 20); return ch; }, unsubscribe() {},
+  window.__mates = []; window.__d37PartyChannel = (id, key) => { let sync = null, hear = null, mine = null; const ch = window.__party = { id, on(t, f, c) { if (t === 'presence') sync = c; else hear = c; return ch; }, send(m) { (window.__said = window.__said || []).push(m.payload); return Promise.resolve(); }, hear(p) { hear && hear({ payload: p }); }, subscribe(f) { setTimeout(() => f('SUBSCRIBED'), 20); return ch; }, unsubscribe() {},
     track(m) { mine = m; setTimeout(sync, 10); return Promise.resolve(); }, untrack() { return Promise.resolve(); }, sync() { sync(); }, presenceState() { const o = {}; if (mine) o[key] = [mine]; window.__mates.forEach((m, i) => { o['m' + i] = [m]; }); return o; } }; return ch; };`;
 
 (async () => {
@@ -92,8 +92,8 @@ const RT = `localStorage.setItem('d37_age_ask', String(Date.now() + 864e6)); loc
       await sleep(400); await shot(name + '-3-своя'); await fits('своя комната');
       await press('.ent-stick button', '/Собрать друзей/');
       ok(await until(`/^\\/hub\\/party\\/[a-z0-9]{8}\\/kolesoboy$/.test(location.pathname)`) && await has('.ent-wait h1', '/Вечерний матч/') && await has('.ent-slots', '/Денчик/'), 'ожидание: название и я хозяин', await where());
-      await ev(`(window.__mates = [{ k: 'aaaa', nick: 'Тимур', lead: false, s: '' }, { k: 'bbbb', nick: 'Алина', lead: false, s: '' }], __party.sync(), true)`);
-      ok(await has('.ent-slots', '/Тимур[^]*Алина/') && await has('.ent-foot', '/Вас 3/'), 'пришедшие видны', await txt('.ent-slots'));
+      await ev(`(window.__mates = [{ k: 'aaaa', nick: 'Тимур', lead: false, s: '', me: { ready: true, at: 5 } }, { k: 'bbbb', nick: 'Алина', lead: false, s: '' }], __party.sync(), true)`);
+      ok(await has('.ent-slots', '/Тимур[^]*Алина/') && await has('.ent-foot', '/Готовы 1 из 2/'), 'пришедшие видны', await txt('.ent-slots'));
       ok(await press('.ent-fr:last-of-type button, .ent-fr button', '/Позвать/') && await has('.ent-inv', '/Позван/') && await ev(`__sent.length === 1 && __sent[0][1].includes(location.pathname)`), 'позвать: сообщение со ссылкой сюда');
       await sleep(300); await shot(name + '-4-ожидание'); await fits('ожидание');
       const wait = await ev('location.pathname');
@@ -115,6 +115,7 @@ const RT = `localStorage.setItem('d37_age_ask', String(Date.now() + 864e6)); loc
       ok(await has('.ent-slots', '/Гость/') && await ev(`!/Начать/.test(document.querySelector('.ent-foot').innerText.replace('«Начать»', ''))`), 'друг по ссылке: в ожидании, без «Начать»', await txt('.ent-foot'));
       await ev(`(window.__mates = [{ k: 'lead', nick: 'Денчик', lead: true, s: '' }], __party.sync(), true)`);
       ok(await has('.ent-wait h1', '/Комната Денчик/') && await has('.ent-foot', '/откроется сама/'), 'видно, чью игру ждём', await txt('.ent-foot')); await shot(name + '-5-гость');
+      await press('.ent-foot button', '/Я готов/'); ok(await has('.ent-slots', '/Готов/') && await until(`(window.__said || []).some(x => x.t === 'me' && x.me.ready)`) && await has('.ent-foot', '/Не готов/'), 'гость: «Я готов» видно ему и уходит друзьям', await txt('.ent-foot'));
       await ev(`(window.__mates = [{ k: 'lead', nick: 'Денчик', lead: true, s: 'kolesoboy.HKQMNP' }], __party.sync(), true)`);
       ok(await at('/hub/play/kolesoboy/HKQMNP'), 'хозяин начал: друг попал в ту же комнату', await where());
       // другие режимы получают то же сами

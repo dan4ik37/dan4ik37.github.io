@@ -48,7 +48,8 @@
     const [title, tag] = String(t.title).split(' — ');
     const vis = join ? J().visChoices(join).map(([v, label, hint]) => ({ v, label: label.replace(/^[^\p{L}]+/u, ''), hint: hint.replace(/^[^\p{L}]+/u, '') })) : [];
     return { page, game: g ? g.id : '', join, title, tag: tag || '', desc: (g && !t.desc ? g.about : t.desc || t.tag) || '', pics: [t.pic || t.shot, ...(t.more || [])].filter(p => p && !p.startsWith('img/games/')) /* там открытки с надписями для соцсетей, а не кадры */, g: t.g || '',
-      solo: it.play + (g ? '/v-solo' : ''), base: it.play, max: join ? J().GAMES[join].max : 1, vis, open: vis.some(x => x.v === 'open'), rec: g ? g.id : '' };
+      solo: it.play + (g ? '/v-solo' : ''), base: it.play, max: join ? J().GAMES[join].max : 1, vis, open: vis.some(x => x.v === 'open'), rec: g ? g.id : '',
+      picks: (g && g.picks || []).filter(p => p[2]), teams: g && g.teams || [], looks: g && g.looks || [], opts: g && g.opts || [] };   // описание самого режима (games.json сборки); карта без сцены странице не по силам
   }
   const byGame = game => { const g = LIST.find(x => x.id === game); return g ? passport(g.page) : null; };
   // свои миры (главный и творческий): страница та же, вместо комнат — миры. Общая планета (ROOMS_ON.world) выключена: включат — её вход
@@ -57,7 +58,7 @@
   function takes(parts){
     if (!ON()) return false;
     if (parts[0] === 'mode') return !(parts[1] === 'e-play' && shared()) && !!passport(parts[1]);
-    if (parts[0] === 'party') return /^[a-z0-9]{8}$/.test(parts[1] || '') && !!(byGame(parts[2]) || {}).join;
+    if (parts[0] === 'party') return /^[a-z0-9]{8}$/.test(parts[1] || '') && (!parts[2] || !!(byGame(parts[2]) || {}).join);
     return false;
   }
 
@@ -159,9 +160,10 @@
   }
   function seats(n, max){ const s = el('span', 'ent-seats' + (max > 8 ? ' many' : '')); for (let i = 0; i < Math.min(max, 16); i++) s.append(el('i', i < n ? 'f' : '')); s.setAttribute('aria-hidden', 'true'); return s; }
   function roomRow(m, r){
-    const who = r.mates.length ? 'Здесь ' + r.mates.slice(0, 2).join(', ') + (r.mates.length > 2 ? ' и ещё ' + (r.mates.length - 2) : '') : r.ages === 'kids' ? 'Только до 18' : r.vis === 'friends' ? 'Для друзей' : 'Войти могут все';
+    const who = r.mates.length ? 'Здесь ' + r.mates.slice(0, 2).join(', ') + (r.mates.length > 2 ? ' и ещё ' + (r.mates.length - 2) : '') : r.wait ? 'Собираются, матч ещё не начался' : r.ages === 'kids' ? 'Только до 18' : r.vis === 'friends' ? 'Для друзей' : 'Войти могут все';
     const d = el('div', 'ent-room' + (r.mates.length ? ' here' : ''), el('div', '', el('b', '', r.name || 'Комната'), el('small', '', who), el('span', 'ent-cnt', seats(r.players, r.max), r.players + ' из ' + r.max)));
-    if (r.full || !(r.id || r.code)) { const b = btn('ent-s', '', 'Мест нет'); b.disabled = true; d.append(b); }
+    if (r.wait && !r.full) d.append(link('ent-s', '', 'Войти', partyHref(r.party, r.game)));
+    else if (r.full || !(r.id || r.code)) { const b = btn('ent-s', '', 'Мест нет'); b.disabled = true; d.append(b); }
     else d.append(link('ent-s', '', 'Войти', '/hub/play/' + r.game + '/' + (r.id ? 's-' + r.id : r.code)));
     return d;
   }
@@ -183,7 +185,7 @@
         mp.disabled = true; const q = await J().quick(m.join).catch(() => null); mp.disabled = false;
         if (my !== run || !s.isConnected) return;
         if (!q) { toast('Нет связи с комнатами. Попробуй ещё раз'); paintRooms(); return; }
-        if (q.code && q.fresh) go(newHref + '/first'); else go('/hub/play/' + m.join + '/' + (q.code || 's-' + q.id));
+        if (q.party) go(partyHref(q.party, m.join)); else if (q.code && q.fresh) go(newHref + '/first'); else go('/hub/play/' + m.join + '/' + (q.code || 's-' + q.id));
       }, m.open ? 'Ищем комнаты…' : 'Позови друзей по ссылке');
       const own = link('', 'plus', 'Своя комната', newHref);
       const inp = el('input'); inp.type = 'text'; inp.maxLength = 6; inp.placeholder = 'Код от друга'; inp.autocomplete = 'off'; inp.spellcheck = false; inp.setAttribute('aria-label', 'Код комнаты из 6 знаков'); inp.setAttribute('autocapitalize', 'characters');
@@ -193,7 +195,7 @@
       code.addEventListener('submit', e => { e.preventDefault(); if (J().parseTarget(m.join, inp.value)) go('/hub/play/' + m.join + '/' + inp.value); else { toast('В коде 6 знаков: буквы и цифры, без O, I, L, 0 и 1'); inp.focus(); } });
       acts.append(mp, el('div', 'ent-two', own, solo), code);
 
-      const fb = friendsBox({ game: m.join, join: true, key: '', call: async f => { const id = J().partyNew(); if (!id) return false; const ok = await call(m, abs(partyHref(id, m.join)), f); if (!ok) { J().partyLeave(); return false; } asked.add(id + ':' + f.id); savePlan(id, m, {}); go(partyHref(id, m.join)); return true; } });
+      const fb = friendsBox({ game: m.join, join: true, key: '', call: async f => { const id = J().partyNew(); if (!id) return false; const ok = await call(m, abs(partyHref(id, m.join)), f); if (!ok) { J().partyLeave(); return false; } asked.add(id + ':' + f.id); savePlan(m, {}); go(partyHref(id, m.join)); return true; } });
       s.append(el('aside', 'ent-r ent-panel', el('h2', '', 'Друзья'), fb));
       const list = el('div', 'ent-row'), sec = el('section', 'ent-rooms', el('h2', '', m.open ? 'Открытые комнаты' : 'Комнаты друзей'), list);
       s.append(sec);
@@ -292,12 +294,37 @@
   }
 
   // ═══ 2. Своя комната ═══
-  const PLAN = 'd37entry_plan';
-  const plan = (m, o) => Object.assign({ game: m.join, name: '', vis: m.vis[0].v, max: Math.min(8, m.max), ages: 'all' }, o);
-  function savePlan(id, m, o){ ss.set(PLAN, Object.assign(plan(m, o), { id })); }
+  const plan = (m, o) => Object.assign({ game: m.join, name: '', vis: m.vis[0].v, max: Math.min(8, m.max), ages: 'all', map: m.picks.length > 1 ? String(m.picks[0][0]) : '', opts: {} }, o);
+  const savePlan = (m, o) => J().partySet({ plan: plan(m, o) });   // план ведущего хранит и рассылает группа (join.js)
+  // ряд «одно из»: [[значение, надпись]]; off(значение) — занято
+  function oneOf(label, list, cur, on){
+    const row = el('div', 'ent-seg ent-pick'); row.setAttribute('role', 'group'); row.setAttribute('aria-label', label);
+    const paint = (v, off) => { for (const b of row.children) { const me = b.dataset.v === String(v); b.classList.toggle('on', me); b.setAttribute('aria-pressed', String(me)); b.disabled = !me && !!off && off(b.dataset.v); } };
+    for (const [v, t] of list) { const b = btn('', '', t, () => { paint(v); on(v); }); b.dataset.v = String(v); row.append(b); }
+    paint(cur); row.set = paint; return row;
+  }
+  // карта и настройки матча — из описания режима, своих у меню нет. o — план, on() — «изменилось»
+  function setup(m, o, on){
+    const out = [], fld = (t, ...k) => out.push(el('div', 'ent-fld', el('b', '', t), ...k)), put = (id, v) => { o.opts = Object.assign({}, o.opts, { [id]: +v }); on(); };
+    if (m.picks.length > 1) { const say = el('p', 'ent-dim'), hint = () => { say.textContent = (m.picks.find(p => String(p[0]) === String(o.map)) || [])[3] || ''; }; hint(); fld('Карта', oneOf('Карта', m.picks.map(p => [String(p[0]), p[1]]), o.map, v => { o.map = v; hint(); on(); }), say); }
+    for (const x of m.opts) {
+      const now = o.opts && x.id in o.opts ? o.opts[x.id] : +x.def;
+      if (x.kind === 'bool') { const c = el('input'); c.type = 'checkbox'; c.checked = !!now; c.addEventListener('change', () => put(x.id, c.checked ? 1 : 0)); out.push(el('label', 'ent-sw', c, el('i'), el('span', '', x.title))); }
+      else if (x.kind === 'one') fld(x.title, oneOf(x.title, x.of, now, v => put(x.id, v)));
+      else fld(x.title, stepper(x.title, now, x.min, x.max, x.step, v => put(x.id, v)));
+    }
+    return out;
+  }
+  function stepper(label, v, min, max, by, on){
+    const val = el('b', '', ''), less = btn('', '', '−', () => step(-by)), more = btn('', '', '+', () => step(by));
+    less.setAttribute('aria-label', label + ': меньше'); more.setAttribute('aria-label', label + ': больше'); val.setAttribute('aria-live', 'polite');
+    const show = () => { val.textContent = String(v).replace('.', ','); less.disabled = v <= min; more.disabled = v >= max; };
+    const step = d => { v = Math.max(min, Math.min(max, +(v + d).toFixed(3))); show(); on(v); };
+    show(); return el('div', 'ent-step', less, val, more);
+  }
   const roomName = o => o.name || 'Комната ' + (myNick() || 'игрока');
-  function start(m, o){ if (!J().createRoom(m.join, { vis: o.vis, max: o.max, ages: o.ages, name: o.name })) toast('Нет связи с комнатами. Попробуй ещё раз'); }
-  function gather(m, o){ const id = J().partyNew(); if (!id) return; savePlan(id, m, o); go(partyHref(id, m.join)); }
+  function start(m, o){ if (!J().createRoom(m.join, { vis: o.vis, max: o.max, ages: o.ages, name: o.name, map: o.map, opts: o.opts })) toast('Нет связи с комнатами. Попробуй ещё раз'); }
+  function gather(m, o){ const id = J().partyNew(); if (!id) return; savePlan(m, o); go(partyHref(id, m.join)); }
   function ownPage(host, m, first){
     ++run;
     try { doc.title = 'Своя комната: ' + m.title + ' | Dan4ik37'; } catch (e) {}
@@ -309,20 +336,26 @@
       go1.replaceChildren(ic(open ? 'play' : 'users'), el('span', '', open ? 'Открыть и играть' : 'Собрать друзей', el('small', '', open ? 'Люди зайдут по ходу игры' : 'Начнёте вместе, когда все придут')));
       go2.replaceChildren(ic(open ? 'users' : 'play'), el('span', '', open ? 'Сначала собрать друзей' : 'Начать сразу'));
     };
-    const val = el('b', '', String(o.max)), less = btn('', '', '−'), more = btn('', '', '+');
-    less.setAttribute('aria-label', 'Меньше мест'); more.setAttribute('aria-label', 'Больше мест'); val.setAttribute('aria-live', 'polite');
-    const step = d => { o.max = Math.max(2, Math.min(m.max, o.max + d)); val.textContent = String(o.max); less.disabled = o.max <= 2; more.disabled = o.max >= m.max; };
-    less.addEventListener('click', () => step(-1)); more.addEventListener('click', () => step(1)); step(0);
     const kids = el('input'); kids.type = 'checkbox'; kids.addEventListener('change', () => { o.ages = kids.checked ? 'kids' : 'all'; });
     const fld = (t, ...k) => el('div', 'ent-fld', el('b', '', t), ...k);
     s.append(el('section', 'ent-l ent-form', el('h1', '', 'Своя комната'),
       first ? el('p', 'ent-desc', 'Свободных комнат сейчас нет. Открой первую, остальные зайдут к тебе.') : null,
       el('label', 'ent-fld', el('b', '', 'Название'), name),
       fld('Кто может войти', visPick(m, o.vis, v => { o.vis = v; paint(); })),
-      el('div', 'ent-two', fld('Мест', el('div', 'ent-step', less, val, more)), el('label', 'ent-sw', kids, el('i'), el('span', '', 'Только до 18 лет'))),
+      el('div', 'ent-two', fld('Мест', stepper('Мест', o.max, 2, m.max, 1, v => { o.max = v; })), el('label', 'ent-sw', kids, el('i'), el('span', '', 'Только до 18 лет'))),
+      ...setup(m, o, () => {}),
       el('p', 'ent-dim', 'Пока людей мало, с вами играют боты.'),
       el('div', 'ent-stick', go1, go2)));
     paint();
+  }
+
+  // ссылка на группу без игры: какая игра, скажет план ведущего
+  function partyDoor(host, id){
+    const my = ++run, at = Date.now(), s = el('main', 'ent ent-own'), say = el('p', 'ent-desc', 'Узнаём, во что собираются играть…'), box = el('section', 'ent-l ent-form', el('h1', '', 'Собираемся'), say);
+    host.textContent = ''; s.append(box); host.append(s);
+    if (!J().partyJoin(id, false)) { say.textContent = 'Нет связи с сайтом. Обнови страницу чуть позже.'; return; }
+    const look = () => { const p = J().state.party, g = p && p.id === id && p.plan && p.plan.game; if (my === run && g && byGame(g)) go(partyHref(id, g)); else if (Date.now() - at > 12000 && !box.querySelector('a')) { say.textContent = 'Того, кто позвал, сейчас нет.'; box.append(link('ent-pri', '', 'К играм', '/hub')); } };
+    look(); every(400, s, look);
   }
 
   // ═══ 3. Ожидание ═══
@@ -331,39 +364,52 @@
     const was = ss.get('d37join_party'), lead = !!(was && was.id === id && was.lead);
     J().partyJoin(id, lead);
     try { doc.title = 'Собираемся: ' + m.title + ' | Dan4ik37'; } catch (e) {}
-    let o = ss.get(PLAN); if (!o || o.id !== id || o.game !== m.join) o = Object.assign(plan(m, {}), { id });
+    const party = () => { const p = J().state.party; return p && p.id === id ? p : null; };
+    let o = Object.assign({}, party() && party().plan);
+    if (o.game !== m.join) { o = plan(m, {}); if (lead) savePlan(m, o); }
+    const keep = () => J().partySet({ plan: o }), mine = () => (party() || {}).me || {};
     const at = Date.now(), url = abs(partyHref(id, m.join));
     const h1 = el('h1', '', lead ? roomName(o) : 'Собираемся'), meta = el('div', 'ent-meta'), list = el('div', 'ent-slots');
     const main = el('section', 'ent-panel ent-who', el('h2', '', 'Кто здесь'), list);
-    if (lead) main.append(el('div', 'ent-fld', el('b', '', 'Кто может войти'), visPick(m, o.vis, v => { o.vis = v; ss.set(PLAN, o); paint(true); })));
+    if (lead) main.append(el('div', 'ent-fld', el('b', '', 'Кто может войти'), visPick(m, o.vis, v => { o.vis = v; keep(); paint(true); })), ...setup(m, o, keep));
+    const team = m.teams.length > 1 ? oneOf('Команда', m.teams.map((t, i) => [i, t.title]), mine().team, v => J().partySet({ team: v })) : null;
+    const look = m.looks.length > 1 ? oneOf('За кого играешь', m.looks.map(l => [l.id, l.title]), mine().look, v => J().partySet({ look: v })) : null;
+    if (team) main.append(el('div', 'ent-fld', el('b', '', 'Твоя команда'), team));
+    if (look) main.append(el('div', 'ent-fld', el('b', '', 'За кого играешь'), look));
     const fb = friendsBox({ game: m.join, key: id, call: f => call(m, url, f) });
     const share = el('div', 'ent-share', btn('', 'link', 'Скопировать ссылку', () => copy(url, 'Ссылка скопирована, отправь другу')));
     if (navigator.share) share.append(btn('', 'share', 'Поделиться', () => navigator.share({ title: m.title, text: 'Заходи ко мне в «' + m.title + '»', url }).catch(() => {})));
     const load = el('p', 'ent-dim ent-load'); load.setAttribute('role', 'status');
     const leave = btn('', '', 'Уйти', () => { J().partyLeave(); go('/hub/mode/' + m.page); });
     const begin = lead ? btn('ent-pri ent-big', 'play', 'Начать', () => start(m, o), ' ') : null;
-    const foot = el('div', 'ent-stick ent-foot', el('div', '', load), leave, begin);
+    const ready = lead ? null : btn('ent-pri ent-big', 'check', 'Я готов', () => J().partySet({ ready: !mine().ready }), ' ');
+    const foot = el('div', 'ent-stick ent-foot', el('div', '', load), leave, begin || ready);
     s.append(el('header', 'ent-wh', h1, meta), main, el('aside', 'ent-panel ent-inv', el('h2', '', 'Позвать'), share, fb), foot);
     let sig = '';
     const paint = force => {
       if (my !== run) return;
       const p = J().state.party, mem = p && p.id === id ? p.members : [], L = mem.find(x => x.lead), lost = !lead && !L && Date.now() - at > 9000;
-      const now = JSON.stringify([mem, lost, !!p]); if (now === sig && !force) return; sig = now;
+      if (p && p.id === id && p.plan && !lead) { if (p.plan.game !== m.join && byGame(p.plan.game)) { go(partyHref(id, p.plan.game)); return; } o = p.plan; }
+      const now = JSON.stringify([mem, lost, !!p, o, mine()]); if (now === sig && !force) return; sig = now;
       if (!p) { list.replaceChildren(empty('Нет связи с сайтом, друзья тебя пока не видят.', 'Повторить', () => { J().partyJoin(id, lead); paint(true); })); return; }
-      if (!lead) h1.textContent = L ? 'Комната ' + L.nick : 'Собираемся';
-      meta.replaceChildren(el('span', '', m.title), ...(lead ? [el('span', '', 'до ' + o.max + ' ' + plural(o.max, 'игрока', 'игроков', 'игроков')), el('span', '', ic(VIS_IC[o.vis]), (m.vis.find(x => x.v === o.vis) || {}).label || '')] : []));
-      const rows = mem.slice().sort((a, b) => b.lead - a.lead).map(x => el('div', 'ent-slot', face(x.nick, null, true), el('div', '', el('b', '', x.nick), el('small', '', x.c ? 'Уже в игре' : x.lead ? 'Хозяин комнаты' : 'Ждёт начала'))));
+      if (!lead) h1.textContent = o.name || (L ? 'Комната ' + L.nick : 'Собираемся');
+      meta.replaceChildren(el('span', '', m.title), ...(lead || p.plan ? [el('span', '', 'до ' + o.max + ' ' + plural(o.max, 'игрока', 'игроков', 'игроков')), el('span', '', ic(VIS_IC[o.vis]), (m.vis.find(x => x.v === o.vis) || {}).label || '')] : []));
+      const rows = mem.slice().sort((a, b) => b.lead - a.lead).map(x => el('div', 'ent-slot', face(x.nick, null, true), el('div', '', el('b', '', x.nick), el('small', !x.c && x.ready ? 'ent-ok' : '', [x.c ? 'Уже в игре' : x.lead ? 'Хозяин комнаты' : x.ready ? 'Готов' : 'Ещё не готов', (m.teams[x.team] || {}).title, (m.looks.find(l => l.id === x.look) || {}).title].filter(Boolean).join(', ')))));
+      if (team) team.set(mine().team, v => { const t = m.teams[v]; return !!t.seats && mem.filter(x => x.team === +v).length >= t.seats; });
+      if (look) look.set(mine().look);
       if (!rows.length) rows.push(el('div', 'ent-slot e', 'Подключаемся…'));
       else if (lost) rows.push(empty('Того, кто позвал, сейчас нет. Можно подождать или открыть игру.', 'К игре', () => { J().partyLeave(); go('/hub/mode/' + m.page); }));
       else if (lead && mem.length < o.max) rows.push(el('div', 'ent-slot e', mem.length < 2 ? 'Позови друзей, они появятся здесь' : 'Ещё ' + (o.max - mem.length) + ' ' + plural(o.max - mem.length, 'место', 'места', 'мест')));
       list.replaceChildren(...rows);
-      if (begin) sub(begin, mem.length > 1 ? 'Вас ' + mem.length + ', все зайдут вместе' : 'Пока ты один, поиграешь с ботами');
+      if (begin) { const others = mem.filter(x => !x.lead), ok = others.filter(x => x.ready).length; sub(begin, !others.length ? 'Пока ты один, поиграешь с ботами' : ok === others.length ? 'Все готовы, зайдёте вместе' : 'Готовы ' + ok + ' из ' + others.length + ', можно и сейчас'); }
       else if (L && !L.c) load.dataset.wait = 'Игра откроется сама, когда ' + L.nick + ' нажмёт «Начать».';
+      if (ready) { const on = !!mine().ready; ready.classList.toggle('ent-pri', !on); ready.setAttribute('aria-pressed', String(on)); ready.querySelector('span').firstChild.textContent = on ? 'Не готов' : 'Я готов'; sub(ready, on ? 'Ты отмечен, ждём остальных' : 'Друзья увидят отметку'); }
       say();
     };
     let state = '';
     const say = () => { load.textContent = [state, lead ? '' : load.dataset.wait || ''].filter(Boolean).join(' '); };
     preload(m, t => { if (s.isConnected) { state = t; say(); } });
+    const off = J().partyOn((p, why) => { if (my !== run || !s.isConnected) { off(); return; } if (!p && why) { off(); go('/hub/mode/' + m.page); return; } paint(); });   // не пустили — причину уже сказал join.js
     paint(true); every(700, s, () => paint(false)); fb.load(); every(20000, s, fb.load);
     root.addEventListener('d37:auth', function auth(){ if (!s.isConnected) root.removeEventListener('d37:auth', auth); else fb.load(); });
   }
@@ -451,6 +497,7 @@
   function page(host, parts){
     if (!host) return;
     chosen = null;
+    if (parts[0] === 'party' && !parts[2]) { partyDoor(host, parts[1]); return; }
     if (parts[0] === 'party') { waitPage(host, byGame(parts[2]), parts[1]); return; }
     const m = passport(parts[1]);
     if (WORLDS.has(m.page)) { worldPage(host, m, parts[2] === 'new').catch(() => {}); return; }

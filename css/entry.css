@@ -163,3 +163,5 @@ body:has(.ent) .cel-adv{visibility:hidden}   /* новогодний отсчё�
 @media (max-width:999px){.ent-ball{order:-1;width:min(56vw,260px)}.ent-own:has(.ent-ball) .ent-back{order:-2}
   .ent-planet>.ent-seg{grid-auto-flow:row;grid-template-columns:repeat(6,1fr)}.ent-planet>.ent-seg>*{grid-column:span 2}.ent-planet>.ent-seg>:nth-child(n+4){grid-column:span 3}}
 @media (min-width:1000px){.ent-own:has(.ent-ball){grid-template-columns:minmax(0,500px) minmax(0,1fr)}}
+.ent-pick{grid-auto-flow:row;grid-template-columns:repeat(auto-fit,minmax(110px,1fr))}
+.ent-slot small.ent-ok{color:var(--n-ok,#5fd08a);font-weight:600}
