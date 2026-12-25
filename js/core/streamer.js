@@ -8,7 +8,9 @@
 // «только друзья» друга впустит, а кто подслушал канал комнаты, настоящего номера там не найдёт.
 // Подмена живёт сутки: не на каждый вход, иначе убранный из комнаты возвращался бы сразу. Полная защита от обхода чёрного списка — подпись
 // сервера, её ещё нет. Чат сайта и звонки идут под своим ником: это сказано в самом окне.
-// D37Streamer = { on(), nick(), alias(), where(), set({ on, nick, where }), box() }. Настройка — в этом браузере.
+// Ранг (владелец 25.12: «ранг тоже можно подмену сделать»): в комнатах и матчах ранга пока нет, чужим его никто не шлёт. Появится — отправлять
+// только rank(настоящий): в режиме стримера вернёт подмену, а не выбрана — пусто. Поле выбора в окне добавить тогда же (set({ rank })).
+// D37Streamer = { on(), nick(), alias(), rank(r), where(), set({ on, nick, where }), box() }. Настройка — в этом браузере.
 (() => {
   'use strict';
   const root = window; if (root.D37Streamer) return;
@@ -47,5 +49,5 @@
     const f = () => { if (w.isConnected) paint(); else root.removeEventListener('d37:streamer', f); };
     root.addEventListener('d37:streamer', f); paint(); return w;
   }
-  root.D37Streamer = { on, nick: () => (on() ? st.nick : ''), alias: () => (on() ? st.alias : ''), where: () => !on() || st.where !== false, set, box };
+  root.D37Streamer = { on, nick: () => (on() ? st.nick : ''), alias: () => (on() ? st.alias : ''), rank: r => (on() ? st.rank || '' : r), where: () => !on() || st.where !== false, set, box };
 })();
