@@ -159,7 +159,7 @@
       const p = prof(), nick = String(root.D37Streamer && D37Streamer.nick() || p && p.nick || 'Гость').slice(0, 24), best = d.rows.filter(r => r.was).sort(SORT.often).slice(0, 3), sum = d.rows.reduce((a, r) => a + (r.was ? r.was.min : 0), 0);
       mine.hidden = more.hidden = !me(); if (!me()) return;
       const a = P() && P().activity ? P().activity() : null, now = playing(a);
-      mine.replaceChildren(el('div', 'pl-who', face(nick, p, true, 88), el('h1', '', nick), el('p', 'ent-dim', now ? 'Играешь в «' + now.title + '»' : 'На сайте')),
+      mine.replaceChildren(el('div', 'pl-who', face(nick, root.D37Streamer && D37Streamer.on() ? null : p, true, 88), el('h1', '', nick), el('p', 'ent-dim', now ? 'Играешь в «' + now.title + '»' : 'На сайте')),
         el('div', 'pl-nums', el('div', '', el('b', '', String(d.rows.length)), el('small', '', plural(d.rows.length, 'друг', 'друга', 'друзей'))), el('div', '', el('b', '', String(d.rows.filter(r => r.play).length)), el('small', '', 'играют сейчас')), el('div', '', el('b', '', sum ? hours(sum) : '0'), el('small', '', 'вместе'))));
       more.replaceChildren(
         ...(best.length ? [el('h2', '', 'Чаще всего вместе'), el('div', '', ...best.map(r => el('div', 'ent-fr', face(r.nick, r.prof, r.on), el('div', '', nickBtn(r), el('small', '', hours(r.was.min) + (gameOf(r.top) ? ', больше всего «' + gameOf(r.top).title + '»' : ''))))))] : []),

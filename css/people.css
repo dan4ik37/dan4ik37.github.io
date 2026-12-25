@@ -1,6 +1,6 @@
 /* 👥 Друзья и кто играет (js/features/people.js). Кнопки, строки и поля — те же, что в общем меню (css/entry.css); цвета — токены части сайта */
 .ent-ppl{grid-template-columns:minmax(0,330px) minmax(0,1fr);gap:20px 32px}
-.pl{display:grid;gap:26px;min-width:0;align-content:start;font-family:var(--n-font);color:var(--n-text)}
+.pl{display:grid;grid-template-columns:minmax(0,1fr);gap:26px;min-width:0;align-content:start;font-family:var(--n-font);color:var(--n-text)}
 .pl *{box-sizing:border-box}
 .pl :is(h2,h3,p){margin:0}.pl h2{font:700 20px/1.2 var(--n-font);color:var(--n-text)}
 .pl .ic{display:inline-flex;flex:none;width:20px;height:20px}.pl .ic svg{width:100%;height:100%}
@@ -13,7 +13,7 @@
 .pl-me h1{font-size:32px;overflow-wrap:anywhere}
 .pl-who{display:grid;justify-items:center;gap:8px;text-align:center}
 .pl-who .ent-av{width:88px;height:88px}.pl-who .ent-av.on::after{width:20px;height:20px;border-width:3px;right:2px;bottom:2px}
-.pl-nums{display:grid;grid-template-columns:repeat(3,1fr);text-align:center;border-block:1px solid var(--n-line);padding:12px 0}
+.pl-nums{display:grid;grid-template-columns:repeat(3,1fr);text-align:center;border-top:1px solid var(--n-line);padding-top:14px}
 .pl-nums b{display:block;font-size:20px}.pl-nums small{color:var(--n-muted);font-size:14px}
 .pl-links{display:grid;gap:8px}
 
