@@ -456,7 +456,10 @@
       if (!inRoom()) { close(); return; }
       const c = st.cur, s = st.last || {}, a = J().access() || { host: false, choices: [], seats: [] }, names = Array.isArray(s.names) ? s.names : [], v = s.votes;
       // люди: у новых сборок — из голосований комнаты (кто хозяин, кто отошёл), у прежних — из состава
-      const men = v && Array.isArray(v.men) ? v.men : (Array.isArray(s.members) ? s.members : []).map((id, i) => ({ id, n: names[i], me: id === s.me, owner: id === s.host }));
+      // (движок шлёт имена без моего: номеров на один больше; не сходится — без имени, чужим именем не подписываем)
+      const ids = Array.isArray(s.members) ? s.members : [], named = names.length === ids.length ? ids : ids.filter(id => id !== s.me);
+      const nameOf = id => names.length === named.length && names[named.indexOf(id)] || '';
+      const men = v && Array.isArray(v.men) ? v.men : ids.map(id => ({ id, n: nameOf(id), me: id === s.me, owner: id === s.host }));
       const now = JSON.stringify([c.n, c.max, c.vis, a.host, a.seats, men, v && [v.now && [v.now.can, v.now.by], v.giveup, v.pick, v.paused > 0, v.picks]]); if (now === sig) return; sig = now;
       meta.replaceChildren(el('span', '', m.title), el('span', '', c.n + ' из ' + c.max));
       list.replaceChildren(...men.map(x => {
