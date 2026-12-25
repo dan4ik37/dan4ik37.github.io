@@ -876,7 +876,7 @@
   // 25.12 (владелец: «всё убери и нормальные звуки добавь»): на планете играло то, чего рядом нет (стук камня, вода, дождь и ветер под землёй),
   // поэтому на своей планете движок молчит целиком, пока звуки не проверены по одному. Вернуть — PLANET_QUIET = false.
   // То же в «Колесобое» (владелец 25.12: «лучше бы их тоже не было, громкие, не к месту»): молчит, пока его звуки не переделаны. Вернуть — убрать из списка.
-  const GAME_QUIET = ['kolesoboy'], PLANET_QUIET = false, planetWorld = () => (st.mode === 'play' || st.mode === 'creative' || st.mode === 'planet') && !OWN[st.opt] && !ROOMS[st.opt] && !SOLO[st.opt] && st.opt !== 'klet';
+  const GAME_QUIET = [], PLANET_QUIET = false, planetWorld = () => (st.mode === 'play' || st.mode === 'creative' || st.mode === 'planet') && !OWN[st.opt] && !ROOMS[st.opt] && !SOLO[st.opt] && st.opt !== 'klet';
   function hush(box){
     const gen = st.gen, veil = on => { try { const a = st.h?.state?.app; if (!a) return false; if (GAME_QUIET.includes(st.opt) || (PLANET_QUIET && planetWorld())) a.audio_mute?.(true); a.audio_veil?.(on); return true; } catch (e) { return false; } };   // false — движок ещё не отдал себя: спросим снова
     const t = setInterval(() => {
@@ -972,6 +972,9 @@
     const noRoom = !!sub && !sub.startsWith('v-') && !roomsOn(opt); if (noRoom) sub = '';   // ссылка в комнату, а комнаты этой игры выключены
     if (st.active && st.mode === mode && st.opt === opt && (st.sub || '') === sub && (st.join || '') === (mode === 'play' ? joinCode() : '')) return;   // W11: другой код — другой мир
     if (st.active) await close('switch');
+    // 25.12: второй запуск движка в той же странице встаёт на минуты (scripts/reenter-e2e.cjs), на чистой странице идёт как первый. Поэтому игра
+    // с комнатами после другой игры открывается с перезагрузкой: адрес тот же, комната, план и группа лежат в sessionStorage
+    if (st.ran && Object.hasOwn(ROOMS, opt)) { location.reload(); return; }
     const jc = mode === 'play' ? joinCode() : '';   // W11: общий мир по коду
     // fix-first 22.12: на общую планету свой мир не берём (иначе у хозяина и друга планеты разные) и в свой слот её не пишем (slot())
     const shared = jc && !Object.hasOwn(ROOMS, opt) && !Object.hasOwn(SOLO, opt) && sharedOn() ? jc : '';
@@ -1179,6 +1182,7 @@
     if (st.lookT) { clearTimeout(st.lookT); st.lookT = 0; const [b, t] = st.lastLook.split('|'); if (b) keepLook(b, t || ''); }
     if (ROOMS[st.opt] && J()) J().closed();
     else if (st.join && root.D37JoinP2P) { try { root.D37JoinP2P.leave(); } catch (e) {} }   // lane N4: из общего мира без сервера   // вышел сам — из комнаты (обрыв и перезагрузка — место держится, см. join.js)
+    if (h) st.ran = true;
     try { h && h.dispose(); } catch (e) {}
     st.h = null; st.active = false; st.ready = false; st.mode = ''; st.opt = ''; st.t0 = 0; st.gen++;
     st.shared = ''; st.hold = false; st.refused = false; if (why !== 'refused') st.refusals = 0;

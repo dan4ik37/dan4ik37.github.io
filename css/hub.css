@@ -769,9 +769,9 @@ img.hv-art-sc{border-radius:8px}
 /* ссылка сразу в игру: кадр этой игры виден с первой секунды, ещё до скриптов (data-boot-game ставит строка в начале index.html);
    дальше его сменяет экран загрузки игры с той же картинкой */
 html[data-boot-game] #hub-page:has(>.n-menu-wait){position:fixed;inset:0;z-index:5;min-height:0;padding:0;background:#05070b url("/img/hub/face/planet.webp") center/cover no-repeat}
-html[data-boot-game="kolesoboy"] #hub-page:has(>.n-menu-wait){background-image:url("/img/hub/face/kolesoboy.webp")}
-html[data-boot-game="pzh"] #hub-page:has(>.n-menu-wait){background-image:url("/img/hub/face/pzh.webp")}
-html[data-boot-game="hole2"] #hub-page:has(>.n-menu-wait){background-image:url("/img/hub/face/hole2.webp")}
+html[data-boot-game="kolesoboy"] #hub-page:has(>.n-menu-wait){background-image:url("/img/hub/face/kolesoboy-26.webp")}
+html[data-boot-game="pzh"] #hub-page:has(>.n-menu-wait){background-image:url("/img/hub/face/pzh-26.webp")}
+html[data-boot-game="hole2"] #hub-page:has(>.n-menu-wait){background-image:url("/img/hub/face/hole2-26.webp")}
 html[data-boot-game] #hub-page:has(>.n-menu-wait)::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(5,7,11,.12) 0 34%,rgba(5,7,11,.86) 88%)}
 html[data-boot-game] .n-menu-wait{position:absolute;z-index:1;left:clamp(20px,5vw,64px);bottom:clamp(90px,18vh,160px);display:block;width:min(560px,78%);margin:0;padding:0}
 html[data-boot-game] .n-menu-wait i{background:rgba(255,255,255,.3)}

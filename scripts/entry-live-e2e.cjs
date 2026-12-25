@@ -41,7 +41,8 @@ const CAUSE = `((D37JoinP2P.diag() || {}).cause || '')`, HOSTN = `((D37Join.stat
     await p.ev(p.login); await sleep(800);
     p.click = async sel => { const r = await p.until(`!!document.querySelector(${JSON.stringify(sel)})`, 15000); if (r) await p.ev(`(document.querySelector(${JSON.stringify(sel)}).click(), 1)`); return r; };
     p.press = async (sel, re) => { const f = `[...document.querySelectorAll(${JSON.stringify(sel)})].find(b => ${re}.test(b.textContent) && !b.disabled)`; const r = await p.until('!!' + f, 15000); if (r) await p.ev(`(${f}.click(), 1)`); return r; };
-    p.go = u => p.ev(`(D37Route.go(${JSON.stringify(u)}), 1)`);
+    // после прошлой игры вход идёт через перезагрузку страницы (hub.js open): подставного человека ставим заново
+    p.go = async u => { await p.ev(`(D37Route.go(${JSON.stringify(u)}), 1)`); await sleep(1500); if (!await p.ev('!!window.__errs').catch(() => false)) { await p.until(READY, 120000); await p.ev(p.login); } };
     p.fresh = async (at, login, clean) => { if (clean) await p.ev(`(sessionStorage.clear(), 1)`); await p.send('Page.navigate', { url: 'about:blank' }); await p.send('Page.navigate', { url: site.base + at }); await p.until(READY, 120000); await p.ev(login || p.login); await sleep(800); };   // страница с нуля: прежней причины отказа и (clean) прежнего номера страницы нет
     p.esc = () => p.ev(`(D37Hub._st.h.pauseMenu(true), window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' })), 1)`);
     p.inside = async () => await p.until(LOADED, 240000) && await p.until(`(() => { const s = ${ST}; return !!(s.last && s.last.online && s.cur && s.cur.session); })()`, 60000);

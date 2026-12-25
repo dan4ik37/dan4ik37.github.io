@@ -1208,7 +1208,7 @@
           const sq = R.glasses === 'square', fm = gm('#1f1f27');
           for (const s of [-1, 1]) { const o = lens(sq ? tor(.15, .017, 6, 4) : tor(.118, .016, 6, 24), fm, s * EX, 1, .03); if (sq) o.rotation.z = PI / 4; }
           M(head, cyl(.012, .012, .12, 6), fm, 0, gy + .02, surf(0, gy).z + .015, 1, 1, 1, 0, 0, PI / 2);
-          for (const s of [-1, 1]) M(head, cyl(.011, .011, .3, 5), fm, s * .4 * HD.ex, gy + .02, HD.k === 'box' ? HD.s[2] - .16 : .32 * HD.s[2] / .98, 1, 1, 1, PI / 2, 0, 0);
+          for (const s of [-1, 1]) M(head, cyl(.011, .011, .3, 5), fm, s * .4 * HD.ex, gy + .02, HD.k === 'box' ? HD.s[2] - .16 : .32 * (HD.k === 'cyl' ? HD.r / .56 : HD.s[2]) / .98, 1, 1, 1, PI / 2, 0, 0);
         } else if (R.glasses === 'heart') {
           for (const s of [-1, 1]) lens(flat('heart', .1), gm('#ff4f8b'), s * EX, .3, .04);
           M(head, cyl(.012, .012, .1, 6), gm('#ff4f8b'), 0, gy + .02, surf(0, gy).z + .02, 1, 1, 1, 0, 0, PI / 2);

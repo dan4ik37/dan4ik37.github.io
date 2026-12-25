@@ -5,7 +5,7 @@
   "scene": "creative",
   "engine": {
     "channel": "stable",
-    "build": "91c0e8b8b3"
+    "build": "91a61215ab"
   },
   "note": "Только отличия этой игры от общих настроек (engine.json). Канал движка: stable (папка /d37/) или preview (/d37-preview/); \"build\": \"<id>\" — закрепить сборку.",
   "values": {}
