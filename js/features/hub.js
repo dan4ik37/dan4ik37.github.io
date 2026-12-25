@@ -1241,8 +1241,18 @@
   }
 
   // ═══ Вход из роутера ═══
+  // Владелец 25.12: «при заходе в мультиплеерную игру — сначала играть с людьми или выбор». Адрес игры с комнатами, где выбор ещё не сделан
+  // (/hub/play/<игра> или испорченный код), открывает страницу игры, а нет её — список комнат. Выбор сделан: код, s-<id>, v-<вариант>;
+  // v-solo — «один, с ботами» (основная сцена). Комнаты игры выключены — сразу в игру, как раньше
+  function choiceOf(opt, sub){
+    if (!Object.hasOwn(ROOMS, opt) || !roomsOn(opt) || !J() || sub.startsWith('v-') || J().parseTarget(opt, sub)) return '';
+    const g = LIST.find(x => x.id === opt), page = root.D37Mode && root.D37Mode.on() && TILES.some(t => t.href === '/hub/play/' + opt);
+    return page ? root.D37Mode.href(g.page) : '/hub/lobby/' + opt;
+  }
   function render(param){
     const parts = String(param || '').split('/'), p = parts[0];
+    const ask = ON() && p === 'play' ? choiceOf(parts[1] || '', parts[2] || '') : '';
+    if (ask && root.D37Route) { D37Route.go(ask, { replace: true }); return; }
     if (ON() && MODES[p]) { open(p, parts[1] || '', parts[2] || ''); return; }
     // T-174: /hub/lobby[/игра] — все комнаты; /hub/party/<id> — группа «Идём вместе»
     if (ON() && (p === 'lobby' || p === 'party') && J()) { if (st.active) close('menu'); lobbyPage(p === 'lobby' ? parts[1] : '', p === 'party' ? parts[1] : ''); return; }

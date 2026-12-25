@@ -217,6 +217,22 @@
     if (again) again();
     return e;
   }
+  // код без игры (поле в меню): какая игра в этой комнате — из списка или от хозяина в её собственном канале; '' — никто не ответил
+  async function gameOf(code){
+    const l = lob.rows.get(code); if (l) return l.game;
+    if (!CODE_RE.test(code)) return '';
+    const ch = channel('p2p-' + code, tag); if (!ch) return '';
+    let again = null, stop = null;
+    const g = await new Promise(res => {
+      const ask = () => { try { const x = ch.send({ type: 'broadcast', event: 'sig', payload: { t: 'who', from: tag, to: '*', d: null } }); x && x.catch && x.catch(() => {}); } catch (e) {} again = patience(2000, ask); };
+      ch.on('broadcast', { event: 'sig' }, msg => { const d = msg && (msg.payload || msg); if (!d || d.t !== 'here' || d.to !== tag) return; const e = entry(d.d); if (e && e.code === code && e.host === String(d.from)) res(e.game); });
+      ch.subscribe(s => { if (s === 'SUBSCRIBED' && !again) ask(); });
+      stop = patience(8000, () => res(''));
+    });
+    stop(); if (again) again();
+    unsub(ch);
+    return g;
+  }
   async function quick(game){
     const l = await list(game);
     if (!l) return null;
@@ -577,5 +593,5 @@
     return r ? { code: r.code, host: r.host, failed: r.failed, links: r.links.size, conns: [...r.conns.values()].map(c => ({ tag: c.tag, open: !!c.link, relay: !!c.relay, two: !!(c.q && c.quick && c.quick.readyState === 'open'), saved: c.lines ? c.lines.saved : 0 })), diag: r.diag } : null;
   }
 
-  root.D37JoinP2P = { on: ON, tag, openOk, p2pPolicy, meInfo, list, find, quick, enter, presence, meta, leave, state, newCode, relayOk, RELAY_NOTE, CAUSE_TEXT, causeOf, diag: () => last, diagLine: () => diagLine(last), get lobby(){ return lob; } };
+  root.D37JoinP2P = { on: ON, tag, openOk, p2pPolicy, meInfo, list, find, gameOf, quick, enter, presence, meta, leave, state, newCode, relayOk, RELAY_NOTE, CAUSE_TEXT, causeOf, diag: () => last, diagLine: () => diagLine(last), get lobby(){ return lob; } };
 })();

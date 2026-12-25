@@ -439,7 +439,7 @@ const findBtn = (S, re) => S.doc.body.querySelectorAll('button').find(b => re.te
       ok(t && t.href === '/hub/play/zzz' && t.title === 'Зызыка' && t.icon === '🪱' && t.age === '12+' && /с друзьями/.test(t.sub), 'плитка', t);
       ok(C.D37Hub2.ROWS.find(r => r.id === 'big').items.includes('e-zzz'), 'карточка в ряду «Большие режимы»');
       const it = C.D37Hub2.item('e-zzz'); ok(it && it.play === '/hub/play/zzz' && it.join === 'zzz' && it.href === '/hub/mode/e-zzz', 'карточка ведёт на страницу и в игру', it);
-      const p = await C.D37Mode._resolve('e-zzz'); ok(p && p.kind === 'engine' && p.join === 'zzz' && p.play === '/hub/play/zzz', 'страница игры с «Играть с людьми»', p);
+      const p = await C.D37Mode._resolve('e-zzz'); ok(p && p.kind === 'engine' && p.join === 'zzz' && p.play === '/hub/play/zzz/v-solo', 'страница игры с «Играть с людьми»', p);
       ok(C.D37Join.GAMES.zzz && C.D37Join.GAMES.zzz.max === 12 && await C.D37Join.bridge() === true, 'комнаты: 12 человек', C.D37Join.GAMES.zzz);
       ok((C.D37Join.joinTarget({ d: { g: 'zzz', c: 'K7M2QX', v: 'f', n: 1, m: 4 } }) || {}).href === '/hub/play/zzz/K7M2QX', 'к другу в неё — кнопкой');
       ok(C.D37Join.joinTarget({ d: { g: 'zzz', c: 'K7M2QX', v: 'o', n: 1, m: 4 } }) === null, 'для чужих новая игра закрыта, пока её не откроют в config.js');

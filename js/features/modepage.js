@@ -57,7 +57,7 @@
       const t = (window.D37Hub?.TILES || []).find(x => x.id === ENGINE[id].tile); if (!t) return null;
       const v2 = V2(), t2 = v2 && window.D37Hub2.ENGINE[id] || null;
       // HUB_V2: название, картинка страницы (pic: чистый кадр игры или открытка — из неё берётся только рисунок) и цвет без картинки — js/features/hub2.js ENGINE
-      return { id, kind: 'engine', title: t2 ? t2.title : t.title, icon: t.icon, desc: (t2 && t2.desc) || t.sub, play: t.href, join: joinOf(id), rules: ENGINE[id].rules, rec: ENGINE[id].rec || '', more: t2 && t2.more || [], ic: t2 && t2.ic || '', top: (window.D37ModeRecords && ENGINE[id].rec && D37ModeRecords.top(ENGINE[id].rec)) || '', topLabel: '', age: t.age || '', img: t2 ? (t2.pic || '') : (ENGINE[id].img || ''), cover: t2 && !t2.pic ? t2.g : '', lead: 'Режим нового движка D37' };
+      return { id, kind: 'engine', title: t2 ? t2.title : t.title, icon: t.icon, desc: (t2 && t2.desc) || t.sub, play: joinOf(id) ? t.href + '/v-solo' : t.href, base: t.href, join: joinOf(id), rules: ENGINE[id].rules, rec: ENGINE[id].rec || '', more: t2 && t2.more || [], ic: t2 && t2.ic || '', top: (window.D37ModeRecords && ENGINE[id].rec && D37ModeRecords.top(ENGINE[id].rec)) || '', topLabel: '', age: t.age || '', img: t2 ? (t2.pic || '') : (ENGINE[id].img || ''), cover: t2 && !t2.pic ? t2.g : '', lead: 'Режим нового движка D37' };
     }
     const ug = /^(ugc|unity)-(.{1,36})$/.exec(id);
     if (ug) {
@@ -226,9 +226,9 @@
       window.D37Hub.resolveGame(m.join).then(game => {
         if (!row.isConnected) return;
         for (const variant of game.variants) {
-          if (v2 && variant.id === 'practice' && soloLink) { soloLink.href = safeHref(m.play + '/v-practice'); continue; }   // это и есть «Один, с ботами» наверху
+          if (v2 && variant.id === 'practice' && soloLink) { soloLink.href = safeHref(m.base + '/v-practice'); continue; }   // это и есть «Один, с ботами» наверху
           const link = el('a', 'md-btn', variant.title);
-          link.href = safeHref(m.play + '/v-' + variant.id);
+          link.href = safeHref(m.base + '/v-' + variant.id);
           row.append(link);
         }
         if (m.join === 'klet2') {

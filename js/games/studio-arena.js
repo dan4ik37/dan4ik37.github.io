@@ -437,6 +437,13 @@
       status('✓ Файл проверен движком. Нажми «Играть».');
       roomsBind(q('.sa-rooms'), { map: g.id, codeOnly: g.status !== 'public', age: g.age_rating, text: () => text });
       const go = q('.sa-pp-go'); go.hidden = false;
+      // владелец 25.12: сначала — играть с людьми или выбор. Комнаты этой арены стоят под игрой (на телефоне их не видно) — кнопка ведёт к ним
+      const J = window.D37Join, rooms = q('.sa-rooms');
+      if (J?.ON() && J.avail() && J.GAMES.umode && rooms.querySelector('.jn')) {
+        const mp = document.createElement('button'); mp.type = 'button'; mp.className = 'sa-btn sa-pp-mp'; mp.textContent = '👥 Играть с людьми';
+        mp.addEventListener('click', () => rooms.scrollIntoView({ behavior: 'smooth', block: 'center' }));
+        go.before(mp); go.classList.add('ghost'); go.textContent = '▶ Играть одному';
+      }
       go.addEventListener('click', async () => {
         go.disabled = true; status('Запускаем движок… (первый раз — дольше)');
         try {

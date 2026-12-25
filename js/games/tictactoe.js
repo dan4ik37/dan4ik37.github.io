@@ -46,7 +46,7 @@
         <div class="ct-row"><span>Соперник</span><div class="ct-opts">${Object.entries(LEVELS).map(([k, l]) => `<button class="ct-opt${k === lvl ? ' active' : ''}" data-l="${k}">${l}</button>`).join('')}</div></div>
         <button class="ct-start" id="tStart">▶ Играть</button>
         <button class="ct-duel-btn" id="tOnline">👥 Играть с другом онлайн</button>
-        ${engineBoard() ? '<div class="ct-row"><span>На движке D37</span></div><a class="ct-duel-btn" id="tEngineRooms" href="/hub/mode/e-board">👥 Играть с людьми</a><a class="ct-duel-btn" id="tEngine" href="/hub/play/board">🤖 Один, с ботами</a><a class="ct-duel-btn" id="tEngineDuo" href="/hub/play/board/v-duo">🧑‍🤝‍🧑 Вдвоём на одном экране</a>' : ''}
+        ${engineBoard() ? '<div class="ct-row"><span>На движке D37</span></div><a class="ct-duel-btn" id="tEngineRooms" href="/hub/mode/e-board">👥 Играть с людьми</a><a class="ct-duel-btn" id="tEngine" href="/hub/play/board/v-solo">🤖 Один, с ботами</a><a class="ct-duel-btn" id="tEngineDuo" href="/hub/play/board/v-duo">🧑‍🤝‍🧑 Вдвоём на одном экране</a>' : ''}
         <div class="ct-stats">Побед над ботом: <b>${st.wins || 0}</b> · Игр: <b>${st.plays || 0}</b></div>
       </div>`;
     root.querySelectorAll('.ct-opt').forEach(b => b.onclick = () => {

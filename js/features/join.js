@@ -40,9 +40,10 @@
   const FROM_ENGINE = Object.fromEntries(LIST.map(g => [g.game, g.id]));   // имя игры в сети → игра сайта («Колесобой» в движке — arena)
   try { for (const g of Object.keys(GAMES)) if (ROOMS_ON[g] === false) delete GAMES[g]; } catch (e) { /* без config.js — все игры */ }   // выключатель на игру (js/core/config.js)
   const gameOk = g => Object.prototype.hasOwnProperty.call(GAMES, g);
-  const FIRST = () => Object.keys(GAMES)[0] || '';   // игра не выбрана («Быстрая игра» в меню, код без игры)
   // комнаты игры — и для чужих? (js/core/config.js ROOMS_OPEN; нет строки — нет: новая игра начинает с приглашений)
   const openOk = g => { try { return ROOMS_OPEN[g] === true; } catch (e) { return true; } };
+  // игра не выбрана («Быстрая игра» в меню, «Создать сервер»): «Клеточки», нет их — первая, куда пускают всех (иначе «Быстрая игра» прятала бы игрока в комнате по приглашению)
+  const FIRST = () => gameOk('klet2') ? 'klet2' : Object.keys(GAMES).find(openOk) || Object.keys(GAMES)[0] || '';
   const visOk = (g, v) => v === 'open' && !openOk(g) ? 'code' : v;
   const INVITE = [['code', '🔒 По ссылке или коду'], ['friends', '👥 Друзья']];   // «кто может войти» там, где комнаты только по приглашению
   const CODE_RE = /^[A-HJKMNP-Z2-9]{6}$/;          // как CODE_ALPHABET сервера: без I, L, O, 0, 1
@@ -499,9 +500,9 @@
     sec.appendChild(head);
     const back = el('div', 'jn-back'); back.hidden = true; sec.appendChild(back);
     const acts = el('div', 'jn-acts');
-    // slim (меню): игра не выбрана — «Быстрая игра» ведёт туда, где сейчас больше людей и есть место (никого нет — «Клеточки»)
+    // игра не выбрана — «Быстрая игра» ведёт туда, где сейчас больше людей и есть место (никого нет — «Клеточки»)
     const busiest = () => { const n = {}; for (const r of rows || []) if (!r.full && gameOk(r.game) && r.game !== 'umode') n[r.game] = (n[r.game] || 0) + (+r.players || 0); return Object.keys(n).sort((a, b) => n[b] - n[a])[0] || FIRST(); };
-    const qb = btn('hub-btn jn-quick', '⚡ Быстрая игра', () => { pre(); quickPlay(f.game || (o.slim ? busiest() : FIRST()), qb, x); });
+    const qb = btn('hub-btn jn-quick', '⚡ Быстрая игра', () => { pre(); quickPlay(f.game || busiest(), qb, x); });
     const cb = btn('hub-btn hub-btn3 jn-create', srv ? '＋ Создать сервер' : '＋ Создать комнату', () => createSheet(f.game || FIRST(), x));
     if (x.codeOnly) qb.hidden = true;   // черновик / по ссылке: в общие комнаты не попадает
     const form = el('form', 'jn-codef');
@@ -509,14 +510,24 @@
     const ib = el('button', 'hub-btn hub-btn3', 'Войти'); ib.type = 'submit';
     form.append(inp, ib);
     inp.addEventListener('input', () => { const v = inp.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6); if (v !== inp.value) inp.value = v; });
-    form.addEventListener('submit', e => {
+    form.addEventListener('submit', async e => {
       e.preventDefault();
       const v = inp.value.trim().toUpperCase();
       if (!CODE_RE.test(v)) { toast('Код — 6 знаков: буквы и цифры (без O, I, L, 0, 1)'); inp.focus(); return; }
       if (!avail()) { toast('Сервер игр недоступен — попробуй позже'); return; }
-      pre(); go('/hub/play/' + (f.game || FIRST()) + '/' + v);
+      // игра не выбрана: чья это комната, знают список, друзья и её хозяин. Раньше код вёл в первую игру списка — и друг оставался там один с ботами
+      let g = f.game || ((rows || []).find(r => r.code === v) || {}).game || (fr.get(v) || {}).g || '';
+      if (!g && P2P()) {
+        ib.disabled = true; toast('Ищем сервер ' + v + '…');
+        g = await P2P().gameOf(v);
+        ib.disabled = false;
+        if (!sec.isConnected) return;
+        if (!g) { toast('Сервер ' + v + ' не отвечает: проверь код или попроси друга открыть игру'); return; }
+      }
+      pre(); go('/hub/play/' + (g || FIRST()) + '/' + v);
     });
-    acts.append(qb, cb, form);
+    const so = el('a', 'hub-btn hub-btn3 jn-solo', '🤖 Один, с ботами');   // страница «Серверы» одной игры: одному можно и без связи с сайтом
+    acts.append(qb, cb, so, form);
     sec.appendChild(acts);
     if (o.slim) inp.placeholder = 'Код';
     if (o.slim) qb.title = 'Сразу на сервер, где есть люди и место. Никого нет — создастся твой сервер, поиграют боты';
@@ -537,7 +548,7 @@
     sec.appendChild(filt);
     // игра, куда только по приглашению (ROOMS_OPEN): нет ни быстрой игры, ни отбора, а вместо пустого списка сказано, что делать
     const invOnly = () => !!f.game && !openOk(f.game);
-    const dress = () => { qb.hidden = x.codeOnly || invOnly(); filt.hidden = invOnly() && !o.full; };
+    const dress = () => { so.hidden = !o.full || !f.game; so.href = '/hub/play/' + f.game + '/v-solo'; qb.hidden = x.codeOnly || invOnly(); filt.hidden = invOnly() && !o.full; };
     dress();
     const box = el('div', 'jn-list'); box.setAttribute('aria-live', 'polite');
     sec.appendChild(box);
@@ -626,6 +637,7 @@
   }
   async function quickPlay(game, b, x){
     if (!avail()) { toast('Сервер игр недоступен — попробуй позже'); return; }
+    if (!openOk(game)) { createSheet(game, x); return; }   // только по приглашению: чужих серверов в списке нет, а свой никто не увидит — сразу спрашиваем, кого пускать
     if (b) b.disabled = true;
     const q = await quick(game);
     if (b) b.disabled = false;

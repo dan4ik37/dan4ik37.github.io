@@ -94,7 +94,7 @@ const LIST = `D37Hub._saves.list('planet').then(l => l.map(e => ({ cls: e.cls, w
       console.log('— итог раунда от движка');
       const D = await mk(0, false, 'dark');
       await D.send('Page.addScriptToEvaluateOnNewDocument', { source: `(() => { let v; window.__meta = []; Object.defineProperty(window, 'D37ModeRecords', { configurable: true, get: () => v, set: x => { const f = x.onMeta; x.onMeta = (d, t) => { window.__meta.push(d); return f(d, t); }; v = x; } }); })()` });
-      await go(D, '/hub/play/hole2', 'D', true);
+      await go(D, '/hub/play/hole2/v-solo', 'D', true);
       const got = await D.until(`D37ModeRecords.local('hole2').plays >= 1`, 480000);
       ok(got, 'раунд «Чёрной дыры 2» засчитан', { meta: await D.ev('window.__meta.slice(-5)'), local: await D.ev(`D37ModeRecords.local('hole2')`) });
       console.log('    ' + JSON.stringify(await D.ev('window.__meta.slice(-3)')).slice(0, 500)); await D.shot('ff-mode-round.png');

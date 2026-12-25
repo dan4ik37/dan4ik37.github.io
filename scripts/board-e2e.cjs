@@ -1,7 +1,7 @@
 // R-LATE-1204-01 (lane M, 04.12): НАСТОЛЬНЫЕ ИГРЫ НА ДВИЖКЕ — тип 1, первая «Крестики-нолики» (движок sys/board) — проверка в настоящем
 // Chrome (headless, без npm, загрузки запрещены, база и аналитика закрыты; «Realtime» — свой, из t175-e2e). Сервера игр нет: комнату
 // держит браузер хозяина (P2P), как у klet2.
-//  1. A (ПК, тёмная): /hub/play/board — стол открыт сразу, без планеты (движок: is_bare, нет планеты), за вторым местом бот; ход тапом
+//  1. A (ПК, тёмная): /hub/play/board/v-solo — стол открыт сразу, без планеты (движок: is_bare, нет планеты), за вторым местом бот; ход тапом
 //     по клетке; бот отвечает; снимок.
 //  2. A создаёт комнату → /hub/play/board/<КОД>; B (телефон 390×844, светлая) видит её в списке и садится за стол (место бота) —
 //     у обоих 2 человека, одна общая камера: один и тот же стол, метки хэша стола совпадают; снимки A и B.
@@ -29,7 +29,7 @@ const NOSCROLL = `document.documentElement.scrollWidth <= window.innerWidth + 1`
     const B = await chrome({ phone: true, theme: 'light', adult: true, uid: UIDS[1] }); pages.push(B);
 
     // ═══ 1. A: стол сразу, без планеты, бот на втором месте ═══
-    await A.send('Page.navigate', { url: site.base + '/hub/play/board' });
+    await A.send('Page.navigate', { url: site.base + '/hub/play/board/v-solo' });
     ok(await A.until(READY, 90000), 'A: сайт загрузился');
     ok(await A.until(LOADED, 300000), 'A: стол загрузился', await A.ev(`({ err: D37Hub._st.errors })`));
     const eng = await A.ev(ENG);

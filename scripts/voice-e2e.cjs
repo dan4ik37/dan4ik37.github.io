@@ -427,7 +427,7 @@ const TRIGGER_VH = `(window.D37DS && D37DS._vtest && D37DS._vtest().bound ? (D37
         await B.resize(844, 390, true);
         let sa = true; try { await B.send('Emulation.setSafeAreaInsetsOverride', { insets: { top: 0, left: 44, right: 44, bottom: 21 } }); } catch (e) { sa = String(e.message || e).slice(0, 80); }
         await B.ev(`(() => { try { localStorage.removeItem('d37_pill_pos'); D37Calls.pillForget(); } catch (e) {} return 1; })()`);
-        for (const [name, route] of [['cell', '/hub/play'], ['creative', '/hub/creative'], ['hole2', '/hub/play/hole2']]) {
+        for (const [name, route] of [['cell', '/hub/play'], ['creative', '/hub/creative'], ['hole2', '/hub/play/hole2/v-solo']]) {
           await B.ev(GO('/hub')); await B.until(`!window.D37Hub?.active`, 15000);
           await B.ev(GO(route));
           const tE = Date.now();

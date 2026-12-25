@@ -196,9 +196,9 @@ async function playUntilLoaded(C, label){
             if (!await C.until(READY, 60000)) throw new Error('Страница /hub не загрузилась');
             if (mobile) await C.ev("localStorage.setItem('d37_hub_gfx','gl')");
             for (const [route, game, map, click] of [
-              ['/hub/play/klet2', 'klet2', 'Первичный бульон', '[data-tile="klet"]'],
-              ['/hub/play/hole2', 'hole2', null, '[data-tile="hole2"]'],
-              ...(/const ENGINE_WORMS = true/.test(require('fs').readFileSync(require('path').join(__dirname, '..', 'js/core/config.js'), 'utf8')) ? [['/hub/play/worms', 'worms', null, '[data-tile="worms"]']] : []),   // игра видна только вместе со своей сборкой
+              ['/hub/play/klet2/v-solo', 'klet2', 'Первичный бульон', null],
+              ['/hub/play/hole2/v-solo', 'hole2', null, null],
+              ...(/const ENGINE_WORMS = true/.test(require('fs').readFileSync(require('path').join(__dirname, '..', 'js/core/config.js'), 'utf8')) ? [['/hub/play/worms/v-solo', 'worms', null, null]] : []),   // игра видна только вместе со своей сборкой
               ['/hub/play/klet2/v-reef', 'klet2', 'Коралловый риф', '.md-variants a[href$="/v-reef"]'],
               ['/hub/play/klet2/v-classic', 'klet2', 'Классика', '.md-variants a[href$="/v-classic"]'],
               ['/hub/play/klet2/v-practice', 'klet2', 'Первичный бульон', '.md-variants a[href$="/v-practice"]'],
@@ -207,8 +207,8 @@ async function playUntilLoaded(C, label){
               const details = route.includes('/v-') ? '/hub/mode/' + (game === 'klet2' ? 'e-klet' : 'e-hole2') : '/hub';
               await C.ev(GO(details));
               const select = JSON.stringify(click);
-              if (!await C.until(`document.querySelector(${select})?.getAttribute('href') === ${JSON.stringify(route)}`, 20000)) throw new Error('Нет ссылки ' + route);
-              await C.ev(`(document.querySelector(${select}).click(), true)`);
+              if (click && !await C.until(`document.querySelector(${select})?.getAttribute('href') === ${JSON.stringify(route)}`, 20000)) throw new Error('Нет ссылки ' + route);
+              if (click) await C.ev(`(document.querySelector(${select}).click(), true)`); else await C.ev(GO(route));   // v-solo — «один, с ботами»: голый адрес игры ведёт на её страницу
               const expected = JSON.stringify(game), expectedMap = JSON.stringify(map);
               const ready = await C.until(`(() => {
                 const h = D37Hub._st.h;
@@ -224,7 +224,7 @@ async function playUntilLoaded(C, label){
                   mode: m?.game, map: m?.map, resumed: !!D37Hub._st.resumed, errors: D37Hub._st.errors };
               })()`);
               ok(ready && !stats.resumed && stats.errors.length === 0, `${width}×${height} ${route}`, stats);
-              if (ready && !route.includes('/v-')) await C.shot(`arena-${game}-${width}x${height}.png`);
+              if (ready && route.endsWith('/v-solo')) await C.shot(`arena-${game}-${width}x${height}.png`);
               await C.ev(GO('/hub'));
               await C.until('!D37Hub.active', 20000);
             }
