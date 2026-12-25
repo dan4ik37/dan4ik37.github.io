@@ -48,7 +48,7 @@
   const INVITE = [['code', '🔒 По ссылке или коду'], ['friends', '👥 Друзья']];   // «кто может войти» там, где комнаты только по приглашению
   const CODE_RE = /^[A-HJKMNP-Z2-9]{6}$/;          // как CODE_ALPHABET сервера: без I, L, O, 0, 1
   const ID_RE = /^[A-Za-z0-9_-]{1,32}$/;
-  const VIS = { open: 'Все', friends: 'Друзья', code: 'По коду' };
+  const VIS = { open: 'Все', friends: 'Друзья', code: 'По коду', closed: 'Никто' };
   const P = () => root.D37Phone || null;
   const S = () => root.D37Settings || null;
   const me = () => { try { return typeof currentUser !== 'undefined' && currentUser ? currentUser : null; } catch (e) { return null; } };
@@ -119,7 +119,7 @@
     const c = st.cur;
     if (!c || !c.session || !c.joinable || c.n >= c.max) return '';
     const w = who();
-    if (w === 'invite' || c.vis === 'code') return '';
+    if (w === 'invite' || c.vis === 'code' || c.vis === 'closed') return '';
     return c.vis === 'friends' || w === 'friends' ? 'f' : 'o';
   }
   function onPresence(d){
@@ -128,6 +128,7 @@
     const code = String(d.session || '').toUpperCase();
     const max = num(d.max, 64) || GAMES[g].max;
     const next = { game: g, session: CODE_RE.test(code) ? code : '', vis: visOk(g, VIS[d.vis] ? String(d.vis) : 'open'), n: num(d.n, 999), max, joinable: !!d.joinable };
+    const own = P2P() && next.session && P2P().vis && P2P().vis(); if (own) next.vis = own;   // точный доступ знает линия: движок «закрытой» не различает
     const was = st.cur;
     st.cur = next;
     const big = !was || was.session !== next.session || was.vis !== next.vis || was.joinable !== next.joinable || was.game !== next.game;
@@ -227,7 +228,7 @@
       if (t.id) h.lobby.join(url, t.game, t.id, ''); else h.lobby.joinCode(url, t.code, '');
     } catch (e) { report('join', e && e.message); gameToast('Не получилось войти в комнату — играешь с ботами'); return; }
     clearInterval(st.poll);
-    st.poll = setInterval(pollState, 1500);
+    st.poll = setInterval(pollState, 500);
   }
   // T-175: вход без сервера игр — хозяин (создал эту комнату в этой вкладке) или к хозяину по коду
   function p2pEnter(h, t){
@@ -241,7 +242,7 @@
     st.waitAt = host ? 0 : Date.now(); waitBanner(host ? '' : WAIT[0]);
     P2P().enter(h, { game: t.game, code: t.code }, { host, meta, toast: tell }).catch(e => { report('p2p', e && e.message); st.waitAt = 0; waitBanner(''); gameToast('Не получилось войти в комнату — играешь с ботами'); });
     clearInterval(st.poll);
-    st.poll = setInterval(pollState, 1500);
+    st.poll = setInterval(pollState, 500);
   }
   // свой ключ возврата у каждой вкладки (у движка он из зерна мира — у всех страниц одинаковый: вернувшийся занимал чужое место)
   function freshKey(){ const b = new Uint32Array(1); try { crypto.getRandomValues(b); } catch (e) { b[0] = Math.random() * 4294967295; } return (b[0] | 1) >>> 0; }
@@ -258,6 +259,7 @@
       hostApply(s);
       st.last = s;
       paintGame();
+      if (root.D37Room) root.D37Room.tick();
     } else if (st.online) {
       if (!st.offAt) st.offAt = Date.now();
       else if (Date.now() - st.offAt > 4000) dropBanner(true);
@@ -270,8 +272,8 @@
     ss.set('d37join_host', null);
     pend.vis = visOk(t.game, pend.vis);
     try {
-      st.h.lobby.meta(t.game, pend.vis, t.game, mapOk(pend.map) || '-', pend.ages, pend.name);
-      if (pend.max) st.h.lobby.limit(t.game, pend.max);
+      st.h.lobby.meta(wire(t.game), pend.vis, t.game, mapOk(pend.map) || '-', pend.ages, pend.name);
+      if (pend.max) st.h.lobby.limit(wire(t.game), pend.max);
       st.meta = { vis: pend.vis, ages: pend.ages, name: pend.name, map: mapOk(pend.map) };
       if (P2P()) P2P().meta({ vis: pend.vis, ages: pend.ages, name: pend.name, max: pend.max });
     } catch (e) { report('meta', e && e.message); }
@@ -300,6 +302,7 @@
     if (!d || typeof d !== 'object') return;
     if (d.kind === 'presence') onPresence(d);
     // fix-first 22.12: итоги раундов, рекорды и достижения режимов движка (раньше терялись здесь) — js/features/mode-records.js
+    else if (d.kind === 'putout') { if (P2P() && P2P().putOut) P2P().putOut(d.tag); }   // комната убрала этого из матча: закрыть линию и не пускать до следующего
     else if (d.kind === 'meta' && root.D37ModeRecords) root.D37ModeRecords.onMeta(d, gameToast);
   }
   function joinError(){ if (st.target) gameToast('Не получилось войти в комнату — играешь с ботами'); }
@@ -373,6 +376,7 @@
     return g;
   }
   function roomSheet(){
+    if (root.D37Entry && root.D37Entry.ON()) return root.D37Entry.room();   // общее меню перед игрой рисует и комнату
     const c = st.cur, t = st.target; if (!c || !t) return;
     const G = GAMES[c.game];
     sheet(st.gameBox, G.icon + ' Комната', (box) => {
@@ -386,7 +390,11 @@
       box.appendChild(btn('hub-btn', '📨 Пригласить', () => inviteSheet()));
       const hostBox = el('div', 'jn-hostbox');
       box.appendChild(hostBox);
-      box.appendChild(btn('hub-btn hub-btn3', '🚪 Выйти из комнаты', () => { ss.set('d37join_rj', null); go('/hub/lobby/' + c.game); }));
+      if (root.D37Room) root.D37Room.fill(box);
+      box.appendChild(btn('hub-btn hub-btn3', '🚪 Выйти из комнаты', async () => {
+        if (!(await root.D37Sure({ host: st.gameBox, title: 'Выйти из комнаты?', text: 'Матч пойдёт дальше без тебя, за тебя доиграет бот.', yes: 'Выйти', no: 'Остаться', bad: true }))) return;
+        ss.set('d37join_rj', null); go('/hub/lobby/' + c.game);
+      }));
       box.fill = () => {
         const cc = st.cur || c, s = st.last;
         info.textContent = 'Игроков: ' + cc.n + ' / ' + cc.max + ' · войти могут: ' + (VIS[cc.vis] || 'все').toLowerCase() + (who() === 'invite' ? ' · ты скрыт(а) — только по приглашению' : '');
@@ -394,20 +402,39 @@
         const host = s && s.host === s.me;
         if (host && !hostBox.childElementCount) {
           hostBox.append(el('b', 'jn-lbl', 'Ты хозяин комнаты'));
-          hostBox.append(el('small', 'jn-muted', 'Кто может войти'), seg('Кто может войти', openOk(c.game) ? [['open', '🌍 Все'], ['friends', '👥 Друзья'], ['code', '🔒 По коду']] : INVITE, cc.vis, v => hostMeta({ vis: v })));
-          hostBox.append(el('small', 'jn-muted', 'Сколько игроков'), seg('Сколько игроков', sizes(GAMES[c.game].max), String(cc.max), v => { try { st.h.lobby.limit(c.game, +v); if (P2P()) P2P().meta({ max: +v }); } catch (e) {} }));
+          hostBox.append(el('small', 'jn-muted', 'Кто может войти'), seg('Кто может войти', access().choices, cc.vis, v => setVis(v)));
+          hostBox.append(el('small', 'jn-muted', 'Сколько игроков'), seg('Сколько игроков', access().seats.map(n => [String(n), String(n)]), String(cc.max), v => setMax(v)));
         }
         hostBox.hidden = !host;
       };
       box.fill();
     });
   }
+  // ═══ Кто может войти — прямо во время игры (25.12) ═══ Меняет только хозяин; кто уже внутри, остаётся; список комнат обновляется сразу.
+  // access() → { host, vis, max, seats: [числа], choices: [[значение, надпись, пояснение]] } или null (не в комнате)
+  const amHost = () => !!(st.last && st.last.host && st.last.host === st.last.me);
+  function access(){
+    const c = st.cur; if (!c || !c.session) return null;
+    return { host: amHost(), vis: c.vis, max: c.max, seats: sizes(GAMES[c.game].max).map(x => +x[0]).filter(n => n >= c.n), choices: visChoices(c.game).concat([['closed', '⛔ Закрыта', VIS_HINT.closed]]) };
+  }
+  function setVis(vis){
+    const a = access(); if (!a || !a.host || !a.choices.some(x => x[0] === vis)) return false;
+    hostMeta({ vis }); st.cur.vis = vis; actChanged(true); paintGame();
+    gameToast('Войти могут: ' + VIS[vis].toLowerCase());
+    return true;
+  }
+  function setMax(n){
+    const a = access(); if (!a || !a.host || !a.seats.includes(+n)) return false;
+    try { st.h.lobby.limit(wire(st.cur.game), +n); if (P2P()) P2P().meta({ max: +n }); } catch (e) { return false; }
+    return true;
+  }
+  const wire = g => (LIST.find(x => x.id === g) || {}).game || g;   // имя игры в движке («Колесобой» там — arena): по другому имени он слово не примет
   function hostMeta(patch){
     const t = st.target; if (!t || !st.h) return;
     const m = Object.assign({ vis: (st.cur && st.cur.vis) || 'open', ages: 'all', name: '' }, st.meta || {}, patch);
     m.vis = visOk(t.game, m.vis);
     st.meta = m;
-    try { st.h.lobby.meta(t.game, m.vis, t.game, mapOk(m.map) || '-', m.ages, m.name || defName()); if (P2P()) P2P().meta({ vis: m.vis, ages: m.ages, name: m.name || defName() }); } catch (e) {}
+    try { st.h.lobby.meta(wire(t.game), m.vis === 'closed' ? 'code' : m.vis, t.game, mapOk(m.map) || '-', m.ages, m.name || defName()); if (P2P()) P2P().meta({ vis: m.vis, ages: m.ages, name: m.name || defName() }); } catch (e) {}
   }
   const defName = () => 'Комната ' + String(prof() && prof().nick || 'игрока').slice(0, 20);
   const nameFor = x => (x && x.srv ? 'Сервер ' + String(prof() && prof().nick || 'игрока').slice(0, 20) : defName());   // HUB_V2: «сервер»
@@ -653,10 +680,12 @@
   // кто может войти — словами, под самим выбором
   const VIS_HINT = {
     open: '🌍 Войти сможет любой игрок сайта, и незнакомый тоже: комната видна в общем списке.',
-    friends: '👥 Комнату увидят только твои друзья. По коду или ссылке войдёт и тот, кому ты их дашь.',
-    code: '🔒 В списках её нет: войдут только те, кому ты дашь код или ссылку.' };
+    friends: '👥 Войдут только твои друзья. Другого комната не пустит, даже если у него есть код.',
+    code: '🔒 В списках её нет: войдут только те, кому ты дашь код или ссылку.',
+    closed: '⛔ Новых игроков она не пускает. Кто уже внутри, играет дальше и после обрыва вернётся.' };
   // выбор «кто может войти» для этой игры: [[значение, надпись, что это значит]] — первое стоит само
-  const visChoices = (game, codeOnly) => (codeOnly ? [['code', '🔒 По коду']] : !openOk(game) ? INVITE : [['open', '🌍 Все'], ['friends', '👥 Друзья'], ['code', '🔒 По коду']]).map(([v, t]) => [v, t, VIS_HINT[v]]);
+  // «друзья» — настоящее правило: комната сама не пускает чужого, даже с кодом. Без входа на сайт друзей нет — и выбора такого нет
+  const visChoices = (game, codeOnly) => (codeOnly ? [['code', '🔒 По коду']] : !openOk(game) ? INVITE : [['open', '🌍 Все'], ['friends', '👥 Друзья'], ['code', '🔒 По коду']]).filter(x => x[0] !== 'friends' || me()).map(([v, t]) => [v, t, VIS_HINT[v]]);
   // своя комната без всяких окон: лист ниже и общее меню перед игрой зовут одно и то же. o: { vis, max, ages: 'all' | 'kids', name, map, srv }.
   // Открывает игру в этой вкладке (хозяин — я); возвращает адрес комнаты, '' — не вышло (игры нет или нет связи)
   function createRoom(game, o){
@@ -872,5 +901,5 @@
   if (doc) { if (doc.readyState === 'loading') doc.addEventListener('DOMContentLoaded', init); else init(); }
 
   root.D37Join = { ON, GAMES, server, avail, list, quick, bridge, lobby, setTarget, loaded, closed, onMode, joinError, mountGame, decorate, profileJoin, partyJoin, partyLeave,
-    parseTarget, joinTarget, who, inviteLink, roomSheet, inviteSheet, createSheet, quickPlay, createRoom, visChoices, friendsIn, partyNew, get state(){ return st; } };
+    parseTarget, joinTarget, who, inviteLink, roomSheet, inviteSheet, createSheet, quickPlay, createRoom, access, setVis, setMax, memberActs: id => root.D37Room ? root.D37Room.memberActs(id) : [], roomActs: () => root.D37Room ? root.D37Room.roomActs() : [], visChoices, friendsIn, partyNew, get state(){ return st; } };
 })();

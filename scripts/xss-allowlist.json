@@ -2256,6 +2256,15 @@
    "xs": [
     "g.base + 'engine-host.js?v=' + g.build.id + '&k=3'"
    ]
+  }, {
+   "f": "js/features/entry.js",
+   "fn": "planets",
+   "k": "sink:import() [import(g.base + 'engine-host.js?v=' + g.]",
+   "c": "const",
+   "n": "тот же адрес, что импортирует хаб (hub.js open): своя папка сборки из D37Hub.resolveGame, номер сборки — hex 6–16",
+   "xs": [
+    "g.base + 'engine-host.js?v=' + g.build.id + '&k=3'"
+   ]
   },
   {
    "f": "js/features/d37-warmup.js",

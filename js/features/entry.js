@@ -233,6 +233,28 @@
     });
   }
 
+  // Какая будет планета: вид, шар из генератора движка (entry-planet.js) и «Другая». Только если сборка умеет открыть именно её (PLANET_KINDS
+  // у engine-host.js): иначе шар показывал бы не ту планету, в которую человек попадёт, и блока нет
+  const KINDS = { any: 'Любая', ocean: 'Океан', temperate: 'Как Земля', cold: 'Холодная', arid: 'Пустынная' };
+  let chosen = null;
+  async function planets(page, box, alive){
+    const g = await root.D37Hub.resolveGame('valley'); if (!/^[0-9a-f]{6,16}$/.test(String(g.build && g.build.id || ''))) return;
+    const can = (await import(g.base + 'engine-host.js?v=' + g.build.id + '&k=3')).PLANET_KINDS;
+    if (!Array.isArray(can) || !alive()) return;
+    const kinds = can.filter(k => KINDS[k]), row = el('div', 'ent-seg'), fact = el('p', 'ent-dim'), cv = el('canvas', 'ent-ball');
+    cv.width = cv.height = 720; cv.setAttribute('aria-hidden', 'true');
+    let kind = 'any', seed = 0, ball = null; const fresh = () => { seed = crypto.getRandomValues(new Uint32Array(1))[0] & 0x7fffffff; };
+    const paint = () => {
+      if (box.hidden) return;
+      chosen = { kind, seed }; for (const b of row.children) { b.classList.toggle('on', b.dataset.v === kind); b.setAttribute('aria-pressed', String(b.dataset.v === kind)); }
+      if (ball) { const c = ball.show(kind, seed), t = Math.round(c.temp); fact.textContent = 'В среднем ' + (t > 0 ? '+' : t < 0 ? '−' : '') + Math.abs(t) + '°, притяжение ' + c.gravity.toFixed(2).replace('.', ',') + ' земного, сутки ' + Math.round(c.day_s / 60) + ' мин.'; }
+    };
+    for (const k of kinds) { const b = btn('', '', KINDS[k], () => { kind = k; paint(); }); b.dataset.v = k; row.append(b); }
+    fresh(); box.append(el('b', '', 'Какая планета'), row, fact, btn('ent-s', 'dice', 'Другая планета', () => { fresh(); paint(); })); box.again = paint; paint();
+    page.append(cv);
+    try { ball = await root.D37PlanetBall(cv); if (alive()) paint(); else ball.stop(); } catch (e) { cv.remove(); }   // нет WebGL — выбор остаётся, без шара
+  }
+
   // ═══ 1б. Свои миры: у каждого своё сохранение в этом браузере (hub.js WORLD, EXTRA_WORLDS) ═══
   async function worldPage(host, m, fresh){
     const my = ++run, h = root.D37Hub, U = h._ui, main = m.page === 'e-play', s = frame(host, m, fresh ? 'ent-own' : 'ent-game', fresh ? '/hub/mode/' + m.page : '/hub', fresh ? m.title : 'Игры');
@@ -244,13 +266,14 @@
     const rec = recs[0], step = main ? h.pathStep(rec) : -1, stage = step >= 0 ? (h.PATH[step] || [])[1] : '';
     if (fresh && main) {   // новая планета вместо прежней: прежняя уходит в «Сохранения» (hub.js спросит перед запуском)
       let from = 'new';
-      const row = el('div', 'ent-seg'), hint = el('p', 'ent-dim');
-      const pick = v => { from = v; for (const b of row.children) b.classList.toggle('on', b.dataset.v === v); hint.textContent = v === 'new' ? 'Весь путь: клетка в приливной луже, потом существо, племя и дальше.' : 'Без клетки и существа: сразу люди, костёр и лагерь.'; };
+      const row = el('div', 'ent-seg'), hint = el('p', 'ent-dim'), look = el('div', 'ent-planet');
+      const pick = v => { from = v; look.hidden = v !== 'new'; if (v !== 'new') chosen = null; else if (look.again) look.again(); for (const b of row.children) b.classList.toggle('on', b.dataset.v === v); hint.textContent = v === 'new' ? 'Весь путь: клетка в приливной луже, потом существо, племя и дальше.' : 'Без клетки и существа: сразу люди, костёр и лагерь.'; };
       for (const [v, icon, t] of [['new', 'globe', 'С клетки'], ['tribe', 'flame', 'Сразу с племени']]) { const b = btn('', icon, t, () => pick(v)); b.dataset.v = v; row.append(b); }
       pick('new');
       s.append(el('section', 'ent-l ent-form', el('h1', '', 'Новая планета'), el('div', 'ent-fld', el('b', '', 'С чего начать'), row, hint),
-        rec ? el('p', 'ent-dim', 'Прежняя планета (' + h.fmtMin(rec.gt) + ' в игре) уйдёт в «Сохранения», её можно вернуть.') : null,
+        look, rec ? el('p', 'ent-dim', 'Прежняя планета (' + h.fmtMin(rec.gt) + ' в игре) уйдёт в «Сохранения», её можно вернуть.') : null,
         el('div', 'ent-stick', btn('ent-pri ent-big', 'play', 'Создать мир', () => go('/hub/play/' + from), 'Всё сохраняется само'))));
+      planets(s, look, () => my === run && s.isConnected).catch(() => {});
       return;
     }
     const newHref = '/hub/mode/' + m.page + '/new', acts = el('div', 'ent-acts');
@@ -362,11 +385,8 @@
   let panel = null;
   const inRoom = () => { const s = J() && J().state; return !!(s && s.online && s.h && s.cur && s.cur.session && s.gameBox && s.gameBox.isConnected); };
   // действие join.js { label, sure, run }: с вопросом — вторым нажатием на ту же кнопку
-  function act(a){
-    let asked1 = 0;
-    const b = btn('ent-s', '', a.label, () => { if (a.sure && Date.now() - asked1 > 4000) { asked1 = Date.now(); b.lastChild.textContent = a.sure; setTimeout(() => { if (b.isConnected) b.lastChild.textContent = a.label; }, 4000); return; } a.run(); });
-    return b;
-  }
+  const plain = t => String(t).replace(/^[^\p{L}\p{N}]+/u, '');   // значки у нас рисованные, смайлик из подписи убираем
+  const act = a => btn('ent-s', '', (/^map /.test(a.id) ? 'Карта: ' : '') + plain(a.label), () => root.D37Room.act(a));   // «Точно?» спросит сама (js/core/sure.js), решает комната
   function room(){
     if (!ON() || !inRoom()) return false;
     if (panel) return true;
@@ -377,28 +397,35 @@
     const esc = e => { if (e.key === 'Escape') { e.stopPropagation(); e.preventDefault(); close(); } else if (box.contains(e.target)) e.stopPropagation(); };   // набор и Tab в панели не уходят в игру
     const play = btn('ent-pri', 'play', 'Продолжить', close);
     const set = btn('', 'gear', 'Настройки', () => { close(); engineMenu = true; try { st.h.pauseMenu(true); } catch (e) {} });
-    const out = link('', '', 'Выйти из комнаты', '/hub/mode/' + m.page);
+    const out = btn('', '', 'Выйти из комнаты', async () => {
+      if (await root.D37Sure({ host: st.gameBox, title: 'Выйти из комнаты?', text: 'Матч пойдёт дальше без тебя, за тебя доиграет бот.', yes: 'Выйти', no: 'Остаться', bad: true })) { close(); go('/hub/mode/' + m.page); }
+    });
     const fb = friendsBox({ game: m.join, key: url, room: st.cur.session, call: f => call(m, url, f) });
     const code = btn('', 'link', 'Скопировать ссылку', () => copy(url, 'Ссылка скопирована, отправь другу'), 'Код комнаты: ' + st.cur.session);
     box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true'); box.setAttribute('aria-label', 'Комната');
     box.append(title, meta, el('p', 'ent-dim', 'Игра идёт, пока открыта эта панель.'), el('div', 'ent-two', play, set), list, acts, door, el('div', 'ent-fld', el('b', '', 'Позвать'), code, fb), out);
     bg.addEventListener('click', e => { if (e.target === bg) close(); });
-    let pick = null, picked = 0, sig = '';
+    let pick = null, seats = null, picked = 0, sig = '';
     const paint = () => {
       if (!inRoom()) { close(); return; }
-      const c = st.cur, s = st.last || {}, host = s.host != null && s.host === s.me, names = Array.isArray(s.names) ? s.names : [], ids = Array.isArray(s.members) ? s.members : [];
-      const now = JSON.stringify([c.n, c.max, c.vis, host, names, ids]); if (now === sig) return; sig = now;
+      const c = st.cur, s = st.last || {}, a = J().access() || { host: false, choices: [], seats: [] }, names = Array.isArray(s.names) ? s.names : [], v = s.votes;
+      // люди: у новых сборок — из голосований комнаты (кто хозяин, кто отошёл), у прежних — из состава
+      const men = v && Array.isArray(v.men) ? v.men : (Array.isArray(s.members) ? s.members : []).map((id, i) => ({ id, n: names[i], me: id === s.me, owner: id === s.host }));
+      const now = JSON.stringify([c.n, c.max, c.vis, a.host, a.seats, men, v && [v.now && [v.now.can, v.now.by], v.giveup, v.pick, v.paused > 0, v.picks]]); if (now === sig) return; sig = now;
       meta.replaceChildren(el('span', '', m.title), el('span', '', c.n + ' из ' + c.max));
-      list.replaceChildren(...ids.map((id, i) => {
-        const nick = String(names[i] || 'Игрок').slice(0, 24);
-        return el('div', 'ent-slot', face(nick, null, true), el('div', '', el('b', '', nick), el('small', '', id === s.me ? (id === s.host ? 'Это ты, хозяин комнаты' : 'Это ты') : id === s.host ? 'Хозяин комнаты' : 'В игре')),
-          ...(id !== s.me && J().memberActs ? J().memberActs(id).map(act) : []));
+      list.replaceChildren(...men.map(x => {
+        const nick = String(x.n || 'Игрок').slice(0, 24), can = J().memberActs(x.id);
+        return el('div', 'ent-slot', face(nick, null, !x.away), el('div', '', el('b', '', nick), el('small', '', x.me ? (x.owner ? 'Это ты, хозяин комнаты' : 'Это ты') : x.away ? 'Отошёл, за него бот' : x.owner ? 'Хозяин комнаты' : 'В игре')),
+          can.length ? el('div', 'ent-can', ...can.map(act)) : null);
       }));
-      acts.replaceChildren(...(J().roomActs ? J().roomActs().map(act) : []));
-      const label = (m.vis.find(x => x.v === c.vis) || {}).label || 'Все';
-      if (host && J().setVis) {
-        if (!pick) { pick = visPick(m, c.vis, v => { picked = Date.now(); J().setVis(v); }); door.replaceChildren(el('b', '', 'Кто может войти'), pick); }
-        else if (Date.now() - picked > 3000) pick.set(c.vis);
+      acts.replaceChildren(...J().roomActs().map(act));
+      const vis = a.choices.map(([v, t, hint]) => ({ v, label: plain(t), hint: plain(hint || '') })), label = (vis.find(x => x.v === c.vis) || {}).label || 'Все';
+      if (a.host) {
+        if (!pick) {
+          pick = visPick({ vis }, c.vis, v => { picked = Date.now(); J().setVis(v); }); seats = el('div', 'ent-seg');
+          door.replaceChildren(el('b', '', 'Кто может войти'), pick, el('b', '', 'Сколько мест'), seats);
+        } else if (Date.now() - picked > 3000) pick.set(c.vis);
+        seats.replaceChildren(...a.seats.map(n => { const b = btn(n === c.max ? 'on' : '', '', String(n), () => J().setMax(n)); b.setAttribute('aria-pressed', String(n === c.max)); return b; }));
       } else { pick = null; door.replaceChildren(el('b', '', 'Кто может войти'), el('p', 'ent-dim', label)); }
     };
     panel = { close }; bg.append(box); st.gameBox.append(bg); doc.addEventListener('keydown', esc, true);
@@ -423,10 +450,11 @@
 
   function page(host, parts){
     if (!host) return;
+    chosen = null;
     if (parts[0] === 'party') { waitPage(host, byGame(parts[2]), parts[1]); return; }
     const m = passport(parts[1]);
     if (WORLDS.has(m.page)) { worldPage(host, m, parts[2] === 'new').catch(() => {}); return; }
     if (parts[2] === 'new' && m.join && J().avail()) ownPage(host, m, parts[3] === 'first'); else gamePage(host, m);
   }
-  root.D37Entry = { ON, takes, page, passport, room };
+  root.D37Entry = { ON, takes, page, passport, room, planet: () => chosen };
 })();

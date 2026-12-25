@@ -149,6 +149,16 @@ html:not(.n-can-move) .ent-bg img{transition:none}
 .ent-side :is(button,a):focus-visible{outline:3px solid var(--n-part);outline-offset:2px}
 .ent-in{display:grid;gap:8px}.ent-in .ent-slot>div{flex:1}
 .ent-roomacts{display:flex;flex-wrap:wrap;gap:8px}.ent-roomacts:empty{display:none}
+.ent-in .ent-slot{flex-wrap:wrap}.ent-in .ent-slot>.ent-can{display:flex;flex:1 0 100%;flex-wrap:wrap;gap:6px}
+/* полоса голосования (js/features/room-panel.js) — тем же видом и поверх панели */
+.rp-vote{z-index:13;background:var(--n-s1);color:var(--n-text);border:1px solid var(--n-edge);border-radius:16px;font-family:var(--n-font)}
 @media (max-width:700px) and (orientation:portrait){.ent-over{align-items:flex-end;background:linear-gradient(180deg,transparent 20%,color-mix(in srgb,var(--n-bg) 60%,transparent))}
   .ent-side{align-self:auto;width:100%;max-height:74%;margin:0;border-radius:18px 18px 0 0;padding-bottom:calc(18px + env(safe-area-inset-bottom))}}
 body:has(.ent) .cel-adv{visibility:hidden}   /* новогодний отсчёт ложился на комнаты и кнопки (как у листов в hub.css) */
+
+/* шар новой планеты: справа на компьютере, над выбором на телефоне */
+.ent-planet{display:grid;gap:8px;justify-items:start}.ent-planet>.ent-seg{width:100%}.ent-planet[hidden],.ent-planet:empty{display:none}
+.ent-ball{width:min(46vw,72vh);height:auto;aspect-ratio:1;align-self:center;justify-self:center;pointer-events:none}
+.ent-own:has(.ent-planet[hidden]) .ent-ball{visibility:hidden}
+@media (max-width:999px){.ent-ball{order:-1;width:min(64vw,300px)}}
+@media (min-width:1000px){.ent-own:has(.ent-ball){grid-template-columns:minmax(0,500px) minmax(0,1fr)}}

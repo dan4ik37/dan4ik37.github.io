@@ -149,8 +149,10 @@ const both = (host, friend) => host.see().links === 1 && friend.see().links === 
     for (; k < 300; k++) { for (const p of [A, B]) { p.send(Uint8Array.of(1, k & 255, k >> 8), true); if (k % 3 === 0) p.send(Uint8Array.of(9, k & 255, k >> 8), false); } await W.run(100); } await W.run(3000);
     const of = (p, x) => p.got.filter(g => g[1][0] === x).map(g => g[1][1] + g[1][2] * 256); ok([A, B].every(p => { const s = of(p, 9), l = of(p, 1); return s.length === 100 && s.every((v, i) => v === i * 3) && l.length > 270 && l.length < 300 && new Set(l).size === l.length; }), 'вперемешку при 3 % потерь: верные все и по порядку, остальных пропало немного и ни один не пришёл дважды', [A, B].map(p => [of(p, 9).length, of(p, 1).length])); }
   // ── комнаты только по приглашению ──
+  const U = c => c.repeat(8) + '-0000-4000-8000-' + c.repeat(12), who = (p, u, l, fr) => { p.g.__d37P2PUid = () => u; p.g.D37Phone = { friends: async () => ({ list: fr || [] }), blocks: typeof l === 'function' ? l : async () => new Set(l) }; };
+  const pals = (A, B, C) => { who(A, U('a'), [], [U('b')]); who(B, U('b'), [], [U('a')]); who(C, U('c'), [], []); };
   const public_ = W => JSON.stringify((W.chans.get('p2plobby') || []).map(x => [x.meta, x.state]));
-  for (const vis of ['open', 'friends', 'code']) { const W = world(true), A = W.page('A'), B = W.page('B'), C = W.page('C'); A.enter(true, vis); await W.run(500); const l = await C.list('kolesoboy'), all = await C.list(''); B.enter(false); await W.run(3000);
+  for (const vis of ['open', 'friends', 'code']) { const W = world(true), A = W.page('A'), B = W.page('B'), C = W.page('C'); pals(A, B, C); A.enter(true, vis); await W.run(500); const l = await C.list('kolesoboy'), all = await C.list(''); B.enter(false); await W.run(3000);
     ok(both(A, B) && l.length === 0 && all.length === 0 && !/ABCDEF/.test(public_(W)), 'по приглашению, создана как «' + vis + '»: друг с кодом внутри, чужой её не видит, кода в общем канале нет', [A.see(), B.see(), l, public_(W)]);
     if (vis === 'open') ok(A.P.lobby.mine.vis === 'code' && B.see().links === 1, '«для всех» у хозяина стало «по коду»', A.P.lobby.mine); }
   { const W = world(true), B = W.page('B'); const l0 = await B.list('kolesoboy'); W.chans.get('p2plobby').push({ p: B, key: 'old', state: {}, on: { presence: [], broadcast: [] }, meta: { code: 'ABCDEF', game: 'kolesoboy', host: 'oldpage12345', name: 'чужой', vis: 'open', n: 1, max: 8, ages: 'all', v: '', ch: 'stable', at: 5 } });
@@ -158,7 +160,7 @@ const both = (host, friend) => host.see().links === 1 && friend.see().links === 
     ok(seen && l0.length === 0 && l.length === 0 && B.see().cause === 'missing', 'запись «для всех» от старой или чужой страницы: не в списке, и по коду к ней не войти', [seen, l, B.see()]); }
   { const W = world(true), A = W.page('A'), B = W.page('B'), C = W.page('C'); A.enter(true, 'open', 'klet2'); await W.run(500); const l = await C.list('klet2'); B.enter(false, 'open', 'klet2'); await W.run(3000);
     ok(both(A, B) && l.length === 1 && l[0].code === 'ABCDEF' && l[0].vis === 'open', '«Клеточки» рядом — как раньше: в списке и открыты всем', [l, B.see()]); }
-  for (const vis of ['friends', 'code']) { const W = world(true), A = W.page('A'), B = W.page('B'), C = W.page('C'); A.enter(true, vis, 'klet2'); await W.run(500); const l = await C.list('klet2'); B.enter(false, vis, 'klet2'); await W.run(3000);
+  for (const vis of ['friends', 'code']) { const W = world(true), A = W.page('A'), B = W.page('B'), C = W.page('C'); pals(A, B, C); A.enter(true, vis, 'klet2'); await W.run(500); const l = await C.list('klet2'); B.enter(false, vis, 'klet2'); await W.run(3000);
     ok(both(A, B) && l.length === 0 && !/ABCDEF/.test(public_(W)), '«Клеточки», комната «' + vis + '»: друг с кодом внутри, кода в общем канале нет', [l, B.see(), public_(W)]); }
   { const W = world(true), A = W.page('A'), C = W.page('C'); A.enter(true, 'open', 'klet2'); await W.run(500); const was = /ABCDEF/.test(public_(W)); A.P.meta({ vis: 'code' }); await W.run(9000); const l = await C.list('klet2');
     ok(was && !/ABCDEF/.test(public_(W)) && l.length === 0, '«Клеточки»: хозяин закрыл открытую комнату — её код из общего канала ушёл', [was, public_(W)]); A.P.meta({ vis: 'open' }); await W.run(9000); ok((await C.list('klet2')).length === 1, '… и открыл снова — она опять в списке'); }
@@ -169,7 +171,6 @@ const both = (host, friend) => host.see().links === 1 && friend.see().links === 
   { const W = world(true), A = W.page('A'), B = W.page('B'); let k = 0; W.lose = d => d.t === 'who' && k++ < 2; A.enter(true); await W.run(500); B.enter(false); await W.run(9000); ok(both(A, B), 'по приглашению, два вопроса «кто хозяин» потерялись: спрошено ещё', [A.see(), B.see()]); }
   { const W = world(true), B = W.page('B'); B.enter(false); await W.run(7000); const early = B.see().cause; await W.run(3000); ok(!early && B.see().cause === 'missing', 'по приглашению, хозяина нет: через 8 с так и сказано', [early, B.see()]); }
   // ── чёрный список: свой у каждой страницы, uid другой стороны приходит в «info» и «offer» ──
-  const U = c => c.repeat(8) + '-0000-4000-8000-' + c.repeat(12), who = (p, u, l) => { p.g.__d37P2PUid = () => u; p.g.D37Phone = { friends: async () => ({ list: [] }), blocks: typeof l === 'function' ? l : async () => new Set(l) }; };
   { const W = world(), A = W.page('A'), B = W.page('B'), C = W.page('C'); who(A, U('a'), [U('b')]); who(B, U('b'), []); who(C, U('c'), []); A.enter(true); await W.run(500); B.enter(false); C.enter(false); await W.run(30000);
     ok(A.see().links === 1 && B.see().links === 0 && C.see().links === 1, 'заблокированный хозяином не вошёл, другой вошёл', [A.see(), B.see(), C.see()]);
     ok(B.see().cause && B.see().cause !== 'blocked' && !/чёрн/.test(B.toasts.join()), '… и ему не сказано, что он заблокирован', [B.see(), B.toasts]); }
@@ -180,5 +181,19 @@ const both = (host, friend) => host.see().links === 1 && friend.see().links === 
     ok(both(A, B), 'список заблокированных так и не пришёл: друг не ждёт вечно', [A.see(), B.see()]); }
   { const W = world(), A = W.page('A'), B = W.page('B'); who(A, U('a'), [U('b')]); who(B, '', []); A.enter(true); await W.run(500); B.enter(false); await W.run(3000);
     ok(both(A, B), 'гость без входа в аккаунт: узнать его нельзя, входит', [A.see(), B.see()]); }
+  // ── кого пускает комната: решает страница хозяина, доступ меняется прямо в игре (25.12) ──
+  { const W = world(), A = W.page('A'), B = W.page('B'), C = W.page('C'), D = W.page('D'); pals(A, B, C); A.enter(true, 'friends'); await W.run(500); B.enter(false); C.enter(false); D.enter(false); await W.run(9000);
+    ok(A.see().links === 1 && B.see().links === 1 && C.see().links === 0 && C.see().cause === 'friends' && D.see().cause === 'friends', '«только друзья»: друг вошёл, чужой с кодом и гость без входа — нет, и сказано почему', [A.see(), B.see(), C.see(), D.see()]); }
+  { const W = world(), A = W.page('A'), B = W.page('B'), C = W.page('C'); pals(A, B, C); A.enter(true, 'open'); await W.run(500); B.enter(false); await W.run(3000); const l0 = await C.list('kolesoboy');
+    A.P.meta({ vis: 'closed' }); await W.run(1000); const l1 = await C.list('kolesoboy'), in1 = B.see().links; C.enter(false); await W.run(9000); const c1 = C.see();
+    B.P.leave(); await W.run(1000); B.enter(false); await W.run(9000); const back = B.see().links;
+    C.P.leave(); A.P.meta({ vis: 'open' }); await W.run(1000); const l2 = await C.list('kolesoboy'); C.enter(false); await W.run(9000);
+    ok(l0.length === 1 && l1.length === 0 && in1 === 1, 'закрыл комнату во время игры: из списка ушла за секунду, кто внутри — остался', [l0, l1, in1]);
+    ok(c1.links === 0 && c1.cause === 'shut', '… новый не вошёл, и сказано почему', c1);
+    ok(back === 1, '… свой вышел и вернулся в закрытую', B.see()); ok(l2.length === 1 && C.see().links === 1, '… открыл снова: она в списке, новый вошёл', [l2, C.see()]); }
+  { const W = world(), A = W.page('A'), B = W.page('B'), C = W.page('C'); pals(A, B, C); A.enter(true, 'open'); await W.run(500); B.enter(false); C.enter(false); await W.run(3000);
+    A.P.putOut(B.P.tag); await W.run(2000); const out = B.see(); B.P.leave(); B.enter(false); await W.run(9000); const again = B.see(); A.P.newMatch(); B.P.leave(); await W.run(500); B.enter(false); await W.run(9000);
+    ok(out.links === 0 && out.cause === 'out' && C.see().links === 1, 'убрали из матча: вышел только он и знает почему', [out, C.see()]);
+    ok(again.links === 0 && again.cause === 'out' && B.see().links === 1, '… в этот матч не вернулся, в следующий вошёл', [again, B.see()]); }
   console.log(bad ? 'join-patience-test: ' + bad + ' плохо' : 'join-patience-test: всё хорошо'); process.exit(bad ? 1 : 0);
 })();

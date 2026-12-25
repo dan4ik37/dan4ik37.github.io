@@ -19,6 +19,20 @@ const ID = /^[a-z0-9]{2,16}$/, BUILD = /^[0-9a-f]{6,16}$/;
 const json = f => { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch (e) { if (e.code === 'ENOENT') return null; throw new Error(f + ': ' + e.message); } };
 const text = (v, n) => String(v ?? '').replace(/[\u0000-\u001f\u007f<>]/g, '').trim().slice(0, n);
 
+// Что можно выбрать перед матчем — из описания самого режима (движок: Mode::menu). Нет в списке сборки — нет и полей
+const OPT = /^[a-z0-9_-]{1,32}$/, num = v => (Number.isFinite(+v) ? +v : 0), list = (v, n, f) => (Array.isArray(v) ? v.slice(0, n).map(f).filter(Boolean) : []);
+export function menuOf(g) {
+  const out = {
+    picks: list(g.picks, 32, p => Array.isArray(p) && [Math.floor(num(p[0])), text(p[1], 40), /^[a-z0-9_]{1,32}$/.test(String(p[2] || '')) ? p[2] : '', text(p[3], 120)]),
+    teams: list(g.teams, 8, t => t && OPT.test(String(t.id)) && { id: t.id, title: text(t.title, 30), color: text(t.color, 24), seats: Math.max(0, Math.floor(num(t.seats))) }),
+    looks: list(g.looks, 32, l => l && OPT.test(String(l.id)) && { id: l.id, title: text(l.title, 30) }),
+    opts: list(g.opts, 16, o => o && OPT.test(String(o.id)) && ['bool', 'num', 'one'].includes(o.kind) && { id: o.id, title: text(o.title, 40), def: typeof o.def === 'string' ? text(o.def, 24) : num(o.def), kind: o.kind,
+      ...(o.kind === 'num' ? { min: num(o.min), max: num(o.max), step: num(o.step) || 1 } : o.kind === 'one' ? { of: list(o.of, 16, x => Array.isArray(x) && [typeof x[0] === 'string' ? text(x[0], 24) : num(x[0]), text(x[1], 30)]) } : {}) }),
+  };
+  for (const k of Object.keys(out)) if (!out[k].length) delete out[k];
+  return out;
+}
+
 export function make(root) {
   const cfg = path.join(root, 'd37-config'), packs = {}, bad = [], stale = [];
   for (const f of fs.existsSync(path.join(cfg, 'games')) ? fs.readdirSync(path.join(cfg, 'games')) : []) if (f.endsWith('.json')) packs[f.slice(0, -5)] = json(path.join(cfg, 'games', f));
@@ -39,7 +53,7 @@ export function make(root) {
     if (!g || !(+g.people > 1)) continue;   // эта сборка такой игры не знает (или она на одного)
     const game = String(g.game || id), scene = String(g.scene || id);
     if (!ID.test(game) || !/^[a-z0-9_]{1,32}$/.test(scene)) { bad.push(id + ': странное имя в сети или сцена'); continue; }
-    rows.push({ id, game, title: text(pack.title || g.title, 40) || id, icon: ICONS[g.icon] || '🎮', about: text(g.about, 160), people: Math.min(16, Math.floor(+g.people)), age: Math.max(0, Math.floor(+g.age) || 0), scene, page: SITE[id]?.page || 'e-' + id, menu: SITE[id]?.menu !== false });
+    rows.push({ id, game, title: text(pack.title || g.title, 40) || id, icon: ICONS[g.icon] || '🎮', about: text(g.about, 160), people: Math.min(16, Math.floor(+g.people)), age: Math.max(0, Math.floor(+g.age) || 0), scene, page: SITE[id]?.page || 'e-' + id, menu: SITE[id]?.menu !== false, ...menuOf(g) });
   }
   for (const k of ['id', 'game', 'page']) { const seen = new Set(); for (const r of rows) { if (seen.has(r[k])) bad.push(`два раза ${k} ${r[k]}`); seen.add(r[k]); } }
   const out = `// Сделано scripts/make-engine-games.mjs из списков, которые движок кладёт в свои сборки (games.json) — руками НЕ править.
