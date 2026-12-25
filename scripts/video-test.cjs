@@ -25,6 +25,7 @@ const tick = (ms = 5) => new Promise(r => setTimeout(r, ms));
   const realFetch = globalThis.fetch;
   try {
     fs.cpSync(path.join(SITE, 'api'), path.join(tmp, 'api'), { recursive: true });
+    fs.cpSync(path.join(SITE, 'js/core/words.js'), path.join(tmp, 'js/core/words.js'));   // и список плохих слов
     fs.cpSync(path.join(SITE, 'js/site'), path.join(tmp, 'js/site'), { recursive: true });   // серверные страницы берут шапку и подвал из js/site
     fs.writeFileSync(path.join(tmp, 'package.json'), '{"type":"module"}');
     const imp = f => import(pathToFileURL(path.join(tmp, f)).href);

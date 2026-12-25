@@ -569,7 +569,7 @@ function miniEl(){
   {
     // «Крокодил»: транспорт и комната компании
     const clock = makeClock(), hub = makeHub(clock);
-    const A = makePage(clock).load('js/games/room.js', 'js/games/krokodil.js'), B = makePage(clock).load('js/games/room.js', 'js/games/krokodil.js');
+    const A = makePage(clock).load('js/core/words.js', 'js/games/room.js', 'js/games/krokodil.js'), B = makePage(clock).load('js/core/words.js', 'js/games/room.js', 'js/games/krokodil.js');
     const sbA = fakeClient(hub), sbB = fakeClient(hub); B.setSb(sbB);
     const KA = A.ctx.GAME_IMPL.krokodil._test, KB = B.ctx.GAME_IMPL.krokodil._test;
     const mk = (K, key, nick, log) => K.createRoom({ open: K.supaTransport, game: 'krokodil', code: 'kr1234', max: 10, me: { key, nick }, net: null, subtle: null,
@@ -591,13 +591,13 @@ function miniEl(){
     await clock.advance(20000);
     ok(sbA.chans.length === 0 && sbB.chans.length === 0 && clock.pending() === 0, 'Крокодил: после выхода каналов и таймеров нет', [sbA.chans.length, sbB.chans.length, clock.pending()]);
     // сети нет: ошибка 'offline' раньше 12-секундного таймера комнаты
-    const P = makePage(clock).load('js/games/room.js', 'js/games/krokodil.js'), log = [], t0 = clock.t;
+    const P = makePage(clock).load('js/core/words.js', 'js/games/room.js', 'js/games/krokodil.js'), log = [], t0 = clock.t;
     const R = mk(P.ctx.GAME_IMPL.krokodil._test, 'kz', 'Зина', log);
     log.t = () => clock.t - t0;
     await clock.advance(8500);
     ok(log.length === 1 && log[0][0] === 'err' && log[0][1] === 'offline' && R.closed && clock.pending() === 0, 'Крокодил без сети: через 8 с onError("offline") один раз, таймеров нет', [log, R.closed, clock.pending()]);
     // 20 входов-выходов
-    const hub2 = makeHub(clock), P2 = makePage(clock).load('js/games/room.js', 'js/games/krokodil.js'), sb2 = fakeClient(hub2); P2.setSb(sb2);
+    const hub2 = makeHub(clock), P2 = makePage(clock).load('js/core/words.js', 'js/games/room.js', 'js/games/krokodil.js'), sb2 = fakeClient(hub2); P2.setSb(sb2);
     const K2 = P2.ctx.GAME_IMPL.krokodil._test;
     for (let i = 0; i < 20; i++) {
       const r = K2.createRoom({ open: K2.supaTransport, game: 'krokodil', code: 'kc' + String(1000 + i), max: 10, me: { key: 'kk', nick: 'Я' }, net: null, subtle: null, onState(){}, onMsg(){}, onError(){}, onMode(){} });

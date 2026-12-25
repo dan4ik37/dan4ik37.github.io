@@ -159,33 +159,11 @@
     return out;
   }
 
-  // ── Чат: мат и ссылки закрываются; похожие латинские буквы приводим к русским ──
-  const LAT = { a: 'а', e: 'е', o: 'о', p: 'р', c: 'с', x: 'х', y: 'у', k: 'к', m: 'м', t: 'т', h: 'н', b: 'в', '3': 'з', '0': 'о', '@': 'а' };
-  // Без «просмотра назад» ((?<!…)) — его не понимает Safari до 16.4, и весь файл не загрузился бы
-  const BAD = [
-    /ху[йеёяюи]/u, /п[иеё]зд/u, /(?:^|[^\p{L}])бля(?!х)/u, /(?:^|[^\p{L}])(?:за|на|вы|у|от|по|до|про|раз|рас|съ|подъ|из|изъ|при|пере|недо)?[её]б(?:а|ал|ан|ат|ут|ну|ло|ли|л|ы|ош|уч|ен|ис|ыв|ыр|ет|ёт)/u,
-    /(?:^|[^\p{L}])[её]б(?!\p{L})/u, /(?:^|[^\p{L}])сук(?:а+|и|е|у|ой|ин|ам)(?!\p{L})/u, /муда[кч]|мудил/u, /пид[ао]р|педик/u, /г[ао]нд[ао]н/u, /шлюх/u, /залуп/u, /дроч/u,
-  ];
+  // ── Чат: мат и ссылки закрываются (список один на весь сайт — js/core/words.js) ──
   function clean(text){
     let s = String(text || '').replace(/[\u0000-\u001f\u200b-\u200f\u2028-\u202e]/g, '').trim().slice(0, 120);
     s = s.replace(/(?:https?:\/\/|www\.|t\.me\/|discord\.gg\/?)\S*/giu, '[ссылка]');
-    // по кодовым единицам UTF-16: индексы совпадений = индексы символов (эмодзи не сбивают)
-    const chars = s.split(''), low = chars.map(c => { const l = c.toLowerCase(); return l.length === 1 ? (LAT[l] || l) : c; }).join('');
-    const mask = Array(low.length).fill(false);
-    for (const re of BAD) {
-      const g = new RegExp(re.source, 'gu');
-      let m;
-      while ((m = g.exec(low))) { for (let i = m.index; i < m.index + m[0].length; i++) mask[i] = true; if (!m[0].length) g.lastIndex++; }
-    }
-    // Слово, где нашлось плохое, закрываем целиком
-    let out = '', i = 0;
-    while (i < chars.length) {
-      if (/\s/u.test(chars[i])) { out += chars[i++]; continue; }
-      let j = i, bad = false;
-      while (j < chars.length && !/\s/u.test(chars[j])) { if (mask[j]) bad = true; j++; }
-      out += bad ? '*'.repeat(Math.min(6, j - i)) : chars.slice(i, j).join('');
-      i = j;
-    }
+    let out = window.D37Words.mask(s);
     // Ребёнку до 13 (js/core/age.js) — строже: телефоны, почта, соцсети и «скинь фото / где живёшь» закрыты
     if (window.D37Age?.kid?.()) out = window.D37Age.kidText(out);
     return out;

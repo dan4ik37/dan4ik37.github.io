@@ -10,6 +10,7 @@ const ok = (c, name, extra) => { if (c) pass++; else { fail++; console.log('FAIL
 
 const ctx = vm.createContext({ console, setTimeout, clearTimeout, setInterval, clearInterval, TextEncoder, TextDecoder, crypto: globalThis.crypto, btoa, atob, Math, Date, JSON });
 ctx.window = ctx; ctx.GAME_IMPL = {};
+vm.runInContext(fs.readFileSync(path.join(SITE, 'js/core/words.js'), 'utf8'), ctx, { filename: 'words.js' });
 vm.runInContext(fs.readFileSync(path.join(SITE, 'js/games/krokodil.js'), 'utf8'), ctx, { filename: 'krokodil.js' });
 const K = ctx.GAME_IMPL.krokodil._test;
 const { W, H } = K;

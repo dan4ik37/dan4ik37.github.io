@@ -35,6 +35,7 @@ const UA = {
   const tmp = fs.mkdtempSync(path.join(process.env.D37_TMP || os.tmpdir(), 'd37-errlog-test-'));
   try {
     fs.cpSync(path.join(SITE, 'api'), path.join(tmp, 'api'), { recursive: true });
+    fs.cpSync(path.join(SITE, 'js/core/words.js'), path.join(tmp, 'js/core/words.js'));   // и список плохих слов
     fs.cpSync(path.join(SITE, 'js/site'), path.join(tmp, 'js/site'), { recursive: true });   // серверные страницы берут шапку и подвал из js/site
     fs.writeFileSync(path.join(tmp, 'package.json'), '{"type":"module"}');
     process.env.SUPABASE_URL = 'https://sb.test'; process.env.SUPABASE_SERVICE_ROLE_KEY = 'test-key';

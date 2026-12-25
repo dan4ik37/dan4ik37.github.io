@@ -43,6 +43,7 @@ for (const f of [...walk(path.join(SITE, 'js'), ['.js']), path.join(SITE, 'sw.js
   const tmp = fs.mkdtempSync(path.join(process.env.D37_TMP || os.tmpdir(), 'd37-syntax-'));
   try {
     fs.cpSync(path.join(SITE, 'api'), path.join(tmp, 'api'), { recursive: true });
+    fs.cpSync(path.join(SITE, 'js/core/words.js'), path.join(tmp, 'js/core/words.js'));   // и список плохих слов
     fs.cpSync(path.join(SITE, 'js/site'), path.join(tmp, 'js/site'), { recursive: true });   // серверные страницы берут шапку и подвал из js/site
     fs.writeFileSync(path.join(tmp, 'package.json'), '{"type":"module"}');
     for (const f of walk(path.join(tmp, 'api'), ['.js'])) {

@@ -15,7 +15,7 @@ function load(files){
   for (const f of files) vm.runInContext(fs.readFileSync(path.join(SITE, f), 'utf8'), ctx, { filename: f });
   return ctx;
 }
-const ctx = load(['js/games/iokit.js', 'js/games/evo.js', 'js/games/kletochki.js', 'js/games/kletochki-path.js']);
+const ctx = load(['js/core/words.js', 'js/games/iokit.js', 'js/games/evo.js', 'js/games/kletochki.js', 'js/games/kletochki-path.js']);
 const E = ctx.D37Evo, K = ctx.IoKit, T = ctx.GAME_IMPL.kletochki._test, SIM = T.SIM, RU = E.Rules;
 const D = E.merge(E.SERVER, {}, 0);
 const deepEq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
@@ -332,7 +332,7 @@ async function rooms(){
 rooms().catch(e => { fail++; console.log('FAIL комнаты', e.stack); }).then(() => {
   // ═══ 9. Экран пути грузится без DOM и не ломается без каталога ═══
   ok(typeof ctx.KletochkiPath === 'function', 'kletochki-path.js: KletochkiPath есть (без DOM при загрузке)');
-  const bare = load(['js/games/iokit.js', 'js/games/kletochki-path.js']);
+  const bare = load(['js/core/words.js', 'js/games/iokit.js', 'js/games/kletochki-path.js']);
   ok(bare.KletochkiPath({ K: bare.IoKit }) === null, 'без evo.js путь не включается (обычная игра работает)');
   console.log(`${pass} ок, ${fail} ошибок`);
   process.exit(fail ? 1 : 0);

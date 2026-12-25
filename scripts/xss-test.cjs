@@ -267,7 +267,7 @@ function selfCheck(){
     };
     sb.window = sb; sb.globalThis = sb; sb.addEventListener = () => {}; sb.removeEventListener = () => {}; sb.dispatchEvent = () => true;
     vm.createContext(sb);
-    for (const f of ['js/core/utils.js', 'js/features/phone.js', 'js/features/msgview.js', 'js/features/reactions.js']) vm.runInContext(src(f), sb, { filename: f });
+    for (const f of ['js/core/utils.js', 'js/core/words.js', 'js/features/phone.js', 'js/features/msgview.js', 'js/features/reactions.js']) vm.runInContext(src(f), sb, { filename: f });
     const run = code => vm.runInContext(code, sb);
     const MV = sb.MsgView, P = sb.D37Phone;
     ok(MV && P && typeof run('renderEmoji') === 'function', 'клиентские файлы загрузились (utils, phone, msgview, reactions)');
@@ -333,6 +333,7 @@ function selfCheck(){
     const tmp = fs.mkdtempSync(path.join(process.env.D37_TMP || os.tmpdir(), 'd37-xss-api-'));
     try {
       fs.cpSync(path.join(SITE, 'api'), path.join(tmp, 'api'), { recursive: true });
+      fs.cpSync(path.join(SITE, 'js/core/words.js'), path.join(tmp, 'js/core/words.js'));   // и список плохих слов
       fs.cpSync(path.join(SITE, 'js/site'), path.join(tmp, 'js/site'), { recursive: true });   // серверные страницы берут шапку и подвал из js/site
       fs.writeFileSync(path.join(tmp, 'package.json'), '{"type":"module"}');
       process.env.SUPABASE_URL = 'https://sb.test'; process.env.SUPABASE_SERVICE_ROLE_KEY = 'test-key';

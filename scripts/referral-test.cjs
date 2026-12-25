@@ -62,6 +62,7 @@ const stored = e => { try { const r = JSON.parse(e.store.d37_ref2 || 'null'); if
   const pageMod = await (async () => {
     const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'd37-ref-api-'));
     fs.cpSync(path.join(SITE, 'api'), path.join(tmp, 'api'), { recursive: true });
+    fs.cpSync(path.join(SITE, 'js/core/words.js'), path.join(tmp, 'js/core/words.js'));   // и список плохих слов
     fs.cpSync(path.join(SITE, 'js/site'), path.join(tmp, 'js/site'), { recursive: true });   // серверные страницы берут шапку и подвал из js/site
     fs.writeFileSync(path.join(tmp, 'package.json'), '{"type":"module"}');
     return { tmp, page: await import(pathToFileURL(path.join(tmp, 'api/_lib/page.js')).href) };

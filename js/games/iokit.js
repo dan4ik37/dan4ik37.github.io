@@ -80,32 +80,14 @@
   const fromB64 = b => { const s = atob(b), u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return u.buffer; };
 
   // ═══ Имена: без мата, ссылок, телефонов и @ников (как фильтр мира и «Крокодила») ═══
-  const LAT = { a: 'а', e: 'е', o: 'о', p: 'р', c: 'с', x: 'х', y: 'у', k: 'к', m: 'м', t: 'т', h: 'н', b: 'в', '3': 'з', '0': 'о', '@': 'а' };
-  const BAD = [
-    /(?:^|[^\p{L}])(?:на|по|о|от|за|вы|до|из|раз|рас|недо|пере|при)?ху[йеёяюи]/u, /п[иеё]зд/u, /(?:^|[^\p{L}])бля(?!х)/u, /(?:^|[^\p{L}])(?:за|на|вы|у|от|по|до|про|раз|рас|съ|подъ|из|изъ|при|пере|недо)?[её]б(?:а|ал|ан|ат|ут|ну|ло|ли|л|ы|ош|уч|ен|ис|ыв|ыр|ет|ёт)/u,
-    /(?:^|[^\p{L}])[её]б(?!\p{L})/u, /(?:^|[^\p{L}])сук(?:а+|и|е|у|ой|ин|ам)(?!\p{L})/u, /муда[кч]|мудил/u, /(?:^|[^и])пид[ао]р|педик(?!юр)/u, /г[ао]нд[ао]н/u, /шлюх/u, /залуп/u, /дроч/u,
-    /(?:^|[^\p{L}])д[ао]лб[ао][её]б/u, /(?:^|[^\p{L}])х[еэ]р(?:[ауоыи]|ня)?(?!\p{L})/u, /сперм/u, /порн/u, /секс/u, /(?:^|[^\p{L}])жоп/u,
-  ];
   const fc = String.fromCharCode;
   const CTRL = new RegExp('[' + fc(0) + '-' + fc(31) + fc(127) + fc(0x200b) + '-' + fc(0x200f) + fc(0x2028) + '-' + fc(0x202e) + fc(0x2060) + '-' + fc(0x206f) + fc(0xfeff) + ']', 'g');
-  const BAD_LAT = [/f+u+c+k/, /sh[i1]t/, /n[i1]gg/, /b[i1]tch/, /p[o0]rn/, /(?:^|[^a-z])sex/, /d[i1]ck/, /puss/, /wh[o0]re/, /(?:^|[^a-z])cum(?![a-z])/];
-  // Латиница — как есть (f u c k), кириллица — с подменой похожих знаков (xyй, пиzда, 6ля); и с пробелами, и слитно; и ещё раз без
-  // растянутых букв: сжаты повторы от трёх (puuussy) и сжаты все (сууука). Латинская u — это «у» только там, где есть и русские буквы:
-  // Xue — имя. Тот же список и те же шаги у движка (d37-net bad_words.txt, names.rs) — менять вместе; проверка — scripts/names-test.cjs
-  const LOOK = Object.assign({ z: 'з', i: 'и', '6': 'б', '4': 'ч' }, LAT);
-  function hasBad(s){
-    const raw = String(s || '').toLowerCase(), ru = /[а-яё]/.test(raw);
-    const low = [...raw].map(ch => ch === 'u' && ru ? 'у' : LOOK[ch] || ch).join('').replace(/ё/g, 'е');
-    const has = (list, t) => [t, t.replace(/[\s._\-*]+/g, '')].some(x => [x, x.replace(/(.)\1{2,}/gu, '$1'), x.replace(/(.)\1+/gu, '$1')].some(y => list.some(re => re.test(y))));
-    return has(BAD_LAT, raw) || has(BAD, low);
-  }
+  const hasBad = s => root.D37Words.hasBad(s);   // список один на весь сайт — js/core/words.js
   const FALLBACK = ['Пушистик', 'Бублик', 'Пельмешек', 'Зефирка', 'Капелька', 'Пончик', 'Ириска', 'Кексик', 'Сырник', 'Карамелька', 'Мармеладка', 'Клубничка'];
   // Имя игрока: 2–16 знаков (буквы, цифры, пробел, _ - . ! и эмодзи), без контактов; плохое — смешное имя (по номеру — у всех одно)
-  // Название мессенджера — только отдельным словом и вместе с тем, что за ним («vk anya»): «Slavko» и «Инструктор» — имена
   function cleanName(s, n){
     let t = String(s ?? '').replace(CTRL, '').normalize('NFC').replace(/\s+/g, ' ').trim();
-    t = t.replace(/(?:https?:\/\/|www\.)\S*/giu, ' ').replace(/\S+\.(?:ru|com|net|org|io|me|gg|tk|su|рф|kz|xyz|app|tv|by|ua|info|site|online|link)(?![\p{L}\p{N}])\S*/giu, ' ')
-      .replace(/(?:^|\s)[@#]\S+/gu, ' ').replace(/\d[\d\s\-()+.]{4,}\d/gu, ' ').replace(/(^|[^\p{L}\p{N}])(?:t\.me|tg|telegram|discord|vk|insta|instagram|whatsapp|тг|вк|телеграм+|телега|вотсап|дискорд|инста|инстаграм+)(?![\p{L}\p{N}])[\s:._\-/]*\S*/giu, '$1 ');
+    t = root.D37Words.noContacts(t);
     t = t.replace(/[^\p{L}\p{N} _\-.!?\p{Extended_Pictographic}\u{FE0F}]/gu, '').replace(/\s+/g, ' ').trim();
     t = [...t].slice(0, 16).join('').trim();
     if (t.replace(/[\s_\-.!?]/g, '').length < 2 || hasBad(t)) return FALLBACK[Math.abs(n | 0) % FALLBACK.length];

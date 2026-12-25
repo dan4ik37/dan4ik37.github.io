@@ -48,10 +48,9 @@
     if (!/[^ _.\-]/.test(nick)) return fail('Ник не может быть только из пробелов и знаков');
     const D = window.D37Donor;
     if (D?.nameKey && D.nameKey(nick) !== '' && D.reserved(nick)) return fail('Такой ник занят системой (так подписаны анонимные донаты и гости) — выбери другой');
-    const P = window.D37Phone;
     // мат — по буквам (смайлики и знаки между буквами не спасают: «х🔥у…» проверяется как «ху…»)
     const letters = nick.replace(/[^A-Za-zА-Яа-яЁё0-9]/g, '');
-    try { if (letters && P?.clean && P.clean(letters) !== letters) return fail('Без мата, пожалуйста'); } catch (e) {}
+    try { const W = window.D37Words; if (W.hasBad(nick) || W.hasBad(letters)) return fail('Без мата, пожалуйста'); } catch (e) {}
     const sk = skel(nick);
     if (!(o.self ?? isStaffSelf()) && sk && STAFF_SK.some(x => x && sk.includes(x))) return fail('Ник похож на ник команды сайта — выбери другой');
     return { ok: true, nick, err: '', len, emoji: EMO_RE.test(nick) };

@@ -35,7 +35,7 @@ let finished = false;
 process.on('exit', () => { if (!finished) { console.log('FAIL тест не дошёл до конца'); process.exitCode = 1; } });
 
 // ═══ «Вкладка»: свой vm-контекст как в браузере (supabase-js, js/core/rt.js, игры) ═══
-const SRC = { rt: read('js/core/rt.js'), room: read('js/games/room.js'), table: read('js/games/table.js'), netplay: read('js/games/netplay.js'), iokit: read('js/games/iokit.js'), coop: fs.existsSync(path.join(SITE, 'js/games/coop.js')) ? read('js/games/coop.js') : '' };
+const SRC = { rt: read('js/core/rt.js'), room: read('js/games/room.js'), table: read('js/games/table.js'), netplay: read('js/games/netplay.js'), words: read('js/core/words.js'), iokit: read('js/games/iokit.js'), coop: fs.existsSync(path.join(SITE, 'js/games/coop.js')) ? read('js/games/coop.js') : '' };
 const FAST = { PROBE_MS: 2500, HEALTH_MS: 2000, JOIN_MS: 3000, PING_MS: 400, DEAD_MS: 1500, FAIL_MS: 1500, FAIL_RESTART_MS: 2500, SETTLE_MS: 2500, IDLE_MS: 600, DOWN_MS: 1500, ACK_MS: 3000 };
 function storage(){ const m = new Map(); return { getItem: k => (m.has(k) ? m.get(k) : null), setItem: (k, v) => m.set(k, String(v)), removeItem: k => m.delete(k), clear: () => m.clear(), get length(){ return m.size; } }; }
 // как в браузере: «ошибка» сокета без обработчика не роняет страницу (у пакета ws — уронила бы процесс)
@@ -69,7 +69,7 @@ function makeTab(o = {}){
   vm.createContext(ctx);
   vm.runInContext(UMD, ctx, { filename: 'supabase.js' });
   ctx.sbClient = ctx.supabase.createClient(o.sbUrl, 'test-key', { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false }, realtime: { vsn: '1.0.0', heartbeatIntervalMs: 5000 } });
-  for (const f of ['rt', 'room', 'table', 'netplay', 'iokit', 'coop']) if (SRC[f]) vm.runInContext(SRC[f], ctx, { filename: f + '.js' });
+  for (const f of ['rt', 'room', 'table', 'netplay', 'words', 'iokit', 'coop']) if (SRC[f]) vm.runInContext(SRC[f], ctx, { filename: f + '.js' });
   const T = { ctx, timers, errs, net, listeners, RT: ctx.D37RT, GR: ctx.GameRoom };
   T.close = async () => { try { for (const f of [...(listeners.get('pagehide') || [])]) f({ type: 'pagehide', persisted: false }); } catch (e) {} try { await ctx.sbClient.removeAllChannels(); } catch (e) {} try { ctx.D37RT._test.reset(); } catch (e) {} for (const t of timers) { clearTimeout(t); clearInterval(t); } timers.clear(); };
   cleanup.push(T.close);

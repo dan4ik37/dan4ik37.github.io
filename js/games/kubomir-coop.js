@@ -90,30 +90,11 @@
   }
 
   // ═══ текст: мат и ссылки закрыты (как в мире), ребёнку — ещё и контакты (D37Age.kidText) ═══
-  const LAT = { a: 'а', e: 'е', o: 'о', p: 'р', c: 'с', x: 'х', y: 'у', k: 'к', m: 'м', t: 'т', h: 'н', b: 'в', '3': 'з', '0': 'о', '@': 'а' };
-  const BAD = [
-    /ху[йеёяюи]/u, /п[иеё]зд/u, /(?:^|[^\p{L}])бля(?!х)/u, /(?:^|[^\p{L}])(?:за|на|вы|у|от|по|до|про|раз|рас|съ|подъ|из|изъ|при|пере|недо)?[её]б(?:а|ал|ан|ат|ут|ну|ло|ли|л|ы|ош|уч|ен|ис|ыв|ыр|ет|ёт)/u,
-    /(?:^|[^\p{L}])[её]б(?!\p{L})/u, /(?:^|[^\p{L}])сук(?:а+|и|е|у|ой|ин|ам)(?!\p{L})/u, /муда[кч]|мудил/u, /пид[ао]р|педик(?!юр)/u, /г[ао]нд[ао]н/u, /шлюх/u, /залуп/u, /дроч/u,
-  ];
   function cleanText(text, max = 120){
     const CTRL = new RegExp('[' + String.fromCharCode(0) + '-' + String.fromCharCode(31) + String.fromCharCode(0x200b) + '-' + String.fromCharCode(0x200f) + String.fromCharCode(0x2028) + '-' + String.fromCharCode(0x202e) + ']', 'g');
     let s = String(text || '').replace(CTRL, '').trim().slice(0, max);
     s = s.replace(/(?:https?:\/\/|www\.|t\.me\/|discord\.gg\/?)\S*/giu, '[ссылка]').replace(/\S+\.(?:ru|com|net|org|io|me|gg|tk|su|рф|kz|xyz|app|tv|by|ua|info|site|online|link)\b\S*/giu, '[ссылка]');
-    const chars = [...s], low = chars.map(c => { const l = c.toLowerCase(); return l.length === 1 ? (LAT[l] || l) : c; }).join('');
-    if (low.length === chars.length) {
-      const mask = new Array(low.length).fill(false);
-      for (const re of BAD) { const g = new RegExp(re.source, 'gu'); let m; while ((m = g.exec(low))) { for (let i = m.index; i < m.index + m[0].length; i++) mask[i] = true; if (!m[0].length) g.lastIndex++; } }
-      let out = '', i = 0;
-      while (i < chars.length) {
-        if (/\s/u.test(chars[i])) { out += chars[i++]; continue; }
-        let j = i, bad = false;
-        while (j < chars.length && !/\s/u.test(chars[j])) { if (mask[j]) bad = true; j++; }
-        out += bad ? '*'.repeat(Math.min(6, j - i)) : chars.slice(i, j).join('');
-        i = j;
-      }
-      s = out;
-    }
-    return s;
+    return window.D37Words.mask(s);   // список один на весь сайт — js/core/words.js
   }
   const kidSafe = s => { try { return window.D37Age?.kid?.() ? window.D37Age.kidText(s) : s; } catch (e) { return s; } };
   const nickOf = s => kidSafe(cleanText(CO().cleanNick(s), 24)) || 'Игрок';

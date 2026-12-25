@@ -14,6 +14,7 @@ const ok = (c, m, x) => { n++; if (!c) fails++; console.log(c ? '✓' : '✗', m
 // api/ — во временную папку с {"type":"module"}, как на Vercel (ESM)
 const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'd37-pay-'));
 fs.cpSync(path.join(ROOT, 'api'), path.join(TMP, 'api'), { recursive: true });
+fs.cpSync(path.join(ROOT, 'js/core/words.js'), path.join(TMP, 'js/core/words.js'));   // и список плохих слов
 fs.cpSync(path.join(ROOT, 'js/site'), path.join(TMP, 'js/site'), { recursive: true });   // серверные страницы берут шапку и подвал из js/site
 fs.writeFileSync(path.join(TMP, 'package.json'), '{"type":"module"}');
 

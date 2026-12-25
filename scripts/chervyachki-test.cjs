@@ -10,7 +10,7 @@ let pass = 0, fail = 0;
 const ok = (c, name, extra) => { if (c) pass++; else { fail++; console.log('FAIL', name, extra === undefined ? '' : JSON.stringify(extra).slice(0, 500)); } };
 const ctx = vm.createContext({ console, setTimeout, clearTimeout, setInterval, clearInterval, TextEncoder, TextDecoder, Math, Date, JSON, btoa, atob, performance, ArrayBuffer, DataView, Uint8Array });
 ctx.window = ctx; ctx.GAME_IMPL = {};
-for (const f of ['js/games/iokit.js', 'js/games/chervyachki.js']) vm.runInContext(fs.readFileSync(path.join(SITE, f), 'utf8'), ctx, { filename: f });
+for (const f of ['js/core/words.js', 'js/games/iokit.js', 'js/games/chervyachki.js']) vm.runInContext(fs.readFileSync(path.join(SITE, f), 'utf8'), ctx, { filename: f });
 const K = ctx.IoKit, T = ctx.GAME_IMPL.chervyachki._test, SIM = T.SIM, C = T.C;
 const inp = (a, b = 0, em = 0, emId = 0) => Float64Array.from([a, b, em, emId]);
 

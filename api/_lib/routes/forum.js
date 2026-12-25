@@ -14,6 +14,7 @@ import { page, INDEX_DIET, FORUM_MIN_CHARS } from '../page.js';
 import { sbSelect, sbRpc, sbPatch, storeConfigured, oldDb } from '../store.js';
 import { makeForumBlocks } from '../forum-blocks.js';   // T-157: блоки статей — тот же код, что в браузере
 import { indexNow } from '../indexnow.js';
+import '../../../js/core/words.js';   // globalThis.D37Words
 import { publicKids as kidsOf, publicNick } from '../age.js';   // ники детей до 13 — «Игрок» (страницы индексирует поиск)
 const publicKids = ids => kidsOf(ids, sbRpc, storeConfigured);
 
@@ -24,29 +25,8 @@ const day = iso => { const d = new Date(iso); return isNaN(d) ? '' : d.toLocaleD
 const iso = s => { const d = new Date(s); return isNaN(d) ? undefined : d.toISOString(); };
 
 // ═══ Текст игроков на публичной странице ═══
-// Мат — как P.clean в js/features/phone.js (тот же список, тест сверяет)
-const LAT = { a: 'а', e: 'е', o: 'о', p: 'р', c: 'с', x: 'х', y: 'у', k: 'к', m: 'м', t: 'т', h: 'н', b: 'в', '3': 'з', '0': 'о', '@': 'а' };
-export const BAD = [
-  /ху[йеёяюи]/u, /п[иеё]зд/u, /(?:^|[^\p{L}])бля(?!х)/u, /(?:^|[^\p{L}])(?:за|на|вы|у|от|по|до|про|раз|рас|съ|подъ|из|изъ|при|пере|недо)?[её]б(?:а|ал|ан|ат|ут|ну|ло|ли|л|ы|ош|уч|ен|ис|ыв|ыр|ет|ёт)/u,
-  /(?:^|[^\p{L}])[её]б(?!\p{L})/u, /(?:^|[^\p{L}])сук(?:а+|и|е|у|ой|ин|ам)(?!\p{L})/u, /муда[кч]|мудил/u, /пид[ао]р|педик/u, /г[ао]нд[ао]н/u, /шлюх/u, /залуп/u, /дроч/u,
-];
-function mask(text){
-  const chars = Array.from(String(text || ''));
-  const low = chars.map(c => { const l = c.toLowerCase(); return l.length === 1 ? (LAT[l] || l) : c; }).join('');
-  const s = chars.join('');
-  if (low.length !== s.length) return s;
-  const m = Array(low.length).fill(false);
-  for (const re of BAD) { const g = new RegExp(re.source, 'gu'); let x; while ((x = g.exec(low))) { for (let i = x.index; i < x.index + x[0].length; i++) m[i] = true; if (!x[0].length) g.lastIndex++; } }
-  let out = '', i = 0;
-  while (i < s.length) {
-    if (/\s/u.test(s[i])) { out += s[i++]; continue; }
-    let j = i, bad = false;
-    while (j < s.length && !/\s/u.test(s[j])) { if (m[j]) bad = true; j++; }
-    out += bad ? '*'.repeat(Math.min(6, j - i)) : s.slice(i, j);
-    i = j;
-  }
-  return out;
-}
+// Мат — тем же файлом, что и в браузере: список один на весь сайт (js/core/words.js)
+const mask = t => globalThis.D37Words.mask(t);
 // Телефоны, почта, «скинь фото / где живёшь», @ники — как kidText в js/core/age.js (названия соцсетей — можно: на сайте стримера
 // о его ВК и Telegram говорят постоянно; сами контакты и ссылки закрыты)
 const HIDE = [

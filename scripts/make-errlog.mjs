@@ -19,6 +19,7 @@ const tmp = fs.mkdtempSync(path.join(process.env.D37_TMP || os.tmpdir(), 'd37-er
 let stale = 0;
 try {
   fs.cpSync(path.join(ROOT, 'api'), path.join(tmp, 'api'), { recursive: true });
+  fs.cpSync(path.join(ROOT, 'js/core/words.js'), path.join(tmp, 'js/core/words.js'));   // и список плохих слов
   fs.cpSync(path.join(ROOT, 'js/site'), path.join(tmp, 'js/site'), { recursive: true });   // серверные страницы берут шапку и подвал из js/site
   fs.writeFileSync(path.join(tmp, 'package.json'), '{"type":"module"}');
   const M = await import(pathToFileURL(path.join(tmp, 'api/_lib/errlog.js')).href);

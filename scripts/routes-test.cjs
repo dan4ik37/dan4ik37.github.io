@@ -307,6 +307,7 @@ function browser(startUrl, routing){
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'd37-routes-api-'));
   try {
     fs.cpSync(path.join(SITE, 'api'), path.join(tmp, 'api'), { recursive: true });
+    fs.cpSync(path.join(SITE, 'js/core/words.js'), path.join(tmp, 'js/core/words.js'));   // и список плохих слов
     fs.cpSync(path.join(SITE, 'js/site'), path.join(tmp, 'js/site'), { recursive: true });   // серверные страницы берут шапку и подвал из js/site
     fs.writeFileSync(path.join(tmp, 'package.json'), '{"type":"module"}');
     process.env.SUPABASE_URL = 'https://sb.test'; process.env.SUPABASE_SERVICE_ROLE_KEY = 'test-key';
@@ -456,9 +457,9 @@ function browser(startUrl, routing){
   const leftovers = apiFiles.flatMap(f => (src(f).match(/href="\/#\/[^"]*"/g) || []).map(m => f.replace(/\\/g, '/') + ': ' + m))
     .filter(x => !/routes\/(forum|shop)\.js: href="\/#\/(forum|ideas|shop)/.test(x));
   ok(leftovers.length === 0, 'серверные страницы: «/#/…» только для общих адресов (/shop, /forum, /ideas)', leftovers.slice(0, 5));
-  // фильтр мата на серверной странице = чат (js/features/phone.js P.clean)
-  const badOf = s => (s.match(/const BAD = \[([\s\S]*?)\];/) || [])[1]?.replace(/\s+/g, '');
-  ok(badOf(src('api/_lib/routes/forum.js')) && badOf(src('api/_lib/routes/forum.js')) === badOf(src('js/features/phone.js')), 'список мата форума = чат (phone.js)');
+  // список плохих слов один на весь сайт (js/core/words.js): своей копии нет ни у кого
+  const own = ['api/_lib/routes/forum.js', 'js/engine/mapkit.js', 'js/features/phone.js', ...['iokit', 'krokodil', 'mir', 'world', 'kubomir-coop'].map(f => `js/games/${f}.js`)].filter(f => /муда\[/.test(src(f)) || !/D37Words/.test(src(f)));
+  ok(!own.length && /муда\[/.test(src('js/core/words.js')), 'плохие слова: один список, без копий', own);
   // в коде не осталось прямого чтения location.hash там, где нужен раздел (кроме решётки входа и запасных путей без роутера)
   const reads = [];
   for (const f of ['js/features/games.js', 'js/features/chat.js', 'js/features/phone.js', 'js/features/global-auth.js', 'js/features/youtube.js', 'js/features/ads.js',

@@ -12,7 +12,7 @@ const ok = (c, name, extra) => { if (c) pass++; else { fail++; console.log('FAIL
 function load(){
   const ctx = vm.createContext({ console, setTimeout, clearTimeout, setInterval, clearInterval, TextEncoder, TextDecoder, Math, Date, JSON, btoa, atob, performance, ArrayBuffer, DataView, Uint8Array });
   ctx.window = ctx; ctx.GAME_IMPL = {};
-  for (const f of ['js/games/iokit.js', 'js/games/kletochki.js']) vm.runInContext(fs.readFileSync(path.join(SITE, f), 'utf8'), ctx, { filename: f });
+  for (const f of ['js/core/words.js', 'js/games/iokit.js', 'js/games/kletochki.js']) vm.runInContext(fs.readFileSync(path.join(SITE, f), 'utf8'), ctx, { filename: f });
   return ctx;
 }
 const ctx = load();

@@ -1065,6 +1065,7 @@ ok(typeof A.render === 'function' && typeof M.why === 'function' && typeof M.loa
   const os = require('os'), { pathToFileURL } = require('url');
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'd37-ads-'));
   fs.cpSync(path.join(SITE, 'api'), path.join(tmp, 'api'), { recursive: true });
+  fs.cpSync(path.join(SITE, 'js/core/words.js'), path.join(tmp, 'js/core/words.js'));   // и список плохих слов
   fs.cpSync(path.join(SITE, 'js/site'), path.join(tmp, 'js/site'), { recursive: true });   // серверные страницы берут шапку и подвал из js/site
   fs.writeFileSync(path.join(tmp, 'package.json'), '{"type":"module"}');
   globalThis.fetch = async () => { throw new Error('нет сети'); };   // свежих роликов нет — только снимок

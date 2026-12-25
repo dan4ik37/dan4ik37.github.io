@@ -125,14 +125,11 @@
   }
 
   // ═══ имя точки: без ссылок, телефонов, @ников, невидимых знаков и мата (своё — только у себя, но правило сайта) ═══
-  const LAT = { a: 'а', e: 'е', o: 'о', p: 'р', c: 'с', x: 'х', y: 'у', k: 'к', m: 'м', t: 'т', h: 'н', b: 'в', '3': 'з', '0': 'о', '@': 'а' };
-  const BAD = [/ху[йеёяюи]/u, /п[иеё]зд/u, /бля/u, /[её]б[аеуиыл]/u, /сук[аиу]/u, /муда[кч]/u, /пид[ао]р/u, /шлюх/u, /залуп/u, /дроч/u, /fuck/u, /shit/u, /bitch/u];
   function cleanName(s0, max = 24){
     const CTRL = new RegExp('[' + String.fromCharCode(0) + '-' + String.fromCharCode(31) + String.fromCharCode(0x200b) + '-' + String.fromCharCode(0x200f) + String.fromCharCode(0x2028) + '-' + String.fromCharCode(0x202e) + ']', 'g');
     let s = String(s0 ?? '').replace(CTRL, '').replace(/\s+/g, ' ').trim();
-    s = s.replace(/(?:https?:\/\/|www\.)\S*/giu, '').replace(/\S+\.(?:ru|com|net|org|io|me|gg|su|рф|kz|xyz|app|tv)\b\S*/giu, '').replace(/@\S+/g, '').replace(/\+?\d[\d\s()-]{5,}\d/g, '');
-    const raw = s.toLowerCase(), low = [...raw].map(c => LAT[c] || c).join('');   // латиница «под кириллицу» и как есть
-    if (BAD.some(re => re.test(low) || re.test(raw))) s = '';
+    s = window.D37Words.noContacts(s);   // правила имён одни на весь сайт — js/core/words.js
+    if (window.D37Words.hasBad(s)) s = '';
     s = s.replace(/\s+/g, ' ').trim();
     return [...s].slice(0, max).join('');
   }

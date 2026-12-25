@@ -207,27 +207,7 @@
   };
 
   // ── Текст: мат закрывается, чужие ссылки — «[ссылка]», ссылки на сайт — кнопками, снимки камеры — картинками ──
-  const LAT = { a: 'а', e: 'е', o: 'о', p: 'р', c: 'с', x: 'х', y: 'у', k: 'к', m: 'м', t: 'т', h: 'н', b: 'в', '3': 'з', '0': 'о', '@': 'а' };
-  const BAD = [
-    /ху[йеёяюи]/u, /п[иеё]зд/u, /(?:^|[^\p{L}])бля(?!х)/u, /(?:^|[^\p{L}])(?:за|на|вы|у|от|по|до|про|раз|рас|съ|подъ|из|изъ|при|пере|недо)?[её]б(?:а|ал|ан|ат|ут|ну|ло|ли|л|ы|ош|уч|ен|ис|ыв|ыр|ет|ёт)/u,
-    /(?:^|[^\p{L}])[её]б(?!\p{L})/u, /(?:^|[^\p{L}])сук(?:а+|и|е|у|ой|ин|ам)(?!\p{L})/u, /муда[кч]|мудил/u, /пид[ао]р|педик/u, /г[ао]нд[ао]н/u, /шлюх/u, /залуп/u, /дроч/u,
-  ];
-  P.clean = text => {
-    const chars = Array.from(String(text || ''));
-    const low = chars.map(c => { const l = c.toLowerCase(); return l.length === 1 ? (LAT[l] || l) : c; }).join('');
-    if (low.length !== chars.join('').length) return chars.join('');   // редкие символы — без маски
-    const mask = Array(low.length).fill(false);
-    for (const re of BAD) { const g = new RegExp(re.source, 'gu'); let m; while ((m = g.exec(low))) { for (let i = m.index; i < m.index + m[0].length; i++) mask[i] = true; if (!m[0].length) g.lastIndex++; } }
-    let out = '', i = 0; const s = chars.join('');
-    while (i < s.length) {
-      if (/\s/u.test(s[i])) { out += s[i++]; continue; }
-      let j = i, bad = false;
-      while (j < s.length && !/\s/u.test(s[j])) { if (mask[j]) bad = true; j++; }
-      out += bad ? '*'.repeat(Math.min(6, j - i)) : s.slice(i, j);
-      i = j;
-    }
-    return out;
-  };
+  P.clean = text => window.D37Words.mask(text);   // список один на весь сайт — js/core/words.js
   // (ссылки → карточки, @ и эмодзи сайта — в ленте сообщений, msgview.js: MsgView.rich)
   P.onlyEmoji = t => /^(\p{Extended_Pictographic}|\p{Emoji_Component}|‍|️|\s){1,8}$/u.test(t || '') && !/[0-9#*]/.test(t);
 

@@ -41,29 +41,12 @@
   }
 
   // ═══ Мат и ссылки (как в мире: js/games/world.js); детям — ещё D37Age.kidText ═══
-  const LAT = { a: 'а', e: 'е', o: 'о', p: 'р', c: 'с', x: 'х', y: 'у', k: 'к', m: 'м', t: 'т', h: 'н', b: 'в', '3': 'з', '0': 'о', '@': 'а' };
-  const BAD = [
-    /ху[йеёяюи]/u, /п[иеё]зд/u, /(?:^|[^\p{L}])бля(?!х)/u, /(?:^|[^\p{L}])(?:за|на|вы|у|от|по|до|про|раз|рас|съ|подъ|из|изъ|при|пере|недо)?[её]б(?:а|ал|ан|ат|ут|ну|ло|ли|л|ы|ош|уч|ен|ис|ыв|ыр|ет|ёт)/u,
-    /(?:^|[^\p{L}])[её]б(?!\p{L})/u, /(?:^|[^\p{L}])сук(?:а+|и|е|у|ой|ин|ам)(?!\p{L})/u, /муда[кч]|мудил/u, /пид[ао]р|педик/u, /г[ао]нд[ао]н/u, /шлюх/u, /залуп/u, /дроч/u,
-  ];
   const fc = String.fromCharCode;
   const CTRL = new RegExp('[' + fc(0) + '-' + fc(31) + fc(127) + fc(0x200b) + '-' + fc(0x200f) + fc(0x2028) + '-' + fc(0x202e) + fc(0x2060) + '-' + fc(0x206f) + fc(0xfeff) + ']', 'g');
   function clean(text, max = 60){
     let s = String(text ?? '').replace(CTRL, '').replace(/\s+/g, ' ').trim().slice(0, max);
     s = s.replace(/(?:https?:\/\/|www\.|t\.me\/|discord\.gg\/?)\S*/giu, '[ссылка]');
-    const chars = s.split(''), low = chars.map(c => { const l = c.toLowerCase(); return l.length === 1 ? (LAT[l] || l) : c; }).join('');
-    if (low.length !== s.length) return s;
-    const mask = Array(low.length).fill(false);
-    for (const re of BAD) { const g = new RegExp(re.source, 'gu'); let m; while ((m = g.exec(low))) { for (let i = m.index; i < m.index + m[0].length; i++) mask[i] = true; if (!m[0].length) g.lastIndex++; } }
-    let out = '', i = 0;
-    while (i < s.length) {
-      if (/\s/u.test(s[i])) { out += s[i++]; continue; }
-      let j = i, bad = false;
-      while (j < s.length && !/\s/u.test(s[j])) { if (mask[j]) bad = true; j++; }
-      out += bad ? '*'.repeat(Math.min(6, j - i)) : s.slice(i, j);
-      i = j;
-    }
-    return out;
+    return root.D37Words.mask(s);   // список один на весь сайт — js/core/words.js
   }
   const kidSafe = t => (root.D37Age?.kid?.() ? root.D37Age.kidText(t) : t);
   const isBad = w => clean(w) !== String(w).replace(/\s+/g, ' ').trim();
