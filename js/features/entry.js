@@ -22,7 +22,8 @@
   const ON = () => { try { return typeof ENTRY_MENU !== 'undefined' && !!ENTRY_MENU && !!(root.D37Hub2 && root.D37Mode && root.D37Join); } catch (e) { return false; } };
   const J = () => root.D37Join, P = () => root.D37Phone || null;
   const me = () => { try { return typeof currentUser !== 'undefined' && currentUser ? currentUser : null; } catch (e) { return null; } };
-  const myNick = () => { try { return String((currentProfile && currentProfile.nick) || '').slice(0, 20); } catch (e) { return ''; } };
+  const mask = () => root.D37Streamer && D37Streamer.on();
+  const myNick = () => { try { return String(mask() && D37Streamer.nick() || (currentProfile && currentProfile.nick) || '').slice(0, 20); } catch (e) { return ''; } };
   const go = (href, o) => { if (root.D37Route) D37Route.go(href, o); else location.href = href; };
   const abs = href => { try { return D37Route.abs(href); } catch (e) { return location.origin + href; } };
   const toast = t => { try { root.D37Hub._ui.toast(t); } catch (e) {} };
@@ -103,12 +104,13 @@
       const text = !a ? 'Не в сети' : here ? 'Играет здесь, ' + d.n + ' из ' + d.m : String(p.actText ? p.actText(a) : 'На сайте').replace(/^[^\p{L}]+/u, '') || 'На сайте';
       return { id, prof: p.prof(id) || {}, nick: String((p.prof(id) || {}).nick || 'друг').slice(0, 24), on: !!a, here, code: d ? d.c : '', to: to && to.href, text };
     });
-    rows.sort((x, y) => (y.here - x.here) || (!!y.to - !!x.to) || (y.on - x.on) || x.nick.localeCompare(y.nick));
+    const was = root.D37People ? root.D37People.mates() : new Map(), min = r => (was.get(r.id) || { min: 0 }).min;   // при прочих равных — с кем чаще играешь
+    rows.sort((x, y) => (y.here - x.here) || (!!y.to - !!x.to) || (y.on - x.on) || (min(y) - min(x)) || x.nick.localeCompare(y.nick));
     return { why: '', rows };
   }
-  function face(nick, prof, on){
+  function face(nick, prof, on, size){
     const a = el('span', 'ent-av' + (on ? ' on' : ''));
-    if (P() && P().avatar) a.innerHTML = P().avatar(prof || null, nick, 40); else a.textContent = nick.slice(0, 1);   // avatar сам экранирует ник
+    if (P() && P().avatar) a.innerHTML = P().avatar(prof || null, nick, size || 40); else a.textContent = nick.slice(0, 1);   // avatar сам экранирует ник
     a.setAttribute('aria-hidden', 'true');
     return a;
   }
@@ -263,8 +265,13 @@
     try { doc.title = (fresh ? 'Новая планета' : m.title) + ' | Dan4ik37'; root.D37Hub2.seen(m.page); } catch (e) {}
     const get = async slot => { try { const r = await h._idb.get(slot); return r && r.bytes && r.bytes.length ? r : null; } catch (e) { return null; } };
     const worlds = main ? [[U.WORLD, 'Твоя планета', '/hub/play', '/hub/play/new'], ...Object.entries(U.EXTRA_WORLDS).map(([route, w]) => [w.slot, w.label, '/hub/play/' + route, '/hub/play/' + route])] : [['creative', m.title, '/hub/creative', '/hub/creative']];
+    // сохранения браузер иногда отдаёт долго (занятый диск): пока ждём — название и строка, а не пустая страница; начать новое до ответа нельзя
+    const wait = el('section', 'ent-l', el('h1', '', fresh ? 'Новая планета' : m.title), el('p', 'ent-dim', 'Ищу твои сохранения…')); s.append(wait);
+    const late = setTimeout(() => wait.append(el('p', 'ent-dim', 'Браузер отдаёт их дольше обычного. Можно подождать или обновить страницу.'), btn('ent-s', '', 'Обновить', () => location.reload())), 8000);
     const recs = await Promise.all(worlds.map(w => get(w[0])));
+    clearTimeout(late);
     if (my !== run || !s.isConnected) return;
+    wait.remove();
     const rec = recs[0], step = main ? h.pathStep(rec) : -1, stage = step >= 0 ? (h.PATH[step] || [])[1] : '';
     if (fresh && main) {   // новая планета вместо прежней: прежняя уходит в «Сохранения» (hub.js спросит перед запуском)
       let from = 'new';
@@ -447,7 +454,7 @@
       if (await root.D37Sure({ host: st.gameBox, title: 'Выйти из комнаты?', text: 'Матч пойдёт дальше без тебя, за тебя доиграет бот.', yes: 'Выйти', no: 'Остаться', bad: true })) { close(); go('/hub/mode/' + m.page); }
     });
     const fb = friendsBox({ game: m.join, key: url, room: st.cur.session, call: f => call(m, url, f) });
-    const code = btn('', 'link', 'Скопировать ссылку', () => copy(url, 'Ссылка скопирована, отправь другу'), 'Код комнаты: ' + st.cur.session);
+    const code = btn('', 'link', 'Скопировать ссылку', () => copy(url, 'Ссылка скопирована, отправь другу'), mask() ? 'Код скрыт: режим стримера' : 'Код комнаты: ' + st.cur.session);
     box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true'); box.setAttribute('aria-label', 'Комната');
     box.append(title, meta, el('p', 'ent-dim', 'Игра идёт, пока открыта эта панель.'), el('div', 'ent-two', play, set), list, acts, door, el('div', 'ent-fld', el('b', '', 'Позвать'), code, fb), out);
     bg.addEventListener('click', e => { if (e.target === bg) close(); });
@@ -506,5 +513,5 @@
     if (WORLDS.has(m.page)) { worldPage(host, m, parts[2] === 'new').catch(() => {}); return; }
     if (parts[2] === 'new' && m.join && J().avail()) ownPage(host, m, parts[3] === 'first'); else gamePage(host, m);
   }
-  root.D37Entry = { ON, takes, page, passport, room, planet: () => chosen };
+  root.D37Entry = { ON, takes, page, passport, room, planet: () => chosen, ui: { el, btn, link, ic, face, plural, empty } };   // ui — те же кнопки и строки у списка друзей (people.js)
 })();

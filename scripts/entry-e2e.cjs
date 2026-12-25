@@ -123,7 +123,8 @@ const RT = `localStorage.setItem('d37_age_ask', String(Date.now() + 864e6)); loc
       for (const [pg, re] of [['e-hole2', '/Играть с людьми/'], ['e-worms', '/Играть с людьми/'], ['e-pzh', '/Один, с ботами/']]) { ok(await load('/hub/mode/' + pg) && await has('.ent-acts', re), pg + ': та же страница', await txt('.ent')); await fits(pg); }
       await shot(name + '-6-пж');
       // свои миры: сохранения нет — «Новая планета», и сначала экран выбора, а не запуск
-      ok(await load('/hub/mode/e-play') && await has('.ent-acts', '/Новая планета/') && await has('.ent-r', '/Большая планета[^]*Начать/'), 'свой мир: миры и «Новая планета»', await txt('.ent'));
+      const tw = Date.now(); await load('/hub/mode/e-play'); ok(await has('.ent-l h1', '/./'), 'свой мир: страница не пустая, пока ищутся сохранения', await txt('.ent')); await until(`!!document.querySelector('.ent-acts')`, 60000); console.log('    сохранения прочитаны за ' + (Date.now() - tw) + ' мс');
+      ok(await has('.ent-acts', '/Новая планета/') && await has('.ent-r', '/Большая планета[^]*Начать/'), 'свой мир: миры и «Новая планета»', await txt('.ent'));
       await sleep(900); await shot(name + '-9-миры'); await fits('свой мир'); await click('.ent-acts .ent-pri');
       ok(await at('/hub/mode/e-play/new') && await press('.ent-seg button', '/племени/') && await has('.ent-form', '/сразу люди/'), 'новая планета: выбор, с чего начать'); await click('.ent-stick button');
       ok(await at('/hub/play/tribe'), 'новая планета: запуск только по «Создать мир»', await where());

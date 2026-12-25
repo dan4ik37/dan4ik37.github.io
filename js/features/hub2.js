@@ -262,6 +262,7 @@
     if (!me()) return;
     const sec = el('section', 'hv-sec hv-friends'); sec.dataset.row = 'friends'; sec.hidden = true;
     const head = el('div', 'hv-sh'); head.appendChild(el('h2', 'hv-h', 'Друзья играют'));
+    if (root.D37People && D37People.ON()) { const a = el('a', 'hv-all', 'Все друзья'); a.href = '/hub/people'; head.appendChild(a); }
     const box = el('div', 'hv-frs');
     sec.append(head, box);
     wrap.insertBefore(sec, before || null);

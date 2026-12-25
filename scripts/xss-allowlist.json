@@ -2234,7 +2234,7 @@
    "c": "html-helper",
    "n": "P.avatar (phone.js) сам экранирует буквы ника, картинку пропускает через safeImgUrl",
    "xs": [
-    "P().avatar(prof || null, nick, 40)"
+    "P().avatar(prof || null, nick, size || 40)"
    ]
   },
   {

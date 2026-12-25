@@ -109,6 +109,15 @@ async function renderFriendsPanel(){
         <button onclick="removeFriendship('${f.id}')" style="background:none;border:1px solid var(--border);color:var(--muted);border-radius:8px;padding:.4rem .6rem;font-size:.72rem;cursor:pointer">✕</button>
       </div>`).join('') : '<div style="color:var(--muted);font-size:.78rem">Заявок нет</div>';
 
+    // один список друзей на весь сайт: кто играет, недавние, частые, по играм, по алфавиту (js/features/people.js)
+    if (window.D37People?.ON()) {
+      const prev = document.getElementById('pf2FriendsPrev'); if (prev) prev.hidden = true;
+      window.D37Phone?.dropFriends?.();   // сюда приходят и после «Принять» и «Убрать»: список берём заново
+      const old = listEl.querySelector('.pl');
+      if (old) old.refresh(); else listEl.replaceChildren(D37People.people({ short: 8, edit: true }));
+      return;
+    }
+
     // VIP и стафф — наверх списка (роль важнее уровня VIP, оба важнее
     // обычных друзей), дальше по алфавиту — самое ценное видно сразу,
     // не листая весь список.

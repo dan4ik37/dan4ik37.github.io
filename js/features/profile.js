@@ -364,12 +364,18 @@ function pfwLayout(box, head){
 // мини-карточка: через возрастную границу кнопки нет (T-174), гостю — тоже
 async function pfwActivity(uid, isOwn){
   const el = document.getElementById('pfwAct'); if (!el) return;
-  el.hidden = true; el.textContent = '';
+  el.hidden = true; el.textContent = ''; document.getElementById('pfwNow')?.remove();
   const P = window.D37Phone;
   if (isOwn || !currentUser || !P?.friendStatus) return;
   let st = null, kp = null;
   try { const m = await P.friendStatus([uid]); st = m?.get?.(uid) || null; } catch (e) {}
-  if (profileViewedId !== uid || !st?.online) return;
+  if (profileViewedId !== uid) return;
+  if (window.D37People?.ON()) {   // играет сейчас — карточка с кадром игры и «Войти»; ниже — сколько играли вместе (js/features/people.js)
+    try { kp = await window.D37Age?.friendBlock?.(uid); } catch (e) { kp = true; }
+    const c = profileViewedId === uid && D37People.nowCard(uid, st, kp);
+    if (c) { c.id = 'pfwNow'; el.after(c); if (c.querySelector('.pl-big')) return; }
+  }
+  if (!st?.online) return;
   const act = st.a || null, join = act && P.actJoin ? P.actJoin(act) : null;
   if (join) { try { kp = await window.D37Age?.friendBlock?.(uid); } catch (e) { kp = true; } }
   if (profileViewedId !== uid) return;
