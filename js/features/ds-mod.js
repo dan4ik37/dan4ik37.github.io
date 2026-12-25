@@ -355,19 +355,22 @@
     return !!r.data?.ok;
   }
   const UKIND = [['nick', 'Ник'], ['avatar', 'Аватар'], ['profile', 'Профиль'], ['behavior', 'Поведение'], ['voice', 'В голосовом'], ['game', 'В игре'], ['other', 'Другое']];
-  async function reportUser(uid, nick, place){
+  // o (жалоба из игры, js/features/room-panel.js): { kind, chips, tail — последние слова чата, sure — подтверждение }
+  async function reportUser(uid, nick, place, o = {}){
     if (!P.me()) { if (typeof openGlobalAuth === 'function') openGlobalAuth('login'); return false; }
     if (uid === P.me()) { toast('⚠️ ' + RSN.self); return false; }
     if (ADMINS.has(uid)) { toast('⚠️ ' + RSN.creator); return false; }
     const v = await X.sheet(`🚩 Пожаловаться: <b>${e(nick || 'игрок')}</b>`,
-      `<p class="ds-dim">На что жалоба?</p>${optsHtml(UKIND, 'behavior')}
-       ${chipsHtml(['Оскорбительный ник', 'Плохая картинка', 'Оскорбляет', 'Мешает играть', 'Спам', 'Выдаёт себя за другого'])}
+      `<p class="ds-dim">На что жалоба?</p>${optsHtml(UKIND, o.kind || 'behavior')}
+       ${chipsHtml(o.chips || ['Оскорбительный ник', 'Плохая картинка', 'Оскорбляет', 'Мешает играть', 'Спам', 'Выдаёт себя за другого'])}
        <label class="ds-lbl">Что случилось — пару слов<input class="ds-in" data-f="reason" maxlength="300" placeholder="Например: оскорбляет в голосовом канале"></label>
        <p class="ds-dim">Жалобу увидит только команда сайта. Он не узнает, кто пожаловался. На плохое сообщение быстрее жаловаться через «⋯» у самого сообщения.</p>
        <button type="button" class="ds4-wide ds4-go bad" data-v="go">🚩 Отправить</button>`,
       w => ({ kind: w.querySelector('.ds4-opt.on')?.dataset.pick || 'other', reason: w.querySelector('[data-f="reason"]').value.trim() }));
     if (!v) return false;
     if (v.reason.length < 3) { toast('⚠️ Напиши пару слов — что случилось'); return false; }
+    if (o.sure && !(await o.sure({ title: 'Отправить жалобу?', text: 'Её прочитает команда сайта.', yes: 'Отправить', no: 'Отмена' }))) return false;
+    if (o.tail) v.reason = (v.reason.slice(0, 180) + ' · чат: ' + o.tail).slice(0, 300);
     const r = await RPC('user_report', { p_user: uid, p_kind: v.kind, p_reason: v.reason, p_place: String(place || 'card').slice(0, 40) });
     if (r.missing) { toast(SOON18); return false; }
     toast(r.data?.ok ? (r.data.again ? '🚩 Твоя жалоба на него уже у команды сайта' : '🚩 Жалоба отправлена — команда сайта посмотрит') : '⚠️ ' + why(r), !!r.data?.ok);

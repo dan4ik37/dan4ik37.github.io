@@ -68,6 +68,9 @@
     age: 'Хозяин ограничил комнату по возрасту',
     blocked: 'Хозяин этой комнаты у тебя в чёрном списке — выбери другую комнату',
     kicked: 'Хозяин убрал тебя из комнаты',
+    out: 'Тебя убрали из этого матча. В следующий можно вернуться',
+    friends: 'В эту комнату входят только друзья хозяина',
+    shut: 'Хозяин закрыл комнату — новых игроков она не пускает',
     hostgone: 'Хозяин вышел — комната закрылась',
     hostleft: 'Хозяин вышел — общая планета на паузе. Её копия у тебя: «Сохранение» → «Вернуть прошлое сохранение»',
     closed: 'Комната закрылась',
@@ -139,6 +142,49 @@
     stop();
     return l.has(uid);
   }
+  // ═══ Кого пускает комната ═══ Решает страница хозяина, не гостя. Кто уже был внутри, входит снова при любом доступе (обрыв, перезагрузка):
+  // его узнаём по странице и по следу учётной записи (сам номер другим не показываем). Кого убрали из матча, ждёт следующего.
+  // Кто гость, говорит его страница: от подделанной страницы это не спасёт, для них нужна подпись сервера
+  const mark = (r, uid) => { if (!uid) return ''; let a = 0x811c9dc5, b = 0x1b873593; for (const ch of r.code + uid) { a = Math.imul(a ^ ch.charCodeAt(0), 16777619) >>> 0; b = Math.imul(b ^ a, 2654435761) >>> 0; } return 'u' + a.toString(36) + b.toString(36); };
+  const names = (r, from, info) => [from, mark(r, uidOf(info))].filter(Boolean);
+  const visNow = r => r.meta && r.meta.vis || lob.mine && lob.mine.vis || 'open';
+  async function gate(r, from, info){
+    if (await blockedBy(info)) return 'busy';
+    const who = names(r, from, info), now = Date.now();
+    if (who.some(k => (r.out.get(k) || 0) > now)) return 'out';
+    const v = visNow(r);
+    if (v !== 'closed' && v !== 'friends' || who.some(k => r.known.has(k))) return '';
+    if (v === 'closed') return 'shut';
+    const uid = uidOf(info);
+    if (uid && !(await friendOf(uid))) frCache.at = Math.min(frCache.at, Date.now() - 55000);   // подружились только что — через 5 с спросим сайт снова
+    return uid && await friendOf(uid) ? '' : 'friends';
+  }
+  // следующий хозяин должен знать то же: кто был внутри, кого убрали и какой доступ. Слушаем только нынешнего хозяина
+  function tellHouse(r){ if (r.host) sigSend(r, '*', 'house', { known: [...r.known].slice(-64), out: [...r.out].slice(-32), vis: visNow(r) }); }
+  function hearHouse(r, d){
+    if (r.host || !d || typeof d !== 'object') return;
+    const key = k => typeof k === 'string' && /^[A-Za-z0-9_-]{4,40}$/.test(k), top = Date.now() + OUT_MS;
+    r.known = new Set((Array.isArray(d.known) ? d.known : []).filter(key).slice(0, 64));
+    r.out = new Map((Array.isArray(d.out) ? d.out : []).filter(x => Array.isArray(x) && key(x[0])).slice(0, 32).map(x => [x[0], Math.min(+x[1] || 0, top)]));
+    if (VISES.includes(d.vis)) r.house = d.vis;
+  }
+  const OUT_MS = 20 * 60000, VISES = ['open', 'friends', 'code', 'closed'];
+  // движок: голосованием или словом хозяина этого убрали из матча
+  function putOut(t){
+    const r = room; if (!r || !r.host || !TAG_RE.test(String(t || '')) || t === tag) return;
+    const c = r.conns.get(t);
+    for (const k of [t, c && c.who].filter(Boolean)) { r.out.set(k, Date.now() + OUT_MS); r.known.delete(k); }
+    sigSend(r, t, 'nope', 'out');
+    tellHouse(r);
+    if (c) patience(400, () => closeConn(r, c, ''));   // сначала он прочитает, почему
+  }
+  // новый матч — убранные могут вернуться
+  function newMatch(){ const r = room; if (r && r.out.size) { r.out.clear(); tellHouse(r); } }
+  // кто это (для жалобы и чёрного списка): страница отвечает о себе сама; '' — гость без входа или не ответил
+  function whoIs(t){
+    const r = room; if (!r || !TAG_RE.test(String(t || ''))) return Promise.resolve('');
+    return new Promise(res => { const stop = patience(4000, () => { r.whois.delete(t); res(''); }); r.whois.set(t, uid => { stop(); r.whois.delete(t); res(uid); }); sigSend(r, t, 'knock', null, { info: pubInfo() }); });
+  }
   async function needCalls(){ try { if (!C() && root.D37Phone && root.D37Phone.need) await root.D37Phone.need('calls'); } catch (e) {} }
   async function iceFor(relay){
     if (root.__d37P2PIce) return root.__d37P2PIce(relay);   // тест: свои настройки (без внешних STUN / TURN)
@@ -159,7 +205,7 @@
   function unsub(ch){ try { if (!root.__d37P2PChannel && typeof sbClient !== 'undefined' && sbClient && sbClient.removeChannel) sbClient.removeChannel(ch); else ch.unsubscribe && ch.unsubscribe(); } catch (e) {} }
 
   // ═══ Список комнат: присутствие в 'p2plobby' (запись ставит хозяин; ≤ 1 раза в 7 с — предел Supabase 5 за 30 с) ═══
-  const lob = { ch: null, ok: false, rows: new Map(), mine: null, trackAt: 0, trackT: 0, waiters: new Set() };
+  const lob = { ch: null, ok: false, rows: new Map(), mine: null, trackAt: 0, trackT: 0, at: [], waiters: new Set() };
   function lobbyOpen(){
     if (lob.ch) return lob.ch;
     const ch = channel('p2plobby', tag); if (!ch) return null;
@@ -174,7 +220,7 @@
     const code = String(m.code || ''), game = String(m.game || ''), host = String(m.host || '');
     if (!CODE_RE.test(code) || !gameOk(game) || !TAG_RE.test(host)) return null;
     const max = num(m.max, 16) || 16;
-    return { code, game, host, name: cleanName(m.name || ''), vis: ['open', 'friends', 'code'].includes(m.vis) ? m.vis : 'open', n: num(m.n, 99), max,
+    return { code, game, host, name: cleanName(m.name || ''), vis: ['open', 'friends', 'code', 'closed'].includes(m.vis) ? m.vis : 'open', n: num(m.n, 99), max,
       ages: ['all', 'kids', 'adults'].includes(m.ages) ? m.ages : 'all', v: BUILD_RE.test(String(m.v || '')) ? String(m.v) : '', ch: m.ch === 'preview' ? 'preview' : 'stable', at: num(m.at, 9e15) };
   }
   function lobSync(){
@@ -193,9 +239,10 @@
   function lobTrack(now){
     if (!lob.ch || !lob.ok) return;
     clearTimeout(lob.trackT);
-    const wait = now ? 0 : Math.max(0, 7000 - (Date.now() - lob.trackAt));
+    lob.at = lob.at.filter(t => Date.now() - t < 30000);
+    const wait = now && lob.at.length < 4 ? 0 : Math.max(0, 7000 - (Date.now() - lob.trackAt));
     lob.trackT = setTimeout(() => {
-      lob.trackAt = Date.now();
+      lob.trackAt = Date.now(); lob.at.push(lob.trackAt);
       try { const r = lob.mine && lob.mine.vis === 'open' && openOk(lob.mine.game) ? lob.ch.track(lob.mine) : lob.ch.untrack(); r && r.catch && r.catch(() => {}); } catch (e) {}
     }, wait);
   }
@@ -288,6 +335,7 @@
   }
   // не соединились с хозяином при входе: настоящая причина (lane N0) — нет TURN / хозяин молчит / сеть не пропустила
   function fail(r, c, why){
+    if (CAUSE_TEXT[why] && ['out', 'friends', 'shut'].includes(why)) { r.failed = why; setCause(r, why); return; }   // комната ответила, почему не пускает: повторять незачем
     // c.knock: хозяин так и не ответил на «тук-тук» (правило адреса ещё не знали — посредник тут ни при чём)
     const cause = why === 'relay' ? 'relay' : c.knock ? 'timeout' : c.relay && !relayOk() ? 'relay' : 'ice';
     // хозяин ответил, а соединение не сложилось (стояла его страница, потерялось письмо): звоним ещё, движок всё это время ждёт
@@ -399,6 +447,7 @@
       if (c.timer) c.timer();
       c.link = r.next++;
       r.links.set(c.link, c);
+      if (r.host) { r.known.add(c.tag); if (c.who) r.known.add(c.who); tellHouse(r); }
       try { r.h.net.peerJoined(c.link, c.tag); } catch (e) {}
       c.lines.pump();   // вторая линия могла привезти кадры раньше, чем открылась первая
       quickUp(r, c);
@@ -450,11 +499,13 @@
   }
   async function onSig(r, d){
     if (d && d.t === 'who' && d.to === '*' && r.host && lob.mine && lob.mine.code === r.code && TAG_RE.test(String(d.from || '')) && d.from !== tag) { sigSend(r, String(d.from), 'here', lob.mine); return; }
+    if (d && d.t === 'house' && d.to === '*' && String(d.from || '') === r.hostTag) { hearHouse(r, d.d); return; }
     if (!d || typeof d !== 'object' || d.to !== tag || !TAG_RE.test(String(d.from || '')) || d.from === tag) return;
     const from = String(d.from);
     if (d.t === 'here') { const e = entry(d.d); if (e && !r.host && !r.here && e.code === r.code && e.game === r.game && e.host === from) { r.here = e; for (const w of [...lob.waiters]) w(); } return; }
     if (d.t === 'knock') { sigSend(r, from, 'info', null, { info: pubInfo() }); return; }
     if (d.t === 'info') {
+      const asks = r.whois.get(from); if (asks) asks(uidOf(d.info));
       const c = r.conns.get(from); if (!c || !c.knock || c.dead || c.asked) return;
       c.asked = true;   // «тук-тук» мог уйти дважды, ответов тогда два
       if (await blockedBy(d.info)) { if (c.dead || room !== r) return; barred.add(r.code); if (!c.migr) { r.failed = 'blocked'; setCause(r, 'blocked'); } closeConn(r, c, c.migr ? 'blocked' : ''); return; }
@@ -465,12 +516,12 @@
       // принимаем всегда (во время переезда хозяина нас могут позвать раньше, чем движок решил, что хозяин теперь мы)
       // заблокированному отказ без причины: что его заблокировали, ему не говорим
       const early = []; r.asking.set(from, early);   // его адреса приходят, пока мы смотрим список: сохраняем
-      const no = await blockedBy(d.info);
+      const no = r.host ? await gate(r, from, d.info) : await blockedBy(d.info) ? 'busy' : '';
       if (room !== r) return;
-      if (no) { r.asking.delete(from); sigSend(r, from, 'nope', 'busy'); return; }
+      if (no) { r.asking.delete(from); sigSend(r, from, 'nope', no); return; }
       const old = r.conns.get(from); if (old) closeConn(r, old, '');
       if (r.links.size >= 15) return;
-      const c = { tag: from, relay: (await policyFor(d.info)) === 'relay', link: 0, cands: early, q: qOf(d.q) };
+      const c = { tag: from, relay: (await policyFor(d.info)) === 'relay', link: 0, cands: early, q: qOf(d.q), who: mark(r, uidOf(d.info)) };
       if (r.asking.get(from) === early) r.asking.delete(from);
       r.conns.set(from, c);
       c.timer = patience(HOST_MS, () => closeConn(r, c, 'timeout'));
@@ -497,17 +548,21 @@
       if (c.relay && cand.candidate && !/ typ relay/.test(cand.candidate)) return;
       if (c.pc && c.pc.remoteDescription) { try { await c.pc.addIceCandidate(cand); } catch (e) {} } else c.cands.push(cand);
     } else if (d.t === 'nope') {
-      const c = r.conns.get(from); if (c && !c.link) { if (d.d === 'relay') c.relay = true; closeConn(r, c, 'nope'); }
+      const c = r.conns.get(from);
+      if (c && c.link && d.d === 'out' && from === r.hostTag) { setCause(r, 'out'); closeConn(r, c, ''); return; }
+      if (c && !c.link) { if (d.d === 'relay') c.relay = true; closeConn(r, c, ['out', 'friends', 'shut'].includes(d.d) ? d.d : 'nope'); }
     }
   }
   function myEntry(r, patch){
     const m = Object.assign({}, lob.mine || {}, r.meta || {}, patch || {});
-    return { code: r.code, game: r.game, host: tag, name: cleanName(m.name || ''), vis: visOk(r.game, ['open', 'friends', 'code'].includes(m.vis) ? m.vis : 'open'), n: num(m.n, 99) || 1, max: num(m.max, 16) || 16, ages: m.ages === 'kids' ? 'kids' : 'all', v: r.build || '', ch: r.chan === 'preview' ? 'preview' : 'stable', at: Date.now() };
+    return { code: r.code, game: r.game, host: tag, name: cleanName(m.name || ''), vis: visOk(r.game, VISES.includes(r.meta && r.meta.vis) ? r.meta.vis : VISES.includes(m.vis) ? m.vis : 'open'), n: num(m.n, 99) || 1, max: num(m.max, 16) || 16, ages: m.ages === 'kids' ? 'kids' : 'all', v: r.build || '', ch: r.chan === 'preview' ? 'preview' : 'stable', at: Date.now() };
   }
   function becameHost(r){
     if (r.host) return;
     r.host = true;
     const old = lob.rows.get(r.code) || r.here;
+    r.hostTag = tag; r.known.add(tag);
+    if (r.house) r.meta = Object.assign({}, r.meta || {}, { vis: r.house });
     lob.mine = myEntry(r, old ? { name: old.name, vis: old.vis, max: old.max, ages: old.ages, n: Math.max(1, old.n - 1) } : {});
     lobTrack(true);
   }
@@ -537,7 +592,7 @@
     leave();
     let build = '', base = '', chan = 'stable';
     try { const g = root.D37Hub && root.D37Hub.resolveGame ? await root.D37Hub.resolveGame(t.game) : null; build = String(g && g.build && g.build.id || ''); base = String(g && g.base || ''); chan = g && g.channel === 'preview' ? 'preview' : 'stable'; if (o.build) build = String(o.build); /* flat: своя маленькая программа */ } catch (e) {}
-    const r = { h, game: t.game, code: t.code, host: !!o.host, conns: new Map(), links: new Map(), asking: new Map(), next: 1, build: BUILD_RE.test(build) ? build : '', base, chan, meta: o.meta || null, toast: o.toast, onFail: o.onFail, sigOk: false, sigQ: [], failed: '' };
+    const r = { h, game: t.game, code: t.code, host: !!o.host, conns: new Map(), links: new Map(), asking: new Map(), known: new Set(), out: new Map(), whois: new Map(), house: '', hostTag: o.host ? tag : '', next: 1, build: BUILD_RE.test(build) ? build : '', base, chan, meta: o.meta || null, toast: o.toast, onFail: o.onFail, sigOk: false, sigQ: [], failed: '' };
     r.diag = newDiag(r);
     last = r.diag;
     room = r;
@@ -549,7 +604,7 @@
     h.net.onEvent(ev => {
       if (room !== r || !ev) return;
       if (r.diag && ev.ev && ev.ev !== 'send') r.diag.net = String(ev.ev).slice(0, 16);
-      if (ev.ev === 'connect' && TAG_RE.test(String(ev.tag || ''))) { if (r.diag) r.diag.migrations++; connect(r, String(ev.tag), true).catch(e => report('connect', e && e.message)); }
+      if (ev.ev === 'connect' && TAG_RE.test(String(ev.tag || ''))) { if (r.diag) r.diag.migrations++; r.hostTag = String(ev.tag); connect(r, String(ev.tag), true).catch(e => report('connect', e && e.message)); }
       else if (ev.ev === 'role' && ev.role === 'host') becameHost(r);
       // lane N (N2): мир разошёлся — движок хозяина прислал свежий снимок, игра идёт дальше (никого не выкидываем)
       else if (ev.ev === 'resynced') { if (r.diag) r.diag.resyncs++; say(r, '🔄 Мир выровнен по хозяину'); }
@@ -592,6 +647,7 @@
       return false;
     }
     if (e.n >= e.max) { r.failed = 'full'; setCause(r, 'full'); return false; }
+    r.hostTag = e.host; r.house = e.vis;
     h.net.join(netGame(t.game), t.code, '', tag, e.host);
     await connect(r, e.host, false);
     return true;
@@ -606,8 +662,9 @@
   }
   function meta(m){
     const r = room; if (!r) return;
+    const was = visNow(r);
     r.meta = Object.assign({}, r.meta || {}, m || {});
-    if (r.host) { lob.mine = myEntry(r); lobTrack(false); }
+    if (r.host) { lob.mine = myEntry(r); lobTrack(visNow(r) !== was); tellHouse(r); }   // кто может войти — в списке сразу
   }
   function leave(){
     const r = room; if (!r) return;
@@ -621,5 +678,5 @@
     return r ? { code: r.code, host: r.host, failed: r.failed, links: r.links.size, conns: [...r.conns.values()].map(c => ({ tag: c.tag, open: !!c.link, relay: !!c.relay, two: !!(c.q && c.quick && c.quick.readyState === 'open'), saved: c.lines ? c.lines.saved : 0 })), diag: r.diag } : null;
   }
 
-  root.D37JoinP2P = { on: ON, tag, openOk, p2pPolicy, meInfo, list, find, gameOf, quick, enter, presence, meta, leave, state, newCode, relayOk, RELAY_NOTE, CAUSE_TEXT, causeOf, diag: () => last, diagLine: () => diagLine(last), get lobby(){ return lob; } };
+  root.D37JoinP2P = { putOut, newMatch, whoIs, vis: () => room ? room.host ? visNow(room) : room.house || '' : '', on: ON, tag, openOk, p2pPolicy, meInfo, list, find, gameOf, quick, enter, presence, meta, leave, state, newCode, relayOk, RELAY_NOTE, CAUSE_TEXT, causeOf, diag: () => last, diagLine: () => diagLine(last), get lobby(){ return lob; } };
 })();
