@@ -59,6 +59,9 @@ function world(shut) {   // shut: комнаты «Колесобоя» толь
         return api; } };
     g.window = g; g.globalThis = g; vm.createContext(g); vm.runInContext(src, g);
     p.g = g; p.P = g.D37JoinP2P;
+    // группа перед игрой — js/features/join.js поверх того же канала
+    p.group = () => { g.JOIN_ON = true; g.document = { readyState: 'loading', addEventListener() {}, querySelectorAll: () => [], getElementById: () => null, body: { appendChild(x) { p.toasts.push(x.textContent); } }, createElement: () => ({ setAttribute() {}, remove() {}, append() {}, appendChild() {}, addEventListener() {}, classList: { add() {} } }) }; g.D37Route = { go: h => { p.went = h; } }; g.__d37PartyChannel = (id, k) => g.__d37P2PChannel('party-' + id, k);
+      vm.runInContext(fs.readFileSync(path.join(__dirname, '..', 'js/features/join.js'), 'utf8'), g); return g.D37Join; };
     p.h = { net: { ok: () => true, host() {}, join() { p.joined++; }, peerJoined(l) { p.link = l; }, peerLeft() {}, deliver(l, b) { p.got.push([W.now, b]); }, failed() {}, onSend(f) { p.send = (b, loose) => f(p.link, b, loose); }, onEvent() {} } }; p.got = []; p.up = [];
     p.knows = () => { p.h.net.quickUp = l => p.up.push([l, p.link]); };   // сборка движка, которая помечает кадры, что можно терять (d37-net party.rs)
     p.enter = (host, vis = 'open', game = 'kolesoboy') => { p.P.enter(p.h, { game, code: 'ABCDEF' }, { host, toast: t => p.toasts.push(t), meta: host ? { name: 'x', vis, max: 8 } : null }); };
@@ -195,5 +198,19 @@ const both = (host, friend) => host.see().links === 1 && friend.see().links === 
     A.P.putOut(B.P.tag); await W.run(2000); const out = B.see(); B.P.leave(); B.enter(false); await W.run(9000); const again = B.see(); A.P.newMatch(); B.P.leave(); await W.run(500); B.enter(false); await W.run(9000);
     ok(out.links === 0 && out.cause === 'out' && C.see().links === 1, 'убрали из матча: вышел только он и знает почему', [out, C.see()]);
     ok(again.links === 0 && again.cause === 'out' && B.see().links === 1, '… в этот матч не вернулся, в следующий вошёл', [again, B.see()]); }
+  // ── комната ожидания: «готов», команда, план ведущего ──
+  { const W = world(false), A = W.page('A'), B = W.page('B'), C = W.page('C'), D = W.page('D'); pals(A, B, C); who(D, U('d'), [], []); const a = A.group(), b = B.group(), c = C.group(); let calls = 0;
+    const P = j => j.state.party, mem = (j, k) => (P(j) ? P(j).members : []).find(x => x.k === k) || {};
+    const id = a.partyNew(); const off = b.partyOn(() => calls++); a.partySet({ plan: { game: 'klet2', map: 2, vis: 'open', max: 3, opts: { bots: 4, 'x y': 1 } } }); await W.run(500); b.partyJoin(id, false); await W.run(1500);
+    b.partySet({ ready: true, team: 1, look: 'buggy' }); await W.run(400); const kb = P(b).key, m = mem(a, kb);
+    ok(m.ready && m.team === 1 && m.look === 'buggy' && calls > 1, 'группа: «готов», команду и героя ведущий видит сразу', [m, calls]);
+    ok(P(b).plan && P(b).plan.map === '2' && P(b).plan.max === 3 && JSON.stringify(P(b).plan.opts) === '{"bots":4}', '… план ведущего — у всех, лишнее из него выброшено', P(b).plan);
+    ok(!b.partySet({ plan: { game: 'worms' } }) && P(a).plan.game === 'klet2', '… план меняет только ведущий');
+    await W.run(9000); const l = await D.list('klet2'); let q; D.P.quick('klet2').then(x => { q = x; }); await W.run(1000);
+    ok(l.length === 1 && l[0].wait && l[0].party === id && l[0].players === 2 && l[0].map === '2' && q && q.party === id, 'группа «для всех» видна в списке, «Быстрая игра» ведёт в неё', [l, q]);
+    a.partySet({ plan: { vis: 'friends' } }); await W.run(9000); ok((await D.list('klet2')).length === 0, '… стала «для друзей» — из списка ушла');
+    c.partyJoin(id, false); await W.run(3000); ok(!P(c) && /друзья/.test(C.toasts.join()) && P(a).members.length === 2 && P(b), '… чужого не пустила и сказала почему, свои на месте', [C.toasts, P(a).members]);
+    a.partySet({ plan: { map: 1 } }); await W.run(500); ok(!mem(a, kb).ready && mem(a, kb).team === null, 'другая карта: «готов» нажимают заново', mem(a, kb));
+    off(); const was = calls; b.partySet({ ready: true }); await W.run(500); ok(calls === was && mem(a, kb).ready, 'отписался — больше не зовут', [was, calls]); }
   console.log(bad ? 'join-patience-test: ' + bad + ' плохо' : 'join-patience-test: всё хорошо'); process.exit(bad ? 1 : 0);
 })();

@@ -69,10 +69,10 @@
   }
   // строка списка сервера → проверенный объект (сервер свой, но поля всё равно не доверяем)
   function row(x){
-    if (!x || typeof x !== 'object' || !gameOk(String(x.game)) || !(ID_RE.test(String(x.id || '')) || (x.p2p && CODE_RE.test(String(x.code || ''))))) return null;
+    if (!x || typeof x !== 'object' || !gameOk(String(x.game)) || !(ID_RE.test(String(x.id || '')) || (x.p2p && CODE_RE.test(String(x.code || ''))) || (x.wait && PARTY_RE.test(String(x.party || ''))))) return null;
     const code = String(x.code || '').toUpperCase();
     const max = num(x.max, 64) || GAMES[x.game].max;
-    return { game: String(x.game), id: ID_RE.test(String(x.id || '')) ? String(x.id) : '', code: CODE_RE.test(code) ? code : '', vis: VIS[x.vis] ? String(x.vis) : 'open', players: num(x.players, 999), max,
+    return { wait: !!x.wait, party: x.wait ? String(x.party) : '', game: String(x.game), id: ID_RE.test(String(x.id || '')) ? String(x.id) : '', code: CODE_RE.test(code) ? code : '', vis: VIS[x.vis] ? String(x.vis) : 'open', players: num(x.players, 999), max,
       mode: String(x.mode || '').replace(/[^a-z0-9_]/gi, '').slice(0, 16), map: String(x.map || '').replace(/[^a-z0-9_-]/gi, '').slice(0, 16),
       name: clean(x.name || '').slice(0, 24), ages: ['all', 'kids', 'adults'].includes(x.ages) ? x.ages : 'all', region: String(x.region || '').replace(/[^a-z0-9-]/gi, '').slice(0, 16), full: !!x.full || num(x.players, 999) >= max };
   }
@@ -236,7 +236,13 @@
     const host = !!(pend && t.code && pend.code === t.code);
     try { if (rj && rj.key && t.code && rj.code === t.code) h.lobby.rejoinKey(rj.key >>> 0); else h.lobby.rejoinKey(freshKey()); } catch (e) {}
     if (pend) pend.vis = visOk(t.game, pend.vis);
-    const meta = host ? { name: pend.name || defName(), vis: pend.vis, max: pend.max, ages: pend.ages } : null;
+    const meta = host ? { name: pend.name || defName(), vis: pend.vis, max: pend.max, ages: pend.ages, map: mapOk(pend.map) } : null;
+    // выбранное до начала: карта и настройки — до того, как в комнате кто-то есть; моя команда и герой — как только войду
+    try {
+      const map = host && /^\d+$/.test(pend.map || '') ? +pend.map : null, mine = st.party && st.party.me;
+      if (host && h.lobby.open && (map != null || Object.keys(pend.opts || {}).length)) h.lobby.open(wire(t.game), { map, opts: pend.opts });
+      if (mine && h.lobby.wish) h.lobby.wish(wire(t.game), { team: mine.team == null ? '' : mine.team, look: mine.look });
+    } catch (e) { report('wish', e && e.message); }
     // друг читает словами, что идёт соединение; не вышло — причина остаётся на экране, с кнопкой (24.12: раньше игра молча шла с ботами)
     const tell = x => { const d = P2P() && P2P().diag(); if (host || st.online) gameToast(x); else waitBanner(x, d && d.cause); };
     st.waitAt = host ? 0 : Date.now(); waitBanner(host ? '' : WAIT[0]);
@@ -546,7 +552,7 @@
       let g = f.game || ((rows || []).find(r => r.code === v) || {}).game || (fr.get(v) || {}).g || '';
       if (!g && P2P()) {
         ib.disabled = true; toast('Ищем сервер ' + v + '…');
-        g = await P2P().gameOf(v);
+        g = ((await P2P().gameOf(v)) || {}).game || '';
         ib.disabled = false;
         if (!sec.isConnected) return;
         if (!g) { toast('Сервер ' + v + ' не отвечает: проверь код или попроси друга открыть игру'); return; }
@@ -634,14 +640,14 @@
     d.appendChild(el('span', 'jn-ic', G.icon));
     const m = el('span', 'jn-main');
     const nm = el('b', 'jn-name', (r.vis !== 'open' || r.friendsOnly ? '🔒 ' : '') + (r.name || 'Комната'));
-    const sub = el('small', 'jn-sub', [G.title, r.mode && r.mode !== r.game ? r.mode : '', r.map && r.map !== '-' ? 'карта ' + r.map : '', r.ages === 'kids' ? 'до 18' : r.ages === 'adults' ? '18+' : '', r.region ? '📍 ' + r.region : ''].filter(Boolean).join(' · '));
+    const sub = el('small', 'jn-sub', [G.title, r.wait ? 'собираются' : '', r.mode && r.mode !== r.game ? r.mode : '', r.map && r.map !== '-' ? 'карта ' + r.map : '', r.ages === 'kids' ? 'до 18' : r.ages === 'adults' ? '18+' : '', r.region ? '📍 ' + r.region : ''].filter(Boolean).join(' · '));
     m.append(nm, sub);
     if (friend) m.appendChild(el('small', 'jn-fr', '👥 ' + friend.nicks.slice(0, 2).join(', ') + (friend.nicks.length > 2 ? ' и ещё ' + (friend.nicks.length - 2) : '') + ' внутри'));
     d.appendChild(m);
     d.appendChild(el('span', 'jn-n', r.players + ' / ' + r.max));
-    const b = btn('hub-btn jn-go', r.full ? 'Полная' : 'Войти', () => { if (pre) pre(); go('/hub/play/' + r.game + '/' + (r.id ? 's-' + r.id : r.code)); });
+    const b = btn('hub-btn jn-go', r.full ? 'Полная' : 'Войти', () => { if (pre) pre(); go(r.wait ? '/hub/party/' + r.party : '/hub/play/' + r.game + '/' + (r.id ? 's-' + r.id : r.code)); });
     b.disabled = r.full;
-    if (!r.id && !r.code) b.disabled = true;
+    if (!r.id && !r.code && !r.wait) b.disabled = true;
     d.appendChild(b);
     return d;
   }
@@ -669,6 +675,7 @@
     const q = await quick(game);
     if (b) b.disabled = false;
     if (!q) { toast(P2P() ? 'Нет связи с сайтом — попробуй позже' : 'Сервер игр недоступен — попробуй позже'); return; }
+    if (q.party) { go('/hub/party/' + q.party); return; }   // люди ещё собираются — к ним
     if (q.code) {   // T-175: без сервера — в комнату по коду; новой комнаты хозяин — я
       if (q.fresh) { createSheet(game, Object.assign({}, x, { alone: true })); return; }   // никого нет — комната будет своя: сначала сказано, кто в неё войдёт, и дан выбор (25.12)
       go('/hub/play/' + game + '/' + q.code); return;
@@ -688,12 +695,14 @@
   const visChoices = (game, codeOnly) => (codeOnly ? [['code', '🔒 По коду']] : !openOk(game) ? INVITE : [['open', '🌍 Все'], ['friends', '👥 Друзья'], ['code', '🔒 По коду']]).filter(x => x[0] !== 'friends' || me()).map(([v, t]) => [v, t, VIS_HINT[v]]);
   // своя комната без всяких окон: лист ниже и общее меню перед игрой зовут одно и то же. o: { vis, max, ages: 'all' | 'kids', name, map, srv }.
   // Открывает игру в этой вкладке (хозяин — я); возвращает адрес комнаты, '' — не вышло (игры нет или нет связи)
+  // o.map — номер карты из списка игры (picks), o.opts — настройки из него же: { bots: 4 }; их принимает сам движок и лишнего не возьмёт
+  const optsOk = o => Object.fromEntries(Object.entries(o && typeof o === 'object' ? o : {}).filter(([k, v]) => /^\w{1,24}$/.test(k) && Number.isFinite(+v)).slice(0, 16).map(([k, v]) => [k, +v]));
   function createRoom(game, o){
     if (!gameOk(game) || !avail()) return '';
     o = o || {};
     // название — свободный текст (24 знака) через тот же фильтр слов, что и сообщения чата (D37Phone.clean)
     const name = clean(String(o.name || '').replace(/[\u0000-\u001f\u007f;]/g, ' ').trim() || nameFor(o)).slice(0, 24), top = GAMES[game].max;
-    const room = { vis: visOk(game, VIS[o.vis] ? o.vis : visChoices(game)[0][0]), max: Math.max(2, Math.min(top, Math.floor(+o.max) || Math.min(8, top))), ages: o.ages === 'kids' ? 'kids' : 'all', name, map: mapOk(o.map), t: Date.now() };
+    const room = { vis: visOk(game, VIS[o.vis] ? o.vis : visChoices(game)[0][0]), max: Math.max(2, Math.min(top, Math.floor(+o.max) || Math.min(8, top))), ages: o.ages === 'kids' ? 'kids' : 'all', name, map: mapOk(String(o.map == null ? '' : o.map)), opts: optsOk(o.opts), t: Date.now() };
     // T-175: без сервера игр — комната с кодом в этой вкладке
     const key = P2P() ? { code: P2P().newCode() } : { id: newId() }, to = '/hub/play/' + game + '/' + (key.code || 's-' + key.id);
     ss.set('d37join_host', Object.assign(key, room));
@@ -752,11 +761,13 @@
     if (st.party && st.party.id === id) return true;
     partyLeave();
     const ch = partyChannel(id); if (!ch) { toast('Группы работают, когда сайт на связи'); return false; }
-    const P0 = { id, lead: !!lead, ch, follow: true, members: [], lastS: '', trackAt: 0, trackT: 0 };
+    const kept = ss.get('d37join_party'), again = kept && kept.id === id ? kept : {};   // страница перезагрузилась — выбранное не теряется
+    const P0 = { id, key: pkey, lead: !!lead, ch, follow: true, members: [], lastS: '', trackAt: 0, trackT: 0, me: meOk(again.me), plan: planOk(again.plan), said: new Map(), no: new Map(), known: new Set(), at: Date.now() };
     st.party = P0;
-    ss.set('d37join_party', { id, lead: !!lead });
+    partyKeep();
     ch.on('presence', { event: 'sync' }, () => partySync());
-    ch.subscribe(status => { if (status === 'SUBSCRIBED') { P0.ok = true; partyTrack(true); } });
+    ch.on('broadcast', { event: 'p' }, m => { if (st.party === P0) partyHear(P0, m && (m.payload || m)); });
+    ch.subscribe(status => { if (status === 'SUBSCRIBED') { P0.ok = true; partyTrack(true); partySay({ t: 'ask' }); partyMe(); } });
     partyPaint();
     return true;
   }
@@ -765,14 +776,67 @@
   function partyLeave(){
     const p = st.party; if (!p) return;
     st.party = null; ss.set('d37join_party', null);
-    clearTimeout(p.trackT);
+    clearTimeout(p.trackT); clearTimeout(p.meT); clearTimeout(p.planT);
+    if (P2P() && P2P().wait) P2P().wait(null);
     try { p.ch.untrack && p.ch.untrack(); } catch (e) {}
     try { if (typeof sbClient !== 'undefined' && sbClient && sbClient.removeChannel && !root.__d37PartyChannel) sbClient.removeChannel(p.ch); else p.ch.unsubscribe && p.ch.unsubscribe(); } catch (e) {}
     partyPaint();
   }
   function partyMeta(){
     const p = st.party, c = st.cur;
-    return { k: pkey, nick: String(prof() && prof().nick || 'Гость').slice(0, 24), lead: !!(p && p.lead), s: c && c.session ? c.game + '.' + c.session : '' };
+    return { k: pkey, nick: String(prof() && prof().nick || 'Гость').slice(0, 24), lead: !!(p && p.lead), s: c && c.session ? c.game + '.' + c.session : '', me: p && p.me, plan: p && p.lead ? p.plan : null };
+  }
+  // ── Комната ожидания: «готов», команда, герой; план ведущего (игра, карта, название, кто войдёт, мест, настройки) ──
+  // Сразу — письмом в канал группы; отметка присутствия несёт то же для тех, кто письмо пропустил. Новее то, где at больше
+  const meOk = m => { m = m && typeof m === 'object' ? m : {}; const t = m.team == null || m.team === '' ? null : Math.floor(+m.team); return { ready: m.ready === true, team: t >= 0 && t < 16 ? t : null, look: /^\w{1,24}$/.test(String(m.look || '')) ? String(m.look) : '', at: num(m.at, 9e15) }; };
+  const planOk = m => m && typeof m === 'object' && gameOk(String(m.game || '')) ? { game: String(m.game), map: mapOk(String(m.map == null ? '' : m.map)), name: clean(String(m.name || '')).slice(0, 24), vis: VIS[m.vis] ? visOk(String(m.game), String(m.vis)) : visOk(String(m.game), 'open'),
+    max: Math.max(2, Math.min(GAMES[m.game].max, num(m.max, 64) || 8)), ages: m.ages === 'kids' ? 'kids' : 'all', opts: optsOk(m.opts), at: num(m.at, 9e15) } : null;
+  const partyHooks = new Set();
+  // fn зовётся при каждой перемене (state.party: key, lead, members[{ k, nick, lead, ready, team, look, g, c }], plan, refused); возвращает «отписаться»
+  function partyOn(fn){ partyHooks.add(fn); return () => partyHooks.delete(fn); }
+  function partyKeep(){ const p = st.party; if (p) ss.set('d37join_party', { id: p.id, lead: p.lead, me: p.me, plan: p.plan }); }
+  function partySay(m){ const p = st.party; if (!p || !p.ok || !p.ch.send) return; try { const r = p.ch.send({ type: 'broadcast', event: 'p', payload: Object.assign({ k: pkey }, m) }); r && r.catch && r.catch(() => {}); } catch (e) {} }
+  function partyMe(){ const p = st.party; if (!p) return; clearTimeout(p.meT); p.meT = setTimeout(() => partySay({ t: 'me', me: p.me, info: p.lead || !P2P() || !P2P().pubInfo ? null : P2P().pubInfo() }), 150); }
+  // о себе — { ready, team, look }; план — только ведущий: { plan: { game, map, name, vis, max, ages, opts } } (можно часть)
+  function partySet(o){
+    const p = st.party; if (!p || !o) return false;
+    const at = Math.max(Date.now(), p.me.at + 1);
+    if ('ready' in o || 'team' in o || 'look' in o) { p.me = meOk(Object.assign({}, p.me, 'ready' in o ? { ready: !!o.ready } : {}, 'team' in o ? { team: o.team } : {}, 'look' in o ? { look: o.look } : {}, { at })); partyMe(); }
+    if (o.plan) {
+      const next = p.lead ? planOk(Object.assign({}, p.plan || {}, o.plan, { at: Math.max(Date.now(), (p.plan ? p.plan.at : 0) + 1) })) : null; if (!next) return false;
+      planTake(p, next); clearTimeout(p.planT); p.planT = setTimeout(() => partySay({ t: 'plan', plan: p.plan }), 150);
+    }
+    partyKeep(); partyTrack(); partySync();
+    return true;
+  }
+  // другая игра или карта — «готов» нажимают заново
+  function planTake(p, next){
+    if (!next || p.plan && p.plan.at >= next.at) return false;
+    const other = p.plan && (p.plan.game !== next.game || p.plan.map !== next.map); p.plan = next;
+    if (other) { p.me = Object.assign({}, p.me, { ready: false, at: Math.max(Date.now(), p.me.at + 1) }, p.me.team != null || p.me.look ? { team: null, look: '' } : {}); partyMe(); }
+    return true;
+  }
+  async function partyHear(p, m){
+    if (!m || typeof m !== 'object' || typeof m.k !== 'string' || m.k === pkey) return;
+    const k = m.k.slice(0, 16), L = p.members.find(x => x.lead);
+    if (m.t === 'ask') { setTimeout(() => { if (st.party !== p) return; partyMe(); if (p.lead && p.plan) partySay({ t: 'plan', plan: p.plan }); }, Math.random() * 400); return; }
+    if (m.t === 'plan' && !p.lead && (!L || L.k === k)) { if (planTake(p, planOk(m.plan))) { partyKeep(); partySync(); } return; }
+    if (m.t === 'no' && m.to === pkey && !p.lead && (!L || L.k === k)) { partyOut(p, String(m.why || '')); return; }
+    if (m.t !== 'me') return;
+    const me = meOk(m.me), old = p.said.get(k);
+    if (!old || me.at >= old.at) p.said.set(k, me);
+    if (p.lead && P2P() && P2P().judge) {   // те же правила, что у комнаты: чёрный список, «друзья», «закрыта», места
+      const inside = p.members.filter(x => x.k !== k).length;
+      const why = await P2P().judge(m.info, p.plan ? p.plan.vis : 'code', p.known.has(k)) || (!p.known.has(k) && p.plan && inside >= p.plan.max ? 'full' : '');
+      if (st.party !== p) return;
+      if (why) { p.no.set(k, why); partySay({ t: 'no', to: k, why }); } else { p.no.delete(k); p.known.add(k); }
+    }
+    partySync();
+  }
+  function partyOut(p, why){
+    const text = (P2P() && P2P().CAUSE_TEXT || {})[why] || 'Группа не принимает новых людей';
+    partyLeave(); toast(text);
+    for (const f of [...partyHooks]) { try { f(null, why); } catch (e) {} }
   }
   function partyTrack(now){
     const p = st.party; if (!p || !p.ok) return;
@@ -784,12 +848,16 @@
     const p = st.party; if (!p) return;
     let s = {}; try { s = p.ch.presenceState() || {}; } catch (e) {}
     const mem = [];
-    for (const metas of Object.values(s)) {
+    for (const [key, metas] of Object.entries(s)) {
       const m = (metas || [])[metas.length - 1]; if (!m) continue;
+      const k = String(key).slice(0, 16), a = meOk(m.me), b = k === pkey ? p.me : p.said.get(k), x = b && b.at >= a.at ? b : a;
+      if (m.lead && !p.lead && planTake(p, planOk(m.plan))) partyKeep();
+      if (p.no.has(k)) continue;   // ведущий его не пустил
       const sp = String(m.s || '').split('.');
-      mem.push({ k: String(m.k || '').slice(0, 16), nick: clean(m.nick || 'игрок').slice(0, 24), lead: !!m.lead, g: gameOk(sp[0]) ? sp[0] : '', c: CODE_RE.test(sp[1] || '') ? sp[1] : '' });
+      mem.push({ k, ready: x.ready, team: x.team, look: x.look, nick: clean(m.nick || 'игрок').slice(0, 24), lead: !!m.lead, g: gameOk(sp[0]) ? sp[0] : '', c: CODE_RE.test(sp[1] || '') ? sp[1] : '' });
     }
     p.members = mem;
+    partyWait(p);
     partyPaint();
     // за ведущим: он в комнате, я — нет (или в другой)
     const L = mem.find(m => m.lead && m.k !== pkey);
@@ -801,6 +869,13 @@
     toast('👥 Идём за ведущим в комнату ' + L.c);
     go('/hub/play/' + L.g + '/' + L.c);
   }
+  // собирающуюся группу «для всех» видно в списке комнат, пока ведущий не вошёл в игру
+  function partyWait(p){
+    if (!p.lead || !P2P() || !P2P().wait) return;
+    const o = p.plan, row = o && o.vis === 'open' && !(st.cur && st.cur.session) && p.members.length ? { party: p.id, game: o.game, map: o.map, name: o.name || defName(), n: p.members.length, max: o.max, ages: o.ages } : null;
+    const sig = JSON.stringify(row); if (sig === p.waitSig) return; p.waitSig = sig;
+    P2P().wait(row);
+  }
   function partyBox(){
     const b = el('div', 'jn-party');
     b.dataset.party = '1';
@@ -808,6 +883,7 @@
     return b;
   }
   function partyPaint(){
+    for (const f of [...partyHooks]) { try { f(st.party, ''); } catch (e) { report('party', e && e.message); } }
     for (const b of doc.querySelectorAll('[data-party]')) {
       b.textContent = '';
       const p = st.party;
@@ -900,6 +976,6 @@
   }
   if (doc) { if (doc.readyState === 'loading') doc.addEventListener('DOMContentLoaded', init); else init(); }
 
-  root.D37Join = { ON, GAMES, server, avail, list, quick, bridge, lobby, setTarget, loaded, closed, onMode, joinError, mountGame, decorate, profileJoin, partyJoin, partyLeave,
+  root.D37Join = { ON, GAMES, server, avail, list, quick, bridge, lobby, setTarget, loaded, closed, onMode, joinError, mountGame, decorate, profileJoin, partyJoin, partyLeave, partySet, partyOn,
     parseTarget, joinTarget, who, inviteLink, roomSheet, inviteSheet, createSheet, quickPlay, createRoom, access, setVis, setMax, memberActs: id => root.D37Room ? root.D37Room.memberActs(id) : [], roomActs: () => root.D37Room ? root.D37Room.roomActs() : [], visChoices, friendsIn, partyNew, get state(){ return st; } };
 })();
