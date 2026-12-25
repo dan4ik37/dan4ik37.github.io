@@ -265,8 +265,11 @@
     try { doc.title = (fresh ? 'Новая планета' : m.title) + ' | Dan4ik37'; root.D37Hub2.seen(m.page); } catch (e) {}
     const get = async slot => { try { const r = await h._idb.get(slot); return r && r.bytes && r.bytes.length ? r : null; } catch (e) { return null; } };
     const worlds = main ? [[U.WORLD, 'Твоя планета', '/hub/play', '/hub/play/new'], ...Object.entries(U.EXTRA_WORLDS).map(([route, w]) => [w.slot, w.label, '/hub/play/' + route, '/hub/play/' + route])] : [['creative', m.title, '/hub/creative', '/hub/creative']];
+    // сохранения браузер иногда отдаёт долго (занятый диск): пока ждём — название и строка, а не пустая страница; начать новое до ответа нельзя
+    const wait = el('section', 'ent-l', el('h1', '', fresh ? 'Новая планета' : m.title), el('p', 'ent-dim', 'Ищу твои сохранения…')); s.append(wait);
     const recs = await Promise.all(worlds.map(w => get(w[0])));
     if (my !== run || !s.isConnected) return;
+    wait.remove();
     const rec = recs[0], step = main ? h.pathStep(rec) : -1, stage = step >= 0 ? (h.PATH[step] || [])[1] : '';
     if (fresh && main) {   // новая планета вместо прежней: прежняя уходит в «Сохранения» (hub.js спросит перед запуском)
       let from = 'new';

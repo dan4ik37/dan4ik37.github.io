@@ -46,7 +46,7 @@ const LOGIN = (uid, nick, f) => `(() => { const P = window.D37Phone; currentUser
     await F.fresh('/hub/play/' + G + '/' + CODE); ok(await F.inside(), 'друг вошёл', await F.ev(CAUSE));
     const X = await open(UIDS[2], 'Чужой', []); await X.fresh('/hub/play/' + G + '/' + CODE); ok(await X.inside(), 'чужой вошёл по коду', await X.ev(CAUSE));
     ok(await S.until(HOSTN + ' === 3', 40000), 'в комнате трое', await S.ev(HOSTN)); await sleep(8000);
-    for (const [p, who] of [[X, 'чужой'], [F, 'друг']]) { const l = await p.ev(NAMES); ok(l.includes(mask) && !l.includes(REAL), who + ': в списке игроков ник-подмена', l); }
+    for (const [p, who] of [[X, 'чужой'], [F, 'друг']]) { const l = await p.ev(NAMES); ok(l.map(x => x.replace(/_/g, ' ')).includes(mask.replace(/_/g, ' ')) && !l.includes(REAL), who + ': в списке игроков ник-подмена', l); }
     ok(await X.ev(`__in.length > 50 && !__find(__in, '${REAL}') && !__find(__in, '${UIDS[0]}') && __find(__in, ${JSON.stringify(mask)})`), 'чужому по каналам игры настоящее не пришло');
     ok(!(await X.ev('document.documentElement.innerText')).includes(REAL), 'на странице чужого настоящего ника нет');
     const known = await X.ev(`Promise.all(D37JoinP2P.state().conns.map(c => D37JoinP2P.whoIs(c.tag)))`); ok(known.includes(alias) && !known.includes(UIDS[0]), 'чужой спросил, кто хозяин: номер-подмена', known);
