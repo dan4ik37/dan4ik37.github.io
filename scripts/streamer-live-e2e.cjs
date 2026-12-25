@@ -11,7 +11,8 @@ const TAP = `(() => { window.__out = []; window.__in = []; const s = d => { cons
   const P = RTCDataChannel.prototype, send = P.send; P.send = function (d) { try { __out.push(s(d)); } catch (e) {} return send.call(this, d); };
   const D = Object.getOwnPropertyDescriptor(P, 'onmessage'); Object.defineProperty(P, 'onmessage', { configurable: true, get(){ return D.get.call(this); }, set(f){ D.set.call(this, f && (e => { try { __in.push(s(e.data)); } catch (er) {} return f.call(this, e); })); } });
   window.__find = (l, t) => { const q = s(t), all = l.join(''); return all.includes(q); }; })();`;
-const LOGIN = (uid, nick, f) => `(() => { const P = window.D37Phone; currentUser = { id: '${uid}' }; currentProfile = { id: '${uid}', nick: ${JSON.stringify(nick)}, role: 'user' }; P.me = () => '${uid}'; window.__d37P2PUid = () => '${uid}'; window.__t175Turn = true; P.friends = async () => ({ list: ${JSON.stringify(f)}, incoming: [] });
+// посредника (TURN) на стенде нет, а чужих сайт соединяет только через него: здесь «через посредника» идёт по 127.0.0.1, решение сайта то же
+const LOGIN = (uid, nick, f) => `(() => { const P = window.D37Phone; currentUser = { id: '${uid}' }; currentProfile = { id: '${uid}', nick: ${JSON.stringify(nick)}, role: 'user' }; P.me = () => '${uid}'; window.__d37P2PUid = () => '${uid}'; window.__t175Turn = true; window.__d37P2PIce = relay => ({ iceServers: [], iceTransportPolicy: 'all', relay, ok: true }); P.friends = async () => ({ list: ${JSON.stringify(f)}, incoming: [] });
   window.__st = window.__st || []; P.friendStatus = async () => new Map(__st.map(([u, c]) => [u, { online: true, a: P.actParse(c) }])); P.blocks = async () => new Set(); if (P.set) P.set.hide = 'off'; window.__in1 = 1; window.dispatchEvent(new Event('d37:auth')); return true; })()`;
 (async () => {
   const rt = rtHub(), hub = rt.handle, wire = [];
@@ -38,7 +39,7 @@ const LOGIN = (uid, nick, f) => `(() => { const P = window.D37Phone; currentUser
     const S = await open(UIDS[0], REAL, [UIDS[1]]); await S.ev(`(D37Streamer.set({ on: true }), 1)`); wire.length = 0;
     const mask = await S.ev('D37Streamer.nick()'), alias = await S.ev('D37Streamer.alias()');
     await S.plan(CODE, 'code'); await S.fresh('/hub/play/' + G + '/' + CODE); ok(await S.inside(), 'стример: хозяин в игре', await S.ev(CAUSE));
-    const F = await open(UIDS[1], 'Друг', [UIDS[0]]); await F.ev(`(__st = [['${UIDS[0]}', ${JSON.stringify(await S.ev(`D37Phone.actCode(D37Phone.activity())`))}]], 1)`);
+    const F = await open(UIDS[1], 'Друг', [UIDS[0]]); F.login = `window.__st = [['${UIDS[0]}', ${JSON.stringify(await S.ev(`D37Phone.actCode(D37Phone.activity())`))}]]; ` + F.login;
     await F.fresh('/hub/play/' + G + '/' + CODE); ok(await F.inside(), 'друг вошёл', await F.ev(CAUSE));
     const X = await open(UIDS[2], 'Чужой', []); await X.fresh('/hub/play/' + G + '/' + CODE); ok(await X.inside(), 'чужой вошёл по коду', await X.ev(CAUSE));
     ok(await S.until(HOSTN + ' === 3', 40000), 'в комнате трое', await S.ev(HOSTN)); await sleep(8000);
