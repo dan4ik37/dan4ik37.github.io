@@ -655,6 +655,22 @@
     open: '🌍 Войти сможет любой игрок сайта, и незнакомый тоже: комната видна в общем списке.',
     friends: '👥 Комнату увидят только твои друзья. По коду или ссылке войдёт и тот, кому ты их дашь.',
     code: '🔒 В списках её нет: войдут только те, кому ты дашь код или ссылку.' };
+  // выбор «кто может войти» для этой игры: [[значение, надпись, что это значит]] — первое стоит само
+  const visChoices = (game, codeOnly) => (codeOnly ? [['code', '🔒 По коду']] : !openOk(game) ? INVITE : [['open', '🌍 Все'], ['friends', '👥 Друзья'], ['code', '🔒 По коду']]).map(([v, t]) => [v, t, VIS_HINT[v]]);
+  // своя комната без всяких окон: лист ниже и общее меню перед игрой зовут одно и то же. o: { vis, max, ages: 'all' | 'kids', name, map, srv }.
+  // Открывает игру в этой вкладке (хозяин — я); возвращает адрес комнаты, '' — не вышло (игры нет или нет связи)
+  function createRoom(game, o){
+    if (!gameOk(game) || !avail()) return '';
+    o = o || {};
+    // название — свободный текст (24 знака) через тот же фильтр слов, что и сообщения чата (D37Phone.clean)
+    const name = clean(String(o.name || '').replace(/[\u0000-\u001f\u007f;]/g, ' ').trim() || nameFor(o)).slice(0, 24), top = GAMES[game].max;
+    const room = { vis: visOk(game, VIS[o.vis] ? o.vis : visChoices(game)[0][0]), max: Math.max(2, Math.min(top, Math.floor(+o.max) || Math.min(8, top))), ages: o.ages === 'kids' ? 'kids' : 'all', name, map: mapOk(o.map), t: Date.now() };
+    // T-175: без сервера игр — комната с кодом в этой вкладке
+    const key = P2P() ? { code: P2P().newCode() } : { id: newId() }, to = '/hub/play/' + game + '/' + (key.code || 's-' + key.id);
+    ss.set('d37join_host', Object.assign(key, room));
+    go(to);
+    return to;
+  }
   function createSheet(game, x){
     if (!avail()) { toast('Сервер игр недоступен — попробуй позже'); return; }
     const G = GAMES[game];
@@ -667,22 +683,13 @@
       const name = el('input', 'jn-name-in'); name.type = 'text'; name.maxLength = 24; name.placeholder = nameFor(x); name.autocomplete = 'off';
       nl.appendChild(name); box.appendChild(nl);
       const hint = el('small', 'jn-muted jn-vis-hint', VIS_HINT[o.vis]); hint.setAttribute('aria-live', 'polite');
-      box.append(el('small', 'jn-muted', 'Кто может войти'), seg('Кто может войти', x.codeOnly ? [['code', '🔒 По коду']] : !openOk(game) ? INVITE : [['open', '🌍 Все'], ['friends', '👥 Друзья'], ['code', '🔒 По коду']], o.vis, v => { o.vis = v; hint.textContent = VIS_HINT[v] || ''; }), hint);
+      box.append(el('small', 'jn-muted', 'Кто может войти'), seg('Кто может войти', visChoices(game, x.codeOnly), o.vis, v => { o.vis = v; hint.textContent = VIS_HINT[v] || ''; }), hint);
       box.append(el('small', 'jn-muted', 'Сколько игроков'), seg('Сколько игроков', sizes(G.max), String(o.max), v => { o.max = +v; }));
       box.append(el('small', 'jn-muted', 'Возраст'), seg('Возраст', [['all', 'Для всех'], ['kids', 'Только до 18']], o.ages, v => { o.ages = v; }));
       const go1 = btn('hub-btn jn-mk', '▶ Создать и играть', () => {
-        // название — свободный текст (24 знака) через тот же фильтр слов, что и сообщения чата (D37Phone.clean)
-        const nm = clean(String(name.value || '').replace(/[\u0000-\u001f\u007f;]/g, ' ').trim() || nameFor(x)).slice(0, 24);
         close();
         if (x.before) { try { x.before(); } catch (e) {} }
-        if (P2P()) {   // T-175: без сервера игр — комната с кодом в этой вкладке, хозяин — я
-          const code = P2P().newCode();
-          ss.set('d37join_host', { code, vis: o.vis, max: o.max, ages: o.ages, name: nm, map: mapOk(x.map), t: Date.now() });
-          go('/hub/play/' + game + '/' + code); return;
-        }
-        const id = newId();
-        ss.set('d37join_host', { id, vis: o.vis, max: o.max, ages: o.ages, name: nm, map: mapOk(x.map), t: Date.now() });
-        go('/hub/play/' + game + '/s-' + id);
+        createRoom(game, { vis: o.vis, max: o.max, ages: o.ages, name: name.value, srv: x.srv, map: x.map });
       });
       box.appendChild(go1);
     });
@@ -724,6 +731,8 @@
     partyPaint();
     return true;
   }
+  // собрать свою группу: возвращает её номер ('' — сайт не на связи); звать по ссылке /hub/party/<номер>
+  function partyNew(){ const id = newId(); return partyJoin(id, true) ? id : ''; }
   function partyLeave(){
     const p = st.party; if (!p) return;
     st.party = null; ss.set('d37join_party', null);
@@ -776,7 +785,7 @@
       b.appendChild(el('b', 'jn-lbl', '👥 Группа'));
       if (!p) {
         b.appendChild(el('small', 'jn-muted', 'Соберитесь вместе: ведущий заходит в комнату — остальные попадают туда же, в любой игре.'));
-        b.appendChild(btn('hub-btn hub-btn3 jn-pmk', 'Собрать группу', () => { const id = newId(); if (partyJoin(id, true)) go('/hub/party/' + id); }));
+        b.appendChild(btn('hub-btn hub-btn3 jn-pmk', 'Собрать группу', () => { const id = partyNew(); if (id) go('/hub/party/' + id); }));
         continue;
       }
       const lst = el('div', 'jn-pmem');
@@ -863,5 +872,5 @@
   if (doc) { if (doc.readyState === 'loading') doc.addEventListener('DOMContentLoaded', init); else init(); }
 
   root.D37Join = { ON, GAMES, server, avail, list, quick, bridge, lobby, setTarget, loaded, closed, onMode, joinError, mountGame, decorate, profileJoin, partyJoin, partyLeave,
-    parseTarget, joinTarget, who, inviteLink, roomSheet, inviteSheet, createSheet, quickPlay, get state(){ return st; } };
+    parseTarget, joinTarget, who, inviteLink, roomSheet, inviteSheet, createSheet, quickPlay, createRoom, visChoices, friendsIn, partyNew, get state(){ return st; } };
 })();
