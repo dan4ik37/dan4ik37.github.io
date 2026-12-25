@@ -147,17 +147,19 @@
   // Кто гость, говорит его страница: от подделанной страницы это не спасёт, для них нужна подпись сервера
   const mark = (r, uid) => { if (!uid) return ''; let a = 0x811c9dc5, b = 0x1b873593; for (const ch of r.code + uid) { a = Math.imul(a ^ ch.charCodeAt(0), 16777619) >>> 0; b = Math.imul(b ^ a, 2654435761) >>> 0; } return 'u' + a.toString(36) + b.toString(36); };
   const names = (r, from, info) => [from, mark(r, uidOf(info))].filter(Boolean);
+  // то же для группы, которая собирается (join.js): ведущий решает, кого пускать. '' — можно; иначе код из CAUSE_TEXT
+  async function judge(info, vis, known){
+    if (await blockedBy(info)) return 'busy';
+    if (known || (vis !== 'closed' && vis !== 'friends')) return '';
+    if (vis === 'closed') return 'shut';
+    const uid = uidOf(info); if (!uid) return 'friends';
+    if (!(await friendOf(uid))) frCache.at = Math.min(frCache.at, Date.now() - 55000);   // подружились только что — через 5 с спросим сайт снова
+    return await friendOf(uid) ? '' : 'friends';
+  }
   const visNow = r => r.meta && r.meta.vis || lob.mine && lob.mine.vis || 'open';
   async function gate(r, from, info){
-    if (await blockedBy(info)) return 'busy';
-    const who = names(r, from, info), now = Date.now();
-    if (who.some(k => (r.out.get(k) || 0) > now)) return 'out';
-    const v = visNow(r);
-    if (v !== 'closed' && v !== 'friends' || who.some(k => r.known.has(k))) return '';
-    if (v === 'closed') return 'shut';
-    const uid = uidOf(info);
-    if (uid && !(await friendOf(uid))) frCache.at = Math.min(frCache.at, Date.now() - 55000);   // подружились только что — через 5 с спросим сайт снова
-    return uid && await friendOf(uid) ? '' : 'friends';
+    const who = names(r, from, info), now = Date.now(), no = await judge(info, visNow(r), who.some(k => r.known.has(k)));
+    return no === 'busy' ? no : who.some(k => (r.out.get(k) || 0) > now) ? 'out' : no;
   }
   // следующий хозяин должен знать то же: кто был внутри, кого убрали и какой доступ. Слушаем только нынешнего хозяина
   function tellHouse(r){ if (r.host) sigSend(r, '*', 'house', { known: [...r.known].slice(-64), out: [...r.out].slice(-32), vis: visNow(r) }); }
@@ -205,13 +207,13 @@
   function unsub(ch){ try { if (!root.__d37P2PChannel && typeof sbClient !== 'undefined' && sbClient && sbClient.removeChannel) sbClient.removeChannel(ch); else ch.unsubscribe && ch.unsubscribe(); } catch (e) {} }
 
   // ═══ Список комнат: присутствие в 'p2plobby' (запись ставит хозяин; ≤ 1 раза в 7 с — предел Supabase 5 за 30 с) ═══
-  const lob = { ch: null, ok: false, rows: new Map(), mine: null, trackAt: 0, trackT: 0, at: [], waiters: new Set() };
+  const lob = { ch: null, ok: false, rows: new Map(), waits: new Map(), wait: null, mine: null, trackAt: 0, trackT: 0, at: [], waiters: new Set() };
   function lobbyOpen(){
     if (lob.ch) return lob.ch;
     const ch = channel('p2plobby', tag); if (!ch) return null;
     lob.ch = ch;
     ch.on('presence', { event: 'sync' }, lobSync);
-    ch.subscribe(s => { if (s === 'SUBSCRIBED') { lob.ok = true; if (lob.mine) lobTrack(true); lobSync(); } });
+    ch.subscribe(s => { if (s === 'SUBSCRIBED') { lob.ok = true; if (lob.mine || lob.wait) lobTrack(true); lobSync(); } });
     return ch;
   }
   // запись комнаты от чужой страницы — не доверяем ни одному полю
@@ -221,19 +223,27 @@
     if (!CODE_RE.test(code) || !gameOk(game) || !TAG_RE.test(host)) return null;
     const max = num(m.max, 16) || 16;
     return { code, game, host, name: cleanName(m.name || ''), vis: ['open', 'friends', 'code', 'closed'].includes(m.vis) ? m.vis : 'open', n: num(m.n, 99), max,
-      ages: ['all', 'kids', 'adults'].includes(m.ages) ? m.ages : 'all', v: BUILD_RE.test(String(m.v || '')) ? String(m.v) : '', ch: m.ch === 'preview' ? 'preview' : 'stable', at: num(m.at, 9e15) };
+      ages: ['all', 'kids', 'adults'].includes(m.ages) ? m.ages : 'all', v: BUILD_RE.test(String(m.v || '')) ? String(m.v) : '', ch: m.ch === 'preview' ? 'preview' : 'stable', at: num(m.at, 9e15), map: mapStr(m.map) };
   }
+  const mapStr = v => /^[a-z0-9_-]{1,16}$/.test(String(v == null ? '' : v)) ? String(v) : '';
+  // группа, которая ещё собирается и пускает всех: её пишет страница ведущего вместо комнаты
+  function waitEntry(m){
+    if (!m || typeof m !== 'object' || !/^[a-z0-9]{8}$/.test(String(m.party || '')) || !gameOk(String(m.game || '')) || !openOk(m.game)) return null;
+    return { wait: true, party: String(m.party), game: String(m.game), map: mapStr(m.map), name: cleanName(m.name || ''), n: num(m.n, 99) || 1, max: num(m.max, 16) || 16, ages: m.ages === 'kids' ? 'kids' : 'all', ch: m.ch === 'preview' ? 'preview' : 'stable' };
+  }
+  function wait(row){ if (!row && !lob.wait) return; lob.wait = row ? waitEntry(Object.assign({ ch: 'stable' }, row)) : null; if (lobbyOpen()) lobTrack(false); }
   function lobSync(){
     let s = {}; try { s = lob.ch.presenceState() || {}; } catch (e) {}
-    const rows = new Map();
+    const rows = new Map(), waits = new Map();
     for (const metas of Object.values(s)) {
       for (const m of (metas || []).slice(-1)) {
+        const w = waitEntry(m); if (w) { waits.set(w.party, w); continue; }
         const e = entry(m); if (!e || !openOk(e.game)) continue;   // комнаты по приглашению здесь не живут: такая запись — от старой или чужой страницы
         const old = rows.get(e.code);
         if (!old || e.at >= old.at) rows.set(e.code, e);   // во время переезда хозяина — самая свежая запись
       }
     }
-    lob.rows = rows;
+    lob.rows = rows; lob.waits = waits;
     for (const w of [...lob.waiters]) w();
   }
   function lobTrack(now){
@@ -243,7 +253,7 @@
     const wait = now && lob.at.length < 4 ? 0 : Math.max(0, 7000 - (Date.now() - lob.trackAt));
     lob.trackT = setTimeout(() => {
       lob.trackAt = Date.now(); lob.at.push(lob.trackAt);
-      try { const r = lob.mine && lob.mine.vis === 'open' && openOk(lob.mine.game) ? lob.ch.track(lob.mine) : lob.ch.untrack(); r && r.catch && r.catch(() => {}); } catch (e) {}
+      try { const r = lob.mine && lob.mine.vis === 'open' && openOk(lob.mine.game) ? lob.ch.track(lob.mine) : !lob.mine && lob.wait ? lob.ch.track(lob.wait) : lob.ch.untrack(); r && r.catch && r.catch(() => {}); } catch (e) {}
     }, wait);
   }
   const waitFor = (test, ms) => new Promise(res => {
@@ -261,7 +271,8 @@
     // lane N (N3): комнаты предпросмотра (/d37-preview/) — отдельным списком: в общий не попадают, и наоборот
     let chan = 'stable'; try { const g = game && root.D37Hub && root.D37Hub.resolveGame ? await root.D37Hub.resolveGame(game) : null; if (g && g.channel === 'preview') chan = 'preview'; } catch (e) {}
     return [...lob.rows.values()].filter(e => e.vis === 'open' && (!game || e.game === game) && e.ch === chan).slice(0, 200)
-      .map(e => ({ game: e.game, id: '', code: e.code, vis: e.vis, players: e.n, max: e.max, mode: '', map: '', name: e.name, ages: e.ages, region: '', full: e.n >= e.max, p2p: true }));
+      .map(e => ({ game: e.game, id: '', code: e.code, vis: e.vis, players: e.n, max: e.max, mode: '', map: e.map, name: e.name, ages: e.ages, region: '', full: e.n >= e.max, p2p: true }))
+      .concat([...lob.waits.values()].filter(e => (!game || e.game === game) && e.ch === chan).slice(0, 50).map(e => ({ wait: true, party: e.party, game: e.game, id: '', code: '', vis: 'open', players: e.n, max: e.max, mode: '', map: e.map, name: e.name, ages: e.ages, region: '', full: e.n >= e.max, p2p: true })));
   }
   async function find(code, ms){
     if (!lobbyOpen()) return null;
@@ -280,15 +291,15 @@
   }
   // код без игры (поле в меню): какая игра в этой комнате — из списка или от хозяина в её собственном канале; '' — никто не ответил
   async function gameOf(code){
-    const l = lob.rows.get(code); if (l) return l.game;
-    if (!CODE_RE.test(code)) return '';
-    const ch = channel('p2p-' + code, tag); if (!ch) return '';
+    const l = lob.rows.get(code); if (l) return { game: l.game, map: l.map };
+    if (!CODE_RE.test(code)) return null;
+    const ch = channel('p2p-' + code, tag); if (!ch) return null;
     let again = null, stop = null;
     const g = await new Promise(res => {
       const ask = () => { try { const x = ch.send({ type: 'broadcast', event: 'sig', payload: { t: 'who', from: tag, to: '*', d: null } }); x && x.catch && x.catch(() => {}); } catch (e) {} again = patience(2000, ask); };
-      ch.on('broadcast', { event: 'sig' }, msg => { const d = msg && (msg.payload || msg); if (!d || d.t !== 'here' || d.to !== tag) return; const e = entry(d.d); if (e && e.code === code && e.host === String(d.from)) res(e.game); });
+      ch.on('broadcast', { event: 'sig' }, msg => { const d = msg && (msg.payload || msg); if (!d || d.t !== 'here' || d.to !== tag) return; const e = entry(d.d); if (e && e.code === code && e.host === String(d.from)) res({ game: e.game, map: e.map }); });
       ch.subscribe(s => { if (s === 'SUBSCRIBED' && !again) ask(); });
-      stop = patience(8000, () => res(''));
+      stop = patience(8000, () => res(null));
     });
     stop(); if (again) again();
     unsub(ch);
@@ -297,8 +308,10 @@
   async function quick(game){
     const l = await list(game);
     if (!l) return null;
-    const best = l.filter(r => !r.full && !barred.has(r.code)).sort((a, b) => b.players - a.players)[0];
-    return best ? { code: best.code, fresh: false, players: best.players } : { code: newCode(), fresh: true, players: 0 };
+    const best = l.filter(r => !r.wait && !r.full && !barred.has(r.code)).sort((a, b) => b.players - a.players)[0];
+    if (best) return { code: best.code, fresh: false, players: best.players };
+    const w = l.filter(r => r.wait && !r.full).sort((a, b) => b.players - a.players)[0];   // играющих комнат нет — к тем, кто собирается
+    return w ? { party: w.party, fresh: false, players: w.players } : { code: newCode(), fresh: true, players: 0 };
   }
 
   // ═══ Комната: соединения WebRTC (канал данных 'room') ═══
@@ -555,7 +568,7 @@
   }
   function myEntry(r, patch){
     const m = Object.assign({}, lob.mine || {}, r.meta || {}, patch || {});
-    return { code: r.code, game: r.game, host: tag, name: cleanName(m.name || ''), vis: visOk(r.game, VISES.includes(r.meta && r.meta.vis) ? r.meta.vis : VISES.includes(m.vis) ? m.vis : 'open'), n: num(m.n, 99) || 1, max: num(m.max, 16) || 16, ages: m.ages === 'kids' ? 'kids' : 'all', v: r.build || '', ch: r.chan === 'preview' ? 'preview' : 'stable', at: Date.now() };
+    return { code: r.code, game: r.game, host: tag, name: cleanName(m.name || ''), vis: visOk(r.game, VISES.includes(r.meta && r.meta.vis) ? r.meta.vis : VISES.includes(m.vis) ? m.vis : 'open'), n: num(m.n, 99) || 1, max: num(m.max, 16) || 16, ages: m.ages === 'kids' ? 'kids' : 'all', v: r.build || '', ch: r.chan === 'preview' ? 'preview' : 'stable', at: Date.now(), map: mapStr(m.map) };
   }
   function becameHost(r){
     if (r.host) return;
@@ -678,5 +691,5 @@
     return r ? { code: r.code, host: r.host, failed: r.failed, links: r.links.size, conns: [...r.conns.values()].map(c => ({ tag: c.tag, open: !!c.link, relay: !!c.relay, two: !!(c.q && c.quick && c.quick.readyState === 'open'), saved: c.lines ? c.lines.saved : 0 })), diag: r.diag } : null;
   }
 
-  root.D37JoinP2P = { putOut, newMatch, whoIs, vis: () => room ? room.host ? visNow(room) : room.house || '' : '', on: ON, tag, openOk, p2pPolicy, meInfo, list, find, gameOf, quick, enter, presence, meta, leave, state, newCode, relayOk, RELAY_NOTE, CAUSE_TEXT, causeOf, diag: () => last, diagLine: () => diagLine(last), get lobby(){ return lob; } };
+  root.D37JoinP2P = { putOut, newMatch, whoIs, wait, judge, pubInfo, vis: () => room ? room.host ? visNow(room) : room.house || '' : '', on: ON, tag, openOk, p2pPolicy, meInfo, list, find, gameOf, quick, enter, presence, meta, leave, state, newCode, relayOk, RELAY_NOTE, CAUSE_TEXT, causeOf, diag: () => last, diagLine: () => diagLine(last), get lobby(){ return lob; } };
 })();
