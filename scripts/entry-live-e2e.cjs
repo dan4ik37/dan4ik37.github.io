@@ -1,6 +1,6 @@
 // Общее меню и комнаты на НАСТОЯЩЕМ движке сайта: ПК, телефон, посторонний и человек с прежней страницей сайта (OLD_REF, по умолчанию
 // origin/main) в одной комнате. Стенд — scripts/t175-e2e.cjs: свой «Realtime» на 127.0.0.1, база и внешние серверы закрыты, наружу ничего.
-//   node scripts/entry-live-e2e.cjs     SHOTS=<папка> — картинки и запись кадров; GAME=kolesoboy
+//   node scripts/entry-live-e2e.cjs     SHOTS=<папка> — картинки. Только «Колесобой»; открытые «Клеточки» здесь не проверяются
 const path = require('path'), http = require('http'), fs = require('fs'), { execFile } = require('child_process');
 process.env.D37_BLOCK = [process.env.D37_BLOCK, '*supabase.co*', '*discord*', '*googlesyndication*', '*yandex*'].filter(Boolean).join(',');
 const T = require('./t175-e2e.cjs'), { rtHub, startSite, chrome, READY, ST, LOADED, UIDS, sleep } = T;
@@ -36,6 +36,7 @@ const CAUSE = `((D37JoinP2P.diag() || {}).cause || '')`, HOSTN = `((D37Join.stat
     p.click = async sel => { const r = await p.until(`!!document.querySelector(${JSON.stringify(sel)})`, 15000); if (r) await p.ev(`(document.querySelector(${JSON.stringify(sel)}).click(), 1)`); return r; };
     p.press = async (sel, re) => { const f = `[...document.querySelectorAll(${JSON.stringify(sel)})].find(b => ${re}.test(b.textContent) && !b.disabled)`; const r = await p.until('!!' + f, 15000); if (r) await p.ev(`(${f}.click(), 1)`); return r; };
     p.go = u => p.ev(`(D37Route.go(${JSON.stringify(u)}), 1)`);
+    p.fresh = async (at, login, clean) => { if (clean) await p.ev(`(sessionStorage.clear(), 1)`); await p.send('Page.navigate', { url: 'about:blank' }); await p.send('Page.navigate', { url: site.base + at }); await p.until(READY, 120000); await p.ev(login || p.login); await sleep(800); };   // страница с нуля: прежней причины отказа и (clean) прежнего номера страницы нет
     p.esc = () => p.ev(`(D37Hub._st.h.pauseMenu(true), window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' })), 1)`);
     p.inside = async () => await p.until(LOADED, 240000) && await p.until(`(() => { const s = ${ST}; return !!(s.last && s.last.online && s.cur && s.cur.session); })()`, 60000);
     return p;
@@ -79,9 +80,10 @@ const CAUSE = `((D37JoinP2P.diag() || {}).cause || '')`, HOSTN = `((D37Join.stat
     await B.press('.ent-side .ent-btn', '/Выйти из комнаты/'); await sleep(900); await B.click('.sure-yes');
     ok(await B.until(`location.pathname === '${PAGE}' && !D37Hub._st.active`, 20000), 'друг вышел на страницу игры', await B.ev('location.pathname')); ok(await A.until(HOSTN + ' === 1', 40000), 'хозяин остался один', await A.ev(HOSTN));
     await B.go('/hub/play/' + G + '/' + code); ok(await B.inside(), 'друг вернулся', await B.ev(CAUSE)); ok(await A.until(HOSTN + ' === 2', 20000), 'у хозяина снова двое');
+    await B.fresh('/hub/play/' + G + '/' + code); ok(await B.inside(), 'друг вернулся после перезагрузки страницы, комната закрыта', await B.ev(CAUSE)); ok(await A.until(HOSTN + ' === 2', 30000), 'у хозяина по-прежнему двое', await A.ev(HOSTN));
     // заблокированный
     await A.click('.ent-side [data-v="code"]'); await A.ev(`(D37Phone.blocks = async () => new Set(['${UIDS[2]}']), 1)`);
-    await X.go('/hub/mode/e-klet'); await sleep(1500); await X.go('/hub/play/' + G + '/' + code);
+    await X.fresh('/hub/mode/e-klet', '', true); ok(await X.ev(`!${CAUSE}`), 'страница заблокированного открыта заново'); await X.go('/hub/play/' + G + '/' + code);
     ok(await X.until(`!!${CAUSE}`, 240000) && !await X.ev(`!!(D37Join.state.last && D37Join.state.last.online)`) && await A.ev(HOSTN) === 2, 'заблокированный не вошёл', await X.ev(CAUSE));
     await A.ev(`(D37Phone.blocks = async () => new Set(), 1)`); await B.go(PAGE); await A.until(HOSTN + ' === 1', 40000); await X.close(); pages.splice(pages.indexOf(X), 1);
 
@@ -91,16 +93,24 @@ const CAUSE = `((D37JoinP2P.diag() || {}).cause || '')`, HOSTN = `((D37Join.stat
     await O.go('/hub/play/' + G + '/' + code); ok(await O.inside(), 'старая страница входит к новому хозяину', await O.ev(CAUSE)); ok(await A.until(HOSTN + ' === 2', 20000), 'у нового хозяина двое');
     await sleep(6000); ok(await O.ev(`D37Join.state.last.online && !['desync', 'engine'].includes(${CAUSE})`), 'старая и новая вместе играют', await O.ev(ST)); await shot(O, '7-старая-страница');
     await O.go('/hub'); await A.until(HOSTN + ' === 1', 40000); await A.click('.ent-side [data-v="friends"]'); await sleep(1500);
-    await O.send('Page.navigate', { url: old.base + '/hub/mode/e-kolesoboy' }); await O.until(READY, 120000); await O.ev(O.login.replace(UIDS[2], 'dddddddd-0000-4000-8000-00000000000d').replace(UIDS[2], 'dddddddd-0000-4000-8000-00000000000d')); await O.ev(`(sessionStorage.clear(), 1)`);
+    await O.fresh('/hub/mode/e-kolesoboy', O.login.split(UIDS[2]).join('dddddddd-0000-4000-8000-00000000000d'), true);
     await O.go('/hub/play/' + G + '/' + code);
     const said = await O.until(`!!${CAUSE}`, 240000), why = await O.ev(CAUSE); console.log('    старой странице отказали так: ' + why + ' | ' + await O.ev(`[...document.querySelectorAll('.hub-gtoast,.hub-toast')].map(x => x.textContent).join(' | ')`));
     ok(said && await O.ev(`!(D37Join.state.last && D37Join.state.last.online) && !!(D37Hub._st.active && D37Hub._st.h)`), 'старую страницу, которой нельзя, не пустили, и игра у неё не сломалась', why); await shot(O, '8-старой-отказ');
+    // хозяин уходит, комната «только друзья» остаётся человеку со старой страницей: открытой для всех она стать не должна
+    await A.click('.ent-side [data-v="code"]'); await sleep(1500); await O.fresh('/hub/play/' + G + '/' + code, '', true); ok(await O.inside(), 'старая страница снова внутри', await O.ev(CAUSE));
+    await A.click('.ent-side [data-v="friends"]'); await sleep(2000); await A.go(PAGE);
+    const row = c => `((D37JoinP2P.lobby.rows.get('${c}') || {}).vis || 'нет в списке')`, ROLE = `(((D37Hub._st.h.lobby.state() || {}).p2p || {}).role || '')`;
+    ok(await O.until(ROLE + ` === 'host'`, 60000), 'хозяин ушёл: комнату держит старая страница', await O.ev(ROLE)); await sleep(9000);
+    ok(await A.ev(row(code) + ` !== 'open'`), 'у старой страницы комната не стала открытой', await A.ev(row(code)));
     // наоборот: хозяин на старой странице
     const code2 = 'HKQMNP';
     await O.go('/hub'); await sleep(1500); await O.ev(`(sessionStorage.setItem('d37join_host', JSON.stringify({ code: '${code2}', vis: 'code', max: 8, ages: 'all', name: 'Старая', map: '', t: Date.now() })), 1)`);
     await O.go('/hub/play/' + G + '/' + code2); ok(await O.inside(), 'хозяин на старой странице', await O.ev(CAUSE));
     await B.go('/hub/play/' + G + '/' + code2); ok(await B.inside(), 'новая страница входит к старому хозяину', await B.ev(CAUSE)); ok(await O.until(HOSTN + ' === 2', 20000), 'у старого хозяина двое');
     await sleep(1500); await B.esc(); ok(await B.until(`document.querySelectorAll('.ent-side .ent-in .ent-slot').length === 2`, 8000), 'панель «Комната» в комнате старого хозяина'); await shot(B, '9-у-старого');
+    await O.go('/hub'); ok(await B.until(ROLE + ` === 'host'`, 60000), 'старый хозяин ушёл: комнату держит новая страница', await B.ev(ROLE)); await sleep(9000);
+    ok(await A.ev(row(code2) + ` !== 'open'`) && await B.ev(`D37Join.state.cur.vis === 'code'`), 'у новой страницы доступ прежний, по коду', [await A.ev(row(code2)), await B.ev(`D37Join.state.cur.vis`)]);
     for (const p of pages) ok(!p.errs.length, 'без ошибок страницы', p.errs.slice(0, 3));
   } catch (e) { ok(false, 'прогон дошёл до конца', String(e && e.stack || e)); for (const [i, p] of pages.entries()) { try { await shot(p, 'сбой-' + i); } catch (er) {} } }
   finally { for (const p of pages) await p.close(); now.stop(); old.stop(); }
