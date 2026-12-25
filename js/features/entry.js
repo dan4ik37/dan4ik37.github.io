@@ -403,7 +403,7 @@
       list.replaceChildren(...rows);
       if (begin) { const others = mem.filter(x => !x.lead), ok = others.filter(x => x.ready).length; sub(begin, !others.length ? 'Пока ты один, поиграешь с ботами' : ok === others.length ? 'Все готовы, зайдёте вместе' : 'Готовы ' + ok + ' из ' + others.length + ', можно и сейчас'); }
       else if (L && !L.c) load.dataset.wait = 'Игра откроется сама, когда ' + L.nick + ' нажмёт «Начать».';
-      if (ready) { const on = !!mine().ready; ready.classList.toggle('ent-pri', !on); ready.setAttribute('aria-pressed', String(on)); ready.querySelector('span').firstChild.textContent = on ? 'Не готов' : 'Я готов'; sub(ready, on ? 'Ты отмечен, ждём остальных' : 'Друзья увидят отметку'); }
+      if (ready) { const on = !!mine().ready; ready.classList.toggle('ent-pri', !on); ready.setAttribute('aria-pressed', String(on)); ready.lastChild.firstChild.textContent = on ? 'Не готов' : 'Я готов'; sub(ready, on ? 'Ты отмечен, ждём остальных' : 'Друзья увидят отметку'); }
       say();
     };
     let state = '';
