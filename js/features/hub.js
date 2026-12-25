@@ -972,6 +972,9 @@
     const noRoom = !!sub && !sub.startsWith('v-') && !roomsOn(opt); if (noRoom) sub = '';   // ссылка в комнату, а комнаты этой игры выключены
     if (st.active && st.mode === mode && st.opt === opt && (st.sub || '') === sub && (st.join || '') === (mode === 'play' ? joinCode() : '')) return;   // W11: другой код — другой мир
     if (st.active) await close('switch');
+    // 25.12: второй запуск движка в той же странице встаёт на минуты (scripts/reenter-e2e.cjs), на чистой странице идёт как первый. Поэтому игра
+    // с комнатами после другой игры открывается с перезагрузкой: адрес тот же, комната, план и группа лежат в sessionStorage
+    if (st.ran && Object.hasOwn(ROOMS, opt)) { location.reload(); return; }
     const jc = mode === 'play' ? joinCode() : '';   // W11: общий мир по коду
     // fix-first 22.12: на общую планету свой мир не берём (иначе у хозяина и друга планеты разные) и в свой слот её не пишем (slot())
     const shared = jc && !Object.hasOwn(ROOMS, opt) && !Object.hasOwn(SOLO, opt) && sharedOn() ? jc : '';
@@ -1179,6 +1182,7 @@
     if (st.lookT) { clearTimeout(st.lookT); st.lookT = 0; const [b, t] = st.lastLook.split('|'); if (b) keepLook(b, t || ''); }
     if (ROOMS[st.opt] && J()) J().closed();
     else if (st.join && root.D37JoinP2P) { try { root.D37JoinP2P.leave(); } catch (e) {} }   // lane N4: из общего мира без сервера   // вышел сам — из комнаты (обрыв и перезагрузка — место держится, см. join.js)
+    if (h) st.ran = true;
     try { h && h.dispose(); } catch (e) {}
     st.h = null; st.active = false; st.ready = false; st.mode = ''; st.opt = ''; st.t0 = 0; st.gen++;
     st.shared = ''; st.hold = false; st.refused = false; if (why !== 'refused') st.refusals = 0;
