@@ -267,7 +267,9 @@
     const worlds = main ? [[U.WORLD, 'Твоя планета', '/hub/play', '/hub/play/new'], ...Object.entries(U.EXTRA_WORLDS).map(([route, w]) => [w.slot, w.label, '/hub/play/' + route, '/hub/play/' + route])] : [['creative', m.title, '/hub/creative', '/hub/creative']];
     // сохранения браузер иногда отдаёт долго (занятый диск): пока ждём — название и строка, а не пустая страница; начать новое до ответа нельзя
     const wait = el('section', 'ent-l', el('h1', '', fresh ? 'Новая планета' : m.title), el('p', 'ent-dim', 'Ищу твои сохранения…')); s.append(wait);
+    const late = setTimeout(() => wait.append(el('p', 'ent-dim', 'Браузер отдаёт их дольше обычного. Можно подождать или обновить страницу.'), btn('ent-s', '', 'Обновить', () => location.reload())), 8000);
     const recs = await Promise.all(worlds.map(w => get(w[0])));
+    clearTimeout(late);
     if (my !== run || !s.isConnected) return;
     wait.remove();
     const rec = recs[0], step = main ? h.pathStep(rec) : -1, stage = step >= 0 ? (h.PATH[step] || [])[1] : '';

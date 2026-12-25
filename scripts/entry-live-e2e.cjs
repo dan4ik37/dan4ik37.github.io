@@ -4,7 +4,7 @@
 const path = require('path'), http = require('http'), fs = require('fs'), { execFile } = require('child_process');
 process.env.D37_BLOCK = [process.env.D37_BLOCK, '*supabase.co*', '*discord*', '*googlesyndication*', '*yandex*'].filter(Boolean).join(',');
 const T = require('./t175-e2e.cjs'), { rtHub, startSite, chrome, READY, ST, LOADED, UIDS, sleep } = T;
-const SITE = path.join(__dirname, '..'), OLD = process.env.OLD_REF || 'origin/main', SHOTS = process.env.SHOTS || '', PAGE = '/hub/mode/e-kolesoboy', G = 'kolesoboy';
+const SITE = path.join(__dirname, '..'), OLD = process.env.OLD_REF || '5bf43b0e', SHOTS = process.env.SHOTS || '', PAGE = '/hub/mode/e-kolesoboy', G = 'kolesoboy';
 let fails = 0, n = 0;
 const ok = (c, m, x) => { n++; console.log((c ? '  ✓ ' : '  ✗ ') + m + (c || x === undefined ? '' : ' ' + JSON.stringify(x).slice(0, 500))); if (!c) fails++; };
 const TYPES = { '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.wasm': 'application/wasm', '.json': 'application/json', '.html': 'text/html; charset=utf-8', '.png': 'image/png', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.woff2': 'font/woff2' };
