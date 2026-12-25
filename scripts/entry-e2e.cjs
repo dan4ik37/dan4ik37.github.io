@@ -121,6 +121,11 @@ const RT = `localStorage.setItem('d37_age_ask', String(Date.now() + 864e6)); loc
       await ev('(sessionStorage.clear(), true)');
       for (const [pg, re] of [['e-hole2', '/Играть с людьми/'], ['e-worms', '/Играть с людьми/'], ['e-pzh', '/Один, с ботами/']]) { ok(await load('/hub/mode/' + pg) && await has('.ent-acts', re), pg + ': та же страница', await txt('.ent')); await fits(pg); }
       await shot(name + '-6-пж');
+      // свои миры: сохранения нет — «Новая планета», и сначала экран выбора, а не запуск
+      ok(await load('/hub/mode/e-play') && await has('.ent-acts', '/Новая планета/') && await has('.ent-r', '/Большая планета[^]*Начать/'), 'свой мир: миры и «Новая планета»', await txt('.ent'));
+      await sleep(900); await shot(name + '-9-миры'); await fits('свой мир'); await click('.ent-acts .ent-pri');
+      ok(await at('/hub/mode/e-play/new') && await press('.ent-seg button', '/племени/') && await has('.ent-form', '/сразу люди/'), 'новая планета: выбор, с чего начать'); await click('.ent-stick button');
+      ok(await at('/hub/play/tribe'), 'новая планета: запуск только по «Создать мир»', await where());
       await ev(`(sessionStorage.setItem('off', '1'), true)`); await load('/hub/mode/e-klet');
       ok(await has('.ent-row', '/не загрузился/', 15000) && await ev(`document.querySelector('.ent-mp').disabled && document.querySelectorAll('.ent-row button').length === 1`), 'нет связи: сказано, одна кнопка', await txt('.ent-row'));
       await shot(name + '-7-нет-связи'); await ev('(sessionStorage.clear(), true)');

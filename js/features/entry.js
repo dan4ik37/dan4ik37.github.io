@@ -5,6 +5,7 @@
 // Экраны (адреса раздаёт js/features/hub.js render → D37Entry.takes):
 //   /hub/mode/<страница>             — страница игры: кадр, «Играть с людьми», «Своя комната», «Один, с ботами», друзья, открытые комнаты
 //   /hub/mode/<страница>/new         — своя комната: название, кто войдёт, сколько мест
+//   /hub/mode/e-play[/new], e-creative — свои миры: продолжить любой, новая планета
 //   /hub/party/<группа>/<игра>       — ожидание: кто пришёл, позвать ещё, «Начать»; по этой же ссылке приходят друзья
 //   в самой игре — панель «Комната» (Esc, ⏸, 👥): кто внутри, позвать, хозяину — кто может войти. Матч в сети она не останавливает.
 // Про игру здесь ничего не написано: название, слова, кадры — D37Hub2.ENGINE, список режимов движка — js/core/engine-games.js, кого можно
@@ -50,10 +51,12 @@
       solo: it.play + (g ? '/v-solo' : ''), base: it.play, max: join ? J().GAMES[join].max : 1, vis, open: vis.some(x => x.v === 'open'), rec: g ? g.id : '' };
   }
   const byGame = game => { const g = LIST.find(x => x.id === game); return g ? passport(g.page) : null; };
-  const WORLDS = new Set(['e-play', 'e-creative']);   // свои миры: их экран — отдельно (новая планета), пока прежняя страница
+  // свои миры (главный и творческий): страница та же, вместо комнат — миры. Общая планета (ROOMS_ON.world) выключена: включат — её вход
+  // пока на прежней странице, поэтому тогда экран не берём
+  const WORLDS = new Set(['e-play', 'e-creative']), shared = () => { try { return !!root.D37Hub.sharedOn(); } catch (e) { return false; } };
   function takes(parts){
     if (!ON()) return false;
-    if (parts[0] === 'mode') return !WORLDS.has(parts[1]) && !!passport(parts[1]);
+    if (parts[0] === 'mode') return !(parts[1] === 'e-play' && shared()) && !!passport(parts[1]);
     if (parts[0] === 'party') return /^[a-z0-9]{8}$/.test(parts[1] || '') && !!(byGame(parts[2]) || {}).join;
     return false;
   }
@@ -230,6 +233,41 @@
     });
   }
 
+  // ═══ 1б. Свои миры: у каждого своё сохранение в этом браузере (hub.js WORLD, EXTRA_WORLDS) ═══
+  async function worldPage(host, m, fresh){
+    const my = ++run, h = root.D37Hub, U = h._ui, main = m.page === 'e-play', s = frame(host, m, fresh ? 'ent-own' : 'ent-game', fresh ? '/hub/mode/' + m.page : '/hub', fresh ? m.title : 'Игры');
+    try { doc.title = (fresh ? 'Новая планета' : m.title) + ' | Dan4ik37'; root.D37Hub2.seen(m.page); } catch (e) {}
+    const get = async slot => { try { const r = await h._idb.get(slot); return r && r.bytes && r.bytes.length ? r : null; } catch (e) { return null; } };
+    const worlds = main ? [[U.WORLD, 'Твоя планета', '/hub/play', '/hub/play/new'], ...Object.entries(U.EXTRA_WORLDS).map(([route, w]) => [w.slot, w.label, '/hub/play/' + route, '/hub/play/' + route])] : [['creative', m.title, '/hub/creative', '/hub/creative']];
+    const recs = await Promise.all(worlds.map(w => get(w[0])));
+    if (my !== run || !s.isConnected) return;
+    const rec = recs[0], step = main ? h.pathStep(rec) : -1, stage = step >= 0 ? (h.PATH[step] || [])[1] : '';
+    if (fresh && main) {   // новая планета вместо прежней: прежняя уходит в «Сохранения» (hub.js спросит перед запуском)
+      let from = 'new';
+      const row = el('div', 'ent-seg'), hint = el('p', 'ent-dim');
+      const pick = v => { from = v; for (const b of row.children) b.classList.toggle('on', b.dataset.v === v); hint.textContent = v === 'new' ? 'Весь путь: клетка в приливной луже, потом существо, племя и дальше.' : 'Без клетки и существа: сразу люди, костёр и лагерь.'; };
+      for (const [v, icon, t] of [['new', 'globe', 'С клетки'], ['tribe', 'flame', 'Сразу с племени']]) { const b = btn('', icon, t, () => pick(v)); b.dataset.v = v; row.append(b); }
+      pick('new');
+      s.append(el('section', 'ent-l ent-form', el('h1', '', 'Новая планета'), el('div', 'ent-fld', el('b', '', 'С чего начать'), row, hint),
+        rec ? el('p', 'ent-dim', 'Прежняя планета (' + h.fmtMin(rec.gt) + ' в игре) уйдёт в «Сохранения», её можно вернуть.') : null,
+        el('div', 'ent-stick', btn('ent-pri ent-big', 'play', 'Создать мир', () => go('/hub/play/' + from), 'Всё сохраняется само'))));
+      return;
+    }
+    const newHref = '/hub/mode/' + m.page + '/new', acts = el('div', 'ent-acts');
+    const time = r => h.fmtMin(r.gt) + ' в игре';
+    acts.append(link('ent-pri ent-big', 'play', rec ? 'Продолжить' : main ? 'Новая планета' : 'Начать', rec ? worlds[0][2] : main ? newHref : worlds[0][3], rec ? time(rec) + (stage ? ', ' + stage.toLowerCase() : '') : 'Всё сохраняется само'));
+    if (main) acts.append(rec ? el('div', 'ent-two', link('', 'plus', 'Новая планета', newHref), btn('', 'save', 'Сохранения', U.saveSheet)) : btn('', 'save', 'Сохранения', U.saveSheet));
+    if (main && rec) acts.append(el('div', 'ent-vars', el('span', 'ent-dim', 'Где появиться:'), link('ent-s', '', 'Дома в лагере', '/hub/play/home'), link('ent-s', '', 'На орбите', '/hub/play/orbit')));
+    s.append(el('section', 'ent-l', el('h1', '', m.title), el('div', 'ent-meta', el('span', '', 'для одного игрока')), el('p', 'ent-desc', m.desc), acts));
+    const side = el('aside', 'ent-r ent-panel', el('h2', '', main ? 'Твои миры' : 'Для игры'));
+    if (main) worlds.forEach((w, i) => side.append(el('div', 'ent-fr', el('div', '', el('b', '', w[1]), el('small', '', recs[i] ? time(recs[i]) : 'Ещё не начата')), link('ent-s' + (i === 0 && recs[i] ? ' ent-pri' : ''), '', recs[i] ? 'Продолжить' : 'Начать', recs[i] ? w[2] : i ? w[3] : newHref))));
+    const gfx = btn('ent-s', 'gear', 'Графика: ' + U.gfxNow().label, () => { U.gfxPick(null); gfx.lastChild.textContent = 'Графика: ' + U.gfxNow().label; });
+    side.append(el('div', 'ent-vars', gfx, btn('ent-s', 'help', 'Как играть', U.howto), btn('ent-s', 'camera', 'Снимки', () => U.shotsSheet())));
+    s.append(side);
+    if (main) s.append(el('section', 'ent-rec', U.pathPanel(step)));
+    slides(s);
+  }
+
   // ═══ 2. Своя комната ═══
   const PLAN = 'd37entry_plan';
   const plan = (m, o) => Object.assign({ game: m.join, name: '', vis: m.vis[0].v, max: Math.min(8, m.max), ages: 'all' }, o);
@@ -387,6 +425,7 @@
     if (!host) return;
     if (parts[0] === 'party') { waitPage(host, byGame(parts[2]), parts[1]); return; }
     const m = passport(parts[1]);
+    if (WORLDS.has(m.page)) { worldPage(host, m, parts[2] === 'new').catch(() => {}); return; }
     if (parts[2] === 'new' && m.join && J().avail()) ownPage(host, m, parts[3] === 'first'); else gamePage(host, m);
   }
   root.D37Entry = { ON, takes, page, passport, room };
