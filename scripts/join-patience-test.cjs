@@ -5,6 +5,7 @@
 const fs = require('fs'), path = require('path'), vm = require('vm');
 // список игр с комнатами — тот же, что грузит страница (его пишет движок: scripts/make-engine-games.mjs)
 const src = fs.readFileSync(path.join(__dirname, '..', 'js/core/engine-games.js'), 'utf8') + '\n' + fs.readFileSync(process.argv[2] || path.join(__dirname, '..', 'js/features/join-p2p.js'), 'utf8');
+const oldSrc = process.env.OLD ? fs.readFileSync(path.join(__dirname, '..', 'js/core/engine-games.js'), 'utf8') + '\n' + fs.readFileSync(process.env.OLD, 'utf8') : '';
 let bad = 0; const ok = (c, m, x) => { if (!c) bad++; console.log((c ? '  ✓ ' : '  ✗ ') + m + (c || !x ? '' : '  ' + JSON.stringify(x))); };
 const idle = () => new Promise(r => setImmediate(r));
 
@@ -24,7 +25,7 @@ class Wire {
 function world(shut) {   // shut: комнаты «Колесобоя» только по приглашению (ROOMS_OPEN)
   const W = { now: 1000, pages: [], chans: new Map(), rtc: { fail: 0, made: 0 }, seed: 12345, net: null };
   W.post = (p, f, ms = 20) => p.mail.push({ at: W.now + ms, f });
-  W.page = name => {
+  W.page = (name, old) => {   // old — на этой странице прошлая версия сайта (OLD=файл join-p2p.js, с которым она открыта)
     const p = { name, mail: [], timers: new Map(), n: 1, until: 0, log: [], toasts: [], joined: 0 };
     const add = (f, ms, every) => { const id = p.n++; p.timers.set(id, { at: W.now + (+ms || 0), f, every: every ? Math.max(1, +ms || 0) : 0 }); return id; };
     class RTC {
@@ -57,12 +58,12 @@ function world(shut) {   // shut: комнаты «Колесобоя» толь
           async track(m) { c.meta = m; sync(); }, async untrack() { c.meta = null; sync(); }, unsubscribe() { W.chans.set(ch, all().filter(x => x !== c)); sync(); },
           async send(m) { for (const x of all()) if (x !== c && !(W.lose && W.lose(m.payload))) W.post(x.p, () => x.on.broadcast.forEach(f => f({ payload: JSON.parse(JSON.stringify(m.payload)) }))); } };
         return api; } };
-    g.window = g; g.globalThis = g; vm.createContext(g); vm.runInContext(src, g);
+    g.window = g; g.globalThis = g; vm.createContext(g); vm.runInContext(old ? oldSrc : src, g);
     p.g = g; p.P = g.D37JoinP2P;
     // группа перед игрой — js/features/join.js поверх того же канала
     p.group = () => { g.JOIN_ON = true; g.document = { readyState: 'loading', addEventListener() {}, querySelectorAll: () => [], getElementById: () => null, body: { appendChild(x) { p.toasts.push(x.textContent); } }, createElement: () => ({ setAttribute() {}, remove() {}, append() {}, appendChild() {}, addEventListener() {}, classList: { add() {} } }) }; g.D37Route = { go: h => { p.went = h; } }; g.__d37PartyChannel = (id, k) => g.__d37P2PChannel('party-' + id, k);
       vm.runInContext(fs.readFileSync(path.join(__dirname, '..', 'js/features/join.js'), 'utf8'), g); return g.D37Join; };
-    p.h = { net: { ok: () => true, host() {}, join() { p.joined++; }, peerJoined(l) { p.link = l; }, peerLeft() {}, deliver(l, b) { p.got.push([W.now, b]); }, failed() {}, onSend(f) { p.send = (b, loose) => f(p.link, b, loose); }, onEvent() {} } }; p.got = []; p.up = [];
+    p.h = { net: { ok: () => true, host() {}, join() { p.joined++; }, peerJoined(l) { p.link = l; }, peerLeft() {}, deliver(l, b) { p.got.push([W.now, b]); }, failed() {}, onSend(f) { p.send = (b, loose) => f(p.link, b, loose); }, onEvent(f) { p.ev = f; } } }; p.got = []; p.up = [];
     p.knows = () => { p.h.net.quickUp = l => p.up.push([l, p.link]); };   // сборка движка, которая помечает кадры, что можно терять (d37-net party.rs)
     p.enter = (host, vis = 'open', game = 'kolesoboy') => { p.P.enter(p.h, { game, code: 'ABCDEF' }, { host, toast: t => p.toasts.push(t), meta: host ? { name: 'x', vis, max: 8 } : null }); };
     p.list = async game => { let l; p.P.list(game).then(x => { l = x; }); await W.run(1000); return l; };
@@ -212,5 +213,16 @@ const both = (host, friend) => host.see().links === 1 && friend.see().links === 
     c.partyJoin(id, false); await W.run(3000); ok(!P(c) && /друзья/.test(C.toasts.join()) && P(a).members.length === 2 && P(b), '… чужого не пустила и сказала почему, свои на месте', [C.toasts, P(a).members]);
     a.partySet({ plan: { map: 1 } }); await W.run(500); ok(!mem(a, kb).ready && mem(a, kb).team === null, 'другая карта: «готов» нажимают заново', mem(a, kb));
     off(); const was = calls; b.partySet({ ready: true }); await W.run(500); ok(calls === was && mem(a, kb).ready, 'отписался — больше не зовут', [was, calls]); }
+  // ── сайт обновился, а у кого-то открыта прошлая страница: OLD=<прошлый join-p2p.js> node scripts/join-patience-test.cjs ──
+  if (oldSrc) {
+    for (const h of [0, 1]) for (const game of ['klet2', 'kolesoboy']) { const W = world(true), A = W.page('A', !!h), B = W.page('B', !h); A.enter(true, 'open', game); await W.run(500); B.enter(false, 'open', game); await W.run(9000); const first = both(A, B); B.P.leave(); await W.run(3000); B.enter(false, 'open', game); await W.run(9000);
+      const l = await W.page('C', !h).list(game); ok(first && both(A, B) && l.length === (game === 'klet2' ? 1 : 0), 'старая страница у ' + (h ? 'хозяина' : 'друга') + ', ' + game + ': вошёл, вышел, вернулся; чужие видят комнату, только если они открыты', [first, A.see(), B.see(), l]); }
+    { const W = world(), A = W.page('A'), B = W.page('B', true), C = W.page('C', true), D = W.page('D', true); pals(A, B, C); A.enter(true, 'friends'); await W.run(500); for (const p of [B, C, D]) p.enter(false); await W.run(30000);
+      ok(both(A, B) && !C.see().links && !D.see().links && C.see().cause && D.see().cause && A.see().links === 1, '«только друзья», все гости со старыми страницами: друг вошёл, чужой и гость без входа — нет', [A.see(), B.see(), C.see(), D.see()]); }
+    { const W = world(), A = W.page('A'), B = W.page('B', true); who(A, U('a'), [U('b')]); who(B, U('b'), []); A.enter(true); await W.run(500); B.enter(false); await W.run(30000); ok(!A.see().links && !B.see().links && B.see().cause, 'заблокированный со старой страницей не вошёл', [A.see(), B.see()]); }
+    { const W = world(), A = W.page('A', true), B = W.page('B'); who(A, U('a'), []); who(B, U('b'), [U('a')]); A.enter(true); await W.run(500); B.enter(false); await W.run(30000); ok(!B.see().links && B.see().cause === 'blocked', 'хозяин со старой страницей у меня в чёрном списке: не вхожу', B.see()); }
+    for (const vis of ['closed', 'code', 'friends']) { const W = world(), A = W.page('A'), B = W.page('B', true), C = W.page('C'); pals(A, B, C); A.enter(true, 'open'); await W.run(500); B.enter(false); await W.run(3000); A.P.meta({ vis }); await W.run(9000); const l0 = await C.list('kolesoboy'); B.P.leave(); await W.run(500); B.enter(false); await W.run(9000); const back = B.see().links;
+      A.P.leave(); B.ev({ ev: 'role', role: 'host' }); await W.run(9000); const l = await C.list('kolesoboy'); ok(!l0.length && back === 1 && !l.length, 'комнату сделали «' + vis + '»: друг со старой страницей вернулся; хозяин ушёл, комната у него — в общий список она не попала', [l0, back, l]); }
+  }
   console.log(bad ? 'join-patience-test: ' + bad + ' плохо' : 'join-patience-test: всё хорошо'); process.exit(bad ? 1 : 0);
 })();
