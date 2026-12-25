@@ -56,7 +56,7 @@ const RT = `localStorage.setItem('d37_age_ask', String(Date.now() + 864e6)); loc
     await send('Page.addScriptToEvaluateOnNewDocument', { source: `try { ${RT} } catch (e) {}` });
     // вошёл, шесть друзей: двое играют в Колесобой, один в Клеточки, один просто на сайте
     const login = `(() => { currentUser = { id: '00000000-0000-4000-8000-000000000001' }; currentProfile = { id: currentUser.id, nick: 'Денчик' };
-      const F = [['Тимур', 'd:kolesoboy.HKLMNP.f.5.8'], ['Алина', 'd:kolesoboy.HKLMNP.f.5.8'], ['Санжар', 'd:klet2.ABCDEF.o.4.16'], ['Мира', 'site'], ['Костя', ''], ['<b>Злой</b>', '']], id = i => '00000000-0000-4000-8000-00000000010' + i, p = D37Phone;
+      const F = [['Тимур', 'd:kolesoboy.HKQMNP.f.5.8'], ['Алина', 'd:kolesoboy.HKQMNP.f.5.8'], ['Санжар', 'd:klet2.ABCDEF.o.4.16'], ['Мира', 'site'], ['Костя', ''], ['<b>Злой</b>', '']], id = i => '00000000-0000-4000-8000-00000000010' + i, p = D37Phone;
       window.__sent = []; p.me = () => currentUser.id; p.friends = async () => ({ list: F.map((x, i) => id(i)), incoming: [] }); p.prof = u => { const i = F.findIndex((x, i) => id(i) === u); return i < 0 ? null : { id: u, nick: F[i][0] }; };
       p.friendStatus = async ids => new Map(F.map((x, i) => [id(i), { online: true, a: p.actParse(x[1]) }]).filter((x, i) => F[i][1])); p.sendDm = async (u, t) => { __sent.push([u, t]); return true; }; if (window.D37Age) D37Age.contact = async () => null;
       window.dispatchEvent(new Event('d37:auth')); return true; })()`;
@@ -104,8 +104,8 @@ const RT = `localStorage.setItem('d37_age_ask', String(Date.now() + 864e6)); loc
       ok(await has('.ent-slots', '/Гость/') && await ev(`!/Начать/.test(document.querySelector('.ent-foot').innerText.replace('«Начать»', ''))`), 'друг по ссылке: в ожидании, без «Начать»', await txt('.ent-foot'));
       await ev(`(window.__mates = [{ k: 'lead', nick: 'Денчик', lead: true, s: '' }], __party.sync(), true)`);
       ok(await has('.ent-wait h1', '/Комната Денчик/') && await has('.ent-foot', '/откроется сама/'), 'видно, чью игру ждём', await txt('.ent-foot')); await shot(name + '-5-гость');
-      await ev(`(window.__mates = [{ k: 'lead', nick: 'Денчик', lead: true, s: 'kolesoboy.HKLMNP' }], __party.sync(), true)`);
-      ok(await at('/hub/play/kolesoboy/HKLMNP'), 'хозяин начал: друг попал в ту же комнату', await where());
+      await ev(`(window.__mates = [{ k: 'lead', nick: 'Денчик', lead: true, s: 'kolesoboy.HKQMNP' }], __party.sync(), true)`);
+      ok(await at('/hub/play/kolesoboy/HKQMNP'), 'хозяин начал: друг попал в ту же комнату', await where());
       // другие режимы получают то же сами
       await ev('(sessionStorage.clear(), true)');
       for (const [pg, re] of [['e-hole2', '/Играть с людьми/'], ['e-worms', '/Играть с людьми/'], ['e-pzh', '/Один, с ботами/']]) { ok(await load('/hub/mode/' + pg) && await has('.ent-acts', re), pg + ': та же страница', await txt('.ent')); await fits(pg); }

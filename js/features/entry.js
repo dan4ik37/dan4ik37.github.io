@@ -45,7 +45,7 @@
     const g = LIST.find(x => x.page === page) || null, join = g && J().ON() && J().GAMES[g.id] ? g.id : '';
     const [title, tag] = String(t.title).split(' — ');
     const vis = join ? J().visChoices(join).map(([v, label, hint]) => ({ v, label: label.replace(/^[^\p{L}]+/u, ''), hint: hint.replace(/^[^\p{L}]+/u, '') })) : [];
-    return { page, game: g ? g.id : '', join, title, tag: tag || '', desc: (g && !t.desc ? g.about : t.desc || t.tag) || '', pics: [t.pic || t.shot, ...(t.more || [])].filter(Boolean), g: t.g || '',
+    return { page, game: g ? g.id : '', join, title, tag: tag || '', desc: (g && !t.desc ? g.about : t.desc || t.tag) || '', pics: [t.pic || t.shot, ...(t.more || [])].filter(p => p && !p.startsWith('img/games/')) /* там открытки с надписями для соцсетей, а не кадры */, g: t.g || '',
       solo: it.play + (g ? '/v-solo' : ''), base: it.play, max: join ? J().GAMES[join].max : 1, vis, open: vis.some(x => x.v === 'open'), rec: g ? g.id : '' };
   }
   const byGame = game => { const g = LIST.find(x => x.id === game); return g ? passport(g.page) : null; };
@@ -152,7 +152,7 @@
     for (const [code, x] of fr) if (x.g === m.join && !out.some(r => r.code === code) && !(x.v === 'o' && !m.open)) out.push({ game: x.g, id: '', code, vis: x.v === 'o' ? 'open' : 'friends', players: x.n, max: x.m, name: 'Комната ' + x.nicks[0], full: x.n >= x.m, mates: x.nicks });
     return out.sort((a, b) => (b.mates.length - a.mates.length) || (a.full - b.full) || (b.players - a.players));
   }
-  function seats(n, max){ const s = el('span', 'ent-seats'); for (let i = 0; i < Math.min(max, 16); i++) s.append(el('i', i < n ? 'f' : '')); s.setAttribute('aria-hidden', 'true'); return s; }
+  function seats(n, max){ const s = el('span', 'ent-seats' + (max > 8 ? ' many' : '')); for (let i = 0; i < Math.min(max, 16); i++) s.append(el('i', i < n ? 'f' : '')); s.setAttribute('aria-hidden', 'true'); return s; }
   function roomRow(m, r){
     const who = r.mates.length ? 'Здесь ' + r.mates.slice(0, 2).join(', ') + (r.mates.length > 2 ? ' и ещё ' + (r.mates.length - 2) : '') : r.ages === 'kids' ? 'Только до 18' : r.vis === 'friends' ? 'Для друзей' : 'Войти могут все';
     const d = el('div', 'ent-room' + (r.mates.length ? ' here' : ''), el('div', '', el('b', '', r.name || 'Комната'), el('small', '', who), el('span', 'ent-cnt', seats(r.players, r.max), r.players + ' из ' + r.max)));
@@ -237,6 +237,7 @@
   function gather(m, o){ const id = J().partyNew(); if (!id) return; savePlan(id, m, o); go(partyHref(id, m.join)); }
   function ownPage(host, m, first){
     ++run;
+    try { doc.title = 'Своя комната: ' + m.title + ' | Dan4ik37'; } catch (e) {}
     const s = frame(host, m, 'ent-own', '/hub/mode/' + m.page, m.title), o = plan(m, {});
     const name = el('input', 'ent-inp'); name.type = 'text'; name.maxLength = 24; name.placeholder = roomName(o); name.autocomplete = 'off'; name.addEventListener('input', () => { o.name = name.value.trim(); });
     const go1 = btn('ent-pri ent-big', '', '', () => (o.vis === 'open' ? start : gather)(m, o), ' '), go2 = btn('', '', '', () => (o.vis === 'open' ? gather : start)(m, o));
@@ -266,6 +267,7 @@
     const my = ++run, s = frame(host, m, 'ent-wait', '/hub/mode/' + m.page, m.title);
     const was = ss.get('d37join_party'), lead = !!(was && was.id === id && was.lead);
     J().partyJoin(id, lead);
+    try { doc.title = 'Собираемся: ' + m.title + ' | Dan4ik37'; } catch (e) {}
     let o = ss.get(PLAN); if (!o || o.id !== id || o.game !== m.join) o = Object.assign(plan(m, {}), { id });
     const at = Date.now(), url = abs(partyHref(id, m.join));
     const h1 = el('h1', '', lead ? roomName(o) : 'Собираемся'), meta = el('div', 'ent-meta'), list = el('div', 'ent-slots');
