@@ -101,10 +101,11 @@
   }
   const FALLBACK = ['Пушистик', 'Бублик', 'Пельмешек', 'Зефирка', 'Капелька', 'Пончик', 'Ириска', 'Кексик', 'Сырник', 'Карамелька', 'Мармеладка', 'Клубничка'];
   // Имя игрока: 2–16 знаков (буквы, цифры, пробел, _ - . ! и эмодзи), без контактов; плохое — смешное имя (по номеру — у всех одно)
+  // Название мессенджера — только отдельным словом и вместе с тем, что за ним («vk anya»): «Slavko» и «Инструктор» — имена
   function cleanName(s, n){
     let t = String(s ?? '').replace(CTRL, '').normalize('NFC').replace(/\s+/g, ' ').trim();
-    t = t.replace(/(?:https?:\/\/|www\.)\S*/giu, ' ').replace(/\S+\.(?:ru|com|net|org|io|me|gg|tk|su|рф|kz|xyz|app|tv|by|ua|info|site|online|link)\b\S*/giu, ' ')
-      .replace(/(?:^|\s)[@#]\S+/gu, ' ').replace(/\d[\d\s\-()+.]{4,}\d/gu, ' ').replace(/(?:t\.me|tg|telegram|discord|vk|insta|whatsapp|телег|вотсап|дискорд|инст)\S*/giu, ' ');
+    t = t.replace(/(?:https?:\/\/|www\.)\S*/giu, ' ').replace(/\S+\.(?:ru|com|net|org|io|me|gg|tk|su|рф|kz|xyz|app|tv|by|ua|info|site|online|link)(?![\p{L}\p{N}])\S*/giu, ' ')
+      .replace(/(?:^|\s)[@#]\S+/gu, ' ').replace(/\d[\d\s\-()+.]{4,}\d/gu, ' ').replace(/(^|[^\p{L}\p{N}])(?:t\.me|tg|telegram|discord|vk|insta|instagram|whatsapp|тг|вк|телеграм+|телега|вотсап|дискорд|инста|инстаграм+)(?![\p{L}\p{N}])[\s:._\-/]*\S*/giu, '$1 ');
     t = t.replace(/[^\p{L}\p{N} _\-.!?\p{Extended_Pictographic}\u{FE0F}]/gu, '').replace(/\s+/g, ' ').trim();
     t = [...t].slice(0, 16).join('').trim();
     if (t.replace(/[\s_\-.!?]/g, '').length < 2 || hasBad(t)) return FALLBACK[Math.abs(n | 0) % FALLBACK.length];
