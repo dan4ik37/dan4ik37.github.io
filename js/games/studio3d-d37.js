@@ -189,6 +189,9 @@
     if (!s.classList.contains('s3d-under')) { s.style.left = s.style.top = s.style.width = s.style.height = ''; return; }
     s.style.left = v.offsetLeft + 'px'; s.style.top = v.offsetTop + 'px'; s.style.width = v.offsetWidth + 'px'; s.style.height = v.offsetHeight + 'px';
   }
+  // 25.12 (владелец: «звук на сайте остался»): в мирах студии движок дышал за игрока («пыхтит»). Исправлено в движке; до сборки с этим
+  // исправлением студия молчит, вместе со звуками скриптов. Вернуть — STUDIO_QUIET = false.
+  const STUDIO_QUIET = true, hush = () => { if (STUDIO_QUIET) try { H?.state?.app?.audio_mute?.(true); } catch (e) {} };
   async function engine(){
     if (H) return H;
     if (hostP) return hostP;
@@ -205,6 +208,7 @@
         onMessage: m => onMsg(m), onProgress: () => {} });
       H = h;
       try { h.studio.hud(false); h.input(false); } catch (e) {}
+      hush();
       return h;
     })();
     try { return await hostP; } catch (e) { hostP = null; s.querySelector('.s3d-wait').textContent = '⚠ Наш движок не запустился: ' + String(e && e.message || e).slice(0, 140); throw e; }
@@ -212,7 +216,7 @@
   function onMsg(m){
     if (!m) return;
     if (m.t === 'loaded' && window.__s3dTest?.noLoaded) return;   // e2e: движок «не загрузился никогда»
-    if (m.t === 'loaded') { S.loaded = true; S.stuck = false; S.stage?.querySelector('.s3d-wait') && (S.stage.querySelector('.s3d-wait').hidden = true); S.readyRes?.(); S.readyRes = null; return; }
+    if (m.t === 'loaded') { hush(); S.loaded = true; S.stuck = false; S.stage?.querySelector('.s3d-wait') && (S.stage.querySelector('.s3d-wait').hidden = true); S.readyRes?.(); S.readyRes = null; return; }
     if (m.t === 'mode' && m.data && m.data.kind === 'studio') {
       (S.evlog ||= []).push(m.data.ev); if (S.evlog.length > 24) S.evlog.shift();   // для проверок: последние события движка
       if (m.data.ev === 'patched') S.patchedSeen = true;
@@ -699,7 +703,7 @@
     S.side = S.side || false;
     const nick = (typeof currentProfile !== 'undefined' && currentProfile?.nick) || 'Игрок';
     const pl = S.play = mkPl(nick);
-    try { pl.AU = E.audio ? E.audio() : null; } catch (e) {}
+    try { pl.AU = E.audio && !STUDIO_QUIET ? E.audio() : null; } catch (e) {}
     // то же, что студия делает перед своей игрой: расширения (урок — шаг «Играть», листы и панели закрываются, подсказки),
     // сохранить правки, снять выделение и меню
     try { api.core.ext?.('play'); if (ed.dirty) api.core.save(true); api.core.tut?.('play'); ed.TR?.cursor(null); ed.G?.attach(null); if (ed.boxHelper) ed.boxHelper.visible = false; api.core.closeMenu?.(); } catch (e) {}
@@ -725,7 +729,7 @@
     // играть отсюда: движок ставит игрока в точку (старая сборка не умеет — с точки появления)
     const here = opt.here ? S.here : null;
     if (!here || /^отказ/.test(admin('game studio play ' + here.map(v => (+v).toFixed(3)).join(' ')))) H.studio.play();
-    H.input(true);
+    H.input(true); hush();
     try { s.querySelector('canvas')?.focus(); } catch (e) {}
     // скрипты — те же, что на старом движке (песочница, все шесть языков); их команды — движку
     for (const o of SC.all()) if (o.cls === 'Script' && o.enabled !== false && E.langs?.[o.lang]?.kind === 'binary' && !o.code) api.print(`⚠️ Скрипт «${o.name}» не собран — нажми ⚙️ Собрать`, 'warn');
