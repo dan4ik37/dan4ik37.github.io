@@ -168,5 +168,17 @@ const both = (host, friend) => host.see().links === 1 && friend.see().links === 
     B.enter(false); await W.run(24000); ok(both(A, B), 'по приглашению, страница ' + who + ' стояла на «' + from + '»: друг в комнате', [A.see(), B.see()]); }
   { const W = world(true), A = W.page('A'), B = W.page('B'); let k = 0; W.lose = d => d.t === 'who' && k++ < 2; A.enter(true); await W.run(500); B.enter(false); await W.run(9000); ok(both(A, B), 'по приглашению, два вопроса «кто хозяин» потерялись: спрошено ещё', [A.see(), B.see()]); }
   { const W = world(true), B = W.page('B'); B.enter(false); await W.run(7000); const early = B.see().cause; await W.run(3000); ok(!early && B.see().cause === 'missing', 'по приглашению, хозяина нет: через 8 с так и сказано', [early, B.see()]); }
+  // ── чёрный список: свой у каждой страницы, uid другой стороны приходит в «info» и «offer» ──
+  const U = c => c.repeat(8) + '-0000-4000-8000-' + c.repeat(12), who = (p, u, l) => { p.g.__d37P2PUid = () => u; p.g.D37Phone = { friends: async () => ({ list: [] }), blocks: typeof l === 'function' ? l : async () => new Set(l) }; };
+  { const W = world(), A = W.page('A'), B = W.page('B'), C = W.page('C'); who(A, U('a'), [U('b')]); who(B, U('b'), []); who(C, U('c'), []); A.enter(true); await W.run(500); B.enter(false); C.enter(false); await W.run(30000);
+    ok(A.see().links === 1 && B.see().links === 0 && C.see().links === 1, 'заблокированный хозяином не вошёл, другой вошёл', [A.see(), B.see(), C.see()]);
+    ok(B.see().cause && B.see().cause !== 'blocked' && !/чёрн/.test(B.toasts.join()), '… и ему не сказано, что он заблокирован', [B.see(), B.toasts]); }
+  { const W = world(), A = W.page('A'), B = W.page('B'); who(A, U('a'), []); who(B, U('b'), [U('a')]); A.enter(true); await W.run(500); B.enter(false); await W.run(30000);
+    ok(A.see().links === 0 && B.see().cause === 'blocked' && /чёрном списке/.test(B.toasts.join()), 'хозяин заблокирован мной: не вхожу, и сказано почему', [A.see(), B.see(), B.toasts]);
+    let q; B.P.quick('kolesoboy').then(x => { q = x; }); await W.run(1000); ok(q && q.fresh, '… и «Быстрая игра» в его комнату больше не ведёт', q); }
+  { const W = world(), A = W.page('A'), B = W.page('B'); who(A, U('a'), () => new Promise(() => {})); who(B, U('b'), []); A.enter(true); await W.run(500); B.enter(false); await W.run(9000);
+    ok(both(A, B), 'список заблокированных так и не пришёл: друг не ждёт вечно', [A.see(), B.see()]); }
+  { const W = world(), A = W.page('A'), B = W.page('B'); who(A, U('a'), [U('b')]); who(B, '', []); A.enter(true); await W.run(500); B.enter(false); await W.run(3000);
+    ok(both(A, B), 'гость без входа в аккаунт: узнать его нельзя, входит', [A.see(), B.see()]); }
   console.log(bad ? 'join-patience-test: ' + bad + ' плохо' : 'join-patience-test: всё хорошо'); process.exit(bad ? 1 : 0);
 })();

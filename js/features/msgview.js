@@ -58,13 +58,11 @@
   const LB = 'd37_blocks_local';
   const localBlocks = () => { try { return JSON.parse(localStorage.getItem(LB) || '[]') || []; } catch (er) { return []; } };
   MV.blocked = new Set(localBlocks());
-  let blocksLoaded = '';
   MV.loadBlocks = async () => {
-    const me = P.me(); if (!me || blocksLoaded === me || typeof sbClient === 'undefined' || !sbClient) return;
-    blocksLoaded = me;
-    try { const { data, error } = await sbClient.from('user_blocks').select('blocked_id'); MV.blocked = new Set([...(error ? [] : (data || []).map(r => r.blocked_id)), ...localBlocks()]); } catch (er) {}
+    const me = P.me(); if (!me || !P.blocks) return;
+    const l = await P.blocks(); if (P.me() === me) MV.blocked = new Set(l);   // сам список держит phone.js: он нужен и там, где ленты нет
   };
-  window.addEventListener('d37:auth', () => { blocksLoaded = ''; MV.blocked = new Set(localBlocks()); MV.loadBlocks(); });
+  window.addEventListener('d37:auth', () => { MV.blocked = new Set(localBlocks()); MV.loadBlocks(); });
   MV.block = async (uid, on) => {
     const me = P.me();
     const { data, error } = await P.rpc(on ? 'user_block' : 'user_unblock', { p_uid: uid });

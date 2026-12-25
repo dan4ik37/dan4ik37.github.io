@@ -66,6 +66,7 @@
     rules: 'У хозяина другие правила мира — обновите страницу оба',
     proto: 'У хозяина другая версия сетевой части — обновите страницу оба',
     age: 'Хозяин ограничил комнату по возрасту',
+    blocked: 'Хозяин этой комнаты у тебя в чёрном списке — выбери другую комнату',
     kicked: 'Хозяин убрал тебя из комнаты',
     hostgone: 'Хозяин вышел — комната закрылась',
     hostleft: 'Хозяин вышел — общая планета на паузе. Её копия у тебя: «Сохранение» → «Вернуть прошлое сохранение»',
@@ -124,6 +125,19 @@
       try { const f = await P.friends(false); frCache = { at: Date.now(), ids: new Set((f && f.list) || []) }; } catch (e) { frCache = { at: Date.now(), ids: new Set() }; }
     }
     return frCache.ids.has(uid);
+  }
+  // 🚫 Чёрный список (25.12): кого я заблокировал, в мою комнату не войдёт, и к нему в комнату я не попаду. Свой список каждая страница
+  // спрашивает у сайта сама; кто пришёл, страница другого говорит о себе сама (pubInfo), поэтому гостя без входа и подделанную страницу
+  // это не узнает: для них нужна подпись сервера. Список не пришёл за 3 с — судим по тому, что есть в браузере
+  const barred = new Set();   // комнаты заблокированных: «Быстрая игра» туда больше не ведёт
+  const uidOf = i => { const u = String(i && typeof i === 'object' && i.uid || ''); return /^[0-9a-f-]{36}$/.test(u) ? u : ''; };
+  async function blockedBy(info){
+    const uid = uidOf(info), P = root.D37Phone; if (!uid || !P || !P.blocks) return false;
+    const local = () => { try { return new Set(JSON.parse(localStorage.getItem('d37_blocks_local') || '[]')); } catch (e) { return new Set(); } };
+    let stop = null;
+    const l = await Promise.race([P.blocks().catch(local), new Promise(res => { stop = patience(3000, () => res(local())); })]);
+    stop();
+    return l.has(uid);
   }
   async function needCalls(){ try { if (!C() && root.D37Phone && root.D37Phone.need) await root.D37Phone.need('calls'); } catch (e) {} }
   async function iceFor(relay){
@@ -236,7 +250,7 @@
   async function quick(game){
     const l = await list(game);
     if (!l) return null;
-    const best = l.filter(r => !r.full).sort((a, b) => b.players - a.players)[0];
+    const best = l.filter(r => !r.full && !barred.has(r.code)).sort((a, b) => b.players - a.players)[0];
     return best ? { code: best.code, fresh: false, players: best.players } : { code: newCode(), fresh: true, players: 0 };
   }
 
@@ -440,12 +454,24 @@
     const from = String(d.from);
     if (d.t === 'here') { const e = entry(d.d); if (e && !r.host && !r.here && e.code === r.code && e.game === r.game && e.host === from) { r.here = e; for (const w of [...lob.waiters]) w(); } return; }
     if (d.t === 'knock') { sigSend(r, from, 'info', null, { info: pubInfo() }); return; }
-    if (d.t === 'info') { const c = r.conns.get(from); if (c && c.knock && !c.dead) await offer(r, c, d.info); return; }
+    if (d.t === 'info') {
+      const c = r.conns.get(from); if (!c || !c.knock || c.dead || c.asked) return;
+      c.asked = true;   // «тук-тук» мог уйти дважды, ответов тогда два
+      if (await blockedBy(d.info)) { if (c.dead || room !== r) return; barred.add(r.code); if (!c.migr) { r.failed = 'blocked'; setCause(r, 'blocked'); } closeConn(r, c, c.migr ? 'blocked' : ''); return; }
+      if (!c.dead && room === r) await offer(r, c, d.info);
+      return;
+    }
     if (d.t === 'offer' && d.d && d.d.type === 'offer' && typeof d.d.sdp === 'string' && d.d.sdp.length < 20000) {
       // принимаем всегда (во время переезда хозяина нас могут позвать раньше, чем движок решил, что хозяин теперь мы)
+      // заблокированному отказ без причины: что его заблокировали, ему не говорим
+      const early = []; r.asking.set(from, early);   // его адреса приходят, пока мы смотрим список: сохраняем
+      const no = await blockedBy(d.info);
+      if (room !== r) return;
+      if (no) { r.asking.delete(from); sigSend(r, from, 'nope', 'busy'); return; }
       const old = r.conns.get(from); if (old) closeConn(r, old, '');
       if (r.links.size >= 15) return;
-      const c = { tag: from, relay: (await policyFor(d.info)) === 'relay', link: 0, cands: [], q: qOf(d.q) };
+      const c = { tag: from, relay: (await policyFor(d.info)) === 'relay', link: 0, cands: early, q: qOf(d.q) };
+      if (r.asking.get(from) === early) r.asking.delete(from);
       r.conns.set(from, c);
       c.timer = patience(HOST_MS, () => closeConn(r, c, 'timeout'));
       const pc = await makePc(r, c);
@@ -453,7 +479,7 @@
       pc.ondatachannel = ev => { if (ev.channel && ev.channel.label === 'room') wire(r, c, ev.channel); };
       if (c.q) secondLine(r, c, pc);
       await pc.setRemoteDescription({ type: 'offer', sdp: d.d.sdp });
-      for (const x of c.cands.splice(0)) { try { await pc.addIceCandidate(x); } catch (e) {} }
+      for (const x of c.cands.splice(0)) { if (c.relay && x.candidate && !/ typ relay/.test(x.candidate)) continue; try { await pc.addIceCandidate(x); } catch (e) {} }
       const ans = await pc.createAnswer();
       await pc.setLocalDescription(ans);
       sigSend(r, from, 'answer', { type: ans.type, sdp: ans.sdp }, { info: pubInfo(), n: d.n, q: c.q ? qMine(r) : undefined });
@@ -465,8 +491,9 @@
       await c.pc.setRemoteDescription({ type: 'answer', sdp: d.d.sdp });
       for (const x of c.cands.splice(0)) { try { await c.pc.addIceCandidate(x); } catch (e) {} }
     } else if (d.t === 'ice' && d.d && typeof d.d === 'object') {
-      const c = r.conns.get(from); if (!c || c.dead) return;
+      const early = r.asking.get(from), c = r.conns.get(from); if (!early && (!c || c.dead)) return;
       const cand = { candidate: String(d.d.candidate || '').slice(0, 600), sdpMid: d.d.sdpMid == null ? null : String(d.d.sdpMid).slice(0, 16), sdpMLineIndex: d.d.sdpMLineIndex == null ? null : num(d.d.sdpMLineIndex, 16) };
+      if (early) { if (early.length < 64) early.push(cand); return; }
       if (c.relay && cand.candidate && !/ typ relay/.test(cand.candidate)) return;
       if (c.pc && c.pc.remoteDescription) { try { await c.pc.addIceCandidate(cand); } catch (e) {} } else c.cands.push(cand);
     } else if (d.t === 'nope') {
@@ -510,12 +537,13 @@
     leave();
     let build = '', base = '', chan = 'stable';
     try { const g = root.D37Hub && root.D37Hub.resolveGame ? await root.D37Hub.resolveGame(t.game) : null; build = String(g && g.build && g.build.id || ''); base = String(g && g.base || ''); chan = g && g.channel === 'preview' ? 'preview' : 'stable'; if (o.build) build = String(o.build); /* flat: своя маленькая программа */ } catch (e) {}
-    const r = { h, game: t.game, code: t.code, host: !!o.host, conns: new Map(), links: new Map(), next: 1, build: BUILD_RE.test(build) ? build : '', base, chan, meta: o.meta || null, toast: o.toast, onFail: o.onFail, sigOk: false, sigQ: [], failed: '' };
+    const r = { h, game: t.game, code: t.code, host: !!o.host, conns: new Map(), links: new Map(), asking: new Map(), next: 1, build: BUILD_RE.test(build) ? build : '', base, chan, meta: o.meta || null, toast: o.toast, onFail: o.onFail, sigOk: false, sigQ: [], failed: '' };
     r.diag = newDiag(r);
     last = r.diag;
     room = r;
     lobbyOpen();
     r.sig = sigOpen(r);
+    if (root.D37Phone && root.D37Phone.blocks) root.D37Phone.blocks().catch(() => {});   // к первому гостю список уже здесь
     if (!r.sig || !lob.ch) { r.failed = 'nosig'; setCause(r, 'nosig'); room = null; return false; }
     h.net.onSend((link, bytes, loose) => { const c = r.links.get(link); if (c) sendTo(c, bytes, loose === true); });
     h.net.onEvent(ev => {
