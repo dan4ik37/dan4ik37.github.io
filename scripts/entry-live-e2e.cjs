@@ -21,12 +21,18 @@ async function oldSite(rt){
   return { base: 'http://127.0.0.1:' + srv.address().port, stop: () => srv.close() };
 }
 // вошедший человек: друзья — f, чёрный список — b; база закрыта, поэтому всё в странице
-const LOGIN = (uid, nick, f, b = []) => `(() => { const P = window.D37Phone; currentUser = { id: '${uid}' }; currentProfile = { id: '${uid}', nick: ${JSON.stringify(nick)} }; P.me = () => '${uid}'; P.friends = async () => ({ list: ${JSON.stringify(f)}, incoming: [] });
+const LOGIN = (uid, nick, f, b = []) => `(() => { const P = window.D37Phone; currentUser = { id: '${uid}' }; currentProfile = { id: '${uid}', nick: ${JSON.stringify(nick)} }; P.me = () => '${uid}'; window.__d37P2PUid = () => '${uid}'; window.__t175Turn = true; P.friends = async () => ({ list: ${JSON.stringify(f)}, incoming: [] });
   P.friendStatus = async () => new Map(); P.blocks = async () => new Set(${JSON.stringify(b)}); if (P.set) P.set.hide = 'off'; window.__errs = []; window.d37Err = (w, e) => __errs.push(w + ': ' + (e && e.message)); window.dispatchEvent(new Event('d37:auth')); return true; })()`;
+// __t175Turn: посредника на стенде нет, но страница считает, что есть, — иначе чужого останавливает его же страница и до хозяина он не доходит
+const OLDUID = 'eeeeeeee-0000-4000-8000-00000000000e';
 const CAUSE = `((D37JoinP2P.diag() || {}).cause || '')`, HOSTN = `((D37Join.state.cur || {}).n || 0)`;
 
 (async () => {
-  const rt = rtHub(), now = await startSite(rt), old = await oldSite(rt), pages = [];
+  const rt = rtHub(), nopes = [], hub = rt.handle;
+  // что на самом деле ответил хозяин: письма «нет» прямо из канала
+  rt.handle = (req, res, url) => { if (url.pathname === '/__rt/send') { let b = ''; req.on('data', d => { b += d; }); req.on('end', () => { try { const m = JSON.parse(b).payload; if (m && m.t === 'nope') nopes.push(m); } catch (e) {} }); } return hub(req, res, url); };
+  const now = await startSite(rt), old = await oldSite(rt), pages = [], tagOf = p => p.ev('D37JoinP2P.tag');
+  const saidNo = async (from, to, why) => { const a = await tagOf(from), b = await tagOf(to), t = Date.now(); let l = []; while (Date.now() - t < 5000) { l = nopes.filter(m => m.from === a && m.to === b); if (l.length && l[l.length - 1].d === why) return true; await sleep(250); } console.log('    ответы хозяина: ' + JSON.stringify(l.map(m => m.d))); return false; };
   const shot = async (p, name) => { if (SHOTS) { fs.mkdirSync(SHOTS, { recursive: true }); const r = await p.send('Page.captureScreenshot', { format: 'png' }); fs.writeFileSync(path.join(SHOTS, 'live-' + name + '.png'), Buffer.from(r.data, 'base64')); } };
   const open = async (site, o, nick, friends, blocks, at = PAGE) => {
     const p = await chrome(Object.assign({ adult: true, theme: 'dark' }, o)); pages.push(p);
@@ -41,13 +47,13 @@ const CAUSE = `((D37JoinP2P.diag() || {}).cause || '')`, HOSTN = `((D37Join.stat
     p.inside = async () => await p.until(LOADED, 240000) && await p.until(`(() => { const s = ${ST}; return !!(s.last && s.last.online && s.cur && s.cur.session); })()`, 60000);
     return p;
   };
-  const refused = async (p, code, cause, say, who) => {
+  const refused = async (host, p, code, cause, say, who) => {
     await p.go('/hub/play/' + G + '/' + code);
-    ok(await p.until(`${CAUSE} === '${cause}'`, 240000), who + ': не вошёл, причина ' + cause, await p.ev(CAUSE));
+    ok(await p.until(`${CAUSE} === '${cause}'`, 240000), who + ': не вошёл, причина ' + cause, await p.ev(CAUSE)); ok(await saidNo(host, p, cause), who + ': отказал сам хозяин');
     if (say) ok(await p.until(`${say}.test(document.body.innerText)`, 8000), who + ': понятные слова на экране', await p.ev(`[...document.querySelectorAll('.hub-gtoast,.hub-toast,.jn-err')].map(x => x.textContent).join(' | ')`));
   };
   try {
-    const A = await open(now, { uid: UIDS[0] }, 'Хозяин', [UIDS[1]], []);
+    const A = await open(now, { uid: UIDS[0] }, 'Хозяин', [UIDS[1], OLDUID], []);
     ok(await A.until(`!!document.querySelector('.ent-game .ent-acts')`), 'ПК: страница игры'); await shot(A, '1-страница-пк');
     const X = await open(now, { uid: UIDS[2], phone: true }, 'Чужой', [], []);
     ok(await X.until(`!!document.querySelector('.ent-game .ent-acts')`), 'телефон: страница игры'); await shot(X, '2-страница-телефон');
@@ -63,7 +69,7 @@ const CAUSE = `((D37JoinP2P.diag() || {}).cause || '')`, HOSTN = `((D37Join.stat
     ok(await X.click('.ent-mp') && await X.until(`location.pathname === '${PAGE}/new'`) , 'чужой: «Играть с людьми» не ведёт в чужую комнату', await X.ev('location.pathname'));
     await X.ev(`(D37Route.go('/hub/mode/e-klet'), 1)`);
     // друг по коду с телефона
-    const B = await open(now, { uid: UIDS[1], phone: true }, 'Друг', [UIDS[0]], []);
+    const B = await open(now, { uid: UIDS[1], phone: true }, 'Друг', [UIDS[0], OLDUID], []);
     await B.until(`!!document.querySelector('.ent-code input')`);
     await B.ev(`(() => { const i = document.querySelector('.ent-code input'); i.value = '${code.toLowerCase()}'; i.dispatchEvent(new Event('input')); document.querySelector('.ent-code button').click(); return 1; })()`);
     ok(await B.inside(), 'друг вошёл по коду с телефона', await B.ev(CAUSE)); ok(await A.until(HOSTN + ' === 2', 20000), 'у хозяина двое', await A.ev(HOSTN));
@@ -73,9 +79,9 @@ const CAUSE = `((D37JoinP2P.diag() || {}).cause || '')`, HOSTN = `((D37Join.stat
     ok(await B.ev(`!document.querySelector('.ent-side .ent-can, .ent-side .ent-roomacts button')`), 'кика и голосований нет: нынешний движок их не умеет');
     // только друзья
     await A.esc(); ok(await A.click('.ent-side [data-v="friends"]') && await A.until(`D37Join.state.cur.vis === 'friends'`), 'хозяин: только друзья'); await shot(A, '6-комната-пк');
-    await refused(X, code, 'friends', '/только друзья/', 'чужой');
+    await refused(A, X, code, 'friends', '/только друзья/', 'чужой');
     // закрыта
-    await A.click('.ent-side [data-v="closed"]'); await X.go('/hub/mode/e-klet'); await sleep(1500); await refused(X, code, 'shut', '/закрыл комнату/', 'чужой');
+    await A.click('.ent-side [data-v="closed"]'); await X.go('/hub/mode/e-klet'); await sleep(1500); await refused(A, X, code, 'shut', '/закрыл комнату/', 'чужой');
     // выход и возврат: кто уже был внутри, входит и в закрытую
     await B.press('.ent-side .ent-btn', '/Выйти из комнаты/'); await sleep(900); await B.click('.sure-yes');
     ok(await B.until(`location.pathname === '${PAGE}' && !D37Hub._st.active`, 20000), 'друг вышел на страницу игры', await B.ev('location.pathname')); ok(await A.until(HOSTN + ' === 1', 40000), 'хозяин остался один', await A.ev(HOSTN));
@@ -84,19 +90,19 @@ const CAUSE = `((D37JoinP2P.diag() || {}).cause || '')`, HOSTN = `((D37Join.stat
     // заблокированный
     await A.click('.ent-side [data-v="code"]'); await A.ev(`(D37Phone.blocks = async () => new Set(['${UIDS[2]}']), 1)`);
     await X.fresh('/hub/mode/e-klet', '', true); ok(await X.ev(`!${CAUSE}`), 'страница заблокированного открыта заново'); await X.go('/hub/play/' + G + '/' + code);
-    ok(await X.until(`!!${CAUSE}`, 240000) && !await X.ev(`!!(D37Join.state.last && D37Join.state.last.online)`) && await A.ev(HOSTN) === 2, 'заблокированный не вошёл', await X.ev(CAUSE));
+    ok(await X.until(`!!${CAUSE}`, 240000) && !await X.ev(`!!(D37Join.state.last && D37Join.state.last.online)`) && await A.ev(HOSTN) === 2, 'заблокированный не вошёл', await X.ev(CAUSE)); ok(await saidNo(A, X, 'busy'), 'заблокированному отказал сам хозяин, причину не назвал');
     await A.ev(`(D37Phone.blocks = async () => new Set(), 1)`); await B.go(PAGE); await A.until(HOSTN + ' === 1', 40000); await X.close(); pages.splice(pages.indexOf(X), 1);
 
     // ═══ старая страница сайта и новая ═══
-    const O = await open(old, { uid: UIDS[2] }, 'Старый', [], []);
+    const O = await open(old, { uid: OLDUID }, 'Старый', [UIDS[0], UIDS[1]], []);
     ok(await O.ev(`!window.D37Entry`), 'это правда прежняя страница');
     await O.go('/hub/play/' + G + '/' + code); ok(await O.inside(), 'старая страница входит к новому хозяину', await O.ev(CAUSE)); ok(await A.until(HOSTN + ' === 2', 20000), 'у нового хозяина двое');
-    await sleep(6000); ok(await O.ev(`D37Join.state.last.online && !['desync', 'engine'].includes(${CAUSE})`), 'старая и новая вместе играют', await O.ev(ST)); await shot(O, '7-старая-страница');
+    await sleep(6000); ok(await O.ev(`!!(D37Join.state.last && D37Join.state.last.online) && !['desync', 'engine'].includes(${CAUSE})`), 'старая и новая вместе играют', await O.ev(ST)); await shot(O, '7-старая-страница');
     await O.go('/hub'); await A.until(HOSTN + ' === 1', 40000); await A.click('.ent-side [data-v="friends"]'); await sleep(1500);
-    await O.fresh('/hub/mode/e-kolesoboy', O.login.split(UIDS[2]).join('dddddddd-0000-4000-8000-00000000000d'), true);
+    await O.fresh('/hub/mode/e-kolesoboy', O.login.split(OLDUID).join('dddddddd-0000-4000-8000-00000000000d'), true);
     await O.go('/hub/play/' + G + '/' + code);
     const said = await O.until(`!!${CAUSE}`, 240000), why = await O.ev(CAUSE); console.log('    старой странице отказали так: ' + why + ' | ' + await O.ev(`[...document.querySelectorAll('.hub-gtoast,.hub-toast')].map(x => x.textContent).join(' | ')`));
-    ok(said && await O.ev(`!(D37Join.state.last && D37Join.state.last.online) && !!(D37Hub._st.active && D37Hub._st.h)`), 'старую страницу, которой нельзя, не пустили, и игра у неё не сломалась', why); await shot(O, '8-старой-отказ');
+    ok(said && await O.ev(`!(D37Join.state.last && D37Join.state.last.online) && !!(D37Hub._st.active && D37Hub._st.h)`), 'старую страницу, которой нельзя, не пустили, и игра у неё не сломалась', why); ok(await saidNo(A, O, 'friends'), 'старой странице отказал сам хозяин'); await shot(O, '8-старой-отказ');
     // хозяин уходит, комната «только друзья» остаётся человеку со старой страницей: открытой для всех она стать не должна
     await A.click('.ent-side [data-v="code"]'); await sleep(1500); await O.fresh('/hub/play/' + G + '/' + code, '', true); ok(await O.inside(), 'старая страница снова внутри', await O.ev(CAUSE));
     await A.click('.ent-side [data-v="friends"]'); await sleep(2000); await A.go(PAGE);
