@@ -62,12 +62,18 @@
   // Графика игры (только вид — игра одинаковая): выбор живёт в этом браузере; «Простой режим» — WebGL2 вместо WebGPU
   const GFX = [
     { id: 'auto', label: 'Авто', sub: 'Телефон — быстро, ПК — обычно' },
-    { id: 'max', label: 'Красиво', sub: 'Тени, облака, вода — всё на максимум' },
-    { id: 'mid', label: 'Обычно', sub: 'Средние тени и облака' },
-    { id: 'low', label: 'Быстро', sub: 'Для слабых телефонов' },
+    { id: 'low', label: 'Низкая', sub: 'Для слабых телефонов' },
+    { id: 'mid', label: 'Средняя', sub: 'Средние тени и облака' },
+    { id: 'high', label: 'Высокая', sub: 'Тени, облака, вода — на максимум' },
+    { id: 'ultra', label: 'Ультра', sub: 'Как высокая, и дальше видно' },
     { id: 'gl', label: 'Простой режим', sub: 'WebGL2 — если игра не запускается' },
   ];
-  const gfxNow = () => { let v = ''; try { v = localStorage.getItem('d37_hub_gfx') || ''; } catch (e) {} return GFX.find(g => g.id === v) || GFX[0]; };
+  // Качество — одно с настройками сайта и меню игры (D37Settings.engineGfx, js/core/gfx-settings.js); здесь своё только «Простой режим».
+  const gfxNow = () => {
+    let gl = false; try { gl = localStorage.getItem('d37_hub_gfx') === 'gl'; } catch (e) {}
+    const E = window.D37Settings?.engineGfx, v = gl ? 'gl' : (E?.sync(), E?.get()) || 'auto';
+    return GFX.find(g => g.id === v) || { id: v, label: 'Своя', sub: 'Настроено в игре' };
+  };
 
   // ═══ Сохранение в браузере: IndexedDB 'd37-hub' / 'saves' (нет базы — в памяти до закрытия вкладки) ═══
   const MEM = new Map();
@@ -587,7 +593,8 @@
   }
   function gfxPick(tile){
     const i = GFX.indexOf(gfxNow()), next = GFX[(i + 1) % GFX.length];
-    try { if (next.id === 'auto') localStorage.removeItem('d37_hub_gfx'); else localStorage.setItem('d37_hub_gfx', next.id); } catch (e) {}
+    try { if (next.id === 'gl') localStorage.setItem('d37_hub_gfx', 'gl'); else localStorage.removeItem('d37_hub_gfx'); } catch (e) {}
+    if (next.id !== 'gl') { window.D37Settings?.engineGfx?.set(next.id); window.D37Settings?.set('gfxPreset', next.id); }
     const s = tile && tile.querySelector('.hub-ts'); if (s) s.textContent = next.label + ' · ' + next.sub;
     toastMenu('Графика: ' + next.label + ' (нажми ещё — следующий вариант)');
   }
@@ -1019,7 +1026,7 @@
         root: ui.stage, scene: entryScene || MODES[mode] || 'valley', rawSize: +(info && info.wasm_raw) || 0, gl: st.gl || g === 'gl',
         // ORACLE шаг 1: тяжёлые файлы — сначала с нашего сервера (HUB_ASSETS, js/core/config.js), запасной — эта папка
         assetBase: (typeof HUB_ASSETS === 'string' && /^https:\/\/[a-z0-9.-]+$/i.test(HUB_ASSETS) && /^\/[a-z0-9\/_-]*\/$/i.test(game.base)) ? HUB_ASSETS + game.base : '',
-        quality: g === 'max' || g === 'mid' || g === 'low' ? g : touchDev() ? 'low' : '', session: sessionMsg(), look, save: save && save.bytes, wardrobe: mode === 'wardrobe', round: Object.hasOwn(SOLO, opt), saves: SAVES(mode, opt),   // игра с раундом стоит, пока её закрывает загрузочный экран
+        quality: touchDev() ? 'low' : '', session: sessionMsg(), look, save: save && save.bytes, wardrobe: mode === 'wardrobe', round: Object.hasOwn(SOLO, opt), saves: SAVES(mode, opt),   // игра с раундом стоит, пока её закрывает загрузочный экран
         newWorld: opt === 'new' && !trip, skipTribe: opt === 'tribe' && !trip, trip: trip || undefined, spawn: opt === 'home' || opt === 'orbit' ? opt : 'last', arena: opt === 'klet' ? 'klet' : isolated && !entryScene ? opt : '',
         world: ROOMS[opt] || OWN_GROUND[opt] ? 'main' : shared && !NET_URL && (navigator.hardwareConcurrency || 2) >= 2 ? 'worker' : undefined,   // общая планета без сервера — в Worker, как и свой мир (движок с join сам взял бы поток страницы)
           modeText: opt === 'umode' ? arenaText() : undefined,   // ep39: файл арены со страницы арены (кто без него — получит из комнаты)   // T-174: комната — мир в потоке страницы, как у общих миров движка (ключ возврата set_rejoin_key доходит до мира)

@@ -73,6 +73,46 @@
     }
   } catch (e) {}
 
+  // ── Одна графика на всё (25.12): окно ⚙️ на сайте, плитка «Графика» в хабе и меню внутри игры на движке D37 держали каждый своё.
+  // Правда — настройки самой игры (localStorage 'd37.settings', строка gfx.preset и её мелочи, data/settings/presets.ron движка):
+  // выбор на сайте пишется туда, а изменённое в игре показывается здесь.
+  const EK = 'd37.settings', EK_SEEN = 'd37.gfx.seen';
+  const ELINES = {
+    low: { shadows: 'on', cover: 70, distance: 80, bloom: 'off', look: 'off', clouds: 'on' },
+    mid: { shadows: 'on', cover: 100, distance: 100, bloom: 'on', look: 'on', clouds: 'on' },
+    high: { shadows: 'on', cover: 100, distance: 100, bloom: 'on', look: 'on', clouds: 'on' },
+    ultra: { shadows: 'on', cover: 130, distance: 130, bloom: 'on', look: 'on', clouds: 'on' },
+  };
+  const engineGfx = {
+    get(){ try { return (/^\s*gfx\.preset\s*=\s*(\w+)/m.exec(root.localStorage.getItem(EK) || '') || [])[1] || 'auto'; } catch (e) { return 'auto'; } },
+    set(p){
+      if (p !== 'auto' && !ELINES[p]) return false;
+      try {
+        const keep = (root.localStorage.getItem(EK) || '').split('\n').filter(l => l.trim() && !/^\s*gfx\.(preset|base|shadows|cover|distance|bloom|look|clouds)\s*=/.test(l));
+        if (p !== 'auto') keep.push('gfx.preset = ' + p, 'gfx.base = ' + p, ...Object.entries(ELINES[p]).map(([k, v]) => `gfx.${k} = ${v}`));
+        root.localStorage.setItem(EK, keep.join('\n') + '\n');
+        root.localStorage.setItem(EK_SEEN, p);
+        return true;
+      } catch (e) { return false; }
+    },
+    // что выбрано в игре — показать на сайте; до первой встречи наоборот: выбранное на сайте игра ещё не знает
+    sync(){
+      try {
+        const now = this.get(), seen = root.localStorage.getItem(EK_SEEN);
+        if (seen === null && now === 'auto') {
+          const hub = { max: 'high', mid: 'mid', low: 'low' }[root.localStorage.getItem('d37_hub_gfx')], site = S.get('gfxPreset');
+          const p = hub || (ELINES[site] ? site : 'auto');
+          this.set(p); if (hub) root.localStorage.removeItem('d37_hub_gfx');
+          if (S.get('gfxPreset') !== 'custom' && S.get('gfxPreset') !== p) S.set('gfxPreset', p);
+        } else if (now !== seen) {
+          root.localStorage.setItem(EK_SEEN, now);
+          if (ELINES[now] || now === 'auto') S.set('gfxPreset', now);
+        }
+      } catch (e) { /* хранилище закрыто */ }
+    },
+  };
+  S.engineGfx = engineGfx;
+
   // ── «На живую»: D37Opt.gfx для движка ──
   function publish(){
     const O = root.D37Opt || (root.D37Opt = { rev: 0 });
@@ -106,6 +146,7 @@
           for (const key of DETAIL) S.set(key, v[key]);
           S.set('shadows', true);
           tierTo(p === 'auto' ? 'auto' : v.tier);
+          engineGfx.set(p);
         }
       } else if (d?.ui && DETAIL.includes(k) && S.get('gfxPreset') !== 'custom') {   // тронул мелочь — «Своя» с прежними значениями
         // ui: окно не перерисовывается посреди перетаскивания ползунка (перерисуем, когда отпустят — 'change' ниже)
@@ -116,6 +157,7 @@
     } finally { busy = false; }
     publish();
   });
+  engineGfx.sync();
   publish();
 
   // ── Строки ──
