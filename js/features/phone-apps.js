@@ -150,6 +150,7 @@
     if (error) { P.toast(dmErr(error, 'noinv'), false); return false; }
     P.toast('📨 Позвал(а)!', true); return true;
   }
+  P.sendDm = sendDm;   // «Позвать» в общем меню перед игрой и в панели «Комната» (js/features/entry.js): одно нажатие — одно сообщение одному другу
   async function invite(uid, nick){
     if (!INVITE_V2) return gameInvite(uid);
     if (!P.me()) { P.toast('Войди в аккаунт, чтобы звать друзей', false); return; }

@@ -122,6 +122,7 @@
 @media (max-width:999px){
   #hub-page:has(>.ent){padding-top:4px}   /* здесь шапка стоит в потоке, а не поверх страницы */
   .ent{padding:4px 16px calc(var(--n-tab-h) + 32px)}
+  .ent-back{justify-self:end}   /* слева тут плашка «Включить движение» */
   .ent-game,.ent-own,.ent-wait{grid-template-columns:minmax(0,1fr);grid-template-rows:none;gap:18px}
   .ent-game .ent-bg,.ent-own .ent-bg{height:min(56vh,440px);bottom:auto}
   .ent-game .ent-bg::after,.ent-own .ent-bg::after{background:linear-gradient(0deg,var(--n-bg) 0,color-mix(in srgb,var(--n-bg) 62%,transparent) 48%,color-mix(in srgb,var(--n-bg) 28%,transparent) 100%)}
@@ -135,3 +136,19 @@
 }
 @media (max-width:420px){.ent-btn{padding-inline:12px}.ent-tag{margin-left:10px}}
 html:not(.n-can-move) .ent-bg img{transition:none}
+
+/* панель «Комната» поверх игры: на ПК справа, на телефоне снизу; игра видна */
+.ent-over{position:absolute;inset:0;z-index:12;display:flex;justify-content:flex-end;background:linear-gradient(90deg,transparent 30%,color-mix(in srgb,var(--n-bg) 60%,transparent))}
+.ent-side{--e-p:var(--n-s1);box-sizing:border-box;align-self:stretch;display:grid;gap:16px;align-content:start;width:min(420px,100%);margin:12px;overflow-y:auto;overscroll-behavior:contain;
+  font:400 16px/1.45 var(--n-font);color:var(--n-text);box-shadow:var(--n-shadow)}
+.ent-side *{box-sizing:border-box}
+.ent-side :is(p,h2){margin:0}.ent-side h2{font:600 32px/1.1 var(--n-font-title)}
+.ent-side .ent-meta{margin:-8px 0 0}
+.ent-side .ic{display:inline-flex;flex:none;width:20px;height:20px}.ent-side .ic svg{width:100%;height:100%}
+.ent-side .ent-fld>.ent-btn{width:100%}
+.ent-side :is(button,a):focus-visible{outline:3px solid var(--n-part);outline-offset:2px}
+.ent-in{display:grid;gap:8px}.ent-in .ent-slot>div{flex:1}
+.ent-roomacts{display:flex;flex-wrap:wrap;gap:8px}.ent-roomacts:empty{display:none}
+@media (max-width:700px) and (orientation:portrait){.ent-over{align-items:flex-end;background:linear-gradient(180deg,transparent 20%,color-mix(in srgb,var(--n-bg) 60%,transparent))}
+  .ent-side{align-self:auto;width:100%;max-height:74%;margin:0;border-radius:18px 18px 0 0;padding-bottom:calc(18px + env(safe-area-inset-bottom))}}
+body:has(.ent) .cel-adv{visibility:hidden}   /* новогодний отсчёт ложился на комнаты и кнопки (как у листов в hub.css) */

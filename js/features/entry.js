@@ -6,6 +6,7 @@
 //   /hub/mode/<страница>             — страница игры: кадр, «Играть с людьми», «Своя комната», «Один, с ботами», друзья, открытые комнаты
 //   /hub/mode/<страница>/new         — своя комната: название, кто войдёт, сколько мест
 //   /hub/party/<группа>/<игра>       — ожидание: кто пришёл, позвать ещё, «Начать»; по этой же ссылке приходят друзья
+//   в самой игре — панель «Комната» (Esc, ⏸, 👥): кто внутри, позвать, хозяину — кто может войти. Матч в сети она не останавливает.
 // Про игру здесь ничего не написано: название, слова, кадры — D37Hub2.ENGINE, список режимов движка — js/core/engine-games.js, кого можно
 // впускать и сколько мест — D37Join. Новый режим движка получает эти экраны сам. Чего режим или движок не умеет, того на экране нет.
 // Комнаты, вход, группа «Идём вместе» — js/features/join.js (второй копии здесь нет); друзья и приглашения — телефон (phone.js).
@@ -96,7 +97,7 @@
       let to = null; try { to = a && J().joinTarget(a); } catch (e) {}
       const here = !!(d && d.g === game);
       const text = !a ? 'Не в сети' : here ? 'Играет здесь, ' + d.n + ' из ' + d.m : String(p.actText ? p.actText(a) : 'На сайте').replace(/^[^\p{L}]+/u, '') || 'На сайте';
-      return { id, prof: p.prof(id) || {}, nick: String((p.prof(id) || {}).nick || 'друг').slice(0, 24), on: !!a, here, to: to && to.href, text };
+      return { id, prof: p.prof(id) || {}, nick: String((p.prof(id) || {}).nick || 'друг').slice(0, 24), on: !!a, here, code: d ? d.c : '', to: to && to.href, text };
     });
     rows.sort((x, y) => (y.here - x.here) || (!!y.to - !!x.to) || (y.on - x.on) || x.nick.localeCompare(y.nick));
     return { why: '', rows };
@@ -108,7 +109,7 @@
     return a;
   }
   const asked = new Set();   // кого уже позвали в эту группу: «группа:человек»
-  // o: { game, join: показывать «Войти», call(человек) — позвать, key — группа }
+  // o: { game, join: показывать «Войти», call(человек) — позвать, key — группа, room — код комнаты, где мы уже играем }
   function friendsBox(o){
     const box = el('div', 'ent-frs'); let all = false;
     const paint = r => {
@@ -120,6 +121,7 @@
         const nick = el('button', 'ent-nick', f.nick); nick.type = 'button'; nick.dataset.miniUid = f.id; nick.dataset.miniNick = f.nick;
         const row = el('div', 'ent-fr' + (f.here ? ' here' : ''), face(f.nick, f.prof, f.on), el('div', '', nick, el('small', '', f.text)));
         if (o.join && f.to) row.append(link('ent-s' + (f.here ? ' ent-pri' : ''), '', 'Войти', f.to));
+        else if (o.room && f.code === o.room) row.append(el('span', 'ent-asked', 'Здесь'));
         else if (o.call) {
           const k = o.key + ':' + f.id;
           if (asked.has(k)) row.append(el('span', 'ent-asked', 'Позван'));
@@ -135,8 +137,8 @@
   }
   const partyHref = (id, game) => '/hub/party/' + id + '/' + game;
   // позвать друга в группу: сообщение со ссылкой в личку (тот же путь и те же правила возраста, что у «Позвать» в телефоне)
-  async function call(m, id, f){
-    const p = P(), url = abs(partyHref(id, m.join)), text = '🎮 Заходи ко мне в «' + m.title + '»! ' + url;
+  async function call(m, url, f){
+    const p = P(), text = '🎮 Заходи ко мне в «' + m.title + '»! ' + url;
     try { const no = root.D37Age && D37Age.contact ? await D37Age.contact(f.id) : null; if (no) { toast(D37Age.kidMsg ? D37Age.kidMsg(no) : 'Этому игроку написать нельзя'); return false; } } catch (e) {}
     if (p && p.sendDm) return !!(await p.sendDm(f.id, text));
     await copy(url, 'Ссылка скопирована, отправь её сообщением'); try { p.open('msgs/' + f.id); } catch (e) {}
@@ -188,7 +190,7 @@
       code.addEventListener('submit', e => { e.preventDefault(); if (J().parseTarget(m.join, inp.value)) go('/hub/play/' + m.join + '/' + inp.value); else { toast('В коде 6 знаков: буквы и цифры, без O, I, L, 0 и 1'); inp.focus(); } });
       acts.append(mp, el('div', 'ent-two', own, solo), code);
 
-      const fb = friendsBox({ game: m.join, join: true, key: '', call: async f => { const id = J().partyNew(); if (!id) return false; const ok = await call(m, id, f); if (!ok) { J().partyLeave(); return false; } asked.add(id + ':' + f.id); savePlan(id, m, {}); go(partyHref(id, m.join)); return true; } });
+      const fb = friendsBox({ game: m.join, join: true, key: '', call: async f => { const id = J().partyNew(); if (!id) return false; const ok = await call(m, abs(partyHref(id, m.join)), f); if (!ok) { J().partyLeave(); return false; } asked.add(id + ':' + f.id); savePlan(id, m, {}); go(partyHref(id, m.join)); return true; } });
       s.append(el('aside', 'ent-r ent-panel', el('h2', '', 'Друзья'), fb));
       const list = el('div', 'ent-row'), sec = el('section', 'ent-rooms', el('h2', '', m.open ? 'Открытые комнаты' : 'Комнаты друзей'), list);
       s.append(sec);
@@ -273,7 +275,7 @@
     const h1 = el('h1', '', lead ? roomName(o) : 'Собираемся'), meta = el('div', 'ent-meta'), list = el('div', 'ent-slots');
     const main = el('section', 'ent-panel ent-who', el('h2', '', 'Кто здесь'), list);
     if (lead) main.append(el('div', 'ent-fld', el('b', '', 'Кто может войти'), visPick(m, o.vis, v => { o.vis = v; ss.set(PLAN, o); paint(true); })));
-    const fb = friendsBox({ game: m.join, key: id, call: f => call(m, id, f) });
+    const fb = friendsBox({ game: m.join, key: id, call: f => call(m, url, f) });
     const share = el('div', 'ent-share', btn('', 'link', 'Скопировать ссылку', () => copy(url, 'Ссылка скопирована, отправь другу')));
     if (navigator.share) share.append(btn('', 'share', 'Поделиться', () => navigator.share({ title: m.title, text: 'Заходи ко мне в «' + m.title + '»', url }).catch(() => {})));
     const load = el('p', 'ent-dim ent-load'); load.setAttribute('role', 'status');
@@ -318,11 +320,74 @@
     } catch (e) { say(''); }
   }
 
+  // ═══ 4. Панель «Комната» в игре: одна на все режимы. Правила (кто войдёт, кик, голосование, сдача) — join.js: что он умеет, то и видно ═══
+  let panel = null;
+  const inRoom = () => { const s = J() && J().state; return !!(s && s.online && s.h && s.cur && s.cur.session && s.gameBox && s.gameBox.isConnected); };
+  // действие join.js { label, sure, run }: с вопросом — вторым нажатием на ту же кнопку
+  function act(a){
+    let asked1 = 0;
+    const b = btn('ent-s', '', a.label, () => { if (a.sure && Date.now() - asked1 > 4000) { asked1 = Date.now(); b.lastChild.textContent = a.sure; setTimeout(() => { if (b.isConnected) b.lastChild.textContent = a.label; }, 4000); return; } a.run(); });
+    return b;
+  }
+  function room(){
+    if (!ON() || !inRoom()) return false;
+    if (panel) return true;
+    const st = J().state, m = byGame(st.cur.game); if (!m) return false;
+    try { document.exitPointerLock && document.exitPointerLock(); } catch (e) {}
+    const url = J().inviteLink(), bg = el('div', 'ent-over'), box = el('div', 'ent-panel ent-side'), title = el('h2', '', 'Комната'), meta = el('div', 'ent-meta'), list = el('div', 'ent-in'), acts = el('div', 'ent-roomacts'), door = el('div', 'ent-fld');
+    const close = () => { if (!panel) return; panel = null; bg.remove(); doc.removeEventListener('keydown', esc, true); };
+    const esc = e => { if (e.key === 'Escape') { e.stopPropagation(); e.preventDefault(); close(); } else if (box.contains(e.target)) e.stopPropagation(); };   // набор и Tab в панели не уходят в игру
+    const play = btn('ent-pri', 'play', 'Продолжить', close);
+    const set = btn('', 'gear', 'Настройки', () => { close(); engineMenu = true; try { st.h.pauseMenu(true); } catch (e) {} });
+    const out = link('', '', 'Выйти из комнаты', '/hub/mode/' + m.page);
+    const fb = friendsBox({ game: m.join, key: url, room: st.cur.session, call: f => call(m, url, f) });
+    const code = btn('', 'link', 'Скопировать ссылку', () => copy(url, 'Ссылка скопирована, отправь другу'), 'Код комнаты: ' + st.cur.session);
+    box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true'); box.setAttribute('aria-label', 'Комната');
+    box.append(title, meta, el('p', 'ent-dim', 'Игра идёт, пока открыта эта панель.'), el('div', 'ent-two', play, set), list, acts, door, el('div', 'ent-fld', el('b', '', 'Позвать'), code, fb), out);
+    bg.addEventListener('click', e => { if (e.target === bg) close(); });
+    let pick = null, picked = 0, sig = '';
+    const paint = () => {
+      if (!inRoom()) { close(); return; }
+      const c = st.cur, s = st.last || {}, host = s.host != null && s.host === s.me, names = Array.isArray(s.names) ? s.names : [], ids = Array.isArray(s.members) ? s.members : [];
+      const now = JSON.stringify([c.n, c.max, c.vis, host, names, ids]); if (now === sig) return; sig = now;
+      meta.replaceChildren(el('span', '', m.title), el('span', '', c.n + ' из ' + c.max));
+      list.replaceChildren(...ids.map((id, i) => {
+        const nick = String(names[i] || 'Игрок').slice(0, 24);
+        return el('div', 'ent-slot', face(nick, null, true), el('div', '', el('b', '', nick), el('small', '', id === s.me ? (id === s.host ? 'Это ты, хозяин комнаты' : 'Это ты') : id === s.host ? 'Хозяин комнаты' : 'В игре')),
+          ...(id !== s.me && J().memberActs ? J().memberActs(id).map(act) : []));
+      }));
+      acts.replaceChildren(...(J().roomActs ? J().roomActs().map(act) : []));
+      const label = (m.vis.find(x => x.v === c.vis) || {}).label || 'Все';
+      if (host && J().setVis) {
+        if (!pick) { pick = visPick(m, c.vis, v => { picked = Date.now(); J().setVis(v); }); door.replaceChildren(el('b', '', 'Кто может войти'), pick); }
+        else if (Date.now() - picked > 3000) pick.set(c.vis);
+      } else { pick = null; door.replaceChildren(el('b', '', 'Кто может войти'), el('p', 'ent-dim', label)); }
+    };
+    panel = { close }; bg.append(box); st.gameBox.append(bg); doc.addEventListener('keydown', esc, true);
+    paint(); every(500, bg, paint); fb.load(); every(20000, bg, fb.load); play.focus({ preventScroll: true });
+    return true;
+  }
+  // Esc и ⏸ открывают паузу движка; в комнате вместо неё — панель «Комната» (матч в сети не встаёт). «Настройки игры» — та же пауза, по кнопке
+  let engineMenu = false;
+  function pauseCheck(){
+    if (!ON() || !inRoom()) { engineMenu = false; return; }
+    const h = J().state.h; let on = false; try { on = !!h.perf().gamePaused; } catch (e) { return; }
+    if (!on) { engineMenu = false; return; }
+    if (engineMenu || panel) return;
+    try { h.pauseMenu(false); } catch (e) {}
+    room();
+  }
+  const soon = () => setTimeout(pauseCheck, 60);
+  doc.addEventListener('pointerlockchange', () => { if (!doc.pointerLockElement) soon(); });
+  root.addEventListener('keydown', e => { if (e.key === 'Escape') soon(); });
+  doc.addEventListener('keydown', e => { if (e.key === 'Escape') soon(); }, true);
+  doc.addEventListener('click', e => { if (e.target.closest && e.target.closest('.hub-pausebtn')) soon(); });
+
   function page(host, parts){
     if (!host) return;
     if (parts[0] === 'party') { waitPage(host, byGame(parts[2]), parts[1]); return; }
     const m = passport(parts[1]);
     if (parts[2] === 'new' && m.join && J().avail()) ownPage(host, m, parts[3] === 'first'); else gamePage(host, m);
   }
-  root.D37Entry = { ON, takes, page, passport };
+  root.D37Entry = { ON, takes, page, passport, room };
 })();
