@@ -5,7 +5,7 @@
   "scene": "world_random",
   "engine": {
     "channel": "stable",
-    "build": "91c0e8b8b3"
+    "build": "4b4ca9afee"
   },
   "values": {}
 }

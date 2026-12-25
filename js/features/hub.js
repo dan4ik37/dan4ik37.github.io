@@ -876,7 +876,7 @@
   // 25.12 (владелец: «всё убери и нормальные звуки добавь»): на планете играло то, чего рядом нет (стук камня, вода, дождь и ветер под землёй),
   // поэтому на своей планете движок молчит целиком, пока звуки не проверены по одному. Вернуть — PLANET_QUIET = false.
   // То же в «Колесобое» (владелец 25.12: «лучше бы их тоже не было, громкие, не к месту»): молчит, пока его звуки не переделаны. Вернуть — убрать из списка.
-  const GAME_QUIET = ['kolesoboy'], PLANET_QUIET = false, planetWorld = () => (st.mode === 'play' || st.mode === 'creative' || st.mode === 'planet') && !OWN[st.opt] && !ROOMS[st.opt] && !SOLO[st.opt] && st.opt !== 'klet';
+  const GAME_QUIET = [], PLANET_QUIET = false, planetWorld = () => (st.mode === 'play' || st.mode === 'creative' || st.mode === 'planet') && !OWN[st.opt] && !ROOMS[st.opt] && !SOLO[st.opt] && st.opt !== 'klet';
   function hush(box){
     const gen = st.gen, veil = on => { try { const a = st.h?.state?.app; if (!a) return false; if (GAME_QUIET.includes(st.opt) || (PLANET_QUIET && planetWorld())) a.audio_mute?.(true); a.audio_veil?.(on); return true; } catch (e) { return false; } };   // false — движок ещё не отдал себя: спросим снова
     const t = setInterval(() => {
