@@ -146,6 +146,7 @@ html:not(.n-can-move) .ent-bg img{transition:none}
 .ent-side .ent-meta{margin:-8px 0 0}
 .ent-side .ic{display:inline-flex;flex:none;width:20px;height:20px}.ent-side .ic svg{width:100%;height:100%}
 .ent-side .ent-fld>.ent-btn{width:100%}
+.ent-side .ent-vis .ent-seg{grid-auto-flow:row;grid-template-columns:1fr 1fr}.ent-side .ent-vis .ent-btn:first-child:nth-last-child(3){grid-column:1/-1}   /* «По ссылке или коду» в узкой панели шло столбиком по слову */
 .ent-side :is(button,a):focus-visible{outline:3px solid var(--n-part);outline-offset:2px}
 .ent-in{display:grid;gap:8px}.ent-in .ent-slot>div{flex:1}
 .ent-roomacts{display:flex;flex-wrap:wrap;gap:8px}.ent-roomacts:empty{display:none}

@@ -460,7 +460,7 @@
       const now = JSON.stringify([c.n, c.max, c.vis, a.host, a.seats, men, v && [v.now && [v.now.can, v.now.by], v.giveup, v.pick, v.paused > 0, v.picks]]); if (now === sig) return; sig = now;
       meta.replaceChildren(el('span', '', m.title), el('span', '', c.n + ' из ' + c.max));
       list.replaceChildren(...men.map(x => {
-        const nick = String(x.n || 'Игрок').slice(0, 24), can = J().memberActs(x.id);
+        const nick = String(x.n || x.me && myNick() || 'Игрок').slice(0, 24), can = J().memberActs(x.id);
         return el('div', 'ent-slot', face(nick, null, !x.away), el('div', '', el('b', '', nick), el('small', '', x.me ? (x.owner ? 'Это ты, хозяин комнаты' : 'Это ты') : x.away ? 'Отошёл, за него бот' : x.owner ? 'Хозяин комнаты' : 'В игре')),
           can.length ? el('div', 'ent-can', ...can.map(act)) : null);
       }));

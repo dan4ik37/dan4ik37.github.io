@@ -48,7 +48,7 @@ const CAUSE = `((D37JoinP2P.diag() || {}).cause || '')`, HOSTN = `((D37Join.stat
     return p;
   };
   const refused = async (host, p, code, cause, say, who) => {
-    await p.go('/hub/play/' + G + '/' + code);
+    await p.fresh('/hub/mode/e-klet'); await p.go('/hub/play/' + G + '/' + code);   // с нуля: прошлая причина не засчитается, и вторая загрузка игры в той же вкладке не стоит минутами в драйвере
     ok(await p.until(`${CAUSE} === '${cause}'`, 240000), who + ': не вошёл, причина ' + cause, await p.ev(CAUSE)); ok(await saidNo(host, p, cause), who + ': отказал сам хозяин');
     if (say) ok(await p.until(`${say}.test(document.body.innerText)`, 8000), who + ': понятные слова на экране', await p.ev(`[...document.querySelectorAll('.hub-gtoast,.hub-toast,.jn-err')].map(x => x.textContent).join(' | ')`));
   };
@@ -81,7 +81,7 @@ const CAUSE = `((D37JoinP2P.diag() || {}).cause || '')`, HOSTN = `((D37Join.stat
     await A.esc(); ok(await A.click('.ent-side [data-v="friends"]') && await A.until(`D37Join.state.cur.vis === 'friends'`), 'хозяин: только друзья'); await shot(A, '6-комната-пк');
     await refused(A, X, code, 'friends', '/только друзья/', 'чужой');
     // закрыта
-    await A.click('.ent-side [data-v="closed"]'); await X.go('/hub/mode/e-klet'); await sleep(1500); await refused(A, X, code, 'shut', '/закрыл комнату/', 'чужой');
+    await A.click('.ent-side [data-v="closed"]'); await sleep(1500); await refused(A, X, code, 'shut', '/закрыл комнату/', 'чужой');
     // выход и возврат: кто уже был внутри, входит и в закрытую
     await B.press('.ent-side .ent-btn', '/Выйти из комнаты/'); await sleep(900); await B.click('.sure-yes');
     ok(await B.until(`location.pathname === '${PAGE}' && !D37Hub._st.active`, 20000), 'друг вышел на страницу игры', await B.ev('location.pathname')); ok(await A.until(HOSTN + ' === 1', 40000), 'хозяин остался один', await A.ev(HOSTN));
