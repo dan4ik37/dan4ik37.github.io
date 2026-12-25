@@ -98,7 +98,7 @@
   }
   const kidSafe = s => { try { return window.D37Age?.kid?.() ? window.D37Age.kidText(s) : s; } catch (e) { return s; } };
   const nickOf = s => kidSafe(cleanText(CO().cleanNick(s), 24)) || 'Игрок';
-  function myNick(){ try { if (typeof currentProfile !== 'undefined' && currentProfile?.nick) return currentProfile.nick; } catch (e) {} return window.GameRoom?.nick?.() || 'Игрок'; }
+  function myNick(){ try { if (window.D37Streamer?.on()) return window.D37Streamer.nick(); } catch (e) {} try { if (typeof currentProfile !== 'undefined' && currentProfile?.nick) return currentProfile.nick; } catch (e) {} return window.GameRoom?.nick?.() || 'Игрок'; }
   function myLook(){ try { return Object.assign({}, window.D37Char ? window.D37Char.look() : {}, { item: 'none' }); } catch (e) { return { item: 'none' }; } }
   const normLook = l => { try { const L = window.D37Char?.upgrade ? window.D37Char.upgrade(l) : window.D37Char?.norm ? window.D37Char.norm(l) : {}; L.item = 'none'; return L; } catch (e) { return { item: 'none' }; } };
   // свой ключ: в присутствии — от аккаунта (или браузера) и кода комнаты (свой на вкладку: две вкладки — два игрока); у хозяина

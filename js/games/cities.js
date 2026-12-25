@@ -283,6 +283,7 @@
   // и шлёт «start». Ходы проверяет каждая сторона сама по тому же словарю.
   let D = null;
   function duelNick(){
+    if (window.D37Streamer?.on()) return window.D37Streamer.nick();   // режим стримера: чужим — подмена
     if (typeof currentProfile !== 'undefined' && currentProfile?.nick) return currentProfile.nick;
     let n = '';
     try { n = sessionStorage.getItem('d37_duel_guest') || ''; } catch (e) {}

@@ -15,6 +15,7 @@
   const NET_WAIT_MS = 8000, QUEUE_MAX = 50;
 
   function nick(){
+    if (window.D37Streamer?.on()) return window.D37Streamer.nick();   // режим стримера: чужим — подмена
     if (typeof currentProfile !== 'undefined' && currentProfile?.nick) return currentProfile.nick;
     let n = '';
     try { n = sessionStorage.getItem('d37_duel_guest') || ''; } catch (e) {}
