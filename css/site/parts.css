@@ -69,7 +69,7 @@ html[data-part] .n-rowh .n-h2,html[data-part] main .n-h2{text-decoration:none}
 .n-move .n-i{color:var(--n-part)}
 .n-foot .n-move{margin-top:12px}
 .n-move.is-top{position:absolute;z-index:3;right:max(16px,calc(50vw - 600px));top:calc(var(--n-top-h) + 14px)}
-@media (min-width:900px){body:has(.hv-me) .n-move.is-top{right:max(372px,calc(50vw - 290px))}}   /* /hub: справа сверху стоит карточка игрока с «Войти» — кнопка встаёт слева от неё, а не на неё */
+@media (min-width:900px){body:has(.hv-me) .n-move.is-top{right:max(520px,calc(50vw - 142px))}}   /* /hub: справа сверху стоит карточка игрока с «Войти» — кнопка встаёт слева от неё, а не на неё */
 @media (max-width:899px){.n-move.is-top{position:static;margin:12px 16px 0}.n-top.is-app+.n-move.is-top{position:relative;right:auto;top:var(--n-top-h)}}   /* the app page: its header is fixed and takes no room, the button lay hidden behind it (control, 24.12) */
 
 /* ── ОТВЕТ НА МЫШЬ И ПАЛЕЦ. Нажатие видно всегда, даже без движения: оттенок. Наклон и блик — .is-lean от alive.js ── */
