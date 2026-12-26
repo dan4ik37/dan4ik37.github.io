@@ -173,7 +173,7 @@
   // ═══ 1. Страница игры ═══
   function gamePage(host, m){
     const my = ++run, s = frame(host, m, 'ent-game', '/hub', 'Игры'), newHref = '/hub/mode/' + m.page + '/new';
-    try { doc.title = m.title + ' — играть онлайн | Dan4ik37'; root.D37Hub2.seen(m.page); } catch (e) {}
+    try { doc.title = m.title + ' — играть онлайн | Dan4ik37'; } catch (e) {}
     const live = el('span', 'ent-live'); live.hidden = true;
     const meta = el('div', 'ent-meta', live, el('span', '', m.join ? 'до ' + m.max + ' ' + plural(m.max, 'игрока', 'игроков', 'игроков') + ' в комнате' : 'для одного игрока, против ботов'));
     const acts = el('div', 'ent-acts'), left = el('section', 'ent-l', el('h1', '', m.title, m.tag ? el('i', 'ent-tag', m.tag) : null), meta, el('p', 'ent-desc', m.desc), acts);
@@ -262,7 +262,7 @@
   // ═══ 1б. Свои миры: у каждого своё сохранение в этом браузере (hub.js WORLD, EXTRA_WORLDS) ═══
   async function worldPage(host, m, fresh){
     const my = ++run, h = root.D37Hub, U = h._ui, main = m.page === 'e-play', s = frame(host, m, fresh ? 'ent-own' : 'ent-game', fresh ? '/hub/mode/' + m.page : '/hub', fresh ? m.title : 'Игры');
-    try { doc.title = (fresh ? 'Новая планета' : m.title) + ' | Dan4ik37'; root.D37Hub2.seen(m.page); } catch (e) {}
+    try { doc.title = (fresh ? 'Новая планета' : m.title) + ' | Dan4ik37'; } catch (e) {}
     const get = async slot => { try { const r = await h._idb.get(slot); return r && r.bytes && r.bytes.length ? r : null; } catch (e) { return null; } };
     const worlds = main ? [[U.WORLD, 'Твоя планета', '/hub/play', '/hub/play/new'], ...Object.entries(U.EXTRA_WORLDS).map(([route, w]) => [w.slot, w.label, '/hub/play/' + route, '/hub/play/' + route])] : [['creative', m.title, '/hub/creative', '/hub/creative']];
     // сохранения браузер иногда отдаёт долго (занятый диск): пока ждём — название и строка, а не пустая страница; начать новое до ответа нельзя

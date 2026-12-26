@@ -4,9 +4,8 @@
 // ═══════════════════════════════════════
 // Вызывает js/features/hub.js (renderMenu, когда HUB_V2 включён). Что на странице, сверху вниз:
 //   • узкая шапка: «Игры», «Друзья» (/hub/people), кто ты (ник, персонаж — в гардероб), друзья онлайн, «Войти» гостю;
-//   • поиск, категории и отбор по всем играм, «Заходи сейчас» (открытые серверы), «Игры игроков» — js/features/hub-find.js;
-//   • «С людьми» одной строкой: «⚡ Быстрая игра» + код комнаты (js/features/join.js, slim) — списки комнат живут на страницах игр;
-//   • ряды одинаковых карточек: «Продолжить» (твой мир + недавние), «Наш мир», «Экшен», «Мини-игры», «Творчество»;
+//   • поиск, категории, отбор по времени и числу игроков, «Удиви меня», открытые серверы, полки — js/features/hub-find.js;
+//   • «Недавние» и «С друзьями недавно» — здесь;
 //   • внизу мелкие кнопки: Гардероб, Графика, Как играть, Сохранение, Снимки, Позвать друга.
 // Карточка открывает СТРАНИЦУ игры /hub/mode/<id> (js/features/modepage.js): картинка, «Играть», настройки режима, комнаты, кто играет.
 // Картинки: у режимов движка — настоящие кадры img/hub/face (большие) и img/hub/more (ещё кадры), у игр сайта — img/hub/shot/<id>.webp.
@@ -53,14 +52,6 @@
   const shotOf = id => (ID_RE.test(String(id)) && !NO_SHOT.has(id) ? 'img/hub/shot/' + id + '.webp' : '');
   // значок игры или инструмента без рисунка
   const TOOL_IC = { studio: 'blocks', studio3d: 'blocks', unity: 'gamepad', photo: 'image', sprites: 'image', fonts: 'text', wheel: 'wheel', random: 'dice', typing: 'keyboard', cps: 'cursor', clicker: 'cursor', quiz: 'puzzle', wardrobe: 'shirt' };
-  const ROWS = [
-    { id: 'big', title: 'Большие режимы', big: true, items: ['e-play', 'e-kolesoboy', 'e-pzh', 'e-creative', 'e-hole2', ...(LIST.some(g => g.id === 'worms') ? ['e-worms'] : []), 'e-klet', ...AUTO] },   // на своём движке: крупно, настоящими кадрами
-    { id: 'world', title: 'Наш мир', items: ['world', 'kubomir', 'planet', 'terra', 'podzem'], all: '/hub?c=worlds' },
-    { id: 'modes', title: 'Экшен', items: ['horde', 'arena', 'raid', 'chervyachki', 'td', 'krokodil'], all: '/hub?c=action' },
-    { id: 'mini', title: 'Мини-игры', items: ['chess', 'words', 'durak', '2048', 'uno', 'sudoku', 'domino', 'sea', 'snake', 'ludo', 'mahjong', 'kosynka'], all: '/hub?c=mini' },
-  ];
-
-
   // ═══ Что за игра (режим движка или игра сайта) → данные карточки ═══
   function item(id){
     if (!ID_RE.test(String(id))) return null;
@@ -107,11 +98,11 @@
     });
     a.addEventListener('pointerleave', () => { clearTimeout(t); if (!v) return; const x = v; v = null; x.classList.remove('on'); setTimeout(() => { x.pause(); x.removeAttribute('src'); x.load(); x.remove(); }, 220); });
   }
-  function card(it, big){
-    const a = el('a', 'hv-card' + (big ? ' hv-big' : '')); a.href = it.href; a.dataset.game = it.id;
+  function card(it){
+    const a = el('a', 'hv-card'); a.href = it.href; a.dataset.game = it.id;
     a.append(cover(it), el('b', 'hv-tt', it.title), el('span', 'hv-tag', it.tag || ''));
     a._it = it;
-    if (big) live(a, it);
+    live(a, it);
     return a;
   }
   // карточка каталога: сама карточка — страница игры, под ней «Играть» и «Об игре» (владелец 26.12: «не видел, чтобы на страницу можно было
@@ -122,8 +113,8 @@
     b.lastChild.textContent = r ? 'Войти ' + r.n + '/' + r.max : 'Играть';
     b.href = r && r.href || (it.join ? it.href : it.play);
   }
-  function tile(it, big){
-    const box = el('div', 'hv-item' + (big ? ' hv-item-big' : '')), acts = el('div', 'hv-acts');
+  function tile(it, note){
+    const box = el('div', 'hv-item'), acts = el('div', 'hv-acts');
     const b = el('a', 'hv-play'); b.append(ic('play'), el('span')); b._it = it; paintPlay(b, it);
     b.addEventListener('click', ev => {
       if (ev.ctrlKey || ev.metaKey || ev.shiftKey) return;
@@ -132,7 +123,9 @@
     });
     const m = el('a', 'hv-more', 'Об игре'); m.href = it.href; m.setAttribute('aria-label', 'Об игре «' + it.title + '»');
     acts.append(b, m);
-    const c = card(it, big);
+    const c = card(it);
+    if (note) c.appendChild(el('span', 'hv-num', note));
+    if (root.D37HubFind) c.appendChild(el('span', 'hv-meta', D37HubFind.meta(it)));
     if (it.ugc) c.appendChild(el('span', 'hv-num', 'Запусков: ' + it.plays + (it.likes ? ' · ♥ ' + it.likes : '')));
     box.append(c, acts);
     return box;
@@ -153,15 +146,7 @@
     return { sec, strip };
   }
 
-  // ═══ Недавние: что человек открывал (страницы игр пишут сюда; только id из нашего списка) ═══
-  const RECENT = 'd37_hub_recent';
-  function recent(){ try { const l = JSON.parse(localStorage.getItem(RECENT) || '[]'); return Array.isArray(l) ? l.filter(x => typeof x === 'string' && ID_RE.test(x)).slice(0, 8) : []; } catch (e) { return []; } }
-  function seen(id){
-    if (!ID_RE.test(String(id)) || /^(ugc|unity)-/.test(id)) return;
-    try { localStorage.setItem(RECENT, JSON.stringify([id, ...recent().filter(x => x !== id)].slice(0, 8))); } catch (e) {}
-  }
-
-  // ═══ «Продолжить»: твой мир (сколько наиграно, где ты на пути; ▶ — сразу в игру) и недавние игры ═══
+  // ═══ «Недавние»: во что играл (hub-find.js plays; ▶ — сразу в игру), мир — со временем и шагом пути. Ещё ни во что — полки нет ═══
   function contCard(it, line, playHref, playLabel){
     const box = el('div', 'hv-cont'); box.dataset.game = it.id;
     const a = el('a', 'hv-cont-main'); a.href = it.href;
@@ -172,26 +157,42 @@
     box.append(a, go);
     return box;
   }
+  const ago = t => { const d = Math.floor((new Date().setHours(24, 0, 0, 0) - t) / 864e5); return d <= 0 ? 'сегодня' : d === 1 ? 'вчера' : d < 7 ? d + ' дн. назад' : new Date(t).toLocaleDateString('ru-RU', { day: 'numeric', month: 'long' }); };
   async function contRow(wrap){
-    const h = H(), U = h && h._ui; if (!h || !U) return;
-    const { sec, strip } = section('continue', 'Продолжить');
-    strip.classList.add('hv-strip-cont');
+    const h = H(), U = h && h._ui, F = root.D37HubFind; if (!h || !U || !F) return () => {};
+    const { sec, strip } = section('continue', 'Недавние');
+    strip.classList.add('hv-strip-cont'); sec.hidden = true;
     wrap.appendChild(sec);
     const get = k => h._idb.get(k).catch(() => null);
     const [rec, cre] = await Promise.all([get(U.WORLD), get('creative')]);
-    if (!sec.isConnected) return;
     const has = r => !!(r && r.bytes && r.bytes.length);
     const step = has(rec) ? h.pathStep(rec) : -1, stepName = step >= 0 && h.PATH[step] ? h.PATH[step][0] + ' ' + h.PATH[step][1] : '';
-    strip.appendChild(contCard(item('e-play'), has(rec) ? h.fmtMin(rec.gt) + ' в игре' + (stepName ? ' · ' + stepName : '') : 'Ещё не начат — начнёшь клеткой в луже',
-      has(rec) ? '/hub/play' : '/hub/play/new', has(rec) ? 'Продолжить' : 'Начать'));
-    if (has(cre)) strip.appendChild(contCard(item('e-creative'), h.fmtMin(cre.gt) + ' в игре', '/hub/creative', 'Продолжить'));
-    for (const id of recent()) {
-      if (id === 'e-play' || (id === 'e-creative' && has(cre))) continue;
-      const it = item(id); if (!it) continue;
-      strip.appendChild(contCard(it, it.tag || '', /^(\/|#\/)[A-Za-z0-9/_.%?=&#-]*$/.test(it.play) ? it.play : it.href, 'Играть'));
-      if (strip.childElementCount >= 6) break;
-    }
-    paintNow(wrap); fit(wrap);
+    const draw = () => {
+      if (!sec.isConnected) return;
+      strip.textContent = '';
+      const log = F.plays(), at = (id, r) => Math.max(log.has(id) ? log.get(id).t : 0, has(r) ? +r.at || 1 : 0), all = new Map([...log].map(([id, x]) => [id, x.t]));
+      if (has(rec)) all.set('e-play', at('e-play', rec)); if (has(cre)) all.set('e-creative', at('e-creative', cre));
+      for (const [id, t] of [...all].sort((a, b) => b[1] - a[1])) {
+        const it = item(id) || F.ugcOf(id); if (!it) continue;
+        const r = id === 'e-play' ? rec : id === 'e-creative' ? cre : null, m = (log.get(id) || { m: 0 }).m;
+        const line = has(r) ? h.fmtMin(r.gt) + ' в игре' + (id === 'e-play' && stepName ? ' · ' + stepName : '') : [m ? h.fmtMin(m * 60) : '', t > 1 ? ago(t) : ''].filter(Boolean).join(' · ');
+        strip.appendChild(contCard(it, line, /^(\/|#\/)[A-Za-z0-9/_.%?=&#-]*$/.test(it.play) ? it.play : it.href, has(r) ? 'Продолжить' : 'Играть'));
+        if (strip.childElementCount >= 8) break;
+      }
+      sec.hidden = !strip.childElementCount;
+      paintNow(wrap); fit(wrap);
+    };
+    draw(); return draw;
+  }
+  // ═══ «С друзьями недавно»: счёт общих минут ведёт people.js (только в этом браузере) ═══
+  async function matesRow(wrap){
+    const { sec, strip } = section('mates', 'С друзьями недавно', '/hub/people', 'Все друзья'); sec.hidden = true; wrap.appendChild(sec);
+    const P = root.D37Phone, M = root.D37People && D37People.mates ? D37People.mates() : new Map(); if (!me() || !P || !M.size) return;
+    try { await P.friends(false); } catch (e) { return; }
+    const g = new Map();
+    for (const [uid, x] of [...M].sort((a, b) => b[1].t - a[1].t)) for (const id of Object.keys(x.g)) { const n = (P.prof(uid) || {}).nick; if (!n) continue; if (!g.has(id)) g.set(id, []); g.get(id).push(String(n).slice(0, 24)); }
+    for (const [id, who] of g) { const it = item((LIST.find(x => x.id === id) || {}).page || id); if (it) strip.appendChild(tile(it, 'Играли: ' + who.slice(0, 2).join(', ') + (who.length > 2 ? ' и ещё ' + (who.length - 2) : ''))); }
+    sec.hidden = !strip.childElementCount; paintNow(wrap); fit(wrap);
   }
 
   // ═══ Строка мелких кнопок (бывшие плитки): те же действия; data-tile — прежние имена ═══
@@ -299,7 +300,7 @@
 
   // «● N» на карточках: сколько играют сейчас
   function paintNow(wrap){
-    for (const b of wrap.querySelectorAll('.hv-play')) paintPlay(b, b._it);
+    for (const b of wrap.querySelectorAll('.hv-play')) if (b._it) paintPlay(b, b._it);
     for (const c of wrap.querySelectorAll('.hv-card, .hv-cont-main')) {
       const it = c._it || (c.parentElement && c.parentElement.dataset.game && item(c.parentElement.dataset.game)); if (!it) continue;
       const on = c.querySelector('.hv-on'); if (!on) continue;
@@ -312,7 +313,7 @@
   // (на телефоне ряды листаются вбок — там видно всё)
   const WIDE = () => { try { return matchMedia('(min-width:900px)').matches; } catch (e) { return false; } };
   function fit(wrap){
-    for (const strip of wrap.querySelectorAll('.hv-strip:not(.hv-strip-big)')) {
+    for (const strip of wrap.querySelectorAll('.hv-strip:not(.hv-strip-many)')) {
       let cols = 0; if (WIDE()) { try { cols = getComputedStyle(strip).gridTemplateColumns.split(' ').filter(Boolean).length; } catch (e) {} }
       [...strip.children].forEach((c, i) => c.classList.toggle('hv-x', cols > 0 && i >= cols));
     }
@@ -335,29 +336,18 @@
     wrap.append(top, feed);
     host.appendChild(wrap);
     let found = null, live = null;
-    const ui = { item, ENGINE, tile, cover, section, nowCount, fit: () => fit(wrap), changed: () => { if (found) found.draw(); fit(wrap); paintNow(wrap); } };
+    const ui = { item, ENGINE, tile, cover, section, nowCount, show: f => { found.set(f); top.scrollIntoView({ block: 'start' }); }, fit: () => fit(wrap), changed: () => { if (found) found.draw(); fit(wrap); paintNow(wrap); } };
+    // кто сейчас играет → своё недавнее → полки (hub-find.js); свои режимы — такие же карточки, как чужие
     try { const J = U && U.join(); if (J) J.lobby(feed, { slim: true }); } catch (e) {}   // «С людьми»: быстрая игра + код (прячется сам без моста движка)
-    if (F) live = F.live(feed, ui);
-    friendsRow(feed);
-    contRow(feed).catch(() => {});
-    for (const r of ROWS) {
-      const list = r.items.filter(id => !(F && F.NEWER[id] && item(F.NEWER[id]))).map(item).filter(Boolean); if (!list.length) continue;
-      const { sec, strip } = section(r.id, r.title, r.all, 'Все →');
-      if (r.big) strip.classList.add('hv-strip-big');
-      for (const it of list) strip.appendChild(tile(it, r.big));
-      feed.appendChild(sec);
-      if (r.id === 'big' && F) F.players(feed, ui).catch(() => {});   // «Игры игроков» — сразу под большими режимами
+    if (F) {
+      const showcase = el('div'); live = F.live(feed, ui);
+      friendsRow(feed);
+      const cont = contRow(feed); matesRow(feed).catch(() => {});
+      const shelves = F.shelves(feed, ui);
+      found = F.bar(top, feed, ui, o && o.cat);
+      top.append(showcase); ui.spot = F.spot(showcase, ui);
+      F.load().then(async () => { if (!wrap.isConnected) return; shelves(); ui.spot.fresh(); (await cont)(); }).catch(() => {});   // игры игроков и свои проекты пришли
     }
-    // Творчество: студия (главная студии — инструмент, без страницы-подкладки), 3D-мир, Unity, фото
-    {
-      const { sec, strip } = section('make', 'Творчество', '/hub?c=make', 'Все →');
-      const st = (h && h.TILES || []).find(t => t.id === 'studio');
-      if (st) strip.appendChild(tool('studio', 'blocks', st.title, st.sub, st.href, 'linear-gradient(135deg,#9a3412,#f59e0b)'));
-      for (const id of ['studio3d', 'unity', 'photo', 'sprites', 'fonts']) { const it = item(id); if (it && !(st && st.href === '/play/' + id)) strip.appendChild(card(it)); }
-      strip.appendChild(tool('wardrobe', 'shirt', 'Гардероб', 'Девочка, мальчик или манекен', '/hub/wardrobe', 'linear-gradient(135deg,#be185d,#f472b6)'));
-      feed.appendChild(sec);
-    }
-    if (F) found = F.bar(top, feed, ui, o && o.cat);
     {   // настройки и помощь — внизу: сверху место играм
       const sec = el('section', 'hv-sec hv-help'); sec.dataset.row = 'help'; sec.appendChild(el('h2', 'hv-h', 'Настройки и помощь')); bar(sec); wrap.appendChild(sec);
     }
@@ -378,5 +368,5 @@
     root.addEventListener('d37:route', onRoute);
   }
 
-  root.D37Hub2 = { menu, item, seen, recent, friendsPanel, shotOf, ENGINE, ROWS };
+  root.D37Hub2 = { menu, item, friendsPanel, shotOf, ENGINE };
 })();

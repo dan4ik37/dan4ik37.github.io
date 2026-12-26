@@ -63,9 +63,10 @@ const RT = `localStorage.setItem('d37_age_ask', String(Date.now() + 864e6)); loc
         ok(await ev(`(() => { const r = document.querySelector('.md-play-mp').getBoundingClientRect(); return r.width > 0 && r.top < innerHeight * 1.2; })()`), g + ': «Играть с людьми» видно почти сразу');
       }
       await shot(name + '-worms');
+      await ev(`(localStorage.setItem('d37_played', JSON.stringify(Object.fromEntries(${JSON.stringify(GAMES)}.map(g => [g[1], { t: Date.now(), m: 5 }])))), true)`);   // «Недавние» — во что играл
       await go('/hub'); await until(`!!document.querySelector('[data-row="continue"] [data-game="e-klet"] .hv-go')`);
       for (const [g, pg] of GAMES) {
-        ok(await ev(`document.querySelector('.hv-card[data-game="${pg}"]').getAttribute('href') === '/hub/mode/${pg}'`), g + ': карточка меню → страница');
+        ok(await ev(`document.querySelector('[data-row="continue"] [data-game="${pg}"] .hv-cont-main').getAttribute('href') === '/hub/mode/${pg}'`), g + ': карточка меню → страница');
         await click(`[data-row="continue"] [data-game="${pg}"] .hv-go`);
         ok(await at('/hub/mode/' + pg) && await until(both), g + ': «Продолжить» ▶ → страница с выбором', await where());
         await ev('(history.back(), true)'); await until(`location.pathname === '/hub' && !!document.querySelector('[data-row="continue"] .hv-go')`);
@@ -128,7 +129,7 @@ const RT = `localStorage.setItem('d37_age_ask', String(Date.now() + 864e6)); loc
     console.log('— «Крестики-нолики» с ENGINE_BOARD = true');
     board = true;
     ok(await load('/hub/play/board') && await at('/hub/mode/e-board') && await until(both), 'прямая ссылка → страница с выбором', await where());
-    await go('/hub'); ok(await until(`document.querySelector('.hv-card[data-game="e-board"]')?.getAttribute('href') === '/hub/mode/e-board'`), 'карточка меню → страница');
+    await go('/hub'); ok(await until(`D37Hub2.item('e-board')?.href === '/hub/mode/e-board'`), 'карточка меню → страница');
   } finally {
     try { ws && ws.close(); } catch (e) {} try { proc.kill(); } catch (e) {} try { py.kill(); } catch (e) {}
     await sleep(500); try { fs.rmSync(profile, { recursive: true, force: true }); } catch (e) {}

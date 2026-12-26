@@ -3132,6 +3132,16 @@
   },
   {
    "f": "js/features/hub-find.js",
+   "fn": "show",
+   "k": "sink:href [a]",
+   "c": "const",
+   "n": "страница игры /hub/mode/<id>: id из таблиц кода или encodeURIComponent (ugcItem)",
+   "xs": [
+    "it.href"
+   ]
+  },
+  {
+   "f": "js/features/hub-find.js",
    "fn": "enter",
    "k": "sink:href [location]",
    "c": "regex",

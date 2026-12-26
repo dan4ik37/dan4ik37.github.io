@@ -6,9 +6,15 @@
 // опубликованные и по возрасту). Своего перечня игр здесь нет: новая игра появляется в каталоге сама.
 //   • bar(host, feed, ui) — строка поиска, категории, «С кем» и порядок. Ничего не выбрано — видны ряды меню (feed), выбрано — сетка.
 //     Выбор лежит в адресе (/hub?c=action&w=people&q=…): им можно поделиться, «Назад» его возвращает.
+//     «На сколько» — и время партии (TIME), и число игроков. «Удиви меня» — случайная игра из того, что сейчас отобрано.
+//   • shelves(host, ui) — полки «под настроение»: «Популярные» (только настоящие запуски и кто играет сейчас), «Новые от игроков», «Поиграть
+//     вместе», «Минут на пять», «Надолго»… Режимы движка, игры сайта и игры игроков стоят на них на равных: через одну, в случайном порядке
+//     (mix), поэтому новый проект виден и с нулём запусков. Нечего показать — полки нет. Игра не повторяется на двух полках.
+//   • spot(host, ui) — витрина: проект игрока, который ещё мало кто видел; её же показывает «Удиви меня».
+//   • played / plays — во что играл этот браузер, когда и сколько минут (localStorage d37_played); на сервер не уходит.
 //   • live(host, ui)  — «Заходи сейчас»: открытые серверы всех игр, вход одним нажатием. Никого нет — ряда нет.
 //   • roomFor(it)     — сервер этой игры, куда можно войти: кнопка карточки становится «Войти 3/8».
-//   • players(host, ui) — ряд «Игры игроков».
+//   • author(host, ui) — «Сделай свою игру»: путь до каталога и свои проекты с запусками.
 // Комнаты движка — D37Join.list, игр сайта — D37SiteRooms: своих правил входа здесь нет. Чужой текст (названия, ники) — только textContent.
 // Карточку рисует js/features/hub2.js (ui.tile). Откат — HUB_V2 = false.
 (() => {
@@ -24,8 +30,13 @@
   // ═══ Категории ═══
   const CATS = [['all', 'gamepad', 'Все'], ['players', 'users', 'От игроков'], ['action', 'swords', 'Экшен'], ['worlds', 'planet', 'Миры и песочницы'],
     ['cards', 'dice', 'Настольные'], ['brain', 'puzzle', 'Головоломки'], ['mini', 'bolt', 'Мини-игры'], ['make', 'tools', 'Творчество']];
-  const WHO = [['any', 'С кем угодно'], ['people', 'С людьми'], ['solo', 'Одному']];
-  const SORT = [['live', 'Где играют'], ['new', 'Новые'], ['abc', 'По названию']]   /* «Новые» — свежие игры игроков, дальше остальные */;
+  const WHO = [['any', 'Игроки'], ['solo', 'Одному'], ['two', 'Вдвоём'], ['many', 'От троих']];
+  const TIMES = [['any', 'Время'], ['5', '5 минут'], ['30', 'Полчаса'], ['long', 'Надолго']];
+  // сколько длится партия: редакторская оценка, не измерение. Мини-игры — 5 минут; у игр игроков время знает только автор, поэтому его там нет (кроме аркад)
+  const TIME = { 'e-klet': '5', 'e-hole2': '5', 'e-worms': '5', 'e-board': '5', arena: '5', '2048': '5', words: '5', blocks: '5', snake: '5', catch: '5', reaction: '5', memory: '5', emoji: '5', guess: '5', miner: '5', ttt: '5', cps: '5', typing: '5', clicker: '5', kletochki: '5', chervyachki: '5', fillword: '5',
+    'e-play': 'long', 'e-creative': 'long', world: 'long', kubomir: 'long', podzem: 'long', raid: 'long' };
+  const timeOf = it => (it.ugc ? (it.ugc === 'tpl' ? '5' : '') : TIME[it.id] || (catsOf(it).includes('make') ? '' : tags(it.id).includes('mini') ? '5' : '30'));
+  const SORT = [['live', 'Где люди'], ['new', 'Новые'], ['abc', 'По названию']]   /* «Новые» — свежие игры игроков, дальше остальные */;
   const WORLDS = new Set(['e-play', 'e-creative', 'world', 'kubomir', 'planet', 'terra', 'podzem', 'raid']), BOARD = new Set(['e-board']);
   const MAKE = new Set(['studio', 'studio3d', 'unity', 'wardrobe']);
   const KIND = { tpl: 'Аркада', html: 'Своя игра', place: '3D-мир', arena: 'Арена', unity: 'Unity' };
@@ -37,11 +48,13 @@
     if (MAKE.has(it.id) || t.includes('tools')) return ['make'];
     return t;
   }
-  function peopleOf(it){
-    if (it.ugc) return it.ugc === 'arena';
-    if (!it.actG) return !!it.join;
-    const p = (games().find(g => g.id === it.id) || {}).players; return !!p && ['room', 'table', 'own'].includes(p.via);
+  // сколько людей пускает одна игра: 1 — только один; у своего онлайна (мир, набеги) числа нет — «много»
+  function maxOf(it){
+    if (it.ugc) return it.ugc === 'arena' ? (LIST.find(g => g.id === 'umode') || {}).people || 2 : 1;
+    if (!it.actG) return (it.join && (LIST.find(g => g.page === it.id) || {}).people) || 1;
+    const p = (games().find(g => g.id === it.id) || {}).players; return !p ? 1 : p.via === 'own' ? 99 : p.via === 'room' || p.via === 'table' ? p.max || 2 : 1;
   }
+  const meta = it => { const m = maxOf(it); return [{ 5: '~5 минут', 30: '~полчаса', long: 'Надолго' }[timeOf(it)], it.ugc && it.ugc !== 'arena' ? '' : m > 90 ? 'онлайн' : m > 1 ? 'до ' + m + ' игроков' : 'для одного'].filter(Boolean).join(' · '); };
   function soloOf(it){
     if (it.ugc || !it.actG) return true;   // у режимов движка есть боты, у арен — пробный забег
     const p = (games().find(g => g.id === it.id) || {}).players; return !p || p.via === 'solo' || p.via === 'duel' || !!p.bots || it.id === 'kubomir';
@@ -51,7 +64,7 @@
   let ugc = [], ugcState = 'wait';   // wait | ok | fail
   function ugcItem(g){
     const id = (g.kind === 'unity' ? 'unity-' : 'ugc-') + g.id;
-    return { id, ugc: g.kind, raw: g.id, href: '/hub/mode/' + encodeURIComponent(id), play: g.href, title: g.title, emo: g.icon, by: g.by, tag: (KIND[g.kind] || 'Игра') + ' · ' + g.by,
+    return { id, ugc: g.kind, raw: g.id, href: '/hub/mode/' + encodeURIComponent(id), play: g.href, title: g.title, emo: g.icon, by: g.by, tag: (KIND[g.kind] || 'Игра') + ' · ' + g.by, desc: g.descr || '',
       age: g.age ? g.age + '+' : '', plays: g.plays, likes: g.likes, at: g.at, shot: '' };
   }
   async function loadUgc(){
@@ -84,7 +97,10 @@
     const head = el('div', 'hv-sh'); head.append(el('h2', 'hv-h', 'Заходи сейчас'));
     const allA = el('a', 'hv-all', 'Все серверы →'); allA.href = '/hub/lobby'; head.append(allA);
     const strip = el('div', 'hv-rooms'); sec.append(head, strip); host.appendChild(sec);
-    let was = '';
+    const none = el('div', 'hv-none hv-alone'); none.hidden = true; none.append(el('p', '', 'Открытых серверов сейчас нет. Позови друга или создай свой: его увидят все.'));
+    { const r = el('div', 'hv-none-a'), inv = el('button', 'n-chip'), mk = el('a', 'n-chip'); inv.type = 'button'; inv.append(ic('users'), el('span', '', 'Позвать друга')); inv.addEventListener('click', ev => root.D37Hub.invite(ev)); mk.href = '/hub/lobby'; mk.append(ic('plus'), el('span', '', 'Создать сервер')); r.append(inv, mk); none.append(r); }
+    host.appendChild(none);
+    let was = 'нет', asked = false;
     const paint = () => {
       rooms = merge();
       const sig = JSON.stringify(rooms.map(r => [r.page, r.href, r.n, r.max, r.name]));
@@ -100,13 +116,14 @@
         strip.appendChild(b);
       }
       sec.hidden = !rooms.length;
+      none.hidden = !asked || !!rooms.length;   // пусто — честно сказать и сразу дать, что сделать
       ui.changed();
     };
     const J = root.D37Join, SR = root.D37SiteRooms;
     let busy = false;
     const ask = async () => {
       if (busy || document.hidden || !J || !J.ON() || !J.avail()) return; busy = true;
-      try { engine = (await J.list('')) || []; } catch (e) { engine = []; }
+      try { const l = await J.list(''); engine = l || []; if (l && !asked) { asked = true; was = 'нет'; } } catch (e) { engine = []; }
       busy = false; if (sec.isConnected) paint();
     };
     const off = SR && SR.avail() ? SR.watch(() => { if (!sec.isConnected) return; siteList = SR.list(); paint(); }) : null;
@@ -116,16 +133,108 @@
     return { off(){ clearInterval(t); if (off) off(); if (again === paint) again = () => {}; } };
   }
 
-  // ═══ Ряд «Игры игроков» ═══
-  async function players(host, ui){
-    const { sec, strip } = ui.section('people', 'Игры игроков', '/hub/games', 'Все →');
-    const say = el('p', 'hv-say', 'Загружаем…'); strip.before(say); host.appendChild(sec);
-    await loadUgc();
-    if (!sec.isConnected) return;
-    sec.dataset.count = String(ugc.length); say.remove();
-    if (ugc.length) for (const it of ugc.slice(0, 14)) strip.appendChild(ui.tile(it));
-    else { strip.remove(); sec.append(emptyPlayers()); }
-    again(); ui.changed();
+  // ═══ Во что играл: { игра: { t: когда последний раз, m: минут } } — только в этом браузере ═══
+  const KEEP = 'd37_played', ID_RE = /^[a-z0-9][a-z0-9_-]{1,39}$/i;
+  function plays(){
+    const out = new Map();
+    try { for (const [id, x] of Object.entries(JSON.parse(localStorage.getItem(KEEP) || '{}'))) if (ID_RE.test(id) && x && x.t > 0) out.set(id, { t: +x.t, m: Math.max(0, +x.m || 0) }); } catch (e) {}
+    return new Map([...out].sort((a, b) => b[1].t - a[1].t));
+  }
+  function played(id, min){
+    const l = plays(), x = l.get(id) || { t: 0, m: 0 }; l.set(id, { t: Date.now(), m: x.m + (min || 0) });
+    try { localStorage.setItem(KEEP, JSON.stringify(Object.fromEntries([...l].sort((a, b) => b[1].t - a[1].t).slice(0, 60)))); } catch (e) {}
+  }
+  // адрес → игра, в которую сейчас играют ('' — не в игре: страница игры и студия не считаются)
+  function gameAt(path){
+    const p = String(path || '').split(/[/?#]/).filter(Boolean); if (/^[a-z]{2}$/.test(p[0] || '')) p.shift();
+    if (p[0] === 'hub') { if (p[1] === 'creative') return 'e-creative'; if (p[1] !== 'play') return ''; const g = LIST.find(x => x.id === p[2]); return g ? (p[3] ? g.page : '') : p[2] === 'pzh' ? 'e-pzh' : 'e-play'; }
+    if (p[0] !== 'play' || !p[1]) return '';
+    if (/^(studio|studio3d|unity)$/.test(p[1])) { const i = p.indexOf('play', 2); return i > 0 && ID_RE.test(p[i + 1] || '') ? (p[1] === 'unity' ? 'unity-' : 'ugc-') + p[i + 1] : ''; }
+    return games().some(g => g.id === p[1]) && !MAKE.has(p[1]) ? p[1] : '';
+  }
+  if (root.addEventListener) {
+    let cur = '';
+    const look = () => { const g = gameAt(location.pathname); if (g && g !== cur) played(g); cur = g; };
+    root.addEventListener('d37:route', () => setTimeout(look, 0)); root.addEventListener('load', look);
+    setInterval(() => { if (cur && !document.hidden) played(cur, 1); }, 60000);
+  }
+
+  // ═══ Полки ═══
+  // порядок свой у каждого захода, но в одном заходе не скачет («Назад» возвращает те же полки)
+  const seed = (() => { let n = 0; try { n = +sessionStorage.getItem('d37_shelf') || 0; if (!n) sessionStorage.setItem('d37_shelf', String(n = 1 + Math.random() * 1e9 | 0)); } catch (e) { n = 7; } return n; })();
+  const rnd = id => { let h = seed; for (const c of String(id)) h = Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0; h ^= h >>> 15; return Math.imul(h, 2246822519) >>> 0; };
+  const shuffle = l => l.slice().sort((a, b) => rnd(a.id) - rnd(b.id));
+  // на равных: чужая — наша — чужая…, пока чужие есть
+  function mix(l){ const a = shuffle(l.filter(x => x.ugc)), b = shuffle(l.filter(x => !x.ugc)), out = []; while (a.length || b.length) { if (a.length) out.push(a.shift()); if (b.length) out.push(b.shift()); } return out; }
+  function shelves(host, ui){
+    const box = el('div'); host.appendChild(box);
+    const draw = () => {
+      box.textContent = '';
+      const pool = all(ui).filter(it => !catsOf(it).includes('make')), used = new Set();
+      const hot = it => ui.nowCount(it) * 20 + inRooms(it) * 20 + (it.plays || 0);
+      const top = pool.filter(it => hot(it) > 0).sort((a, b) => hot(b) - hot(a)), has = (it, c) => catsOf(it).includes(c);
+      const shelf = (id, title, list, to, n) => {
+        const l = list.filter(it => id === 'people' || !used.has(it.id)).slice(0, n || 10); if (!l.length) return;
+        const { sec, strip } = ui.section(id, title, to && '/hub', 'Все →');
+        if (to) sec.querySelector('.hv-all').addEventListener('click', ev => { if (ev.ctrlKey || ev.metaKey) return; ev.preventDefault(); ui.show(to); });
+        for (const it of l) { used.add(it.id); strip.appendChild(ui.tile(it)); }
+        if (n) strip.classList.add('hv-strip-many');   // последняя полка — не строка, а сетка
+        box.appendChild(sec);
+      };
+      if (top.length >= 3) shelf('popular', 'Популярные', top, { s: 'live' });
+      shelf('people', 'Новые от игроков', ugc.slice().sort((a, b) => b.at - a.at), { c: 'players', s: 'new' });
+      shelf('together', 'Поиграть вместе', mix(pool.filter(it => maxOf(it) > 1)), { w: 'two' });
+      author(box, ui);
+      shelf('five', 'Минут на пять', mix(pool.filter(it => timeOf(it) === '5')), { t: '5' });
+      shelf('worlds', 'Миры и песочницы', mix(pool.filter(it => has(it, 'worlds'))), { c: 'worlds' });
+      shelf('think', 'Подумать', mix(pool.filter(it => has(it, 'brain') || has(it, 'cards'))), { c: 'brain' });
+      shelf('any', 'Просто игры', mix(pool), { s: 'abc' }, 18);
+      ui.changed();
+    };
+    draw();
+    return draw;
+  }
+
+  // ═══ Витрина: малоизвестный проект игрока; «Удиви меня» показывает здесь случайную игру ═══
+  function spot(host, ui){
+    const box = el('section', 'hv-spot'); box.hidden = true; box.setAttribute('aria-live', 'polite'); host.appendChild(box);
+    let last = '';
+    const show = (it, why, list) => {
+      last = it.id; box.textContent = ''; box.hidden = false;
+      const tx = el('div', 'hv-spot-tx'), t = ui.tile(it), acts = t.querySelector('.hv-acts');
+      const again = el('button', 'hv-more', 'Другая'); again.type = 'button'; again.addEventListener('click', () => next(list, true)); acts.append(again);
+      tx.append(el('small', 'hv-spot-w', why), el('b', 'hv-spot-t', it.title), el('span', 'hv-tag', it.tag || ''), el('p', '', it.desc && it.desc !== it.tag ? it.desc : ''), el('span', 'hv-meta', meta(it)), acts);
+      const a = el('a', 'hv-spot-a'); a.href = it.href; a.setAttribute('aria-label', 'Об игре «' + it.title + '»'); a.append(ui.cover(it));
+      box.append(a, tx);
+    };
+    function next(list, stay){
+      const was = plays(), l = (list && list.length ? list : all(ui).filter(it => !catsOf(it).includes('make'))).filter((it, i, x) => it.id !== last || x.length === 1); if (!l.length) return;
+      const w = l.map(it => (it.ugc ? 3 : 1) * (was.has(it.id) ? 1 : 2)); let r = Math.random() * w.reduce((a, b) => a + b, 0), i = 0; while (i < l.length - 1 && (r -= w[i]) > 0) i++;   // чаще — чужое и то, во что ещё не играл
+      show(l[i], 'Попробуй это', list); if (!stay) box.scrollIntoView({ block: 'center' });
+    }
+    const fresh = () => { if (last || !ugc.length) return; const l = shuffle(ugc).sort((a, b) => (a.plays > 20) - (b.plays > 20)); show(l[0], 'Новое от игроков', l); };   // сначала те, кого запускали меньше 20 раз
+    return { next, fresh };
+  }
+
+  // ═══ Автору: путь до каталога и свои проекты ═══
+  const STATUS = { draft: 'черновик', link: 'по ссылке', review: 'на проверке', public: 'в каталоге', hidden: 'скрыта', banned: 'заблокирована' };
+  let mine = null;
+  async function loadMine(){
+    const C = root.D37HubCat; mine = C && C.mine ? await C.mine().catch(() => []) : [];
+  }
+  function author(host, ui){
+    const { sec, strip } = ui.section('author', 'Сделай свою игру'); strip.remove();
+    const box = el('div', 'hv-author'), ol = el('ol');
+    for (const [b, t] of [['Возьми заготовку', 'Готовая игра или 3D-мир: поменяй под себя, код не нужен.'], ['Позови друзей', 'Игра сразу открывается по ссылке.'], ['Отправь в каталог', 'После проверки она встанет в «Новые от игроков», и её увидят все.']]) { const li = el('li'); li.append(el('b', '', b), el('span', '', t)); ol.append(li); }
+    const go = el('a', 'hv-play'); go.href = '/play/studio'; go.append(ic('plus'), el('span', '', 'Создать игру'));
+    const tools = el('button', 'hv-more', 'Все инструменты'); tools.type = 'button'; tools.addEventListener('click', () => ui.show({ c: 'make' }));
+    const a = el('div', 'hv-acts'); a.append(go, tools); box.append(ol, a); sec.append(box);
+    if (mine && mine.length) {
+      const l = el('div', 'hv-mine'), sum = mine.reduce((n, g) => n + g.plays, 0); l.append(el('b', '', 'Твои проекты · запусков: ' + sum));
+      for (const g of mine.slice(0, 6)) { const r = el('a', 'hv-mine-r'); r.href = g.status === 'public' ? '/hub/mode/' + g.page : '/play/studio'; r.append(el('span', '', g.icon + ' ' + g.title), el('small', '', (STATUS[g.status] || '') + ' · запусков ' + g.plays + ' · ♥ ' + g.likes)); l.append(r); }
+      sec.append(l);
+    }
+    host.appendChild(sec);
   }
   function emptyPlayers(){
     const box = el('div', 'hv-none');
@@ -141,12 +250,12 @@
   const pick = (list, v, d) => (list.some(x => x[0] === v) ? v : d);
   function read(preset){
     let q = new URLSearchParams(); try { q = new URLSearchParams(location.search); } catch (e) {}
-    return { c: pick(CATS, q.get('c'), preset || 'all'), w: pick(WHO, q.get('w'), 'any'), s: pick(SORT, q.get('s'), 'live'), q: String(q.get('q') || '').slice(0, 40) };
+    return { c: pick(CATS, q.get('c'), preset || 'all'), w: pick(WHO, q.get('w'), 'any'), t: pick(TIMES, q.get('t'), 'any'), s: pick(SORT, q.get('s'), 'live'), q: String(q.get('q') || '').slice(0, 40) };
   }
   function write(f, preset){
     try {
       const u = new URL(location.href);
-      for (const [k, d] of [['c', preset || 'all'], ['w', 'any'], ['s', 'live'], ['q', '']]) if (f[k] === d) u.searchParams.delete(k); else u.searchParams.set(k, f[k]);
+      for (const [k, d] of [['c', preset || 'all'], ['w', 'any'], ['t', 'any'], ['s', 'live'], ['q', '']]) if (f[k] === d) u.searchParams.delete(k); else u.searchParams.set(k, f[k]);
       history.replaceState(history.state, '', u.pathname + u.search + u.hash);
     } catch (e) {}
   }
@@ -155,7 +264,7 @@
     all(ui).forEach((it, i) => {
       const cats = catsOf(it);
       if (f.c === 'all' ? cats.includes('make') && !words.length : !cats.includes(f.c)) return;   // студии и инструменты — в «Творчестве» и в поиске
-      if (f.w === 'people' && !peopleOf(it) || f.w === 'solo' && !soloOf(it)) return;
+      if (f.w === 'two' && maxOf(it) < 2 || f.w === 'many' && maxOf(it) < 3 || f.w === 'solo' && !soloOf(it) || f.t !== 'any' && timeOf(it) !== f.t) return;
       const t = norm(it.title), rest = norm([it.tag, it.desc, it.by].join(' '));
       if (!words.every(w => t.includes(w) || rest.includes(w))) return;
       const hit = !words.length ? 0 : t.startsWith(words[0]) ? 3 : words.every(w => t.includes(w)) ? 2 : 1;
@@ -166,31 +275,34 @@
   }
   function bar(host, feed, ui, preset){
     const f = read(preset), box = el('div', 'hv-find'), cats = el('div', 'hv-cats'), sel = el('div', 'hv-sels');
-    const line = el('div', 'hv-find-l'), lab = el('label', 'hv-q'), inp = el('input'); inp.type = 'search'; inp.placeholder = 'Найти игру или автора'; inp.setAttribute('aria-label', 'Найти игру или автора'); inp.maxLength = 40; inp.autocomplete = 'off'; inp.value = f.q;
+    const line = el('div', 'hv-find-l'), lab = el('label', 'hv-q'), inp = el('input'); inp.type = 'search'; inp.placeholder = 'Найти игру'; inp.setAttribute('aria-label', 'Найти игру или автора'); inp.maxLength = 40; inp.autocomplete = 'off'; inp.value = f.q;
     lab.append(ic('search'), inp);
     const select = (key, list, name) => { const s = el('select', 'hv-sel'); s.setAttribute('aria-label', name); for (const [v, t] of list) s.appendChild(new Option(t, v)); s.value = f[key]; s.addEventListener('change', () => { f[key] = s.value; draw(); }); sel.appendChild(s); return s; };
-    const sw = select('w', WHO, 'С кем играть'), ss = select('s', SORT, 'Порядок');
-    line.append(lab, sel);
+    const st = select('t', TIMES, 'На сколько времени'), sw = select('w', WHO, 'На сколько человек'), ss = select('s', SORT, 'Порядок');
+    const dice = el('button', 'hv-dice'); dice.type = 'button'; dice.append(ic('dice'), el('span', '', 'Удиви меня'));
+    dice.addEventListener('click', () => ui.spot.next(on() ? find(f, ui) : null));
+    line.append(lab, dice);
     cats.setAttribute('role', 'group'); cats.setAttribute('aria-label', 'Категории');
     for (const [v, i, t] of CATS) { const b = el('button', 'n-chip hv-cat'); b.type = 'button'; b.dataset.cat = v; b.append(ic(i), el('span', '', t)); b.addEventListener('click', () => { f.c = v; draw(); }); cats.appendChild(b); }
-    box.append(line, cats);
+    box.append(line, sel, cats);
     const res = el('section', 'hv-sec hv-res'); res.hidden = true; res.dataset.row = 'found';
     const h = el('h2', 'hv-h'), clear = el('button', 'hv-clear', 'Сбросить'); clear.type = 'button'; h.setAttribute('aria-live', 'polite');
-    clear.addEventListener('click', () => { Object.assign(f, { c: 'all', w: 'any', s: 'live', q: '' }); inp.value = ''; draw(); });
+    clear.addEventListener('click', () => { set({}); });
     const head = el('div', 'hv-sh'); head.append(h, clear);
     const grid = el('div', 'hv-grid'); res.append(head, grid);
     host.append(box); feed.before(res);
     let shown = '', t = 0;
+    const on = () => f.c !== 'all' || f.w !== 'any' || f.t !== 'any' || f.s !== 'live' || !!f.q.trim();
+    const set = x => { Object.assign(f, { c: 'all', w: 'any', t: 'any', s: 'live', q: '' }, x); inp.value = f.q; draw(); };
     function draw(){
       write(f, preset);
-      sw.value = f.w; ss.value = f.s;
+      sw.value = f.w; st.value = f.t; ss.value = f.s;
       for (const b of cats.children) {
         const cur = b.dataset.cat === f.c; b.setAttribute('aria-pressed', String(cur));
         if (cur && cats.scrollWidth > cats.clientWidth) cats.scrollLeft = b.offsetLeft - cats.offsetLeft - (cats.clientWidth - b.offsetWidth) / 2;   // телефон: выбранная категория на виду
       }
-      const on = f.c !== 'all' || f.w !== 'any' || f.s !== 'live' || !!f.q.trim();
-      feed.hidden = on; res.hidden = !on;
-      if (!on) { shown = ''; grid.textContent = ''; ui.fit(); return; }
+      feed.hidden = on(); res.hidden = !on();
+      if (!on()) { shown = ''; grid.textContent = ''; ui.fit(); return; }
       const l = find(f, ui), sig = JSON.stringify([f, l.map(x => x.id), ugcState]);
       if (sig === shown) return; shown = sig;
       h.textContent = (f.q.trim() ? 'Нашлось' : CATS.find(c => c[0] === f.c)[2] === 'Все' ? 'Все игры' : CATS.find(c => c[0] === f.c)[2]) + ': ' + l.length;
@@ -201,8 +313,8 @@
     }
     inp.addEventListener('input', () => { clearTimeout(t); t = setTimeout(() => { f.q = inp.value; draw(); }, 150); });
     draw();
-    return { draw };
+    return { draw, set };
   }
 
-  root.D37HubFind = { CATS, NEWER, bar, live, players, roomFor, enter, find, catsOf, peopleOf, soloOf, get rooms(){ return rooms; } };
+  root.D37HubFind = { CATS, NEWER, bar, live, shelves, spot, plays, gameAt, load: () => Promise.all([loadUgc(), loadMine()]).then(() => again()), ugcOf: id => ugc.find(x => x.id === id) || null, meta, roomFor, enter, find, catsOf, maxOf, timeOf, soloOf, get rooms(){ return rooms; } };
 })();
