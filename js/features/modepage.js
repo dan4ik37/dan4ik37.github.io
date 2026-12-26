@@ -392,7 +392,7 @@
     try { rec = await h._idb.get(main ? U.WORLD : 'creative'); } catch (e) {}
     if (!sec.isConnected) return;
     const has = !!(rec && rec.bytes && rec.bytes.length);
-    if (main && !has) { play.href = '/hub/play/new'; pic.href = '/hub/play/new'; lab(play, '▶ Новый мир'); }
+    if (main && !has) { play.href = pic.href = '/hub/mode/e-play/new'; lab(play, '▶ Новый мир'); }
     else if (has) lab(play, '▶ Продолжить');
     sec.append(el('p', 'md-saved', has ? '💾 ' + h.fmtMin(rec.gt) + ' в игре · ' + (rec.cloud && rec.cloud.on && !rec.cloud.dirty ? 'в облаке ☁️' : 'в этом браузере')
       : main ? 'Новый мир начнётся клеткой в приливной луже. Всё сохраняется само.' : 'Мир ещё не начат. Всё сохраняется само — отдельно от главного мира.'));
