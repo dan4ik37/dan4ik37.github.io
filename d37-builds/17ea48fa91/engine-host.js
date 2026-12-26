@@ -249,7 +249,7 @@ function collectDevices(list) {
 }
 // ep38 A2: the build this page script belongs to — stamped by scripts/pack.mjs into this file, d37-page.js, d37_web.js
 // (D37_GLUE_BUILD) and the wasm (custom section «d37_build»); '' = an unpacked page (the repo's web/): no check.
-export const PAGE_BUILD = '1d2c5fb050';
+export const PAGE_BUILD = 'f466864f77';
 export function wasmBuildOf(module) {
   try { const s = WebAssembly.Module.customSections(module, 'd37_build'); return s.length ? new TextDecoder().decode(s[0]) : ''; } catch (e) { return ''; }
 }
@@ -526,7 +526,7 @@ async function compileWasm(url, rawSize, onBytes) {
 //      (T-163: the character alone on a pedestal — the light wardrobe), rawSize, gl, quality, session, look: {body, text}, save: Uint8Array,
 //      wardrobe: bool, oldBodies: bool (the girl and the boy instead of the grown person: the light wardrobe), workers: number, onMessage(msg), onProgress({phase, done, total}),
 //      w11 kit-port: arena: 'klet' (`game klet play`: «Клеточки» as an engine mode in the player's world).
-//      W8 hub: newWorld: bool (`game progress new`: a cell at the tide pool), planet: {kind, seed} (with newWorld: `chosenPlanet`), skipTribe: bool (`game progress skip tribe`),
+//      W8 hub: newWorld: bool (`game progress new`: a cell at the tide pool), planet: {kind, seed} (with newWorld or skipTribe: `chosenPlanet`), skipTribe: bool (`game progress skip tribe`),
 //      cellexit: trip: 'planet|…' (the cell exit's next planet, from the engine's `travel` {to} message: a new world),
 //      spawn: 'last' | 'home' | 'orbit' (where a saved world starts: as saved / `game place goto home_valley` / `travel orbit`),
 //      W11 net-shards: join: {url, code} («Играть вместе»: the shared world with that join code on our d37-server),
@@ -564,15 +564,15 @@ export function watchWorker(w, gap, limit) {
   return w.ran >= limit && w.ran - w.asked >= Math.min(WD_ANSWER_MS, limit / 2) ? 'dead' : '';
 }
 // A NEW WORLD THE PERSON CHOSE: planet: { kind: 'any' | 'ocean' | 'temperate' | 'cold' | 'arid', seed: a number or any words }, only
-// together with newWorld. No seed (or an empty one) = a random one. Pure: -> null (nothing chosen) or { seed, trip }; trip '' = kind
-// 'any', today's random world of that seed. Any other kind is the planet request with an empty hand-over: a new life from the cell.
-export const PLANET_KINDS = ['any', 'ocean', 'temperate', 'cold', 'arid'];
+// together with newWorld (from the cell) or skipTribe (people at once: PLANET_FROM). No seed (or an empty one) = a random one. Pure: -> null (nothing chosen) or { seed, trip }; trip '' = kind
+// 'any', today's random world of that seed. Any other kind is the planet request whose hand-over names the stage: '' = the cell, 'tribe'.
+export const PLANET_KINDS = ['any', 'ocean', 'temperate', 'cold', 'arid'], PLANET_FROM = ['new', 'tribe'];
 export function chosenPlanet(o, random = () => crypto.getRandomValues(new Uint32Array(1))[0]) {
-  if (!o || !o.newWorld || !o.planet || o.trip || o.join) return null;
+  if (!o || !(o.newWorld || o.skipTribe) || !o.planet || o.trip || o.join) return null;
   const kind = PLANET_KINDS.includes(o.planet.kind) ? o.planet.kind : 'any', said = String(o.planet.seed ?? '').trim();
   const seed = !said ? random() & 0x7fffffff : /^\d{1,10}$/.test(said) && +said <= 0x7fffffff ? +said : homeMoveSeed(new TextEncoder().encode(said));
   const universe = (BigInt(random()) << 20n | BigInt(random() & 0xfffff)) | 1n;
-  return { seed, trip: kind === 'any' ? '' : `planet|world_random_v3_${kind}@${seed}|0|${universe}|` };
+  return { seed, trip: kind === 'any' ? '' : `planet|world_random_v3_${kind}@${seed}|0|${universe}|${o.newWorld ? '' : 'tribe'}` };
 }
 export async function start(o) {
   // startup2 step 6: a site warm-up still running stops before the game makes its own device (never two at once)
@@ -693,7 +693,7 @@ export async function start(o) {
   // (a mode with its own people never opens the planet of a save the page happens to hand it: control 22.12)
   if (!trip && hisGame && o.save && o.save.length && typeof wasmApi.saved_run_planet === 'function') { try { runSave = wasmApi.saved_run_planet(o.save); } catch (e) { runSave = ''; } }
   const runTemplate = trip || runSave ? await fetch(HERE('scenes/world_random.ron')).then(res => { if (!res.ok) throw new Error('scene: HTTP ' + res.status); return res.text(); }) : '';
-  st.runWorld = trip ? { kind: chosen ? 'new' : 'trip', planet: trip.split('|')[1] || '', run: +(trip.split('|')[2] || 0) } : runSave ? { kind: 'run', planet: runSave } : { kind: 'scene', planet: '' };
+  st.runWorld = trip ? { kind: chosen ? 'new' : 'trip', planet: trip.split('|')[1] || '', run: +(trip.split('|')[2] || 0) } : runSave ? { kind: 'run', planet: runSave } : { kind: 'scene', planet: '', own: !!chosen };
   // R-LATE-1212-04: a save of the old home planet moves ONCE onto a new random planet (the pockets, skills, path and
   // play time with it; the old base as materials in a chest at the new start); the page stores the moved save in the
   // player's slot on its next save, so it never moves twice
@@ -1752,7 +1752,7 @@ export async function start(o) {
     const cmds = fresh ? ['game progress new'] : o.skipTribe ? ['game progress skip tribe'] : o.spawn === 'orbit' ? ['travel orbit'] : o.spawn === 'home' ? ['game place goto home_valley'] : [];
     // cellexit: every new world is its own lineage UNIVERSE (the seed chain's root): two fresh runs never share their
     // exit planets (the root was the home world's seed before: every «Новый мир» exited onto the same first planet)
-    if (fresh) { const r = crypto.getRandomValues(new Uint32Array(2)); cmds.push('game cell run 0 ' + ((BigInt(r[0]) << 20n | BigInt(r[1] & 0xfffff)) | 1n).toString()); }
+    if (fresh) { const r = crypto.getRandomValues(new Uint32Array(2)); cmds.push('game cell run 0 ' + ((BigInt(r[0]) << 20n | BigInt(r[1] & 0xfffff)) | 1n).toString() + (st.runWorld && st.runWorld.own ? ' own' : '')); }
     // w11 kit-port: an old site game as an engine mode, started in the player's world (the realm
     // comes from the bridge session: an adult arena only for a verified adult)
     // (a mode with a match of its own is begun by its scene: `start` of scenes/<name>.ron, games.json tells which; no words here)
