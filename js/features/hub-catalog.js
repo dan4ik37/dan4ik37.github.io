@@ -55,12 +55,12 @@
           const { data, error } = await c.from(table).select(cols).eq('status', 'public').order('plays', { ascending: false }).limit(200);
           if (error || !Array.isArray(data)) { bad++; return; }
           for (const g of data) out.push({ id: String(g.id), title: String(g.title || '').slice(0, 60), icon: String(g.icon || '🎮').slice(0, 16), kind: kindOf(g),
-            plays: +g.plays || 0, likes: +g.likes || 0, at: Date.parse(g.updated_at || g.created_at) || 0, age: g.age_rating == null ? null : +g.age_rating,
+            plays: +g.plays || 0, likes: +g.likes || 0, at: Math.max(Date.parse(g.created_at) || 0, Date.parse(g.reviewed_at) || 0), descr: String(g.descr || '').slice(0, 300), age: g.age_rating == null ? null : +g.age_rating,
             by: String(g.profiles && g.profiles.nick || 'игрок').slice(0, 40), href: href(play(g)) });
         } catch (e) { bad++; }
       };
       await Promise.all([
-        pull('ugc_games', 'id,title,icon,kind,plays,likes,created_at,updated_at,age_rating,profiles!ugc_games_author_fkey(nick)', g => (KIND[g.kind] ? g.kind : 'tpl'),
+        pull('ugc_games', 'id,title,icon,kind,plays,likes,created_at,updated_at,reviewed_at,age_rating,descr,profiles!ugc_games_author_fkey(nick)', g => (KIND[g.kind] ? g.kind : 'tpl'),
           g => g.kind === 'place' ? '#/games/studio3d/play/' + encodeURIComponent(g.id) : g.kind === 'arena' ? '#/games/studio/arena/play/' + encodeURIComponent(g.id) : '#/games/studio/play/' + encodeURIComponent(g.id)),   // арена (ч. 19) — своя страница, как в studio-home.js / modepage.js
         pull('unity_games', 'id,title,icon,plays,likes,created_at,updated_at,profiles!unity_games_author_fkey(nick)', () => 'unity', g => '#/games/unity/play/' + encodeURIComponent(g.id)),
       ]);
@@ -71,6 +71,13 @@
       return cache;
     })().finally(() => { inflight = null; });
     return inflight;
+  }
+
+  // свои проекты любого состояния (RLS: автор видит все свои) — для блока «Сделай свою игру»
+  async function mine(){
+    const c = sb(), u = me(); if (!c || !u) return [];
+    const { data } = await c.from('ugc_games').select('id,title,icon,status,plays,likes').eq('author', u.id).order('updated_at', { ascending: false }).limit(30);
+    return (data || []).map(g => ({ page: 'ugc-' + encodeURIComponent(g.id), title: String(g.title || '').slice(0, 60), icon: String(g.icon || '🎮').slice(0, 16), status: g.status, plays: +g.plays || 0, likes: +g.likes || 0 }));
   }
 
   // ═══ Карточки ═══
@@ -245,5 +252,5 @@
     if (here.length > 8) box.append(' +' + (here.length - 8));
   }
 
-  root.D37HubCat = { row, page, friends, me: wrap => { meCard(wrap).catch(() => {}); }, load, SHOW, _reset(){ cache = null; cacheAt = 0; } };
+  root.D37HubCat = { mine, row, page, friends, me: wrap => { meCard(wrap).catch(() => {}); }, load, SHOW, _reset(){ cache = null; cacheAt = 0; } };
 })();

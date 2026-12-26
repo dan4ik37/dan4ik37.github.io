@@ -695,16 +695,9 @@ img.hv-art-sc{border-radius:8px}
 .hv-go .ic{width:22px;height:22px}
 .hv-go .n-i{fill:currentColor}
 /* большие режимы: кадр во всю карточку, название — на нём */
-.hv-strip.hv-strip-big{grid-auto-columns:min(82vw,360px);gap:14px}
-.hv-big{position:relative;gap:0;border-radius:20px;overflow:hidden;background:var(--n-s1);border:1px solid var(--n-line);transition:border-color .2s var(--n-ease)}
-.hv-big:hover{border-color:var(--n-part)}
-.hv-big .hv-cov{aspect-ratio:16/9;border:0;border-radius:0;margin:0}
-.hv-big .hv-tt{padding:12px 16px 2px;font-size:18px}
-.hv-big .hv-tag{padding:0 16px 14px;font-size:14px;line-height:1.45}
 .hv-clip{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .22s linear}
 .hv-clip.on{opacity:1}
 @media (min-width:900px){
-  .hv-strip.hv-strip-big{grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
   .hv-strip{gap:18px 14px}
 }
 .hv-login,.hv-fr-j{background:var(--n-part);color:var(--n-on-part)}
@@ -836,11 +829,6 @@ body.hub-on #hub-page>.n-menu-wait{display:none}
 .hv-more{flex:0 1 auto;border:1px solid var(--n-line);background:var(--n-s1);color:var(--n-text)}
 .hv-more:hover{border-color:var(--n-part)}.hv-play:hover{filter:brightness(1.08)}
 .hv-num{font-size:12px;color:var(--n-muted)}
-.hv-item-big{gap:0;border-radius:20px;overflow:hidden;background:var(--n-s1);border:1px solid var(--n-line)}
-.hv-item-big:hover{border-color:var(--n-part)}
-.hv-item-big .hv-big{border:0;border-radius:0;background:none}
-.hv-item-big .hv-acts{gap:10px;padding:0 16px 16px}
-.hv-item-big :is(.hv-play,.hv-more){min-height:44px;padding:0 18px;font-size:15px}
 .hv-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 12px}
 .hv-strip{grid-auto-columns:168px}
 /* «Заходи сейчас» */
@@ -856,7 +844,6 @@ body.hub-on #hub-page>.n-menu-wait{display:none}
 @media (min-width:900px){
   .hv-strip,.hv-grid{grid-template-columns:repeat(auto-fill,minmax(188px,1fr))}
   .hv-grid{gap:26px 14px}
-  .hv-item-big .hv-acts{margin-top:auto}
   .hv-rooms{grid-template-columns:repeat(auto-fill,minmax(340px,1fr))}
 }
 @media (max-width:899px){
@@ -866,6 +853,43 @@ body.hub-on #hub-page>.n-menu-wait{display:none}
   .hv-cats::-webkit-scrollbar{display:none}
   .hv-cat{flex:0 0 auto}
   .hv-find{gap:10px;margin-bottom:12px}
-  .hv-item:not(.hv-item-big) :is(.hv-play,.hv-more){padding:0 7px;font-size:12.5px;min-height:44px}
+  .hv-item :is(.hv-play,.hv-more){padding:0 7px;font-size:12.5px;min-height:44px}
 }
-@media (min-width:1200px){.hv-strip.hv-strip-big{grid-template-columns:repeat(4,minmax(0,1fr))}}
+/* витрина и «Удиви меня» */
+.hv-dice{flex:0 0 auto;display:inline-flex;align-items:center;gap:9px;min-height:50px;padding:0 20px;border:0;border-radius:999px;background:var(--n-part);color:var(--n-on-part);font:800 15px/1 var(--n-font);white-space:nowrap;cursor:pointer}
+.hv-dice .ic{width:22px;height:22px}.hv-dice:hover{filter:brightness(1.08)}
+.hv-dice:focus-visible,.hv-spot-a:focus-visible,.hv-mine-r:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.hv-sels{flex-wrap:wrap}
+.hv-spot{display:grid;grid-template-columns:minmax(0,1fr);border-radius:20px;overflow:hidden;border:1px solid var(--n-line);background:var(--n-s1);margin:0 0 18px;scroll-margin-top:90px}
+.hv-spot[hidden]{display:none}
+.hv-spot-a{display:block;text-decoration:none}
+.hv-spot .hv-cov{margin:0;border:0;border-radius:0;aspect-ratio:16/9;height:100%;width:100%}
+.hv-spot-tx{display:flex;flex-direction:column;justify-content:center;gap:6px;padding:16px;min-width:0}
+.hv-spot-w{font:700 13px/1.3 var(--n-font);color:var(--n-part)}
+.hv-spot-t{font:800 clamp(20px,2.2vw,28px)/1.2 var(--n-font);color:var(--n-text);overflow-wrap:anywhere}
+.hv-spot-tx p{margin:0;color:var(--n-text);font-size:14.5px;line-height:1.5;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.hv-spot-tx p:empty{display:none}
+.hv-spot .hv-acts{margin-top:8px;flex-wrap:wrap}.hv-spot :is(.hv-play,.hv-more){min-height:46px;padding:0 18px;font-size:14.5px;cursor:pointer}
+.hv-spot .hv-play{flex:0 1 200px}
+.hv-meta{font-size:12px;font-weight:700;color:var(--n-text);opacity:.8}
+.hv-alone{margin:14px 0 0}.hv-alone[hidden],.hv-sec[hidden]{display:none}
+button.n-chip{font-family:var(--n-font)}
+/* «Сделай свою игру» */
+.hv-author{display:grid;gap:16px;padding:18px;border-radius:20px;border:1px solid var(--n-line);background:color-mix(in srgb,var(--n-part) 9%,var(--n-s1))}
+.hv-author ol{display:grid;gap:12px;margin:0;padding:0;list-style:none;counter-reset:s}
+.hv-author li{counter-increment:s;display:grid;grid-template-columns:34px minmax(0,1fr);column-gap:12px;font-size:14px;line-height:1.45;color:var(--n-muted)}
+.hv-author li::before{content:counter(s);grid-row:1/3;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--n-part);color:var(--n-on-part);font:800 16px/1 var(--n-font)}
+.hv-author li b{color:var(--n-text);font:800 15px/1.3 var(--n-font)}
+.hv-author .hv-acts{flex-wrap:wrap}.hv-author :is(.hv-play,.hv-more){flex:0 0 auto;min-height:46px;padding:0 18px;font-size:14.5px;cursor:pointer}
+.hv-mine{display:grid;gap:6px;margin-top:12px;color:var(--n-text);font-size:14px}
+.hv-mine-r{display:flex;justify-content:space-between;gap:12px;min-height:44px;align-items:center;padding:4px 14px;border-radius:12px;border:1px solid var(--n-line);background:var(--n-s1);color:var(--n-text);text-decoration:none}
+.hv-mine-r span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.hv-mine-r small{flex:0 0 auto;color:var(--n-muted);font-size:12.5px}
+@media (min-width:900px){
+  .hv-spot{grid-template-columns:minmax(0,5fr) minmax(0,6fr)}.hv-spot .hv-cov{aspect-ratio:2/1}.hv-spot-tx{padding:20px 28px}
+  .hv-author ol{grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+}
+@media (max-width:899px){
+  .hv-find-l{flex-wrap:nowrap}.hv-q{flex:1 1 0;padding:0 12px}.hv-dice{padding:0 14px;font-size:14px}
+  .hv-sels{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.hv-sel{padding:0 6px}
+  .hv-spot :is(.hv-play,.hv-more){padding:0 12px;font-size:13.5px}.hv-spot .hv-play{flex:1 1 110px}
+}
