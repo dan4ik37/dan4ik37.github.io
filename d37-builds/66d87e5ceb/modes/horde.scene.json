@@ -1,0 +1,43 @@
+{
+  "format": 1,
+  "kind": "scene",
+  "id": "horde",
+  "title": "Орда",
+  "note": "A mode seen from above on a meadow at night: no world under it (scene/bare.rs), only its systems, keys and HUD.",
+  "world": {
+    "src": "none"
+  },
+  "systems": [
+    "progress",
+    "horde"
+  ],
+  "controls": [
+    "move",
+    "look",
+    "jump",
+    "act",
+    "use",
+    "pointer"
+  ],
+  "hud": [
+    "mode2d",
+    "notes",
+    "toasts",
+    "pause"
+  ],
+  "nature": false,
+  "start": [
+    "game horde play"
+  ],
+  "render": {
+    "note": "its own picture is the meadow at night (d37-render meadow.rs); the backdrop is the colour of its grass before the first frame; top-down camera from the first frame; no person",
+    "backdrop": [
+      0.012,
+      0.022,
+      0.018
+    ],
+    "camera": "top",
+    "avatar": "none",
+    "light": 1.0
+  }
+}

@@ -1,0 +1,23 @@
+// d37 try waterlive (docs/PARTS.md): the beach of the home valley at noon (the place of stand_water_shore). After a second a channel is
+// dug from the sea through where the person stands and 12 m on: the water runs into it. Only the living water, the dig system and
+// the few systems every try scene has run (`mode: try_waterlive`, game/parts.rs `try_mode`). More: `game waterlive rain 60 6`,
+// `game waterlive tsunami`, `game waterlive pour <x> <z> 500`, `game waterlive stats`.
+(
+    version: 0,
+    name: "try_waterlive",
+    seed: 37,
+    terrain: (radius: 1),
+    sun: (azimuth_deg: 0, elevation_deg: 45),
+    cameras: {},
+    planet: (
+        profile: "home",
+        at: (29.070, 80.116),
+        altitude: 0,
+        yaw_deg: 258,
+        pitch_deg: -21,
+        time: 1930,
+    ),
+    game: (spawn: Home, hints: false, radius: 20, forest: 0),
+    start: ["time 12:00", "wait 60", "game waterlive channel 12"],
+    mode: Some("try_waterlive"),
+)

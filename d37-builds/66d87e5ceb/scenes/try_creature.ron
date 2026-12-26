@@ -1,0 +1,13 @@
+// d37 try creature (docs/PARTS.md): the creature era: a grown swimmer walks ashore. `game evotree node reptile; game creature land` gives another body.
+(
+    version: 0,
+    name: "try_creature",
+    seed: 37,
+    terrain: (radius: 1),
+    sun: (azimuth_deg: 0, elevation_deg: 45),
+    cameras: {},
+    planet: (profile: "home", at: (29.070, 80.116), altitude: 0, yaw_deg: 258, pitch_deg: -14, time: 1890),
+    game: (spawn: Home, hints: false, radius: 20, forest: 0),
+    start: ["time 12:00", "game progress stage 1", "game creature start swimmer", "game evotree node reptile", "game creature land", "game creature age 250"],
+    mode: Some("try_creature"),
+)

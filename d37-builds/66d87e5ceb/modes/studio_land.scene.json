@@ -1,0 +1,30 @@
+{
+  "format": 1,
+  "kind": "scene",
+  "id": "studio_land",
+  "title": "Студия 3D: место на планете",
+  "note": "R-LATE-1224-26 (owner 24.12: «это же просто режим, он должен подтягивать всё»): a «Студия 3D» place on the planet itself (settings.land.src = planet). The planet's nature is all there; no tribe, evolution, creative palette, hotbar or compass; the studio page draws its own HUD.",
+  "world": {
+    "src": "planet"
+  },
+  "systems": [
+    "progress",
+    "biomes",
+    "weather",
+    "abilities",
+    "studio"
+  ],
+  "controls": [
+    "move",
+    "look",
+    "jump",
+    "act",
+    "use",
+    "pointer"
+  ],
+  "hud": [
+    "toasts",
+    "pause"
+  ],
+  "nature": true
+}

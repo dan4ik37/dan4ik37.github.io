@@ -1,0 +1,25 @@
+// lane A 03.12: snow from the climate (no hand-placed snow). A cold high latitude of the home planet in winter with snow
+// falling; the snow that lies is what the year's climate left (the snow grid's spin-up) plus what falls now. Compare with
+// `climate offset 20` (it melts into the water) and with stand_camp_rain (a warm latitude never holds snow).
+(
+    version: 0,
+    name: "stand_snow",
+    seed: 37,
+    terrain: (radius: 1),
+    sun: (azimuth_deg: 0, elevation_deg: 30),
+    cameras: {},
+    planet: (
+        profile: "home",
+        at: (52.0, 80.36),
+        altitude: 0,
+        yaw_deg: 0,
+        pitch_deg: -10,
+        time: 1200,
+    ),
+    game: (spawn: Home, hints: false, radius: 48, forest: 0.35),
+    start: [
+        "time 12:00",
+        "game weather season winter",
+        "game weather set snow 6",
+    ],
+)

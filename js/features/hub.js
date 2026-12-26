@@ -966,6 +966,7 @@
     return st.build || {};
   }
 
+  const STALLS = new Set(['', '91a61215ab', '0191f8bcde']);   // сборки, после которых второй запуск в той же странице может встать на минуты (WebGL2)
   async function open(mode, opt, sub){
     opt = mode === 'play' && SPAWNS[opt] ? opt : '';
     sub = ROOMS[opt] ? String(sub || '') : '';
@@ -974,7 +975,12 @@
     if (st.active) await close('switch');
     // 25.12: второй запуск движка в той же странице встаёт на минуты (scripts/reenter-e2e.cjs), на чистой странице идёт как первый. Поэтому игра
     // с комнатами после другой игры открывается с перезагрузкой: адрес тот же, комната, план и группа лежат в sessionStorage
-    if (st.ran && Object.hasOwn(ROOMS, opt)) { location.reload(); return; }
+    // 26.12: сборки новее этих сами закрываются чисто (split-speed-web 122cfb68): из такой в такую же — без перезагрузки. Решает та, что уже шла
+    if (st.ran && Object.hasOwn(ROOMS, opt)) {
+      const next = await resolveGame(gameId(mode, opt)).catch(() => null), id = String(next && next.build && next.build.id || '');
+      if (st.active) return;   // пока спрашивали, открыли другую
+      if (!id || [...st.ran].some(b => b !== id || STALLS.has(b))) { location.reload(); return; }
+    }
     const jc = mode === 'play' ? joinCode() : '';   // W11: общий мир по коду
     // fix-first 22.12: на общую планету свой мир не берём (иначе у хозяина и друга планеты разные) и в свой слот её не пишем (slot())
     const shared = jc && !Object.hasOwn(ROOMS, opt) && !Object.hasOwn(SOLO, opt) && sharedOn() ? jc : '';
@@ -1004,6 +1010,7 @@
     // 24.12 (контроль): закреплённой сборки нет на сервере (note) — раньше молча открывался /d37/, игра недельной давности: старый герой, и
     // старый мир писался поверх нового сохранения (формат записи у них один). Спрашиваем ещё раз, нет и тогда — говорим и не запускаем
     if (game.note) { await new Promise(res => setTimeout(res, HUB_ASK.pause[1])); game = await resolveGame(gameId(mode, opt)); }
+    st.ranId = String(game.build && game.build.id || '');
     if (game.note) { if (gen === st.gen) { showError('gone'); st.starting = false; } return; }
     // карта комнаты со своей сценой (picks — описание режима из сборки): какая карта у кода, знает join.js
     const picks = isolated && !variantId && sub && (((typeof D37_ENGINE_GAMES === 'undefined' ? [] : D37_ENGINE_GAMES).find(g => g.id === opt) || {}).picks || []).filter(p => p[2]) || [];
@@ -1182,7 +1189,7 @@
     if (st.lookT) { clearTimeout(st.lookT); st.lookT = 0; const [b, t] = st.lastLook.split('|'); if (b) keepLook(b, t || ''); }
     if (ROOMS[st.opt] && J()) J().closed();
     else if (st.join && root.D37JoinP2P) { try { root.D37JoinP2P.leave(); } catch (e) {} }   // lane N4: из общего мира без сервера   // вышел сам — из комнаты (обрыв и перезагрузка — место держится, см. join.js)
-    if (h) st.ran = true;
+    if (h) (st.ran = st.ran || new Set()).add(st.ranId || '');
     try { h && h.dispose(); } catch (e) {}
     st.h = null; st.active = false; st.ready = false; st.mode = ''; st.opt = ''; st.t0 = 0; st.gen++;
     st.shared = ''; st.hold = false; st.refused = false; if (why !== 'refused') st.refusals = 0;

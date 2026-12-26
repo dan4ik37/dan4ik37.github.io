@@ -1,0 +1,13 @@
+// d37 try cellevo (docs/PARTS.md): the cell's own body plan: the editor is open over the cell with some points. `game cellevo place eye 45`, `game cellevo close`.
+(
+    version: 0,
+    name: "try_cellevo",
+    seed: 37,
+    terrain: (radius: 1),
+    sun: (azimuth_deg: 0, elevation_deg: 45),
+    cameras: {},
+    planet: (profile: "home", at: (29.070, 80.116), altitude: 0, yaw_deg: 258, pitch_deg: -21, time: 1890),
+    game: (spawn: Home, hints: false, radius: 20, forest: 0),
+    start: ["time 12:00", "game cell start", "game cellevo on", "game cellevo dna 260", "game cellevo open"],
+    mode: Some("try_cellevo"),
+)

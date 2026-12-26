@@ -1,0 +1,22 @@
+// d37 try seasky (docs/PARTS.md): the same beach at noon with the sea ahead: a village of merfolk in the shallows, two giant crabs and sky
+// jellyfish. Nothing wild is rolled, so what one sees is what stands here (`game seasky wild on` brings the world's own). The dig system
+// runs beside it: worms and mole folk dig real ground (`game seasky spawn deep_worm 1 6`, `game seasky village molefolk built 6`).
+(
+    version: 0,
+    name: "try_seasky",
+    seed: 37,
+    terrain: (radius: 1),
+    sun: (azimuth_deg: 0, elevation_deg: 45),
+    cameras: {},
+    planet: (
+        profile: "home",
+        at: (29.070, 80.116),
+        altitude: 0,
+        yaw_deg: 258,
+        pitch_deg: -14,
+        time: 1930,
+    ),
+    game: (spawn: Home, hints: false, radius: 20, forest: 0),
+    start: ["time 12:00", "game seasky wild off", "game seasky village merfolk built 18", "game seasky spawn giant_crab 2 10", "game seasky spawn sky_jelly 3 22"],
+    mode: Some("try_seasky"),
+)
