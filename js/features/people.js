@@ -124,11 +124,11 @@
     const paint = force => {
       if (!data) return;
       const s = JSON.stringify([data.why, data.ask, data.rows.map(r => [r.id, r.nick, r.on, r.a, r.was && r.was.min])]); if (s === sig && !force) return; sig = s;   // ничего не изменилось — не перерисовываем под пальцем
-      if (data.why === 'guest') { box.replaceChildren(empty('Войди, и здесь будут твои друзья: кто во что играет и к кому можно зайти.', 'Войти', () => root.openGlobalAuth && openGlobalAuth())); return; }
+      if (data.why === 'guest') { box.replaceChildren(o.guest ? o.guest() : empty('Войди, и здесь будут твои друзья: кто во что играет и к кому можно зайти.', 'Войти в аккаунт', () => root.openGlobalAuth && openGlobalAuth())); return; }
       if (data.why === 'none') { box.replaceChildren(empty('Друзей пока нет.', 'Найти друзей', () => { try { P().open('friends'); } catch (e) {} })); return; }
       if (data.why) { box.replaceChildren(empty('Список друзей сейчас не загрузился.', 'Повторить', () => refresh())); return; }
       const play = data.rows.filter(r => r.play).sort((x, y) => (!!(y.play.to) - !!(x.play.to)) || SORT.often(x, y));
-      nowBox.replaceChildren(el('h2', '', 'Сейчас играют'), play.length ? el('div', 'pl-cards', ...play.slice(0, 8).map(card)) : el('p', 'ent-dim', 'Сейчас никто из друзей не играет.'));
+      nowBox.replaceChildren(el('h2', '', 'Сейчас играют'), play.length ? el('div', 'pl-cards', ...play.slice(0, 8).map(card)) : el('div', 'pl-idle', el('p', 'ent-dim', 'Сейчас никто из друзей не играет. Когда кто-то начнёт, здесь появится кнопка «Войти».'), link('ent-s', 'gamepad', 'Выбрать игру и позвать друзей', '/hub')));
       for (const b of tabs.children) { b.classList.toggle('on', b.dataset.v === sort); b.setAttribute('aria-pressed', String(b.dataset.v === sort)); }
       const hit = find ? data.rows.filter(r => r.nick.toLowerCase().includes(find)) : data.rows;
       let left = all || find ? Infinity : o.short; const out = [];
@@ -149,17 +149,27 @@
     return box;
   }
 
+  // гость на странице друзей: что здесь есть и одна главная кнопка. Режим стримера назван сразу, иначе до входа о нём не узнать
+  function guest(){
+    const what = (icon, t, s) => el('li', '', ic(icon), el('div', '', el('b', '', t), el('span', '', s)));
+    return el('section', 'pl-guest', el('h1', '', 'Друзья'), el('p', 'ent-dim', 'Чтобы видеть друзей, нужен аккаунт.'),
+      el('div', 'pl-go', btn('ent-pri', 'user', 'Войти в аккаунт', () => root.openGlobalAuth && openGlobalAuth()), link('', 'gamepad', 'Играть без входа', '/hub')),
+      el('ul', 'pl-what', what('users', 'Кто сейчас играет', 'Видно игру и сколько мест в комнате.'), what('gamepad', 'К другу одной кнопкой', 'Нажми «Войти» на его карточке, и окажешься в той же комнате.'), what('eye', 'Режим стримера', 'Чужие видят другой ник. Включается здесь же после входа.')));
+  }
+
   // ═══ Страница /hub/people ═══
   function page(host){
     try { doc.title = 'Друзья и кто играет | Dan4ik37'; } catch (e) {}
     const back = el('a', 'ent-back', '← Игры'); back.href = '/hub';
-    const mine = el('aside', 'ent-panel pl-me'), more = el('aside', 'ent-panel pl-me pl-more'), s = el('main', 'ent ent-ppl', back, mine), box = people({ on: d => side(d), busy: () => more.contains(doc.activeElement) && doc.activeElement.tagName === 'INPUT' && doc.activeElement.type === 'text' });
+    const mine = el('aside', 'ent-panel pl-me'), more = el('aside', 'ent-panel pl-me pl-more'), s = el('main', 'ent ent-ppl', back, mine), box = people({ guest, on: d => side(d), busy: () => more.contains(doc.activeElement) && doc.activeElement.tagName === 'INPUT' && doc.activeElement.type === 'text' });
     const mode = root.D37Streamer ? D37Streamer.box() : null;
+    // настройки стоят ниже (на телефоне под списком): кнопка у ника ведёт к ним
+    const toMode = () => btn('ent-s pl-tomode', 'eye', 'Режим стримера: ' + (D37Streamer.on() ? 'включён' : 'выключен'), () => { mode.scrollIntoView({ block: 'center' }); const c = mode.querySelector('input'); if (c) c.focus({ preventScroll: true }); });
     const side = d => {
       const p = prof(), nick = String(root.D37Streamer && D37Streamer.nick() || p && p.nick || 'Гость').slice(0, 24), best = d.rows.filter(r => r.was).sort(SORT.often).slice(0, 3), sum = d.rows.reduce((a, r) => a + (r.was ? r.was.min : 0), 0);
       mine.hidden = more.hidden = !me(); if (!me()) return;
       const a = P() && P().activity ? P().activity() : null, now = playing(a);
-      mine.replaceChildren(el('div', 'pl-who', face(nick, root.D37Streamer && D37Streamer.on() ? null : p, true, 88), el('h1', '', nick), el('p', 'ent-dim', now ? 'Играешь в «' + now.title + '»' : 'На сайте')),
+      mine.replaceChildren(el('div', 'pl-who', face(nick, root.D37Streamer && D37Streamer.on() ? null : p, true, 88), el('h1', '', nick), el('p', 'ent-dim', now ? 'Играешь в «' + now.title + '»' : 'На сайте')), mode ? toMode() : null,
         el('div', 'pl-nums', el('div', '', el('b', '', String(d.rows.length)), el('small', '', plural(d.rows.length, 'друг', 'друга', 'друзей'))), el('div', '', el('b', '', String(d.rows.filter(r => r.play).length)), el('small', '', 'играют сейчас')), el('div', '', el('b', '', sum ? hours(sum) : '0'), el('small', '', 'вместе'))));
       more.replaceChildren(
         ...(best.length ? [el('h2', '', 'Чаще всего вместе'), el('div', '', ...best.map(r => el('div', 'ent-fr', face(r.nick, r.prof, r.on), el('div', '', nickBtn(r), el('small', '', hours(r.was.min) + (gameOf(r.top) ? ', больше всего «' + gameOf(r.top).title + '»' : ''))))))] : []),

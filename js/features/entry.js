@@ -198,7 +198,7 @@
       acts.append(mp, el('div', 'ent-two', own, solo), code);
 
       const fb = friendsBox({ game: m.join, join: true, key: '', call: async f => { const id = J().partyNew(); if (!id) return false; const ok = await call(m, abs(partyHref(id, m.join)), f); if (!ok) { J().partyLeave(); return false; } asked.add(id + ':' + f.id); savePlan(m, {}); go(partyHref(id, m.join)); return true; } });
-      s.append(el('aside', 'ent-r ent-panel', el('h2', '', 'Друзья'), fb));
+      s.append(el('aside', 'ent-r ent-panel', el('h2', '', 'Друзья'), fb, root.D37People ? link('ent-s ent-more', 'users', 'Все друзья и режим стримера', '/hub/people') : null));
       const list = el('div', 'ent-row'), sec = el('section', 'ent-rooms', el('h2', '', m.open ? 'Открытые комнаты' : 'Комнаты друзей'), list);
       s.append(sec);
       paintRooms = async () => {

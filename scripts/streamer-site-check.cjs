@@ -13,7 +13,7 @@ const TAP = `(() => { window.__out = []; window.__in = []; window.__ws = []; win
   const D = Object.getOwnPropertyDescriptor(P, 'onmessage'); Object.defineProperty(P, 'onmessage', { configurable: true, get(){ return D.get.call(this); }, set(f){ D.set.call(this, f && (e => { try { __in.push(s(e.data)); } catch (x) {} return f.call(this, e); })); } });
   const PC = RTCPeerConnection; window.RTCPeerConnection = function (...a) { const p = new PC(...a); __pcs.push(p); return p; }; window.RTCPeerConnection.prototype = PC.prototype;
   window.__find = (l, t) => l.join('').includes(s(t));
-  window.__pair = async () => { const r = []; for (const p of __pcs) { if (p.connectionState !== 'connected') continue; const st = await p.getStats(), m = new Map(); st.forEach(x => m.set(x.id, x)); st.forEach(x => { if (x.type === 'candidate-pair' && x.nominated && x.state === 'succeeded') r.push([(m.get(x.localCandidateId) || {}).candidateType, (m.get(x.remoteCandidateId) || {}).candidateType]); }); } return r; }; })();`;
+  window.__pair = async () => { const r = []; for (const p of __pcs) { if (p.connectionState === 'closed') continue; const st = await p.getStats(), m = new Map(); st.forEach(x => m.set(x.id, x)); st.forEach(x => { const c = x.type === 'transport' && m.get(x.selectedCandidatePairId); if (c) r.push([(m.get(c.localCandidateId) || {}).candidateType, (m.get(c.remoteCandidateId) || {}).candidateType]); }); } return r; }; })();`;
 const LOGIN = (uid, nick) => `(() => { const P = D37Phone; currentUser = { id: '${uid}' }; currentProfile = { id: '${uid}', nick: ${JSON.stringify(nick)}, role: 'user' }; P.me = () => '${uid}'; P.friends = async () => ({ list: [], incoming: [] }); P.blocks = async () => new Set(); window.__d37P2PUid = () => '${uid}'; return 1; })()`;
 const CAUSE = `JSON.stringify(D37JoinP2P.diag() || {})`, NAMES = `((D37Join.state.last || {}).names || [])`;
 (async () => {
@@ -39,6 +39,9 @@ const CAUSE = `JSON.stringify(D37JoinP2P.diag() || {})`, NAMES = `((D37Join.stat
     const real = [REAL, UIDS[0]].map(t => `__ws.filter(x => __find([x], '${t}')).map(x => x.slice(0, 400))`), [rn, ru, ra, all] = await S.ev(`[${real.join(',')}, __ws.filter(x => __find([x], '${alias}')).length, __ws.map(x => x.slice(0, 90))]`);
     console.log('    письма: ' + JSON.stringify({ rn, ru, alias: ra, all }).slice(0, 6000));
     ok(await S.ev(`__ws.length > 0 && !__find(__ws, '${REAL}') && !__find(__ws, '${UIDS[0]}') && __find(__ws, '${alias}')`), 'в письмах комнаты настоящего нет, номер-подмена есть', await S.ev('__ws.length'));
+    // список «В сети», как его видит незнакомый: стримера по номеру и нику нет, а сам канал работает (незнакомый себя в нём видит); чужих людей не печатаем
+    const net = await X.ev(`(() => { const t = JSON.stringify(onlineChannel.presenceState()), l = chatOnline(); return { me: t.includes('${UIDS[2]}'), uid: t.includes('${UIDS[0]}'), nick: t.includes('${REAL}'), alias: t.includes('${alias}'), mask: t.includes(${JSON.stringify(mask)}), list: l.users.some(u => u.id === '${UIDS[0]}' || u.nick === '${REAL}'), guests: l.guests }; })()`);
+    console.log('    «В сети» у незнакомого: ' + JSON.stringify(net)); ok(net.me && net.guests > 0 && !net.uid && !net.nick && !net.alias && !net.mask && !net.list, 'в списке «В сети» стример только гость', net);
     ok(!(await X.ev('document.documentElement.innerText')).includes(REAL), 'на странице незнакомого настоящего ника нет');
     await shot(X, 'незнакомый'); await shot(S, 'стример');
     for (const p of pages) ok(!p.errs.length, 'без ошибок страницы', p.errs.slice(0, 3));
