@@ -601,7 +601,7 @@ body.hub-on :is(#bottomTabbar,footer){display:none!important}
   .md2 .md-hero{grid-template-columns:minmax(0,520px) minmax(0,1fr)}
   .md2 .md-grid:has(.md-rooms){grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);grid-auto-flow:row dense}
   .md2 .md-grid:has(.md-rooms) .md-rooms{grid-column:1;grid-row:1 / span 4}
-  .md2 .md-grid:has(.md-rooms)>:not(.md-rooms){grid-column:2}
+  .md2 .md-grid:has(.md-rooms)>.md-card:not(.md-rooms){grid-column:2}   /* класс обязателен: голое «всё, что не …» после :has заставляло браузер на каждую мелочь пересчитывать всю страницу, 14 мс (26.12, лаги за игрой) */
 }
 .md2 .md-rooms .jn-gsel{display:none}   /* игра на её странице одна — выбирать не из чего */
 .md2 .md-rooms .jn-filt{flex-wrap:nowrap}
