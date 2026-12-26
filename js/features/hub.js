@@ -565,9 +565,9 @@
       tt.textContent = 'Играть';
       c.textContent = '▶ Продолжить мой мир · ' + fmtMin(rec.gt) + ' в игре';
     } else {
-      main.href = '/hub/play/new';
+      main.href = '/hub/mode/e-play/new';
       tt.textContent = 'Новый мир';
-      c.textContent = '▶ Начать с клетки в приливной луже';
+      c.textContent = '▶ Выбрать планету и начать';
     }
     fillSpawn(sp, rec);
     const old = card.querySelector('.hub-path');
@@ -582,11 +582,6 @@
       const fresh = el('button', 'hub-chip hub-chip-x', 'Новый мир…'); fresh.type = 'button';
       fresh.addEventListener('click', saveSheet);
       sp.appendChild(fresh);
-    } else {
-      sp.append(chip('🔥 Пропустить к племени', '/hub/play/tribe', 'hub-chip-x'));
-    }
-    for (const [route, world] of Object.entries(EXTRA_WORLDS)) {
-      sp.append(chip('🌍 ' + world.label, '/hub/play/' + route));
     }
   }
   const fmtMin = s => { const m = Math.max(1, Math.round((+s || 0) / 60)); return m >= 60 ? Math.floor(m / 60) + ' ч ' + (m % 60) + ' мин' : m + ' мин'; };
@@ -1080,7 +1075,7 @@
         // ORACLE шаг 1: тяжёлые файлы — сначала с нашего сервера (HUB_ASSETS, js/core/config.js), запасной — эта папка
         assetBase: (typeof HUB_ASSETS === 'string' && /^https:\/\/[a-z0-9.-]+$/i.test(HUB_ASSETS) && /^\/[a-z0-9\/_-]*\/$/i.test(game.base)) ? HUB_ASSETS + game.base : '',
         quality: touchDev() ? 'low' : '', session: sessionMsg(), look, save: save && save.bytes, wardrobe: mode === 'wardrobe', round: Object.hasOwn(SOLO, opt), saves: SAVES(mode, opt),   // игра с раундом стоит, пока её закрывает загрузочный экран
-        newWorld: opt === 'new' && !trip, planet: opt === 'new' && !trip && root.D37Entry && D37Entry.planet() || undefined, skipTribe: opt === 'tribe' && !trip, trip: trip || undefined, spawn: opt === 'home' || opt === 'orbit' ? opt : 'last', arena: opt === 'klet' ? 'klet' : isolated && !entryScene ? opt : '',
+        newWorld: opt === 'new' && !trip, planet: (opt === 'new' || opt === 'tribe') && !trip && root.D37Entry && D37Entry.planet() || undefined, skipTribe: opt === 'tribe' && !trip, trip: trip || undefined, spawn: opt === 'home' || opt === 'orbit' ? opt : 'last', arena: opt === 'klet' ? 'klet' : isolated && !entryScene ? opt : '',
         world: ROOMS[opt] || OWN_GROUND[opt] ? 'main' : shared && !NET_URL && (navigator.hardwareConcurrency || 2) >= 2 ? 'worker' : undefined,   // общая планета без сервера — в Worker, как и свой мир (движок с join сам взял бы поток страницы)
           modeText: opt === 'umode' ? arenaText() : undefined,   // ep39: файл арены со страницы арены (кто без него — получит из комнаты)   // T-174: комната — мир в потоке страницы, как у общих миров движка (ключ возврата set_rejoin_key доходит до мира)
         join: !isolated && jc && NET_URL ? { url: NET_URL, code: jc } : shared ? { code: shared } : null,   // W11 «Играть вместе»; без url — только планета этого кода (случайная планета у всех одна)

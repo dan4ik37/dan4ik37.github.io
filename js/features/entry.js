@@ -241,10 +241,11 @@
   // у engine-host.js): иначе шар показывал бы не ту планету, в которую человек попадёт, и блока нет
   const KINDS = { any: 'Любая', ocean: 'Океан', temperate: 'Как Земля', cold: 'Холодная', arid: 'Пустынная' };
   let chosen = null;
-  async function planets(page, box, alive){
+  async function planets(page, box, begin, alive){
     const g = await root.D37Hub.resolveGame('valley'); if (!/^[0-9a-f]{6,16}$/.test(String(g.build && g.build.id || ''))) return;
-    const can = (await import(g.base + 'engine-host.js?v=' + g.build.id + '&k=3')).PLANET_KINDS;
+    const host = await import(g.base + 'engine-host.js?v=' + g.build.id + '&k=3'), can = host.PLANET_KINDS;
     if (!Array.isArray(can) || !alive()) return;
+    const from = host.PLANET_FROM || ['new'];   // с какого этапа сборка умеет начать на выбранной планете
     const kinds = can.filter(k => KINDS[k]), row = el('div', 'ent-seg'), fact = el('p', 'ent-dim'), cv = el('canvas', 'ent-ball');
     cv.width = cv.height = 720; cv.setAttribute('aria-hidden', 'true');
     let kind = 'any', seed = 0, ball = null; const fresh = () => { seed = crypto.getRandomValues(new Uint32Array(1))[0] & 0x7fffffff; };
@@ -254,7 +255,7 @@
       if (ball) { const c = ball.show(kind, seed), t = Math.round(c.temp); fact.textContent = 'В среднем ' + (t > 0 ? '+' : t < 0 ? '−' : '') + Math.abs(t) + '°, притяжение ' + c.gravity.toFixed(2).replace('.', ',') + ' земного, сутки ' + Math.round(c.day_s / 60) + ' мин.'; }
     };
     for (const k of kinds) { const b = btn('', '', KINDS[k], () => { kind = k; paint(); }); b.dataset.v = k; row.append(b); }
-    fresh(); box.append(el('b', '', 'Какая планета'), row, fact, btn('ent-s', 'dice', 'Другая планета', () => { fresh(); paint(); })); box.again = paint; paint();
+    fresh(); box.append(el('b', '', 'Какая планета'), row, fact, btn('ent-s', 'dice', 'Другая планета', () => { fresh(); paint(); })); box.again = v => { box.hidden = !from.includes(v); if (box.hidden) chosen = null; else paint(); }; box.again(begin());
     page.append(cv);
     try { ball = await root.D37PlanetBall(cv); if (alive()) paint(); else ball.stop(); } catch (e) { cv.remove(); }   // нет WebGL — выбор остаётся, без шара
   }
@@ -264,7 +265,7 @@
     const my = ++run, h = root.D37Hub, U = h._ui, main = m.page === 'e-play', s = frame(host, m, fresh ? 'ent-own' : 'ent-game', fresh ? '/hub/mode/' + m.page : '/hub', fresh ? m.title : 'Игры');
     try { doc.title = (fresh ? 'Новая планета' : m.title) + ' | Dan4ik37'; } catch (e) {}
     const get = async slot => { try { const r = await h._idb.get(slot); return r && r.bytes && r.bytes.length ? r : null; } catch (e) { return null; } };
-    const worlds = main ? [[U.WORLD, 'Твоя планета', '/hub/play', '/hub/play/new'], ...Object.entries(U.EXTRA_WORLDS).map(([route, w]) => [w.slot, w.label, '/hub/play/' + route, '/hub/play/' + route])] : [['creative', m.title, '/hub/creative', '/hub/creative']];
+    const worlds = main ? [[U.WORLD, 'Твоя планета', '/hub/play', '/hub/play/new'], ...Object.entries(U.EXTRA_WORLDS).map(([route, w]) => [w.slot, w.label, '/hub/play/' + route])] : [['creative', m.title, '/hub/creative', '/hub/creative']];
     // сохранения браузер иногда отдаёт долго (занятый диск): пока ждём — название и строка, а не пустая страница; начать новое до ответа нельзя
     const wait = el('section', 'ent-l', el('h1', '', fresh ? 'Новая планета' : m.title), el('p', 'ent-dim', 'Ищу твои сохранения…')); s.append(wait);
     const late = setTimeout(() => wait.append(el('p', 'ent-dim', 'Браузер отдаёт их дольше обычного. Можно подождать или обновить страницу.'), btn('ent-s', '', 'Обновить', () => location.reload())), 8000);
@@ -276,13 +277,13 @@
     if (fresh && main) {   // новая планета вместо прежней: прежняя уходит в «Сохранения» (hub.js спросит перед запуском)
       let from = 'new';
       const row = el('div', 'ent-seg'), hint = el('p', 'ent-dim'), look = el('div', 'ent-planet');
-      const pick = v => { from = v; look.hidden = v !== 'new'; if (v !== 'new') chosen = null; else if (look.again) look.again(); for (const b of row.children) b.classList.toggle('on', b.dataset.v === v); hint.textContent = v === 'new' ? 'Весь путь: клетка в приливной луже, потом существо, племя и дальше.' : 'Без клетки и существа: сразу люди, костёр и лагерь.'; };
+      const pick = v => { from = v; if (look.again) look.again(v); for (const b of row.children) b.classList.toggle('on', b.dataset.v === v); hint.textContent = v === 'new' ? 'Весь путь: клетка в приливной луже, потом существо, племя и дальше.' : 'Без клетки и существа: сразу люди, костёр и лагерь.'; };
       for (const [v, icon, t] of [['new', 'globe', 'С клетки'], ['tribe', 'flame', 'Сразу с племени']]) { const b = btn('', icon, t, () => pick(v)); b.dataset.v = v; row.append(b); }
       pick('new');
       s.append(el('section', 'ent-l ent-form', el('h1', '', 'Новая планета'), el('div', 'ent-fld', el('b', '', 'С чего начать'), row, hint),
         look, rec ? el('p', 'ent-dim', 'Прежняя планета (' + h.fmtMin(rec.gt) + ' в игре) уйдёт в «Сохранения», её можно вернуть.') : null,
         el('div', 'ent-stick', btn('ent-pri ent-big', 'play', 'Создать мир', () => go('/hub/play/' + from), 'Всё сохраняется само'))));
-      planets(s, look, () => my === run && s.isConnected).catch(() => {});
+      planets(s, look, () => from, () => my === run && s.isConnected).catch(() => {});
       return;
     }
     const newHref = '/hub/mode/' + m.page + '/new', acts = el('div', 'ent-acts');
@@ -292,7 +293,8 @@
     if (main && rec) acts.append(el('div', 'ent-vars', el('span', 'ent-dim', 'Где появиться:'), link('ent-s', '', 'Дома в лагере', '/hub/play/home'), link('ent-s', '', 'На орбите', '/hub/play/orbit')));
     s.append(el('section', 'ent-l', el('h1', '', m.title), el('div', 'ent-meta', el('span', '', 'для одного игрока')), el('p', 'ent-desc', m.desc), acts));
     const side = el('aside', 'ent-r ent-panel', el('h2', '', main ? 'Твои миры' : 'Для игры'));
-    if (main) worlds.forEach((w, i) => side.append(el('div', 'ent-fr', el('div', '', el('b', '', w[1]), el('small', '', recs[i] ? time(recs[i]) : 'Ещё не начата')), link('ent-s' + (i === 0 && recs[i] ? ' ent-pri' : ''), '', recs[i] ? 'Продолжить' : 'Начать', recs[i] ? w[2] : i ? w[3] : newHref))));
+    // прежние отдельные планеты («Большая», «Случайная») остаются тем, у кого они начаты: новая начинается только с общего выбора
+    if (main) worlds.forEach((w, i) => { if (i && !recs[i]) return; side.append(el('div', 'ent-fr', el('div', '', el('b', '', w[1]), el('small', '', recs[i] ? time(recs[i]) : 'Ещё не начата')), link('ent-s' + (i === 0 && recs[i] ? ' ent-pri' : ''), '', recs[i] ? 'Продолжить' : 'Начать', recs[i] ? w[2] : newHref))); });
     const gfx = btn('ent-s', 'gear', 'Графика: ' + U.gfxNow().label, () => { U.gfxPick(null); gfx.lastChild.textContent = 'Графика: ' + U.gfxNow().label; });
     side.append(el('div', 'ent-vars', gfx, btn('ent-s', 'help', 'Как играть', U.howto), btn('ent-s', 'camera', 'Снимки', () => U.shotsSheet())));
     s.append(side);

@@ -32,7 +32,8 @@ const RT = `localStorage.setItem('d37_age_ask', String(Date.now() + 864e6)); loc
     if (!page) throw new Error('Chrome не запустился');
     ws = new WebSocket(page.webSocketDebuggerUrl);
     await new Promise((r, j) => { ws.onopen = r; ws.onerror = j; });
-    let id = 0, board = false; const cb = new Map();
+    let id = 0, board = false, stub = null;   // stub — настройка планеты: движок, который умеет её с такими этапами
+     const cb = new Map();
     const send = (method, params = {}) => new Promise((a, b) => { const i = ++id; cb.set(i, [a, b]); ws.send(JSON.stringify({ id: i, method, params })); });
     ws.onmessage = m => {
       const d = JSON.parse(m.data);
@@ -40,6 +41,8 @@ const RT = `localStorage.setItem('d37_age_ask', String(Date.now() + 864e6)); loc
       if (d.method !== 'Fetch.requestPaused') return;
       const { requestId, request } = d.params, js = (t) => send('Fetch.fulfillRequest', { requestId, responseCode: 200, responseHeaders: [{ name: 'content-type', value: 'text/javascript; charset=utf-8' }], body: Buffer.from(t).toString('base64') }).catch(() => {});
       if (/js\/core\/config\.js/.test(request.url)) { const t = fs.readFileSync(path.join(SITE, 'js/core/config.js'), 'utf8'); js(board ? t.replace('const ENGINE_BOARD = false', 'const ENGINE_BOARD = true') : t); }
+      else if (stub !== null && /build\.json/.test(request.url)) send('Fetch.continueRequest', { requestId }).catch(() => {});
+      else if (stub !== null && /engine-host\.js/.test(request.url)) js(`export const PLANET_KINDS = ['any', 'ocean', 'temperate', 'cold', 'arid']${stub}; export async function start(o) { window.__start = { planet: o.planet || null, tribe: o.skipTribe, fresh: o.newWorld }; throw new Error('stub'); }`);
       else if (/engine-host\.js/.test(request.url)) send('Fetch.failRequest', { requestId, errorReason: 'Aborted' }).catch(() => {});
       else js('export default async () => {}; export const blocks_check = () => \'{"ok":true,"laws":1,"zones":1,"pickups":1}\'; export const last_panic = () => "";');   // программа движка — для проверки файла арены
     };
@@ -124,10 +127,18 @@ const RT = `localStorage.setItem('d37_age_ask', String(Date.now() + 864e6)); loc
       await shot(name + '-6-пж');
       // свои миры: сохранения нет — «Новая планета», и сначала экран выбора, а не запуск
       const tw = Date.now(); await load('/hub/mode/e-play'); ok(await has('.ent-l h1', '/./'), 'свой мир: страница не пустая, пока ищутся сохранения', await txt('.ent')); await until(`!!document.querySelector('.ent-acts')`, 60000); console.log('    сохранения прочитаны за ' + (Date.now() - tw) + ' мс');
-      ok(await has('.ent-acts', '/Новая планета/') && await has('.ent-r', '/Большая планета[^]*Начать/'), 'свой мир: миры и «Новая планета»', await txt('.ent'));
+      ok(await has('.ent-acts', '/Новая планета/') && !await has('.ent-r', '/Большая|Случайная/', 300), 'свой мир: начать новую можно только с выбором планеты', await txt('.ent'));
       await sleep(900); await shot(name + '-9-миры'); await fits('свой мир'); await click('.ent-acts .ent-pri');
       ok(await at('/hub/mode/e-play/new') && await press('.ent-seg button', '/племени/') && await has('.ent-form', '/сразу люди/'), 'новая планета: выбор, с чего начать'); await click('.ent-stick button');
       ok(await at('/hub/play/tribe'), 'новая планета: запуск только по «Создать мир»', await where());
+      // одна настройка планеты у клетки и у племени; сборка, которая не умеет начать племя на выбранной, выбора не показывает
+      for (const [can, says] of [[", PLANET_FROM = ['new', 'tribe']", true], ['', false]]) {
+        stub = can; await load('/hub/mode/e-play/new'); ok(await has('.ent-planet', '/Холодная/'), 'клетка: планету можно выбрать');
+        await press('.ent-seg button', '/племени/'); ok(await until(`document.querySelector('.ent-planet').hidden === ${!says}`, 3000), says ? 'племя: та же настройка планеты' : 'прежняя сборка: у племени выбора нет');
+        if (says) { await press('.ent-planet button', '/Холодная/'); await sleep(1500); await shot(name + '-10-племя-планета'); await fits('племя с планетой'); }
+        await click('.ent-stick button'); ok(await until('!!window.__start', 15000) && await ev(`(s => s.tribe && !s.fresh && ${says ? "s.planet.kind === 'cold' && s.planet.seed > 0" : '!s.planet'})(window.__start)`), says ? 'племя: движку ушла выбранная планета' : 'прежняя сборка: племя как раньше', await ev('JSON.stringify(window.__start || null)'));
+      }
+      stub = null;
       await ev(`(sessionStorage.setItem('off', '1'), true)`); await load('/hub/mode/e-klet');
       ok(await has('.ent-row', '/не загрузился/', 15000) && await ev(`document.querySelector('.ent-mp').disabled && document.querySelectorAll('.ent-row button').length === 1`), 'нет связи: сказано, одна кнопка', await txt('.ent-row'));
       await shot(name + '-7-нет-связи'); await ev('(sessionStorage.clear(), true)');
