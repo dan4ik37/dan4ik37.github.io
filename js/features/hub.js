@@ -91,8 +91,15 @@
     });
     return dbp;
   }
+  // Кто только ищет сохранение, базу не создаёт (26.12): если уйти со страницы в миг первого создания, Chrome изредка (3 раза из 57) больше
+  // не отвечает про эту базу до перезапуска браузера, и «Твой мир» искал бы сохранения вечно. Базу создаёт первая запись, из игры.
+  async function noBase(){
+    if (dbp) return false;
+    try { const l = await Promise.race([root.indexedDB.databases(), new Promise(r => setTimeout(() => r(null), 3000))]); return !!l && !l.some(x => x.name === 'd37-hub'); } catch (e) { return false; }   // старый браузер — как раньше
+  }
   async function idbGet(k){
     await adoptBye();
+    if (await noBase()) return MEM.get(k) || null;
     const d = await db(); if (!d) return MEM.get(k) || null;
     return new Promise(res => { try { const r = d.transaction('saves', 'readonly').objectStore('saves').get(k); r.onsuccess = () => res(r.result || null); r.onerror = () => res(MEM.get(k) || null); } catch (e) { res(MEM.get(k) || null); } });
   }
