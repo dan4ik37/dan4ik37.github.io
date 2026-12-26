@@ -376,7 +376,7 @@
     </div>` : `<div class="age-sheet-box">${x}
       <div class="age-h" id="ageSheetT">🎂 Сколько тебе лет?</div>
       ${row}
-      <div class="age-foot"><span class="age-hint" aria-live="polite">Для игр, роликов и рекламы по возрасту. 🔒 Видишь только ты</span><button type="button" class="age-no" data-age-act="no">Не хочу указывать</button></div>
+      <div class="age-foot"><span class="age-hint" aria-live="polite">Для игр, роликов и рекламы по возрасту. 🔒 Видишь только ты, удалить: Настройки → Сайт</span><button type="button" class="age-no" data-age-act="no">Не хочу указывать</button></div>
     </div>`;
     doc.body.appendChild(sheet);
     const sel = sheet.querySelector('.age-sel'), hint = sheet.querySelector('.age-hint');
