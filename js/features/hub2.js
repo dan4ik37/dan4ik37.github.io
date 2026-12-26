@@ -127,6 +127,7 @@
     if (note) c.appendChild(el('span', 'hv-num', note));
     if (root.D37HubFind) c.appendChild(el('span', 'hv-meta', D37HubFind.meta(it)));
     if (it.ugc) c.appendChild(el('span', 'hv-num', 'Запусков: ' + it.plays + (it.likes ? ' · ♥ ' + it.likes : '')));
+    else if (root.D37HubFind && D37HubFind.weekOf(it) >= 5) c.appendChild(el('span', 'hv-num', 'Играли за неделю: ' + D37HubFind.weekOf(it)));
     box.append(c, acts);
     return box;
   }

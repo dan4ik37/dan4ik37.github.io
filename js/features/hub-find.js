@@ -12,6 +12,7 @@
 //     (mix), поэтому новый проект виден и с нулём запусков. Нечего показать — полки нет. Игра не повторяется на двух полках.
 //   • spot(host, ui) — витрина: проект игрока, который ещё мало кто видел; её же показывает «Удиви меня».
 //   • played / plays — во что играл этот браузер, когда и сколько минут (localStorage d37_played); на сервер не уходит.
+//   • hit / loadWeek — счётчик людей по дням (game-stats.sql); базы с ним нет — каталог работает как раньше.
 //   • live(host, ui)  — «Заходи сейчас»: открытые серверы всех игр, вход одним нажатием. Никого нет — ряда нет.
 //   • roomFor(it)     — сервер этой игры, куда можно войти: кнопка карточки становится «Войти 3/8».
 //   • author(host, ui) — «Сделай свою игру»: путь до каталога и свои проекты с запусками.
@@ -36,7 +37,7 @@
   const TIME = { 'e-klet': '5', 'e-hole2': '5', 'e-worms': '5', 'e-board': '5', arena: '5', '2048': '5', words: '5', blocks: '5', snake: '5', catch: '5', reaction: '5', memory: '5', emoji: '5', guess: '5', miner: '5', ttt: '5', cps: '5', typing: '5', clicker: '5', kletochki: '5', chervyachki: '5', fillword: '5',
     'e-play': 'long', 'e-creative': 'long', world: 'long', kubomir: 'long', podzem: 'long', raid: 'long' };
   const timeOf = it => (it.ugc ? (it.ugc === 'tpl' ? '5' : '') : TIME[it.id] || (catsOf(it).includes('make') ? '' : tags(it.id).includes('mini') ? '5' : '30'));
-  const SORT = [['live', 'Где люди'], ['new', 'Новые'], ['abc', 'По названию']]   /* «Новые» — свежие игры игроков, дальше остальные */;
+  const SORT = [['live', 'Где люди'], ['top', 'Популярные'], ['new', 'Новые'], ['abc', 'По названию']]   /* «Новые» — свежие игры игроков, дальше остальные */;
   const WORLDS = new Set(['e-play', 'e-creative', 'world', 'kubomir', 'planet', 'terra', 'podzem', 'raid']), BOARD = new Set(['e-board']);
   const MAKE = new Set(['studio', 'studio3d', 'unity', 'wardrobe']);
   const KIND = { tpl: 'Аркада', html: 'Своя игра', place: '3D-мир', arena: 'Арена', unity: 'Unity' };
@@ -152,9 +153,36 @@
     if (/^(studio|studio3d|unity)$/.test(p[1])) { const i = p.indexOf('play', 2); return i > 0 && ID_RE.test(p[i + 1] || '') ? (p[1] === 'unity' ? 'unity-' : 'ugc-') + p[i + 1] : ''; }
     return games().some(g => g.id === p[1]) && !MAKE.has(p[1]) ? p[1] : '';
   }
+  const pageAt = path => { const m = /^(?:\/[a-z]{2})?\/hub\/mode\/([^/?#]+)/.exec(String(path || '')); let id = ''; try { id = m ? decodeURIComponent(m[1]) : ''; } catch (e) {} return ID_RE.test(id) ? id : ''; };
+
+  // ═══ Счётчик на сервере (game-stats.sql): сколько человек зашли и играли. Считает людей за день, поэтому шлём игру один раз в день ═══
+  let noStats = false, week = null;   // week: Map(игра → сколько играли за 7 дней); null — ещё не знаем или базы со счётчиком нет
+  async function ask(fn, args){
+    const c = (() => { try { return typeof sbClient !== 'undefined' && sbClient; } catch (e) { return null; } })(); if (!c || noStats) return null;
+    try { const { data, error } = await c.rpc(fn, args); if (error) { if (error.code === 'PGRST202') noStats = true; return null; } return data; } catch (e) { return null; }
+  }
+  async function hit(id, kind){
+    const day = new Date().toISOString().slice(0, 10), key = id + '|' + kind; let l = {};
+    try { l = JSON.parse(localStorage.getItem('d37_hits') || '{}'); } catch (e) {}
+    if (!l || l.d !== day || !Array.isArray(l.k)) l = { d: day, k: [] };
+    if (l.k.includes(key)) return;
+    const a = await ask('game_hit', { p_game: id, p_kind: kind }); if (!a || !a.ok) return;
+    l.k.push(key); try { localStorage.setItem('d37_hits', JSON.stringify(l)); } catch (e) {}
+  }
+  async function loadWeek(){
+    let l = null; try { const x = JSON.parse(sessionStorage.getItem('d37_week') || 'null'); if (x && Date.now() - x.t < 600000) l = x.l; } catch (e) {}
+    if (!l) { l = await ask('game_top', { p_days: 7 }); if (!Array.isArray(l)) return; try { sessionStorage.setItem('d37_week', JSON.stringify({ t: Date.now(), l })); } catch (e) {} }
+    week = new Map(l.map(x => [String(x.game), +x.plays || 0]));
+  }
+  const weekOf = it => (week && week.get(it.id)) || 0;
+  // популярность: кто играет прямо сейчас важнее, дальше — сколько играли за неделю; счётчика нет — запуски игр игроков
+  const hotOf = (it, ui) => ui.nowCount(it) * 20 + inRooms(it) * 20 + (week && week.size ? weekOf(it) : it.plays || 0);
   if (root.addEventListener) {
-    let cur = '';
-    const look = () => { const g = gameAt(location.pathname); if (g && g !== cur) played(g); cur = g; };
+    let cur = '', wait = 0;
+    const look = () => {
+      const g = gameAt(location.pathname), v = g || pageAt(location.pathname); if (g && g !== cur) played(g); cur = g;
+      clearTimeout(wait); if (v) wait = setTimeout(() => { if (!document.hidden) hit(v, g ? 'play' : 'view'); }, g ? 10000 : 2000);   // открыл и сразу ушёл — не считается
+    };
     root.addEventListener('d37:route', () => setTimeout(look, 0)); root.addEventListener('load', look);
     setInterval(() => { if (cur && !document.hidden) played(cur, 1); }, 60000);
   }
@@ -171,7 +199,7 @@
     const draw = () => {
       box.textContent = '';
       const pool = all(ui).filter(it => !catsOf(it).includes('make')), used = new Set();
-      const hot = it => ui.nowCount(it) * 20 + inRooms(it) * 20 + (it.plays || 0);
+      const hot = it => hotOf(it, ui);
       const top = pool.filter(it => hot(it) > 0).sort((a, b) => hot(b) - hot(a)), has = (it, c) => catsOf(it).includes(c);
       const shelf = (id, title, list, to, n) => {
         const l = list.filter(it => id === 'people' || !used.has(it.id)).slice(0, n || 10); if (!l.length) return;
@@ -181,7 +209,7 @@
         if (n) strip.classList.add('hv-strip-many');   // последняя полка — не строка, а сетка
         box.appendChild(sec);
       };
-      if (top.length >= 3) shelf('popular', 'Популярные', top, { s: 'live' });
+      if (top.length >= 3) shelf('popular', 'Популярные', top, { s: 'top' });
       shelf('people', 'Новые от игроков', ugc.slice().sort((a, b) => b.at - a.at), { c: 'players', s: 'new' });
       shelf('together', 'Поиграть вместе', mix(pool.filter(it => maxOf(it) > 1)), { w: 'two' });
       author(box, ui);
@@ -220,7 +248,10 @@
   const STATUS = { draft: 'черновик', link: 'по ссылке', review: 'на проверке', public: 'в каталоге', hidden: 'скрыта', banned: 'заблокирована' };
   let mine = null;
   async function loadMine(){
-    const C = root.D37HubCat; mine = C && C.mine ? await C.mine().catch(() => []) : [];
+    const C = root.D37HubCat; const m = C && C.mine ? await C.mine().catch(() => []) : [];
+    const l = m.length ? await ask('game_mine') : null, by = Array.isArray(l) && new Map(l.map(x => [String(x.game), x]));
+    if (by) for (const g of m) { const x = by.get(decodeURIComponent(g.page)); g.week = { views: x ? +x.views7 || 0 : 0, plays: x ? +x.plays7 || 0 : 0 }; }
+    mine = m;
   }
   function author(host, ui){
     const { sec, strip } = ui.section('author', 'Сделай свою игру'); strip.remove();
@@ -231,7 +262,7 @@
     const a = el('div', 'hv-acts'); a.append(go, tools); box.append(ol, a); sec.append(box);
     if (mine && mine.length) {
       const l = el('div', 'hv-mine'), sum = mine.reduce((n, g) => n + g.plays, 0); l.append(el('b', '', 'Твои проекты · запусков: ' + sum));
-      for (const g of mine.slice(0, 6)) { const r = el('a', 'hv-mine-r'); r.href = g.status === 'public' ? '/hub/mode/' + g.page : g.page.startsWith('unity-') ? '/play/unity' : '/play/studio'; r.append(el('span', '', g.icon + ' ' + g.title), el('small', '', (STATUS[g.status] || '') + ' · запусков ' + g.plays + ' · ♥ ' + g.likes)); l.append(r); }
+      for (const g of mine.slice(0, 6)) { const r = el('a', 'hv-mine-r'); r.href = g.status === 'public' ? '/hub/mode/' + g.page : g.page.startsWith('unity-') ? '/play/unity' : '/play/studio'; r.append(el('span', '', g.icon + ' ' + g.title), el('small', '', (STATUS[g.status] || '') + (g.status === 'draft' ? '' : (g.week ? ' · за неделю зашли ' + g.week.views + ', играли ' + g.week.plays : ' · запусков ' + g.plays) + ' · ♥ ' + g.likes))); l.append(r); }
       sec.append(l);
     }
     host.appendChild(sec);
@@ -270,7 +301,7 @@
       const hit = !words.length ? 0 : t.startsWith(words[0]) ? 3 : words.every(w => t.includes(w)) ? 2 : 1;
       out.push({ it, i, hit, on: Math.max(ui.nowCount(it), inRooms(it)) });
     });
-    const by = { live: (a, b) => b.on - a.on || a.i - b.i, new: (a, b) => (b.it.at || 0) - (a.it.at || 0) || a.i - b.i, abc: (a, b) => a.it.title.localeCompare(b.it.title, 'ru') }[f.s];
+    const by = { live: (a, b) => b.on - a.on || a.i - b.i, top: (a, b) => hotOf(b.it, ui) - hotOf(a.it, ui) || a.i - b.i, new: (a, b) => (b.it.at || 0) - (a.it.at || 0) || a.i - b.i, abc: (a, b) => a.it.title.localeCompare(b.it.title, 'ru') }[f.s];
     return out.sort((a, b) => b.hit - a.hit || by(a, b)).map(x => x.it);
   }
   function bar(host, feed, ui, preset){
@@ -316,5 +347,5 @@
     return { draw, set };
   }
 
-  root.D37HubFind = { CATS, NEWER, bar, live, shelves, spot, plays, gameAt, load: () => Promise.all([loadUgc(), loadMine()]).then(() => again()), ugcOf: id => ugc.find(x => x.id === id) || null, meta, roomFor, enter, find, catsOf, maxOf, timeOf, soloOf, get rooms(){ return rooms; } };
+  root.D37HubFind = { CATS, NEWER, bar, live, shelves, spot, plays, gameAt, load: () => Promise.all([loadUgc(), loadMine(), loadWeek()]).then(() => again()), ugcOf: id => ugc.find(x => x.id === id) || null, meta, roomFor, enter, find, catsOf, maxOf, timeOf, soloOf, weekOf, pageAt, get rooms(){ return rooms; } };
 })();
