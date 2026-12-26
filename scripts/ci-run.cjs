@@ -84,7 +84,7 @@ const TESTS = [
   { f: 'mod-e2e.cjs', e2e: true, t: 400 }, { f: 'part18-e2e.cjs', e2e: true, t: 900 }, { f: 'auth-social-e2e.cjs', e2e: true, t: 900 }, { f: 'ytlike-e2e.cjs', e2e: true, t: 900 },
   // 21.11: были вне списка (ops-test их считал забытыми); каждая прогнана — зелёная. Вход подделан, запись подменена, в базу ничего не уходит
   { f: 't162-e2e.cjs', e2e: true, t: 400 }, { f: 't168-e2e.cjs', e2e: true, t: 500 }, { f: 't169-e2e.cjs', e2e: true, t: 600 }, { f: 'voice-e2e.cjs', e2e: true, t: 600 },   // чат и «Дискорд»: правка сообщений, раскладка, голосовые сайта
-  { f: 'hub-e2e.cjs', e2e: true, t: 900 }, { f: 'hub-path-e2e.cjs', e2e: true, t: 400 }, { f: 'hub-keys-e2e.cjs', e2e: true, t: 400 },   // платформа /hub: игра движка в сайте, «Путь», клавиши игры
+  { f: 'hub-e2e.cjs', e2e: true, t: 900 }, { f: 'hub-path-e2e.cjs', e2e: true, t: 400 }, { f: 'hub-keys-e2e.cjs', e2e: true, t: 400 }, { f: 'hub-find-e2e.cjs', e2e: true, t: 200 },   // платформа /hub: игра движка в сайте, «Путь», клавиши игры
   { f: 't177-e2e.cjs', e2e: true, t: 800 }, { f: 'ds-fun-e2e.cjs', e2e: true, t: 400 },   // T-164: 🛡 центр модерации, фишки сервера
   { f: 'war-hud-e2e.cjs', e2e: true, t: 600 },   // боевая зона: панель оружия отвечает (телефон, планшет, ПК)
   { f: 'studio-home-e2e.cjs', e2e: true, t: 900 },   // T-176: путь «главная → Царь горы → правила → Проверить → Мои проекты», телефон и ПК, обе темы, флаг выключен
