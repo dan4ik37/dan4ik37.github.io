@@ -240,7 +240,7 @@
   // Какая будет планета: вид, шар из генератора движка (entry-planet.js) и «Другая». Только если сборка умеет открыть именно её (PLANET_KINDS
   // у engine-host.js): иначе шар показывал бы не ту планету, в которую человек попадёт, и блока нет
   const KINDS = { any: 'Любая', ocean: 'Океан', temperate: 'Как Земля', cold: 'Холодная', arid: 'Пустынная' };
-  let chosen = null;
+  let chosen = null, made = false;   // made — нажали «Создать мир» (одно нажатие — один новый мир)
   async function planets(page, box, begin, alive){
     const g = await root.D37Hub.resolveGame('valley'); if (!/^[0-9a-f]{6,16}$/.test(String(g.build && g.build.id || ''))) return;
     const host = await import(g.base + 'engine-host.js?v=' + g.build.id + '&k=3'), can = host.PLANET_KINDS;
@@ -282,7 +282,7 @@
       pick('new');
       s.append(el('section', 'ent-l ent-form', el('h1', '', 'Новая планета'), el('div', 'ent-fld', el('b', '', 'С чего начать'), row, hint),
         look, rec ? el('p', 'ent-dim', 'Прежняя планета (' + h.fmtMin(rec.gt) + ' в игре) уйдёт в «Сохранения», её можно вернуть.') : null,
-        el('div', 'ent-stick', btn('ent-pri ent-big', 'play', 'Создать мир', () => go('/hub/play/' + from), 'Всё сохраняется само'))));
+        el('div', 'ent-stick', btn('ent-pri ent-big', 'play', 'Создать мир', () => { made = true; go('/hub/play/' + from); }, 'Всё сохраняется само'))));
       planets(s, look, () => from, () => my === run && s.isConnected).catch(() => {});
       return;
     }
@@ -515,5 +515,5 @@
     if (WORLDS.has(m.page)) { worldPage(host, m, parts[2] === 'new').catch(() => {}); return; }
     if (parts[2] === 'new' && m.join && J().avail()) ownPage(host, m, parts[3] === 'first'); else gamePage(host, m);
   }
-  root.D37Entry = { ON, takes, page, passport, room, planet: () => chosen, ui: { el, btn, link, ic, face, plural, empty } };   // ui — те же кнопки и строки у списка друзей (people.js)
+  root.D37Entry = { ON, takes, page, passport, room, planet: () => chosen, made: () => { const m = made; made = false; return m; }, ui: { el, btn, link, ic, face, plural, empty } };   // ui — те же кнопки и строки у списка друзей (people.js)
 })();
