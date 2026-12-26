@@ -3,10 +3,11 @@
 //  должна быть подкладка — не сразу играть, а как в РБ зайти; „Играть с людьми“ переделать»)
 // ═══════════════════════════════════════
 // Вызывает js/features/hub.js (renderMenu, когда HUB_V2 включён). Что на странице, сверху вниз:
-//   • узкая шапка: «Игры», кто ты (ник, персонаж — в гардероб), друзья онлайн, «Войти» гостю;
-//   • строка мелких кнопок: Гардероб, Графика, Как играть, Сохранение, Снимки, Позвать друга (те же действия, что были плитками);
+//   • узкая шапка: «Игры», «Друзья» (/hub/people), кто ты (ник, персонаж — в гардероб), друзья онлайн, «Войти» гостю;
+//   • поиск, категории и отбор по всем играм, «Заходи сейчас» (открытые серверы), «Игры игроков» — js/features/hub-find.js;
 //   • «С людьми» одной строкой: «⚡ Быстрая игра» + код комнаты (js/features/join.js, slim) — списки комнат живут на страницах игр;
-//   • ряды одинаковых карточек: «Продолжить» (твой мир + недавние), «Наш мир», «Режимы», «Мини-игры», «Творчество», «Игры игроков».
+//   • ряды одинаковых карточек: «Продолжить» (твой мир + недавние), «Наш мир», «Экшен», «Мини-игры», «Творчество»;
+//   • внизу мелкие кнопки: Гардероб, Графика, Как играть, Сохранение, Снимки, Позвать друга.
 // Карточка открывает СТРАНИЦУ игры /hub/mode/<id> (js/features/modepage.js): картинка, «Играть», настройки режима, комнаты, кто играет.
 // Картинки: у режимов движка — настоящие кадры img/hub/face (большие) и img/hub/more (ещё кадры), у игр сайта — img/hub/shot/<id>.webp.
 // Все грузятся лениво. Чужого текста здесь нет (ники друзей рисует hub-catalog.js через textContent).
@@ -23,6 +24,7 @@
   const KOL_ROOMS = !(typeof ROOMS_ON !== 'undefined' && ROOMS_ON.kolesoboy === false);   // комнаты «Колесобоя» (js/core/config.js)
   const games = () => { try { return typeof GAMES !== 'undefined' && Array.isArray(GAMES) ? GAMES : []; } catch (e) { return []; } };
   const ID_RE = /^[a-z0-9][a-z0-9_-]{1,39}$/i;
+  const PEOPLE = () => { try { return typeof ENTRY_MENU !== 'undefined' && !!ENTRY_MENU; } catch (e) { return false; } };   // страница /hub/people (js/features/people.js)
   const page = id => '/hub/mode/' + encodeURIComponent(id);
 
   // ═══ Режимы движка: свои названия, кадры и коды комнат (страницы — modepage.js ENGINE) ═══
@@ -53,9 +55,9 @@
   const TOOL_IC = { studio: 'blocks', studio3d: 'blocks', unity: 'gamepad', photo: 'image', sprites: 'image', fonts: 'text', wheel: 'wheel', random: 'dice', typing: 'keyboard', cps: 'cursor', clicker: 'cursor', quiz: 'puzzle', wardrobe: 'shirt' };
   const ROWS = [
     { id: 'big', title: 'Большие режимы', big: true, items: ['e-play', 'e-kolesoboy', 'e-pzh', 'e-creative', 'e-hole2', ...(LIST.some(g => g.id === 'worms') ? ['e-worms'] : []), 'e-klet', ...AUTO] },   // на своём движке: крупно, настоящими кадрами
-    { id: 'world', title: 'Наш мир', items: ['world', 'kubomir', 'planet', 'terra', 'podzem'] },
-    { id: 'modes', title: 'Режимы', items: ['horde', 'arena', 'raid', 'chervyachki', 'td', 'krokodil'], all: '/play', allText: 'Все →' },
-    { id: 'mini', title: 'Мини-игры', items: ['chess', 'words', 'durak', '2048', 'uno', 'sudoku', 'domino', 'sea', 'snake', 'ludo', 'mahjong', 'kosynka'], all: '/play' },
+    { id: 'world', title: 'Наш мир', items: ['world', 'kubomir', 'planet', 'terra', 'podzem'], all: '/hub?c=worlds' },
+    { id: 'modes', title: 'Экшен', items: ['horde', 'arena', 'raid', 'chervyachki', 'td', 'krokodil'], all: '/hub?c=action' },
+    { id: 'mini', title: 'Мини-игры', items: ['chess', 'words', 'durak', '2048', 'uno', 'sudoku', 'domino', 'sea', 'snake', 'ludo', 'mahjong', 'kosynka'], all: '/hub?c=mini' },
   ];
 
 
@@ -72,14 +74,14 @@
   }
   // сколько играют сейчас (общее «кто онлайн»: только те, кто сам показывает, чем занят) — то же правило, что на странице игры
   function nowCount(it){
-    try { const M = root.D37Mode; return M && M._playing ? M._playing({ id: it.id, join: it.join || '', actG: it.actG || '', kind: it.join ? 'engine' : 'site' }).length : 0; } catch (e) { return 0; }
+    try { const M = root.D37Mode; return M && M._playing ? M._playing({ id: it.id, join: it.join || '', actG: it.actG || '', kind: it.ugc ? 'player' : it.join ? 'engine' : 'site' }).length : 0; } catch (e) { return 0; }
   }
   // цвет под значком инструмента (по его id)
   const artBg = hue => 'radial-gradient(120% 90% at 80% 0%,rgba(255,255,255,.22),transparent 55%),linear-gradient(135deg,hsl(' + ((hue + 40) % 360) + ' 62% 38%),hsl(' + ((hue + 72) % 360) + ' 64% 20%))';
   function cover(it){
     const cov = el('span', 'hv-cov');
     if (it.g) cov.style.background = it.g; else if (!it.shot) { let h = 0; for (const ch of String(it.id)) h = (h * 31 + ch.charCodeAt(0)) >>> 0; cov.style.background = artBg(h % 360); }
-    if (!it.shot) cov.appendChild(ic(it.ic || TOOL_IC[it.id] || 'gamepad', 'hv-ic'));
+    if (!it.shot) cov.appendChild(it.emo ? el('span', 'hv-emo', it.emo) : ic(it.ic || TOOL_IC[it.id] || 'gamepad', 'hv-ic'));   // emo — значок, который выбрал автор игры
     if (it.shot) {
       const im = el('img', 'hv-shot'); im.alt = ''; im.loading = 'lazy'; im.decoding = 'async';
       im.addEventListener('load', () => cov.classList.add('has')); im.addEventListener('error', () => im.remove());
@@ -111,6 +113,29 @@
     a._it = it;
     if (big) live(a, it);
     return a;
+  }
+  // карточка каталога: сама карточка — страница игры, под ней «Играть» и «Об игре» (владелец 26.12: «не видел, чтобы на страницу можно было
+  // перейти»). Есть открытый сервер — «Войти 3/8», сразу к людям. Режим движка с людьми: «Играть» ищет сервер, нет никого — предлагает свой
+  function paintPlay(b, it){
+    const r = root.D37HubFind ? D37HubFind.roomFor(it) : null;
+    b.classList.toggle('live', !!r); b._room = r;
+    b.lastChild.textContent = r ? 'Войти ' + r.n + '/' + r.max : 'Играть';
+    b.href = r && r.href || (it.join ? it.href : it.play);
+  }
+  function tile(it, big){
+    const box = el('div', 'hv-item' + (big ? ' hv-item-big' : '')), acts = el('div', 'hv-acts');
+    const b = el('a', 'hv-play'); b.append(ic('play'), el('span')); b._it = it; paintPlay(b, it);
+    b.addEventListener('click', ev => {
+      if (ev.ctrlKey || ev.metaKey || ev.shiftKey) return;
+      if (b._room) { ev.preventDefault(); D37HubFind.enter(b._room); }
+      else if (it.join && root.D37Join && D37Join.ON() && D37Join.avail()) { ev.preventDefault(); D37Join.quickPlay(it.join, null, { srv: true }); }
+    });
+    const m = el('a', 'hv-more', 'Об игре'); m.href = it.href; m.setAttribute('aria-label', 'Об игре «' + it.title + '»');
+    acts.append(b, m);
+    const c = card(it, big);
+    if (it.ugc) c.appendChild(el('span', 'hv-num', 'Запусков: ' + it.plays + (it.likes ? ' · ♥ ' + it.likes : '')));
+    box.append(c, acts);
+    return box;
   }
   // карточка-ссылка без страницы игры (инструменты: студия, гардероб, «все игры»)
   function tool(id, name, title, tag, href, g){
@@ -189,6 +214,7 @@
     b('save', 'save', 'Сохранение', U.saveSheet);
     b('shots', 'camera', 'Снимки', () => U.shotsSheet());
     b('invite', 'users', 'Позвать друга', e => h.invite(e), null, 'Позвать');
+    b('all', 'trophy', 'Рекорды и задания', null, '/play', 'Рекорды');
     wrap.appendChild(nav);
   }
 
@@ -273,6 +299,7 @@
 
   // «● N» на карточках: сколько играют сейчас
   function paintNow(wrap){
+    for (const b of wrap.querySelectorAll('.hv-play')) paintPlay(b, b._it);
     for (const c of wrap.querySelectorAll('.hv-card, .hv-cont-main')) {
       const it = c._it || (c.parentElement && c.parentElement.dataset.game && item(c.parentElement.dataset.game)); if (!it) continue;
       const on = c.querySelector('.hv-on'); if (!on) continue;
@@ -291,40 +318,49 @@
     }
   }
 
-  // ═══ Меню ═══
-  function menu(host){
+  // ═══ Меню ═══  (o.cat — открыть сразу на категории: /hub/games — «От игроков»)
+  function menu(host, o){
     if (!host) return;
-    const h = H(), U = h && h._ui;
+    const h = H(), U = h && h._ui, F = root.D37HubFind;
     host.textContent = '';
     const wrap = el('div', 'hub wrap hv');
     const head = el('div', 'hv-head');
     head.appendChild(el('h1', 'hv-h1', 'Игры'));
+    if (PEOPLE()) {   // друзья и кто играет — всегда на виду (ряд «Друзья играют» есть, только когда кто-то онлайн)
+      const f = el('a', 'hv-ppl'); f.href = '/hub/people'; f.append(ic('users'), el('span', '', 'Друзья')); head.appendChild(f);
+    }
     who(head);
     wrap.appendChild(head);
-    bar(wrap);
-    try { const J = U && U.join(); if (J) J.lobby(wrap, { slim: true }); } catch (e) {}   // «С людьми»: быстрая игра + код (прячется сам без моста движка)
+    const top = el('div'), feed = el('div', 'hv-feed');   // feed — ряды меню; выбран поиск или категория — вместо них сетка (hub-find.js)
+    wrap.append(top, feed);
     host.appendChild(wrap);
-    friendsRow(wrap);
-    contRow(wrap).catch(() => {});
+    let found = null, live = null;
+    const ui = { item, ENGINE, tile, cover, section, nowCount, fit: () => fit(wrap), changed: () => { if (found) found.draw(); fit(wrap); paintNow(wrap); } };
+    try { const J = U && U.join(); if (J) J.lobby(feed, { slim: true }); } catch (e) {}   // «С людьми»: быстрая игра + код (прячется сам без моста движка)
+    if (F) live = F.live(feed, ui);
+    friendsRow(feed);
+    contRow(feed).catch(() => {});
     for (const r of ROWS) {
-      const list = r.items.map(item).filter(Boolean); if (!list.length) continue;
-      const total = r.id === 'mini' ? games().length : 0;
-      const { sec, strip } = section(r.id, r.title, r.all, total ? 'Все ' + total + ' →' : r.allText || '');
+      const list = r.items.filter(id => !(F && F.NEWER[id] && item(F.NEWER[id]))).map(item).filter(Boolean); if (!list.length) continue;
+      const { sec, strip } = section(r.id, r.title, r.all, 'Все →');
       if (r.big) strip.classList.add('hv-strip-big');
-      for (const it of list) strip.appendChild(card(it, r.big));
-      if (r.id === 'mini') strip.appendChild(tool('all', 'dice', 'Все игры', total ? total + ' игр в каталоге' : 'Каталог игр', r.all, 'linear-gradient(135deg,#334155,#6d28d9)'));
-      wrap.appendChild(sec);
+      for (const it of list) strip.appendChild(tile(it, r.big));
+      feed.appendChild(sec);
+      if (r.id === 'big' && F) F.players(feed, ui).catch(() => {});   // «Игры игроков» — сразу под большими режимами
     }
     // Творчество: студия (главная студии — инструмент, без страницы-подкладки), 3D-мир, Unity, фото
     {
-      const { sec, strip } = section('make', 'Творчество');
+      const { sec, strip } = section('make', 'Творчество', '/hub?c=make', 'Все →');
       const st = (h && h.TILES || []).find(t => t.id === 'studio');
       if (st) strip.appendChild(tool('studio', 'blocks', st.title, st.sub, st.href, 'linear-gradient(135deg,#9a3412,#f59e0b)'));
       for (const id of ['studio3d', 'unity', 'photo', 'sprites', 'fonts']) { const it = item(id); if (it && !(st && st.href === '/play/' + id)) strip.appendChild(card(it)); }
       strip.appendChild(tool('wardrobe', 'shirt', 'Гардероб', 'Девочка, мальчик или манекен', '/hub/wardrobe', 'linear-gradient(135deg,#be185d,#f472b6)'));
-      wrap.appendChild(sec);
+      feed.appendChild(sec);
     }
-    try { root.D37HubCat && D37HubCat.row(wrap, { slim: true }); } catch (e) {}   // «Игры игроков» (hub-catalog.js)
+    if (F) found = F.bar(top, feed, ui, o && o.cat);
+    {   // настройки и помощь — внизу: сверху место играм
+      const sec = el('section', 'hv-sec hv-help'); sec.dataset.row = 'help'; sec.appendChild(el('h2', 'hv-h', 'Настройки и помощь')); bar(sec); wrap.appendChild(sec);
+    }
     const note = el('details', 'hv-note');
     note.appendChild(el('summary', '', 'Что уже есть в новом движке'));
     note.appendChild(el('p', '', 'Один мир на планете: новый мир начинается клеткой в приливной луже, дальше — существо, племя, посёлок; рубка, ремесло, стройка, ' +
@@ -335,7 +371,7 @@
     const onOnline = () => { if (!wrap.isConnected) { off(); return; } paintNow(wrap); };
     const onRoute = () => setTimeout(() => { if (!wrap.isConnected) off(); }, 0);
     let rt = 0; const onSize = () => { clearTimeout(rt); rt = setTimeout(() => { if (wrap.isConnected) fit(wrap); else off(); }, 150); };
-    const off = () => { root.removeEventListener('d37:online', onOnline); root.removeEventListener('d37:route', onRoute); root.removeEventListener('resize', onSize); };
+    const off = () => { if (live) live.off(); live = null; root.removeEventListener('d37:online', onOnline); root.removeEventListener('d37:route', onRoute); root.removeEventListener('resize', onSize); };
     root.addEventListener('resize', onSize);
     fit(wrap);
     root.addEventListener('d37:online', onOnline);

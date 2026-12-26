@@ -47,17 +47,17 @@
     if (cache && Date.now() - cacheAt < 60000) return cache;
     if (inflight) return inflight;
     const c = sb();
-    if (!c) return [];
+    if (!c) return Object.assign([], { failed: true });
     inflight = (async () => {
-      const out = [];
+      const out = []; let bad = 0;
       const pull = async (table, cols, kindOf, play) => {
         try {
-          const { data, error } = await c.from(table).select(cols).eq('status', 'public').order('plays', { ascending: false }).limit(60);
-          if (error || !Array.isArray(data)) return;
+          const { data, error } = await c.from(table).select(cols).eq('status', 'public').order('plays', { ascending: false }).limit(200);
+          if (error || !Array.isArray(data)) { bad++; return; }
           for (const g of data) out.push({ id: String(g.id), title: String(g.title || '').slice(0, 60), icon: String(g.icon || '🎮').slice(0, 16), kind: kindOf(g),
             plays: +g.plays || 0, likes: +g.likes || 0, at: Date.parse(g.updated_at || g.created_at) || 0, age: g.age_rating == null ? null : +g.age_rating,
             by: String(g.profiles && g.profiles.nick || 'игрок').slice(0, 40), href: href(play(g)) });
-        } catch (e) {}
+        } catch (e) { bad++; }
       };
       await Promise.all([
         pull('ugc_games', 'id,title,icon,kind,plays,likes,created_at,updated_at,age_rating,profiles!ugc_games_author_fkey(nick)', g => (KIND[g.kind] ? g.kind : 'tpl'),
@@ -66,7 +66,8 @@
       ]);
       const max = ageMax();
       cache = out.filter(g => g.title.length >= 2 && (g.age == null || g.age <= max));
-      cacheAt = Date.now();
+      cache.failed = bad > 0;   // «не загрузилось» — не то же, что «никто не выложил»
+      cacheAt = bad ? 0 : Date.now();
       return cache;
     })().finally(() => { inflight = null; });
     return inflight;
@@ -142,6 +143,7 @@
   const F = { sort: 'top', genre: 'all' };
   async function page(box){
     if (!box) return;
+    if (root.D37Hub2 && root.D37HubFind && H() && H().v2 && H().v2()) { root.D37Hub2.menu(box, { cat: 'players' }); return; }   // один каталог: тот же /hub, открытый на «От игроков»
     box.textContent = '';
     const wrap = el('div', 'hub wrap');
     const back = el('a', 'hc-back', '← Меню'); back.href = '/hub';

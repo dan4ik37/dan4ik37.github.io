@@ -3131,6 +3131,36 @@
    ]
   },
   {
+   "f": "js/features/hub-find.js",
+   "fn": "enter",
+   "k": "sink:href [location]",
+   "c": "regex",
+   "n": "адрес сервера собирает merge() в hub-find.js: /hub/play/<игра>/<код> или /hub/party/<группа>; игра, код и номер уже прошли шаблоны join.js row() (CODE_RE, ID_RE, список игр)",
+   "xs": [
+    "r.href"
+   ]
+  },
+  {
+   "f": "js/features/hub2.js",
+   "fn": "paintPlay",
+   "k": "sink:href [b]",
+   "c": "regex",
+   "n": "адрес сервера собирает merge() в hub-find.js: /hub/play/<игра>/<код> или /hub/party/<группа>; игра, код и номер уже прошли шаблоны join.js row() (CODE_RE, ID_RE, список игр); it.play — из таблиц кода, у игр игроков hub-catalog.js собирает его из своего раздела и encodeURIComponent(id)",
+   "xs": [
+    "r && r.href || (it.join ? it.href : it.play)"
+   ]
+  },
+  {
+   "f": "js/features/hub2.js",
+   "fn": "tile",
+   "k": "sink:href [m]",
+   "c": "const",
+   "n": "страница игры /hub/mode/<id>: id из таблиц кода или encodeURIComponent (hub-find.js ugcItem)",
+   "xs": [
+    "it.href"
+   ]
+  },
+  {
    "f": "js/features/hub2.js",
    "fn": "card",
    "k": "sink:href [a]",
