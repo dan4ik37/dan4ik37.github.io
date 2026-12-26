@@ -180,6 +180,11 @@ html[data-live] .n-live{display:inline-flex}
   .n-top .lang-btn{width:36px;padding:0}
   .n-top .n-tool{width:38px}
   .n-me>span:last-child:not(:only-child){max-width:84px}
+  /* вошёл — добавились колокольчик и кристаллы: вместо ника только картинка, иначе кнопка профиля уезжает за край экрана */
+  body.is-authed .n-tools{gap:0}
+  body.is-authed .n-top :is(.n-tool,.lang-btn){width:34px;min-width:0;padding-inline:0}
+  body.is-authed .n-me{width:38px;padding:0;justify-content:center;gap:0}
+  body.is-authed .n-me>span:last-child:not(:only-child){position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
   .n-top .n-sub{width:40px;padding:0}
   .n-top .n-sub span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
   html[data-live] .n-live{padding:0 9px}

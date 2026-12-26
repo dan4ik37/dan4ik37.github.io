@@ -76,8 +76,9 @@
   // свои проекты любого состояния (RLS: автор видит все свои) — для блока «Сделай свою игру»
   async function mine(){
     const c = sb(), u = me(); if (!c || !u) return [];
-    const { data } = await c.from('ugc_games').select('id,title,icon,status,plays,likes').eq('author', u.id).order('updated_at', { ascending: false }).limit(30);
-    return (data || []).map(g => ({ page: 'ugc-' + encodeURIComponent(g.id), title: String(g.title || '').slice(0, 60), icon: String(g.icon || '🎮').slice(0, 16), status: g.status, plays: +g.plays || 0, likes: +g.likes || 0 }));
+    const own = (table, page) => c.from(table).select('id,title,icon,status,plays,likes,updated_at').eq('author', u.id).order('updated_at', { ascending: false }).limit(30)
+      .then(({ data }) => (data || []).map(g => ({ page: page + encodeURIComponent(g.id), at: Date.parse(g.updated_at) || 0, title: String(g.title || '').slice(0, 60), icon: String(g.icon || '🎮').slice(0, 16), status: g.status, plays: +g.plays || 0, likes: +g.likes || 0 })), () => []);
+    return (await Promise.all([own('ugc_games', 'ugc-'), own('unity_games', 'unity-')])).flat().sort((a, b) => b.at - a.at);
   }
 
   // ═══ Карточки ═══

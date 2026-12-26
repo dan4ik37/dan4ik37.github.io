@@ -364,14 +364,19 @@
     sheet = doc.createElement('div');
     sheet.className = 'age-sheet ym-hide-content' + (edit ? ' edit' : '');
     sheet.setAttribute('role', 'dialog'); sheet.setAttribute('aria-labelledby', 'ageSheetT');
-    sheet.innerHTML = `<div class="age-sheet-box">
-      <button type="button" class="age-x" data-age-act="${edit ? 'close' : 'later'}" aria-label="Закрыть">✕</button>
-      <div class="age-h" id="ageSheetT">🎂 ${edit ? 'Год рождения' : 'Сколько тебе лет?'}</div>
-      <p>${edit ? 'Меняй, если ошибся. Год нужен, чтобы показывать подходящие тебе игры, ролики и рекламу.' : 'Выбери год рождения — сайт покажет игры, ролики и рекламу, которые подходят по возрасту.'}</p>
-      <div class="age-row"><select class="age-sel ym-disable-keys" aria-label="Год рождения">${yearOptions(validYear(S.y) ? S.y : null)}</select><button type="button" class="age-ok" data-age-act="save">Сохранить</button></div>
+    const x = `<button type="button" class="age-x" data-age-act="${edit ? 'close' : 'later'}" aria-label="${edit ? 'Закрыть' : 'Потом'}">✕</button>`;
+    const row = `<div class="age-row"><select class="age-sel ym-disable-keys" aria-label="Год рождения">${yearOptions(validYear(S.y) ? S.y : null)}</select><button type="button" class="age-ok" data-age-act="save">Сохранить</button></div>`;
+    // первый заход — низкая полоска: страницу под ней видно и можно листать (26.12: на телефоне окно закрывало каталог игр)
+    sheet.innerHTML = edit ? `<div class="age-sheet-box">${x}
+      <div class="age-h" id="ageSheetT">🎂 Год рождения</div>
+      <p>Меняй, если ошибся. Год нужен, чтобы показывать подходящие тебе игры, ролики и рекламу.</p>
+      ${row}
       <div class="age-hint" aria-live="polite"></div>
       <p class="age-lock">🔒 Год видишь только ты: ни другие игроки, ни модераторы, ни админ. Удалить — в ⚙️ Настройки → Сайт.</p>
-      ${edit ? '' : '<div class="age-more"><button type="button" data-age-act="no">Не хочу указывать</button><button type="button" data-age-act="later">Потом</button></div>'}
+    </div>` : `<div class="age-sheet-box">${x}
+      <div class="age-h" id="ageSheetT">🎂 Сколько тебе лет?</div>
+      ${row}
+      <div class="age-foot"><span class="age-hint" aria-live="polite">Для игр, роликов и рекламы по возрасту. 🔒 Видишь только ты</span><button type="button" class="age-no" data-age-act="no">Не хочу указывать</button></div>
     </div>`;
     doc.body.appendChild(sheet);
     const sel = sheet.querySelector('.age-sel'), hint = sheet.querySelector('.age-hint');
@@ -576,8 +581,11 @@ html.d37-h18 [data-age="18"]{display:none!important}
 .age-ok,.age-btn.primary{border:0;background:linear-gradient(135deg,var(--accent,#ff2d55),var(--accent2,#ff6b35));color:#fff}
 .age-ok:disabled{opacity:.6}
 .age-hint{min-height:1.1em;margin-top:.35rem;font-size:.74rem;color:#9a9ab5}.age-hint.err{color:#f87171}
-.age-more{display:flex;gap:.5rem;margin-top:.65rem;flex-wrap:wrap}
-.age-more button{flex:1;min-height:38px;border-radius:10px;border:1px solid rgba(var(--fg-rgb),.12);background:none;color:#c9c9dc;font:700 .74rem Montserrat,system-ui,sans-serif;cursor:pointer}
+.age-sheet:not(.edit) .age-sheet-box{padding:.6rem .7rem .55rem;border-radius:14px}
+.age-sheet:not(.edit) .age-h{font-size:.86rem;margin-bottom:.4rem}.age-sheet:not(.edit) .age-x{top:.35rem;right:.4rem}
+.age-sheet:not(.edit) .age-sel,.age-sheet:not(.edit) .age-ok{height:38px}
+.age-foot{display:flex;align-items:center;gap:.6rem;margin-top:.35rem}.age-foot .age-hint{flex:1;min-height:0;margin:0;font-size:.66rem;line-height:1.3}
+.age-no{flex:none;min-height:32px;padding:0 .2rem;border:0;background:none;color:#c9c9dc;font:700 .7rem Montserrat,system-ui,sans-serif;text-decoration:underline;cursor:pointer}
 @media(max-width:768px){.age-sheet:not(.edit){left:12px;right:12px;width:auto;bottom:calc(66px + env(safe-area-inset-bottom))}}
 .age-reg{margin:.2rem 0 .7rem}.age-reg label{display:flex;align-items:center;gap:.6rem;font-size:.78rem;font-weight:700}.age-reg label span{flex:none}
 .age-reg .age-sel{height:40px}.age-reg small{display:block;margin-top:.3rem;font-size:.68rem;color:var(--muted,#8d8daa)}
