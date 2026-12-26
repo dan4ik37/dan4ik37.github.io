@@ -92,6 +92,7 @@
     return dbp;
   }
   async function idbGet(k){
+    await adoptBye();
     const d = await db(); if (!d) return MEM.get(k) || null;
     return new Promise(res => { try { const r = d.transaction('saves', 'readonly').objectStore('saves').get(k); r.onsuccess = () => res(r.result || null); r.onerror = () => res(MEM.get(k) || null); } catch (e) { res(MEM.get(k) || null); } });
   }
@@ -116,6 +117,42 @@
         t.onerror = t.onabort = () => res({ ok: false, error: er || String(t.error && t.error.name || 'abort') });
       } catch (e) { res({ ok: false, error: String(e && e.message || e) }); }
     });
+  }
+
+  // ═══ Прощальная запись (26.12): закрытие вкладки и обновление страницы обрывают IndexedDB на полпути, и пропадала последняя минута игры.
+  // localStorage пишется сразу, до конца обработчика: мир кладём туда, а при следующем чтении он переходит на своё место (adoptBye). ═══
+  const BYE = 'd37_bye', BYE_B = 'd37_bye_b', BYE_MAX = 4000000;
+  function sayBye(){
+    const h = st.h;
+    if (!h || !SAVES(st.mode, st.opt) || st.crashed || st.hold) return false;
+    try {
+      const b = h.save();
+      if (!okSave(b) || b.length > BYE_MAX) return false;
+      let s = ''; for (let i = 0; i < b.length; i += 8192) s += String.fromCharCode.apply(null, b.subarray(i, i + 8192));
+      localStorage.removeItem(BYE); localStorage.setItem(BYE_B, s);
+      localStorage.setItem(BYE, JSON.stringify({ w: slot(), at: Date.now(), gt: Math.round(playSeconds()) }));   // последним: есть он — есть и мир
+      return true;
+    } catch (e) { dropBye(); return false; }
+  }
+  function dropBye(){ try { localStorage.removeItem(BYE); localStorage.removeItem(BYE_B); } catch (e) {} }
+  let byeP = null;
+  function adoptBye(){
+    if (byeP) return byeP;
+    let m = null, s = '';
+    try { m = JSON.parse(localStorage.getItem(BYE) || 'null'); if (m) s = localStorage.getItem(BYE_B) || ''; } catch (e) { return null; }
+    if (!m) return null;
+    const bytes = Uint8Array.from(s, c => c.charCodeAt(0));
+    if (typeof m.w !== 'string' || !Number.isFinite(m.at) || !okSave(bytes)) { dropBye(); return null; }
+    return byeP = (async () => {
+      let r = { ok: false };
+      try {
+        const [head] = await new Promise(res => { let got = [null]; idbTx([m.w], v => { got = v; return null; }).then(() => res(got)); });
+        if (head && ((+head.at || 0) >= m.at || (+head.chosen || 0) >= m.at)) r = { ok: true };   // обычная запись успела или мир уже сменили сами
+        else { const rec = { bytes, at: m.at, gt: +m.gt || 0, cloud: null }; r = RING ? await RING.put(m.w, rec, {}) : await idbTx([m.w], ([h]) => { rec.cloud = Object.assign({ on: false, ver: null }, h && h.cloud, { dirty: true }); return [[m.w, rec]]; }); }
+      } catch (e) {}
+      if (r.ok) dropBye();
+      byeP = null;
+    })();
   }
 
   // ═══ Облако (js/core/cloud.js грузится по требованию; гостю не нужно) ═══
@@ -334,6 +371,7 @@
       status(put.mem ? 'Этот браузер не хранит сохранения — мир живёт до закрытия вкладки' : 'Не записалось: браузер не дал места');
       if (!st.badSaid) { st.badSaid = true; toast((put.mem ? '⚠️ Этот браузер не хранит сохранения (приватное окно?)' : '⚠️ Мир не записался: в браузере кончилось место') + (me() ? '' : ' — войди, и мир будет в облаке'), 9000); }
     } else { st.saves++; st.savedAt = rec.at; st.first = false; st.pin = ''; st.badSaid = false; }
+    if (why === 'auto') return put.ok;   // своя частая запись — только в браузер, облако идёт своим чередом
     if (shared) { if (put.ok) status('Общая планета: копия сохранена в этом браузере'); return put.ok; }
     return await cloudSave(W, rec, why, put.ok) || put.ok;
   }
@@ -1298,7 +1336,9 @@
       if (!st.h) return;
       if (document.hidden) { st.h.pause(); saveWorld('hidden'); } else st.h.resume();
     });
-    window.addEventListener('pagehide', () => { if (st.h) saveWorld('exit'); });
+    window.addEventListener('pagehide', () => { if (st.h) { sayBye(); saveWorld('exit'); } });
+    // 26.12: движок просит запись раз в минуту; вылет или пропавший свет не должен стоить целой минуты игры
+    setInterval(() => { if (st.h && st.ready && !document.hidden && SAVES(st.mode, st.opt) && Date.now() - Math.max(st.savedAt || 0, st.autoAt || 0) > 20000) { st.autoAt = Date.now(); saveWorld('auto'); } }, 5000);
     // ep9-left: Esc в открытом меню паузы сайта = «Продолжить»; дальше не идёт (движок открыл бы свою паузу поверх). Открытый лист
     // («Снимки») закрывается своим обработчиком первым.
     document.addEventListener('keydown', e => {
