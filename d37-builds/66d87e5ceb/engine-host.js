@@ -249,7 +249,7 @@ function collectDevices(list) {
 }
 // ep38 A2: the build this page script belongs to — stamped by scripts/pack.mjs into this file, d37-page.js, d37_web.js
 // (D37_GLUE_BUILD) and the wasm (custom section «d37_build»); '' = an unpacked page (the repo's web/): no check.
-export const PAGE_BUILD = 'c8813917bf';
+export const PAGE_BUILD = '4e9d382fc3';
 export function wasmBuildOf(module) {
   try { const s = WebAssembly.Module.customSections(module, 'd37_build'); return s.length ? new TextDecoder().decode(s[0]) : ''; } catch (e) { return ''; }
 }
@@ -273,6 +273,17 @@ export async function reloadForBuild(here, files, why) {
 // The game's icon atlas (~600 ray-cast pictures, ~1.1 s native: the larger part of what was left) the same way, in a
 // second one-shot Worker beside it (`set_baked_icons`); rollback ICONS_IN_WORKER = false.
 const ICONS_IN_WORKER = true;
+// split-speed (26.12), WebGL2: shaders a closed game left with the browser are not deleted before they are compiled, or the next game of the
+// tab stands until they are (measured: 333 s instead of 56). The page must live on for it: a reload between two games waits for them again.
+let sweeping = 0;
+function sweepShaders() {
+  if (sweeping || typeof wasmApi.sweep_left_shaders !== 'function') return;
+  const ask = () => { try { if (wasmApi.sweep_left_shaders() > 0) return; } catch (e) { /* the engine is gone */ } clearInterval(sweeping); sweeping = 0; };
+  sweeping = setInterval(ask, 500);
+}
+// split-speed (26.12): and the world does not wait for them: a room of Kolesoboy stood 8 to 15 s before its first frame for pictures it does
+// not even show there. The bag's cells are empty until they come. Rollback (one line): ICONS_LATER = false.
+const ICONS_LATER = true;
 const CHARS_IN_WORKER = true;
 const CHARS_WAIT_MS = 30000;
 // trees-now-skin (23.12): the near trees' pictures too (`set_baked_trees`), after the game's own start: a tree waits undrawn
@@ -651,7 +662,11 @@ export async function start(o) {
   try { if (typeof wasmApi.scene_is_his_game === 'function') hisGame = !!wasmApi.scene_is_his_game(sceneTemplate); } catch (e) { hisGame = heroMode; }
   st.dress = heroMode || hisGame;   // the wardrobe has something to change: the hero's bodies or the grown person
   const charsBaked = !bareMode && heroMode && CHARS_IN_WORKER && typeof wasmApi.set_baked_characters === 'function' && typeof Worker !== 'undefined' ? bakeIn(module, 'bake-chars', { bodies }) : null;
-  const iconsBaked = ICONS_IN_WORKER && typeof wasmApi.set_baked_icons === 'function' && typeof Worker !== 'undefined' ? bakeIn(module, 'bake-icons') : null;
+  const iconsWorker = ICONS_IN_WORKER && typeof wasmApi.set_baked_icons === 'function' && typeof Worker !== 'undefined';
+  const iconsLater = iconsWorker && ICONS_LATER && typeof wasmApi.icons_later === 'function';
+  // (this page has them already: the second game in the same tab)
+  const iconsMissing = iconsLater ? wasmApi.icons_later(true) : true;
+  const iconsBaked = iconsWorker && iconsMissing ? bakeIn(module, 'bake-icons') : null;
   const takeChars = async () => {
     const t = performance.now();
     const got = charsBaked ? await charsBaked : null;
@@ -660,7 +675,7 @@ export async function start(o) {
       try { st.charsBaked = !!wasmApi.set_baked_characters(got.bytes); st.charsBakeMs = Math.round(got.ms || 0); } catch (e) { log('characters: ' + String(e).slice(0, 120)); }
     }
     log('characters: ' + (!heroMode ? 'none (the mode has its own body)' : st.charsBaked ? 'baked in a Worker (' + st.charsBakeMs + ' ms there, waited ' + st.charsWaitMs + ' ms)' : 'baked on the page'));
-    if (!iconsBaked) return;
+    if (!iconsBaked || iconsLater) return;
     const t2 = performance.now();
     const ic = await iconsBaked;
     st.iconsWaitMs = Math.round(performance.now() - t2);
@@ -1111,6 +1126,15 @@ export async function start(o) {
     mark('scene_main');
     initTerrain();
   }
+  // split-speed (26.12): the items' pictures, when they come (ICONS_LATER). None came: made here, as before.
+  if (iconsLater && iconsBaked) iconsBaked.then((ic) => {
+    if (st.app !== app || st.dead) return;
+    const t = performance.now();
+    if (ic) { try { st.iconsBaked = !!wasmApi.set_baked_icons(ic.bytes); st.iconsBakeMs = Math.round(ic.ms || 0); } catch (e) { log('icons: ' + String(e).slice(0, 120)); } }
+    wasmApi.icons_later(false);
+    app.renew_icons();
+    log('icons: ' + (st.iconsBaked ? 'came after the world (' + st.iconsBakeMs + ' ms in a Worker)' : 'made on the page') + ', ' + Math.round(performance.now() - t) + ' ms here');
+  }).catch((e) => log('icons: ' + String(e && e.message || e).slice(0, 120)));
   const planet = app.is_planet();
   // EP7 the game layer (a scene with a `game` block): the HUD is drawn and hit tested by the engine; this glue only
   // forwards keys / pointers (the same rules as the engine's page d37-page.js). Its save rides in save() (GAME section).
@@ -2131,6 +2155,7 @@ export async function start(o) {
       // the game's sound stops with the game (it lives outside the app object and would keep playing on the site)
       try { a && a.audio_close(); } catch (e) { /* no sound */ }
       try { a && a.free(); } catch (e) { /* already freed */ }
+      sweepShaders();
       // c-studio R2 GPU_FREE: the device's memory now, not whenever the garbage collector runs
       if (gpuFree(o)) {
         for (const d of st.gpuDevices || []) { try { d.destroy(); } catch (e) { /* gone */ } }
