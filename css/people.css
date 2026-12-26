@@ -21,7 +21,13 @@
 .str-n{display:flex;gap:8px}.str-n .ent-inp{flex:1;min-width:0;min-height:44px}
 
 .pl-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px;margin-top:12px}
-.pl-now>.ent-dim{margin-top:8px}
+.pl-idle{display:grid;gap:12px;justify-items:start;margin-top:8px}
+.pl-guest{display:grid;gap:14px;max-width:640px}.pl-guest h1{margin:0;font:700 36px/1.1 var(--n-font);color:var(--n-text)}
+.pl-go{display:flex;flex-wrap:wrap;gap:10px}
+.pl-what{display:grid;gap:16px;margin:14px 0 0;padding:20px 0 0;border-top:1px solid var(--n-line);list-style:none}
+.pl-what li{display:flex;gap:14px}.pl-what .ic{width:24px;height:24px;color:var(--n-part)}
+.pl-what b{display:block;font-size:17px}.pl-what span:not(.ic){color:var(--n-muted);font-size:15px}
+.ent-ppl>.pl:has(.pl-guest){grid-column:1/-1!important}
 .pl-card{overflow:hidden;border:1px solid var(--n-line);border-radius:16px;background:var(--n-s1)}
 .pl-pic{position:relative;display:grid;place-items:center;aspect-ratio:16/8;background:var(--n-s2);color:var(--n-muted)}
 .pl-pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
