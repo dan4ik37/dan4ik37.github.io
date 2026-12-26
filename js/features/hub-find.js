@@ -231,7 +231,7 @@
     const a = el('div', 'hv-acts'); a.append(go, tools); box.append(ol, a); sec.append(box);
     if (mine && mine.length) {
       const l = el('div', 'hv-mine'), sum = mine.reduce((n, g) => n + g.plays, 0); l.append(el('b', '', 'Твои проекты · запусков: ' + sum));
-      for (const g of mine.slice(0, 6)) { const r = el('a', 'hv-mine-r'); r.href = g.status === 'public' ? '/hub/mode/' + g.page : '/play/studio'; r.append(el('span', '', g.icon + ' ' + g.title), el('small', '', (STATUS[g.status] || '') + ' · запусков ' + g.plays + ' · ♥ ' + g.likes)); l.append(r); }
+      for (const g of mine.slice(0, 6)) { const r = el('a', 'hv-mine-r'); r.href = g.status === 'public' ? '/hub/mode/' + g.page : g.page.startsWith('unity-') ? '/play/unity' : '/play/studio'; r.append(el('span', '', g.icon + ' ' + g.title), el('small', '', (STATUS[g.status] || '') + ' · запусков ' + g.plays + ' · ♥ ' + g.likes)); l.append(r); }
       sec.append(l);
     }
     host.appendChild(sec);
