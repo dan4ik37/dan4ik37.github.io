@@ -1,0 +1,25 @@
+// lane M 04.12: the board / card table (game board, R-LATE-1204-01 type 1) — a BARE mode (assets/modes/board.scene.json
+// "world": {"src": "none"}): the planet block below only satisfies the scene format (a game layer needs one); the engine
+// never builds it — the table stands on the void stage (game/scene/bare.rs). `start` opens the table on the first tick.
+// The site's /d37-config/games/board.json points here ("scene": "board").
+(
+    version: 0,
+    name: "board",
+    seed: 37,
+    terrain: (radius: 1),
+    sun: (azimuth_deg: 0, elevation_deg: 45),
+    cameras: {},
+    planet: (
+        profile: "home",
+        at: (29.0, 80.36),
+        altitude: 0,
+        yaw_deg: 250,
+        pitch_deg: -8,
+        time: 1800,
+        views: {},
+    ),
+    game: (spawn: Home, hints: false, radius: 72, forest: 0.5),
+    start: ["game board play"],
+    // this scene IS the mode scene assets/modes/board.scene.json (its systems, keys, HUD and picture)
+    mode: Some("board"),
+)

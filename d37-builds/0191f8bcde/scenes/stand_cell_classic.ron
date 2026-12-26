@@ -1,0 +1,20 @@
+// Lane E (before shots): the cell stage with the pre-pass membrane look — in the sea shallows of the home beach — your colony (kin wear your body, mates shimmer), a
+// hunter nearby, food motes. `d37 shot stand_cell --ticks 600`.
+(
+    version: 0,
+    name: "stand_cell_classic",
+    seed: 37,
+    terrain: (radius: 1),
+    sun: (azimuth_deg: 0, elevation_deg: 45),
+    cameras: {},
+    planet: (
+        profile: "home",
+        at: (29.070, 80.116),
+        altitude: 0,
+        yaw_deg: 258,
+        pitch_deg: -21,
+        time: 1930,
+    ),
+    game: (spawn: Home, hints: false, radius: 20, forest: 0),
+    start: ["game cell look classic", "game cell start", "game cell grow 60", "game cell spawn kin 2", "game cell spawn grazer 2", "game cell spawn symbiont 1"],
+)

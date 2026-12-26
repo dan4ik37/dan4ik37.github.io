@@ -1,0 +1,43 @@
+{
+  "format": 1,
+  "kind": "scene",
+  "id": "hole2",
+  "title": "Чёрная дыра 2",
+  "note": "lane C 03.12: a 2D arena mode — lane M 04.12: no world under it at all (scene/bare.rs: no planet, no region, no person, no world Worker), only its systems, keys and HUD.",
+  "world": {
+    "src": "none"
+  },
+  "systems": [
+    "progress",
+    "hole2"
+  ],
+  "controls": [
+    "move",
+    "look",
+    "jump",
+    "act",
+    "use",
+    "pointer"
+  ],
+  "hud": [
+    "mode2d",
+    "notes",
+    "toasts",
+    "pause"
+  ],
+  "nature": false,
+  "start": [
+    "game hole2 play"
+  ],
+  "render": {
+    "note": "lane C: its own picture — the old site «Чёрная дыра» space (#070a18); no planet sky, clouds, sun, terrain, sea or scatter; top-down camera from the first frame; the mode draws its own body",
+    "backdrop": [
+      0.027,
+      0.039,
+      0.094
+    ],
+    "camera": "top",
+    "avatar": "none",
+    "light": 1.0
+  }
+}

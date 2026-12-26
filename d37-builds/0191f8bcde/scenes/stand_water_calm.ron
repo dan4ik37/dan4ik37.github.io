@@ -1,0 +1,19 @@
+// Lane W: the same sea as stand_water_waves in dead calm (`game sea 0`): the swell alone — it must still be alive.
+(
+    version: 0,
+    name: "stand_water_calm",
+    seed: 37,
+    terrain: (radius: 1),
+    sun: (azimuth_deg: 0, elevation_deg: 45),
+    cameras: {},
+    planet: (
+        profile: "home",
+        at: (29.070, 80.116),
+        altitude: 0,
+        yaw_deg: 258,
+        pitch_deg: -10,
+        time: 1930,
+    ),
+    game: (spawn: Home, hints: false, radius: 20, forest: 0),
+    start: ["game combat body human", "game weather set clear 12", "time 12:00", "game sea 0"],
+)

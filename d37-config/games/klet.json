@@ -5,7 +5,7 @@
   "scene": "valley",
   "engine": {
     "channel": "stable",
-    "build": "91a61215ab"
+    "build": "0191f8bcde"
   },
   "note": "Только отличия этой игры от общих настроек (engine.json). Канал движка: stable (папка /d37/) или preview (/d37-preview/); \"build\": \"<id>\" — закрепить сборку.",
   "values": {}

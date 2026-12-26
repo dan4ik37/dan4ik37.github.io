@@ -1,0 +1,43 @@
+{
+  "format": 1,
+  "kind": "scene",
+  "id": "worms",
+  "title": "Червячки",
+  "note": "R-LATE-1223-24: a mode seen from above under the ground: no world under it (scene/bare.rs), only its systems, keys and HUD.",
+  "world": {
+    "src": "none"
+  },
+  "systems": [
+    "progress",
+    "worms"
+  ],
+  "controls": [
+    "move",
+    "look",
+    "jump",
+    "act",
+    "use",
+    "pointer"
+  ],
+  "hud": [
+    "mode2d",
+    "notes",
+    "toasts",
+    "pause"
+  ],
+  "nature": false,
+  "start": [
+    "game worms play"
+  ],
+  "render": {
+    "note": "its own picture is the earth in a cut (d37-render earth.rs); the backdrop is the colour of the soil before its first frame; top-down camera from the first frame; no person",
+    "backdrop": [
+      0.035,
+      0.02,
+      0.013
+    ],
+    "camera": "top",
+    "avatar": "none",
+    "light": 1.0
+  }
+}

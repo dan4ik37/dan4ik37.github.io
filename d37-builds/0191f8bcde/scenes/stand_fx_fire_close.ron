@@ -1,0 +1,20 @@
+// Lane FX: the campfire right in front of the camera at night (the particles' overdraw at its worst).
+// logs and the grass.
+(
+    version: 0,
+    name: "stand_fx_fire_close",
+    seed: 37,
+    terrain: (radius: 1),
+    sun: (azimuth_deg: 0, elevation_deg: 45),
+    cameras: {},
+    planet: (
+        profile: "home",
+        at: (29.0, 80.36),
+        altitude: 0,
+        yaw_deg: 0,
+        pitch_deg: -10,
+        time: 1930,
+    ),
+    game: (spawn: Home, hints: false, radius: 48, forest: 0.4),
+    start: ["game build place campfire ~0.9 ~0 ~0.4", "game weather set clear 12", "time 23:00"],
+)

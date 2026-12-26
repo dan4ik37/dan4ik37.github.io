@@ -1,0 +1,20 @@
+// Lane FX: a campfire at noon in clear weather, seen from close by: flames, smoke column, the contact shadows of the
+// logs and the grass.
+(
+    version: 0,
+    name: "stand_fx_fire_day",
+    seed: 37,
+    terrain: (radius: 1),
+    sun: (azimuth_deg: 0, elevation_deg: 45),
+    cameras: {},
+    planet: (
+        profile: "home",
+        at: (29.0, 80.36),
+        altitude: 0,
+        yaw_deg: 0,
+        pitch_deg: -10,
+        time: 1930,
+    ),
+    game: (spawn: Home, hints: false, radius: 48, forest: 0.4),
+    start: ["game build place campfire ~1.6 ~0 ~3.0", "game weather set clear 12", "time 11:30"],
+)

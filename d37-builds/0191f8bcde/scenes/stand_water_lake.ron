@@ -1,0 +1,22 @@
+// Lane W (R-LATE-1204-05): the v3 lake (scenarios/lake_v3.ron) — clear fresh water: the bed from the shore out to the
+// deep, seen from 16 m up at tick 1 (the body starts in the air: first person, so only the lake is in the picture).
+// The same water with silt stirred at the feet: stand_water_silt.
+(
+    version: 0,
+    name: "stand_water_lake",
+    seed: 31337,
+    terrain: (radius: 1),
+    sun: (azimuth_deg: 0, elevation_deg: 45),
+    cameras: {},
+    planet: (
+        profile: "world_random_v3@31337",
+        at: (-12.958907, -144.279879),
+        altitude: 16,
+        yaw_deg: 0,
+        pitch_deg: -32,
+        time: 173,
+        date_ms: 1800014400000,
+    ),
+    game: (spawn: Home, hints: false, radius: 20, forest: 0),
+    start: ["first", "time 11:30", "game weather set clear 12"],
+)
