@@ -23,6 +23,7 @@
   const KOL_ROOMS = !(typeof ROOMS_ON !== 'undefined' && ROOMS_ON.kolesoboy === false);   // комнаты «Колесобоя» (js/core/config.js)
   const games = () => { try { return typeof GAMES !== 'undefined' && Array.isArray(GAMES) ? GAMES : []; } catch (e) { return []; } };
   const ID_RE = /^[a-z0-9][a-z0-9_-]{1,39}$/i;
+  const PEOPLE = () => { try { return typeof ENTRY_MENU !== 'undefined' && !!ENTRY_MENU; } catch (e) { return false; } };   // страница /hub/people (js/features/people.js)
   const page = id => '/hub/mode/' + encodeURIComponent(id);
 
   // ═══ Режимы движка: свои названия, кадры и коды комнат (страницы — modepage.js ENGINE) ═══
@@ -299,6 +300,9 @@
     const wrap = el('div', 'hub wrap hv');
     const head = el('div', 'hv-head');
     head.appendChild(el('h1', 'hv-h1', 'Игры'));
+    if (PEOPLE()) {   // друзья и кто играет — всегда на виду (ряд «Друзья играют» есть, только когда кто-то онлайн)
+      const f = el('a', 'hv-ppl'); f.href = '/hub/people'; f.append(ic('users'), el('span', '', 'Друзья')); head.appendChild(f);
+    }
     who(head);
     wrap.appendChild(head);
     bar(wrap);
