@@ -893,3 +893,4 @@ button.n-chip{font-family:var(--n-font)}
   .hv-sels{display:grid;grid-template-columns:minmax(0,.86fr) minmax(0,.96fr) minmax(0,1.18fr);gap:6px}.hv-sel{padding:0 2px 0 6px}
   .hv-spot :is(.hv-play,.hv-more){padding:0 12px;font-size:13.5px}.hv-spot .hv-play{flex:1 1 110px}
 }
+@media (max-width:640px){.hv-mine-r{flex-direction:column;align-items:flex-start;gap:3px}.hv-mine-r span,.hv-mine-r small{max-width:100%}}
