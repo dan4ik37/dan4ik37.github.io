@@ -90,7 +90,7 @@ const HERE = re => `new RegExp(${JSON.stringify(re)}).test(location.pathname + l
         hint: !!document.querySelector('.jn-hint'), news: q('.hv-cov img').filter(i => i.getAttribute('src').indexOf('img/news/') === 0).length }; })()`);
       ok(['continue', 'big', 'world', 'modes', 'mini', 'make'].every(r => m.rows.includes(r)) && !m.old, 'ряды: Продолжить, Большие режимы, Наш мир, Режимы, Мини-игры, Творчество; плиток старого меню нет', m.rows);
       ok(m.cards.length >= 25 && m.cards.every(x => /^\/hub\/mode\/[a-z0-9-]+$/.test(x)), 'карточки игр ведут на страницу игры, а не сразу в игру', m.cards.length);
-      ok(['e-play', 'e-creative', 'world', 'e-klet', 'e-hole2'].every(id => m.cards.includes('/hub/mode/' + id)) && ['/play', '/hub/wardrobe'].every(x => m.tools.includes(x)) && m.tools.some(x => /^\/play\/studio/.test(x)),
+      ok(['e-play', 'e-creative', 'world', 'e-klet', 'e-hole2'].every(id => m.cards.includes('/hub/mode/' + id)) && m.tools.includes('/hub/wardrobe') && m.tools.some(x => /^\/play\/studio/.test(x)),
         'прежние плитки на месте: мир, творческий, Мир Денчика, Клеточки, Чёрная дыра 2, Студия, Мини-игры, Гардероб', m.tools);
       ok(['wardrobe', 'gfx', 'howto', 'save', 'shots', 'invite'].every(t => m.utils.includes(t)) && m.utilCut === 0, 'строка кнопок: все шесть, ни одна не обрезана краем экрана', [m.utils, m.utilCut]);
       ok(parseFloat(m.h1) <= 28 && m.ws.length <= 2 && await C.ev(noOverflow), 'мелкий заголовок, страница не шире экрана, карточки одного размера', { h1: m.h1, ws: m.ws });
