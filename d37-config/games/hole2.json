@@ -5,7 +5,7 @@
   "scene": "hole2",
   "engine": {
     "channel": "stable",
-    "build": "66d87e5ceb"
+    "build": "1173ac976a"
   },
   "values": {}
 }
