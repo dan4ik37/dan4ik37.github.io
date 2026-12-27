@@ -46,7 +46,7 @@ for (const f of fs.readdirSync(dist)) if (fs.statSync(path.join(dist, f)).isDire
 copy(hostSrc, 'engine-host.js');
 // ORACLE шаг 1: d37_web_bg.wasm.br — brotli-11 ЭТОГО wasm, при каждом импорте заново (старый .br рядом с новым wasm отдал бы
 // чужую сборку). Его отдаёт наш сервер game.dan4ik37.com (Caddy precompressed: ≈7 МБ вместо ≈10 МБ gzip); Vercel его не трогает.
-if (!PIN) {
+{   // и для закреплённой папки (27.12): загрузчик берёт .br сам, если сайт отдаёт его с Content-Encoding: br (vercel.json), иначе обычный wasm
   const zlib = await import('node:zlib');
   const br = zlib.brotliCompressSync(wasm, { params: { [zlib.constants.BROTLI_PARAM_QUALITY]: 11, [zlib.constants.BROTLI_PARAM_LGWIN]: 24, [zlib.constants.BROTLI_PARAM_SIZE_HINT]: wasm.length } });
   fs.writeFileSync(path.join(out, 'd37_web_bg.wasm.br'), br);

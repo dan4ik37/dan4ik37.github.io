@@ -157,6 +157,19 @@
       ]
     },
     {
+      "source": "/d37-builds/:build/d37_web_bg.wasm.br",
+      "headers": [
+        {
+          "key": "Content-Encoding",
+          "value": "br"
+        },
+        {
+          "key": "Content-Type",
+          "value": "application/wasm"
+        }
+      ]
+    },
+    {
       "source": "/d37-builds/:build/audio/:path*",
       "headers": [
         {
