@@ -33,7 +33,7 @@
   const TAG_RE = /^[a-z0-9]{8,16}$/;
   const BUILD_RE = /^[0-9a-f]{6,16}$/;
   const RELAY_NOTE = 'Нужен сервер-посредник — пока играть можно только с друзьями';
-  const CONNECT_MS = 12000, KNOCK_MS = 20000, KNOCK_AGAIN = 4000, DIALS = 3, HOST_MS = 40000;   // HOST_MS: сколько хозяин держит место тому, чья страница стоит
+  const CONNECT_MS = 12000, KNOCK_MS = 20000, KNOCK_AGAIN = 4000, DIALS = 3, DIALS_CROWD = 8, HOST_MS = 40000;   // HOST_MS: сколько хозяин держит место тому, чья страница стоит
   // срок, который идёт только по живой странице (24.12, «Колесобой» вдвоём): пока собирается мир, страница стоит до 10 с, а письма от
   // хозяина ждут в очереди. Обычный setTimeout за это время кончался, и друг оставался с ботами, хотя хозяин ответил сразу. Стоянка любой
   // длины стоит здесь не больше секунды, и до следующего шага пришедшее успевает прочитаться. Возвращает «отменить».
@@ -60,6 +60,7 @@
     full: 'Комната полная',
     relay: RELAY_NOTE + ': сервер-посредник сейчас недоступен (без него соединяются дети, гости и не-друзья)',
     ice: 'Сеть не пропустила соединение (нет пути через интернет и нет сервера-посредника) — играешь с ботами',
+    crowd: 'Сервер-посредник сейчас занят: свободных мест нет — играешь с ботами, зайди по ссылке ещё раз через пару минут',
     timeout: 'Хозяин не ответил за 20 секунд — играешь с ботами',
     engine: 'Комнаты без сервера появятся с новой версией игры — пока играешь с ботами',
     desync: 'Твоя игра всё время расходилась с комнатой (3 выравнивания за минуту не помогли) — тебя отключили',
@@ -88,7 +89,7 @@
     const c = d.cands;
     return 'p2p ' + d.role + ' · ' + (d.policy || '-') + ' · turn ' + (d.turn || '-') + ' · ice h' + c.host + ' s' + c.srflx + ' r' + c.relay + ' · sig ' + (d.sig ? 1 : 0) +
       ' · сборка ' + (d.buildMe || '?') + (d.buildHost && d.buildHost !== d.buildMe ? '≠' + d.buildHost : '') + ' · 1-й байт ' + (d.firstMs < 0 ? '-' : d.firstMs + ' мс') +
-      (d.resyncs ? ' · выравниваний ' + d.resyncs : '') + (d.saved ? ' · спасла 2-я линия ' + d.saved : '') + (d.net ? ' · ' + d.net : '') + (d.cause ? ' · причина ' + d.cause : '');
+      (d.resyncs ? ' · выравниваний ' + d.resyncs : '') + (d.crowd ? ' · мест нет ' + d.crowd : '') + (d.saved ? ' · спасла 2-я линия ' + d.saved : '') + (d.net ? ' · ' + d.net : '') + (d.cause ? ' · причина ' + d.cause : '');
   }
   // одна причина на попытку: игроку — понятный текст, в errlog — p2p:<код> с записью без личных данных
   function setCause(r, cause, quiet){
@@ -355,11 +356,13 @@
   function fail(r, c, why){
     if (CAUSE_TEXT[why] && ['out', 'friends', 'shut'].includes(why)) { r.failed = why; setCause(r, why); return; }   // комната ответила, почему не пускает: повторять незачем
     // c.knock: хозяин так и не ответил на «тук-тук» (правило адреса ещё не знали — посредник тут ни при чём)
-    const cause = why === 'relay' ? 'relay' : c.knock ? 'timeout' : c.relay && !relayOk() ? 'relay' : 'ice';
+    const cause = why === 'relay' ? 'relay' : c.knock ? 'timeout' : c.relay && !relayOk() ? 'relay' : c.crowd ? 'crowd' : 'ice';
     // хозяин ответил, а соединение не сложилось (стояла его страница, потерялось письмо): звоним ещё, движок всё это время ждёт
-    if (cause === 'ice' && why !== 'nope' && r.dials < DIALS) {
+    // у посредника нет мест: они освобождаются, поэтому звоним дольше и реже
+    if ((cause === 'ice' || cause === 'crowd') && why !== 'nope' && r.dials < (cause === 'crowd' ? DIALS_CROWD : DIALS)) {
       if (r.dials === 1) say(r, '🔁 Соединение не сложилось — пробую ещё раз…');
-      patience(700, () => { if (room === r && !r.links.size) connect(r, c.tag, false).catch(e => report('connect', e && e.message)); });
+      if (cause === 'ice') r.wide = true;
+      patience(cause === 'crowd' ? 8000 : 700, () => { if (room === r && !r.links.size) connect(r, c.tag, false).catch(e => report('connect', e && e.message)); });
       return;
     }
     r.failed = cause === 'relay' ? 'relay' : 'connect';
@@ -474,8 +477,14 @@
     dc.onclose = () => closeConn(r, c, 'closed');
     dc.onerror = () => closeConn(r, c, 'error');
   }
+  // место на посреднике берёт каждая его дорога (udp и tcp), а мест на одно имя 12. Сначала просим одну, udp; не сложилось — обе
+  function oneWay(list){
+    const l = (Array.isArray(list) ? list : []).map(x => { const u = [].concat(x && x.urls || []), k = u.filter(y => !/^turns?:.*transport=tcp/i.test(String(y)) && !/^turns:/i.test(String(y))); return Object.assign({}, x, { urls: k }); }).filter(x => x.urls.length);
+    return hasTurn(l) ? l : list;
+  }
   async function makePc(r, c){
-    const cfg = await iceFor(c.relay);
+    const cfg = Object.assign({}, await iceFor(c.relay));
+    if (c.relay && !c.wide) cfg.iceServers = oneWay(cfg.iceServers);
     if (r.diag) { r.diag.policy = c.relay ? 'relay' : 'direct'; r.diag.turn = turnSrc(cfg.iceServers); r.diag.turnOk = !!cfg.ok; }
     if (c.relay && !cfg.ok) { closeConn(r, c, 'relay'); return null; }
     const pc = new RTCPeerConnection({ iceServers: cfg.iceServers || [], iceTransportPolicy: c.relay ? 'relay' : 'all' });
@@ -487,6 +496,8 @@
       if (c.relay && !/ typ relay/.test(ev.candidate.candidate || '')) return;   // как в звонках: свой адрес не отдаём никогда
       sigSend(r, c.tag, 'ice', ev.candidate.toJSON ? ev.candidate.toJSON() : ev.candidate);
     };
+    // посредник отказал в месте (486): это не «сеть не пропустила»
+    pc.onicecandidateerror = ev => { if (ev && ev.errorCode === 486) { c.crowd = true; if (r.diag) r.diag.crowd = (r.diag.crowd || 0) + 1; if (r.host && !c.link) sigSend(r, c.tag, 'crowd', null, { n: c.no }); } };
     // оборвалось (вкладку закрыли, пропала сеть): ждём 5 с — вернулось ли, иначе соединение закрыто (движок узнаёт peerLeft)
     pc.onconnectionstatechange = () => { const cs = pc.connectionState; if (c.dropT) c.dropT(); if (cs === 'failed' || cs === 'closed') closeConn(r, c, cs); else if (cs === 'disconnected') c.dropT = patience(5000, () => { if (pc.connectionState === 'disconnected') closeConn(r, c, 'lost'); }); };
     return pc;
@@ -496,6 +507,7 @@
     if (!TAG_RE.test(to) || to === tag) return;
     const old = r.conns.get(to); if (old && !old.dead) return;
     const c = { tag: to, migr: !!migr, relay: true, link: 0, cands: [], knock: true, n: r.dials = (r.dials || 0) + 1 };
+    c.wide = r.wide === true || !!migr && r.wideSeen === true;   // к новому хозяину второй раз не звонят: кому раньше нужны были обе дороги, просит обе сразу
     r.conns.set(to, c);
     c.timer = patience(migr ? CONNECT_MS : KNOCK_MS, () => closeConn(r, c, 'timeout'));
     // сначала «тук-тук»: правило адреса нужно до соединения, а данные другой стороны (друг? 18+? скрыт?) приходят в ответе
@@ -513,7 +525,7 @@
     secondLine(r, c, pc);
     const o = await pc.createOffer();
     await pc.setLocalDescription(o);
-    sigSend(r, c.tag, 'offer', { type: o.type, sdp: o.sdp }, { info: pubInfo(), n: c.n, q: qMine(r) });
+    sigSend(r, c.tag, 'offer', { type: o.type, sdp: o.sdp }, { info: pubInfo(), n: c.n, q: qMine(r), wide: c.wide || undefined });
   }
   async function onSig(r, d){
     if (d && d.t === 'who' && d.to === '*' && r.host && lob.mine && lob.mine.code === r.code && TAG_RE.test(String(d.from || '')) && d.from !== tag) { sigSend(r, String(d.from), 'here', wireEntry(lob.mine)); return; }
@@ -539,7 +551,8 @@
       if (no) { r.asking.delete(from); sigSend(r, from, 'nope', no); return; }
       const old = r.conns.get(from); if (old) closeConn(r, old, '');
       if (r.links.size >= 15) return;
-      const c = { tag: from, relay: (await policyFor(d.info)) === 'relay', link: 0, cands: early, q: qOf(d.q), who: mark(r, uidOf(d.info)) };
+      const c = { tag: from, relay: (await policyFor(d.info)) === 'relay', link: 0, cands: early, q: qOf(d.q), who: mark(r, uidOf(d.info)), wide: d.wide === true, no: d.n };
+      if (c.wide) r.wideSeen = true;
       if (r.asking.get(from) === early) r.asking.delete(from);
       r.conns.set(from, c);
       c.timer = patience(HOST_MS, () => closeConn(r, c, 'timeout'));
@@ -565,6 +578,8 @@
       if (early) { if (early.length < 64) early.push(cand); return; }
       if (c.relay && cand.candidate && !/ typ relay/.test(cand.candidate)) return;
       if (c.pc && c.pc.remoteDescription) { try { await c.pc.addIceCandidate(cand); } catch (e) {} } else c.cands.push(cand);
+    } else if (d.t === 'crowd') {   // мест на посреднике не хватило хозяину: гость скажет это своими словами и позвонит ещё
+      const c = r.conns.get(from); if (c && !c.link && d.n === c.n) c.crowd = true;
     } else if (d.t === 'nope') {
       const c = r.conns.get(from);
       if (c && c.link && d.d === 'out' && from === r.hostTag) { setCause(r, 'out'); closeConn(r, c, ''); return; }

@@ -29,7 +29,7 @@ function world(shut) {   // shut: комнаты «Колесобоя» толь
     const p = { name, mail: [], timers: new Map(), n: 1, until: 0, log: [], toasts: [], joined: 0 };
     const add = (f, ms, every) => { const id = p.n++; p.timers.set(id, { at: W.now + (+ms || 0), f, every: every ? Math.max(1, +ms || 0) : 0 }); return id; };
     class RTC {
-      constructor() { this.connectionState = 'new'; this.other = null; W.rtc.made++; p.pcs = (p.pcs || []).concat(this); }
+      constructor(cfg) { this.ways = (cfg && cfg.iceServers || []).flatMap(x => x.urls); if (W.crowd && W.crowd(p)) { this.crowded = true; W.post(p, () => this.onicecandidateerror && this.onicecandidateerror({ errorCode: 486 })); } this.connectionState = 'new'; this.other = null; W.rtc.made++; p.pcs = (p.pcs || []).concat(this); }
       createDataChannel(label, o) { const d = new Wire(W, p, label, o); if (o && o.negotiated) { if (o.ordered !== false || o.id !== 100) throw new Error('quick: ' + JSON.stringify(o)); if (p.quick === 'refused') throw new Error('OperationError: no such channel'); this.quick = d; } else this.dc = d; return d; }
       async createOffer() { return { type: 'offer', sdp: 'o' + (RTC.id = (RTC.id || 0) + 1) + name }; }
       async createAnswer() { return { type: 'answer', sdp: 'a' + this.remoteDescription.sdp }; }
@@ -39,7 +39,8 @@ function world(shut) {   // shut: комнаты «Колесобоя» толь
         this.remoteDescription = d;
         if (d.type !== 'answer') { this.p = p; return; }
         if (W.rtc.fail > 0) { W.rtc.fail--; return; }   // путь не сложился: ни «connected», ни «failed»
-        const host = W.sdp[d.sdp]; if (host.connectionState === 'closed') return;   // хозяин уже положил трубку
+        const host = W.sdp[d.sdp]; if (host.crowded || this.crowded || W.noUdp && [host, this].some(x => !x.ways.some(u => /tcp/.test(u)))) return;
+        if (host.connectionState === 'closed') return;   // хозяин уже положил трубку
         const me = this, dc = new Wire(W, host.p, 'room'); dc.other = this.dc; this.dc.other = dc;
         const both2 = () => { if (host.quick && me.quick) { host.quick.other = me.quick; me.quick.other = host.quick; } for (const q of [host.quick, me.quick]) if (q && q.p.quick !== 'shut' && q.readyState === 'connecting') { q.readyState = 'open'; if (q.onopen) q.onopen(); } };
         W.post(host.p, () => { host.connectionState = 'connected'; dc.readyState = 'open'; both2(); host.ondatachannel({ channel: dc }); dc.onopen(); }, 60);
@@ -51,7 +52,7 @@ function world(shut) {   // shut: комнаты «Колесобоя» толь
       setTimeout: (f, ms) => add(f, ms), setInterval: (f, ms) => add(f, ms, true), clearTimeout: id => p.timers.delete(id), clearInterval: id => p.timers.delete(id),
       Date: class extends Date { static now() { return W.now; } }, performance: { now: () => W.now }, location: { hostname: 'x' }, localStorage: { getItem: () => null }, sessionStorage: { getItem: () => null, setItem() {} },
       crypto: require('crypto').webcrypto, RTCPeerConnection: RTC, RTCSessionDescription: Object, JOIN_P2P: true, ...(shut !== undefined && { ROOMS_OPEN: { klet2: true, kolesoboy: !shut } }), d37Err: (w, e) => p.log.push(w + ' ' + (e && e.message)),
-      __d37P2PRelayOk: () => true, __d37P2PIce: relay => ({ iceServers: [], relay, ok: true }),
+      __d37P2PRelayOk: () => true, __d37P2PIce: relay => ({ iceServers: W.turn || [], relay, ok: true }),
       __d37P2PChannel: (ch, key) => { const c = { state: {}, on: { presence: [], broadcast: [] }, p, key, meta: null, open: false }, all = () => W.chans.get(ch) || (W.chans.set(ch, []), W.chans.get(ch));
         const sync = () => { const s = {}; for (const x of all()) if (x.meta) s[x.key] = [x.meta]; for (const x of all()) W.post(x.p, () => { x.state = s; x.on.presence.forEach(f => f()); }); };
         const api = { on(t, f, cb) { c.on[t].push(cb); return api; }, subscribe(cb) { W.post(p, () => { all().push(c); cb('SUBSCRIBED'); sync(); }, 40); return api; }, presenceState: () => c.state,
@@ -96,6 +97,16 @@ const both = (host, friend) => host.see().links === 1 && friend.see().links === 
     ok(both(A, B), 'первый «тук-тук» потерялся в канале: стучимся ещё', [A.see(), B.see()]); }
   { const W = world(), A = W.page('A'), B = W.page('B'); W.rtc.fail = 99; A.enter(true); await W.run(500); B.enter(false); await W.run(90000);
     const t = B.toasts.join(' | '); ok(B.see().cause === 'ice' && W.rtc.made <= 6 && /Сеть не пропустила/.test(t), 'пути нет совсем: не больше трёх попыток, потом честная причина', [B.see(), W.rtc.made, t]); }
+  // ── места на посреднике (27.12) ──
+  const TURN = [{ urls: ['stun:t:1'] }, { urls: ['turn:t:1?transport=udp', 'turn:t:1?transport=tcp'], username: 'u', credential: 'c' }], ways = p => p.pcs.map(x => x.ways.filter(u => /^turn/.test(u)).length).join();
+  { const W = world(), A = W.page('A'), B = W.page('B'); W.turn = TURN; A.enter(true); await W.run(500); B.enter(false); await W.run(3000);
+    ok(both(A, B) && ways(A) === '1' && ways(B) === '1', 'через посредника: каждый конец просит одно место, а не два', [ways(A), ways(B), B.see()]); }
+  { const W = world(), A = W.page('A'), B = W.page('B'); W.turn = TURN; W.noUdp = true; A.enter(true); await W.run(500); B.enter(false); await W.run(30000);
+    ok(both(A, B) && ways(A) === '1,2' && ways(B) === '1,2', 'udp не проходит: второй звонок просит и tcp, у обоих', [ways(A), ways(B), B.see()]); }
+  for (const who of ['друга', 'хозяина']) { const W = world(), A = W.page('A'), B = W.page('B'), X = who === 'друга' ? B : A; W.turn = TURN; W.crowd = p => p === X && W.now < 60000; A.enter(true); await W.run(500); B.enter(false); await W.run(100000);
+    ok(both(A, B), 'у посредника минуту не было мест для ' + who + ': место освободилось, друг вошёл сам', [A.see(), B.see(), W.rtc.made]); }
+  { const W = world(), A = W.page('A'), B = W.page('B'); W.turn = TURN; W.crowd = p => p === A; A.enter(true); await W.run(500); B.enter(false); await W.run(240000);
+    ok(B.see().cause === 'crowd' && W.rtc.made <= 16 && /посредник сейчас занят/.test(B.toasts.join()), 'мест так и нет: не больше восьми попыток, и сказано, что занят посредник', [B.see(), W.rtc.made, B.toasts]); }
   { const W = world(), A = W.page('A'), B = W.page('B'); W.lose = d => d.t === 'knock'; A.enter(true); await W.run(500); B.enter(false); await W.run(18000); const early = B.see().cause; await W.run(5000);
     ok(!early && B.see().cause === 'timeout', 'хозяин молчит: через 20 с так и сказано', [early, B.see()]); }
   { const W = world(), B = W.page('B'); B.enter(false); await W.run(7000); const early = B.see().cause; await W.run(3000);
