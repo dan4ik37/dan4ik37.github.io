@@ -585,6 +585,15 @@
     lobTrack(true);
   }
 
+  // Движок отдал комнату другому (мой компьютер не успевает или хозяин выбрал его сам). Раньше страница и дальше звала себя хозяином:
+  // на «кто хозяин» отвечали двое, и третий игрок попадал к прежнему, у которого комнаты уже нет (27.12)
+  function stoppedHosting(r){
+    if (!r.host) return;
+    const mine = lob.mine && lob.mine.code === r.code ? lob.mine : null;
+    r.house = visNow(r); r.host = false;
+    if (mine) { r.here = mine; lob.mine = null; lobTrack(true); }
+  }
+
   // ═══ Наружу (join.js зовёт, когда нет сервера игр) ═══
   // t: { game, code }; o: { host, meta: { name, vis, max, ages }, toast(text) }
   // lane N (N3): сборка, которая выложена СЕЙЧАС (build.json без кэша) — открытая вкладка могла остаться на старой после выкладки
@@ -624,6 +633,7 @@
       if (r.diag && ev.ev && ev.ev !== 'send') r.diag.net = String(ev.ev).slice(0, 16);
       if (ev.ev === 'connect' && TAG_RE.test(String(ev.tag || ''))) { if (r.diag) r.diag.migrations++; r.hostTag = String(ev.tag); connect(r, String(ev.tag), true).catch(e => report('connect', e && e.message)); }
       else if (ev.ev === 'role' && ev.role === 'host') becameHost(r);
+      else if (ev.ev === 'role' && ev.role === 'member') stoppedHosting(r);
       // lane N (N2): мир разошёлся — движок хозяина прислал свежий снимок, игра идёт дальше (никого не выкидываем)
       else if (ev.ev === 'resynced') { if (r.diag) r.diag.resyncs++; say(r, '🔄 Мир выровнен по хозяину'); }
       else if (ev.ev === 'resync') { if (r.diag) r.diag.resyncs++; }
