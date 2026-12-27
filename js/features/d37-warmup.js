@@ -67,7 +67,9 @@
     let gl = false;
     try { gl = localStorage.getItem('d37_hub_gfx') === 'gl' || !navigator.gpu; } catch (e) { gl = !navigator.gpu; }
     st.state = 'running';
-    job = host.warm({ gl, maxMs: 240000 });
+    // SITE_WARMUP = 'files': только скачать движок заранее, без сборки шейдеров — видеокарта и сайт не нагружаются
+    const filesOnly = typeof SITE_WARMUP !== 'undefined' && SITE_WARMUP === 'files';
+    job = host.warm({ gl, maxMs: 240000, shaders: !filesOnly });
     const report = await job.done;
     clearInterval(watch);
     if (!job) return;   // stopped meanwhile (the game opened, the tab hid): tried again on the next visit
@@ -75,7 +77,8 @@
     st.report = report;
     const r = report && report.report;
     // done = every pipeline compiled (a run that hit its time limit is not done)
-    const complete = report && report.type === 'done' && r && r.ready === r.all && !r.failed;
+    const complete = filesOnly ? !!report && !report.stopped && report.fetchedMs != null
+      : report && report.type === 'done' && r && r.ready === r.all && !r.failed;
     st.state = complete ? 'done' : (report && report.stopped ? 'stopped' : 'error');
     if (!report || !report.stopped) remember(build, complete, n + 1);
   }
