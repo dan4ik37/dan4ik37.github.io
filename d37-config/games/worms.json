@@ -5,7 +5,7 @@
   "scene": "worms",
   "engine": {
     "channel": "stable",
-    "build": "17ea48fa91"
+    "build": "1c5f393b43"
   },
   "values": {}
 }

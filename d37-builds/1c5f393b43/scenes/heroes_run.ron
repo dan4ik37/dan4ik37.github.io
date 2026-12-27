@@ -1,0 +1,16 @@
+// The girl and the boy on open flat ground, to look at them in motion (scenarios/hair_motion.ron). The pedestal makes it the
+// wardrobe's stage, the only place they stand in; on the PC they come when asked: D37_HEROES=1.
+(
+    version: 0,
+    name: "heroes_run",
+    seed: 1337,
+    terrain: (gen: 2, rules: 1, param: 5, radius: 6),
+    sun: (azimuth_deg: 40, elevation_deg: 50, exposure: 1.15),
+    cameras: {
+        "main": (pos: (-84.5, 1.9, 26.5), look_at: (-87.5, 1.4, 23)),
+    },
+    objects: [],
+    player: (at: (-87.5, 23), yaw_deg: 40),
+    pedestal: (at: (-87.5, 23), top: 0.0, radius: 1.5, height: 1.4),
+    sky: (zenith: (0.07, 0.22, 0.62), horizon: (0.62, 0.76, 0.92), ground: (0.30, 0.27, 0.22), haze: 0.012, clouds: 0.45),
+)

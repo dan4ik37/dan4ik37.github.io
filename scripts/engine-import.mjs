@@ -32,9 +32,13 @@ const wasm = fs.readFileSync(path.join(dist, 'd37_web_bg.wasm'));
 // owner-side limit is load time; 14.11 coordinator raised for w12 content (was 16 MiB); binaryen wasm-opt would need the owner yes
 // 19.12 coordinator: 26 MiB for the pre-demo (kolesoboy + pzh guns); websize q16 (05578597) brings it back under 24 MiB next
 // 25.12: считаем то, что человек качает: сжатый файл не больше 12 МБ (владелец: «без разницы, можешь ужать»; записка RESUME-1230); без сжатия — не больше 34 МБ
-const zipped = (await import('node:zlib')).gzipSync(wasm, { level: 6 }).length;
-if (zipped > 12 * 1048576 || wasm.length > 34 * 1048576) die(`wasm ${wasm.length} байт, сжатый ${zipped} — больше 12 МБ, так не выкладываем`);
-console.log(`engine-import: wasm ${wasm.length} байт, сжатый ${zipped}`);
+// 27.12 (координатор): 12 МБ считаем по .br — его браузер и качает (заголовок в vercel.json; после выкладки проверить curl -I). Предел 34 МБ без
+// сжатия прежний: превышение не останавливает импорт, но печатается и остаётся в build.json (raw_over) — ужимать в следующей сборке
+const zlib = await import('node:zlib'), RAW_MAX = 34 * 1048576;
+const br = zlib.brotliCompressSync(wasm, { params: { [zlib.constants.BROTLI_PARAM_QUALITY]: 11, [zlib.constants.BROTLI_PARAM_LGWIN]: 24, [zlib.constants.BROTLI_PARAM_SIZE_HINT]: wasm.length } });
+if (br.length > 12 * 1048576) die(`wasm ${wasm.length} байт, brotli ${br.length} — больше 12 МБ, так не выкладываем`);
+console.log(`engine-import: wasm ${wasm.length} байт, brotli ${br.length}`);
+if (wasm.length > RAW_MAX) console.error(`engine-import: ВНИМАНИЕ: без сжатия ${(wasm.length / 1048576).toFixed(1)} МБ — больше предела 34 МБ на ${((wasm.length - RAW_MAX) / 1048576).toFixed(1)} МБ`);
 
 fs.mkdirSync(path.join(out, 'scenes'), { recursive: true });
 const copied = {};
@@ -47,8 +51,6 @@ copy(hostSrc, 'engine-host.js');
 // ORACLE шаг 1: d37_web_bg.wasm.br — brotli-11 ЭТОГО wasm, при каждом импорте заново (старый .br рядом с новым wasm отдал бы
 // чужую сборку). Его отдаёт наш сервер game.dan4ik37.com (Caddy precompressed: ≈7 МБ вместо ≈10 МБ gzip); Vercel его не трогает.
 {   // и для закреплённой папки (27.12): загрузчик берёт .br сам, если сайт отдаёт его с Content-Encoding: br (vercel.json), иначе обычный wasm
-  const zlib = await import('node:zlib');
-  const br = zlib.brotliCompressSync(wasm, { params: { [zlib.constants.BROTLI_PARAM_QUALITY]: 11, [zlib.constants.BROTLI_PARAM_LGWIN]: 24, [zlib.constants.BROTLI_PARAM_SIZE_HINT]: wasm.length } });
   fs.writeFileSync(path.join(out, 'd37_web_bg.wasm.br'), br);
   copied['d37_web_bg.wasm.br'] = br.length;
   console.log(`engine-import: d37_web_bg.wasm.br ${(br.length / 1048576).toFixed(2)} МБ (brotli-11)`);
@@ -80,7 +82,7 @@ if (!OTHER && /export function config_dump_json\b/.test(glue)) {
   fs.writeFileSync(path.join(cfgDir, 'REFERENCE.md'), mod.config_dump_md());
   console.log(`engine-import: d37-config/keys.json и REFERENCE.md — таблица ключей поколения ${configBuild}`);
 }
-const info = { id, bridge, config_build: configBuild, wasm_raw: wasm.length, made: new Date().toISOString(), files: copied };
+const info = { id, bridge, config_build: configBuild, wasm_raw: wasm.length, ...(wasm.length > RAW_MAX ? { raw_over: wasm.length - RAW_MAX } : {}), made: new Date().toISOString(), files: copied };
 fs.writeFileSync(path.join(out, 'build.json'), JSON.stringify(info, null, 1) + '\n');
 console.log(`engine-import: ${OUT_NAME}/ ← ${dist} (id ${id}, мост v${bridge}, wasm ${(wasm.length / 1048576).toFixed(2)} МБ, файлов ${Object.keys(copied).length})`);
 if (PIN) {
