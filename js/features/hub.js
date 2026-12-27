@@ -267,9 +267,14 @@
     if (pin) {
       if (stable && stable.id === pin) { base = BASE(); build = stable; }
       else {
-        const pre = channel === 'preview' ? build : await buildAt('/d37-preview/');
-        if (pre && pre.id === pin) { base = '/d37-preview/'; build = pre; }
-        else { const arch = await buildAt('/d37-builds/' + pin + '/'); if (arch && arch.id === pin) { base = '/d37-builds/' + pin + '/'; build = arch; } else { base = BASE(); build = stable; note = 'pin ' + pin + ' нет — stable'; report('pin', note); } }
+        // архив первым: все игры закреплены за /d37-builds/<id>/, а /d37-preview/ обычно нет — его 404 стоил лишнего запроса перед каждым запуском
+        const arch = channel === 'preview' && build && build.id === pin ? null : await buildAt('/d37-builds/' + pin + '/');
+        if (arch && arch.id === pin) { base = '/d37-builds/' + pin + '/'; build = arch; }
+        else {
+          const pre = channel === 'preview' ? build : await buildAt('/d37-preview/');
+          if (pre && pre.id === pin) { base = '/d37-preview/'; build = pre; }
+          else { base = BASE(); build = stable; note = 'pin ' + pin + ' нет — stable'; report('pin', note); }
+        }
       }
     }
     if (!build) { base = BASE(); build = stable; }
@@ -1079,6 +1084,11 @@
       const look = lookNow(), g = gfxNow().id;
       st.look = look;
       hush(ui);
+      // связь пропала посреди скачивания движка: полоса молча стояла бы вечно — говорим один раз
+      const box = ui, stall = setInterval(() => {
+        if (gen !== st.gen || ui !== box || st.h || box.load.hidden || box.v >= 45) { clearInterval(stall); return; }
+        if (box.moved && performance.now() - box.moved > 30000) { clearInterval(stall); toast('⏳ Загрузка стоит уже полминуты: проверь интернет или обнови страницу', 9000); }
+      }, 5000);
       const h = await host.start({
         root: ui.stage, scene: entryScene || MODES[mode] || 'valley', rawSize: +(info && info.wasm_raw) || 0, gl: st.gl || g === 'gl',
         // ORACLE шаг 1: тяжёлые файлы — сначала с нашего сервера (HUB_ASSETS, js/core/config.js), запасной — эта папка
