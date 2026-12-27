@@ -244,7 +244,9 @@
     // выбранное до начала: карта и настройки — до того, как в комнате кто-то есть; моя команда и герой — как только войду
     try {
       const map = host && /^\d+$/.test(pend.map || '') ? +pend.map : null, mine = st.party && st.party.me;
-      if (host && h.lobby.open && (map != null || Object.keys(pend.opts || {}).length)) h.lobby.open(wire(t.game), { map, opts: pend.opts });
+      // 27.12: устройства машин «Колесобоя» в игре ещё не смотрели — пока выключены (в одиночном матче — строка сцены); снять, когда посмотрит владелец
+      const opts = host && t.game === 'kolesoboy' ? { ...(pend.opts || {}), devices: 0 } : pend && pend.opts;
+      if (host && h.lobby.open && (map != null || Object.keys(opts || {}).length)) h.lobby.open(wire(t.game), { map, opts });
       if (mine && h.lobby.wish) h.lobby.wish(wire(t.game), { team: mine.team == null ? '' : mine.team, look: mine.look });
     } catch (e) { report('wish', e && e.message); }
     // друг читает словами, что идёт соединение; не вышло — причина остаётся на экране, с кнопкой (24.12: раньше игра молча шла с ботами)
