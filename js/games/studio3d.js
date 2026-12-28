@@ -582,6 +582,20 @@ Players.PlayerAdded.Connect(player => {
     const s = ed.G.snap || 1;
     return [Math.round(p.x / s) * s, p.y, Math.round(p.z / s) * s];
   }
+  // 28.12: на настоящей местности (и на своём рельефе) новая вещь ложится на землю всем основанием: её низ встаёт на самую низкую
+  // точку земли под ней, так что под длинной деталью на склоне нельзя пройти. Что ставят на другую деталь, остаётся на ней.
+  // Готовые миры не меняются: правило работает только при вставке.
+  const landY = (x, z) => { const TR = ED.TR; return TR?.enabled ? TR.sample(x, z) : null; };
+  function baseOnLand(p, sx = 1, sz = 1){
+    const g = landY(p[0], p[2]); if (g === null) return p[1];
+    // точку вставки округляют по сетке уже после луча, так что на склоне её высота отстаёт от земли на перепад в пределах шага сетки
+    const s = ED.G?.snap || 1; let tol = .35; for (const [dx, dz] of [[-s, 0], [s, 0], [0, -s], [0, s]]) { const h = landY(p[0] + dx, p[2] + dz); if (h !== null) tol = Math.max(tol, Math.abs(h - g) + .35); }
+    if (Math.abs(p[1] - g) > tol) return p[1];
+    let y = g; for (const [dx, dz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) { const h = landY(p[0] + dx * sx / 2, p[2] + dz * sz / 2); if (h !== null) y = Math.min(y, h); }
+    return y;
+  }
+  // на сколько поднять или опустить копию, которую сдвинули по земле с (x0, z0) на (x1, z1): вместе со склоном
+  const landShift = (x0, z0, x1, z1) => { const a = landY(x0, z0), b = landY(x1, z1); return a === null || b === null ? 0 : b - a; };
   function insert(cls, props = {}){
     const ed = ED, SC = ed.SC;
     pushHist();
@@ -590,7 +604,7 @@ Players.PlayerAdded.Connect(player => {
     else {
       const p = insertPoint(), def = SC.DEF[cls];
       const h = cls === 'Part' || cls === 'Mesh' ? (props.size || def.size)[1] / 2 : cls === 'Spawn' ? (props.size || def.size)[1] / 2 : cls === 'Light' ? 3 : 0;
-      if (!props.pos) props.pos = [p[0], +(p[1] + h).toFixed(3), p[2]];   // своё место (камера — по виду редактора) не трогаем
+      if (!props.pos) { const sz = props.size || def.size || [1, 1, 1]; props.pos = [p[0], +(baseOnLand(p, sz[0], sz[2]) + h).toFixed(3), p[2]]; }   // своё место (камера — по виду редактора) не трогаем
       if (ed.sel?.cls === 'Model') parent = ed.sel;
     }
     const obj = SC.add(cls, props, parent);
@@ -602,7 +616,8 @@ Players.PlayerAdded.Connect(player => {
   function duplicate(){
     const ed = ED, top = selTop(); if (!top.length) return;
     pushHist();
-    const off = (ed.G.snap || 1) * 2, made = top.map(o => { const c = ed.SC.clone(o); moveBy(c, [off, 0, 0]); return c; });
+    const off = (ed.G.snap || 1) * 2, t0 = top.find(o => o.pos), dy = t0 ? landShift(t0.pos[0], t0.pos[2], t0.pos[0] + off, t0.pos[2]) : 0;   // копия едет вместе со склоном
+    const made = top.map(o => { const c = ed.SC.clone(o); moveBy(c, [off, dy, 0]); return c; });
     renderTree(); setSel(made);
   }
   function remove(){ const ed = ED, top = selTop(); if (!top.length) return; pushHist(); for (const o of top) ed.SC.remove(o); select(null); renderTree(); }
@@ -620,9 +635,10 @@ Players.PlayerAdded.Connect(player => {
     if (!Array.isArray(clip?.list) || !clip.list.length) { msg('Буфер пуст — сначала Ctrl+C', false); return; }
     pushHist();
     const map = new Map(), made = [], off = (ed.G.snap || 1) * 2;
+    const c0 = clip.list.find(d => Array.isArray(d?.pos)), dy = c0 ? landShift(c0.pos[0], c0.pos[2], c0.pos[0] + off, c0.pos[2]) : 0;   // вся вставка едет вместе со склоном, её форма цела
     for (const d of clip.list.slice(0, 3000)) {
       if (!d || !ed.SC.DEF[d.cls]) continue;
-      const props = { ...d }; if (Array.isArray(props.pos)) props.pos = [props.pos[0] + off, props.pos[1], props.pos[2]];
+      const props = { ...d }; if (Array.isArray(props.pos)) props.pos = [props.pos[0] + off, props.pos[1] + dy, props.pos[2]];
       let o; try { o = ed.SC.add(d.cls, props, d.parent && map.get(d.parent) ? map.get(d.parent) : null); } catch (e) { continue; }
       map.set(d.id, o); if (clip.roots?.includes(d.id)) made.push(o);
     }

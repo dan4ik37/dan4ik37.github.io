@@ -161,7 +161,13 @@
       const bottom = sn(h.p.y - size.y / 2); y = Math.max(bottom, e.ph.groundAt ? e.ph.groundAt(x, z) - 1e-3 : -1e9);
       x += off[0]; z += off[2]; y += off[1];
     } else if (ceil) { x = sn(h.p.x) + off[0]; z = sn(h.p.z) + off[2]; y = h.p.y - size.y + off[1]; }
-    else { x = sn(h.p.x) + off[0]; z = sn(h.p.z) + off[2]; y = h.p.y + off[1]; }
+    else {
+      x = sn(h.p.x); z = sn(h.p.z); y = h.p.y;
+      // 28.12: на земле со склоном вещь ложится всем основанием: низ встаёт на самую низкую точку земли под ней (луч попал в одну
+      // точку, а сетка сдвигает вещь в сторону, и раньше её край висел: под деталью можно было пройти). На другой детали — как было
+      if (!h.oid && e.TR.enabled) { y = e.TR.sample(x, z); for (const [dx, dz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) y = Math.min(y, e.TR.sample(x + dx * size.x / 2, z + dz * size.z / 2)); }
+      x += off[0]; z += off[2]; y += off[1];
+    }
     const p = [+x.toFixed(3), +y.toFixed(3), +z.toFixed(3)];
     if (!opt.noHist && opt.hist) api.pushHist();
     e.SC.set(o, 'pos', p);
