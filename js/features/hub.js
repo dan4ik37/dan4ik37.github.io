@@ -977,9 +977,12 @@
     const back = el('a', 'hub-btn hub-btn2', '← Меню'); back.href = '/hub'; row.appendChild(back);
     e.appendChild(row);
   }
+  // 29.12: без WebGPU машина, деревья и трава появляются только через минуты — человек должен знать, что дело в браузере, а не в игре
+  let oldSaid = false;
+  const sayOld = () => { if (oldSaid) return; oldSaid = true; toast('🖥 Этот браузер показывает игру не полностью. Лучше открыть её в свежем Chrome или Edge', 12000); };
   async function canRun3d(){
     try { if (navigator.gpu) { if (await within(navigator.gpu.requestAdapter(), 1500)) return true; } } catch (e) {}
-    try { const c = document.createElement('canvas'); const g = c.getContext('webgl2'); if (g) { const x = g.getExtension('WEBGL_lose_context'); x && x.loseContext(); return true; } } catch (e) {}
+    try { const c = document.createElement('canvas'); const g = c.getContext('webgl2'); if (g) { const x = g.getExtension('WEBGL_lose_context'); x && x.loseContext(); st.weak = true; return true; } } catch (e) {}
     return false;
   }
   function sessionMsg(){
@@ -1199,6 +1202,7 @@
     if (m.t === 'loaded' && st.h && J()) J().loaded(st.h);
     if (m.t === 'travel') { travelTo(m.to); return; }
     if (m.t === 'loaded' && st.tripNew) { st.tripNew = false; saveWorld('travel'); }   // cellexit: новая планета сразу — «Продолжить»
+    if (m.t === 'loaded' && (st.weak || st.gl)) sayOld();
     if (m.t === 'loaded' && st.note) { toast(st.note, 9000); st.note = ''; }   // fix-first 22.12: открыта копия / сохранение повреждено
     if (m.t === 'loaded') { st.ready = true; uncover(); ym('d37_ready'); if (st.opt === 'new') toast('🦠 Новый мир: ты — клетка в приливной луже'); else if (st.opt === 'tribe') toast('🔥 Племя: собирай, строй, зови людей'); }
     else if (m.t === 'look_changed') onLook(m);
