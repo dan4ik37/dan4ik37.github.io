@@ -746,7 +746,7 @@
       box.appendChild(el('p', 'hub-sheet-p', 'По этой ссылке ты и друзья (до 4 человек) окажетесь на одной общей планете. Зайди туда и сам: мир держит тот, кто зашёл первым, пока он в игре.'));
       const cr = el('div', 'jn-code'), code = el('b', 'jn-codev hub-icode', worldCode());
       cr.append(el('span', 'jn-codel', 'Код планеты'), code); box.appendChild(cr);
-      const path = () => '/hub/play?join=' + code.textContent, row = el('div', 'hub-er');
+      const path = () => (st.active && st.mode === 'creative' ? '/hub/creative' : '/hub/play') + '?join=' + code.textContent, row = el('div', 'hub-er');
       const cp = el('button', 'hub-btn', navigator.share ? '🔗 Отправить ссылку' : '🔗 Скопировать ссылку'); cp.type = 'button'; cp.dataset.act = 'send';
       cp.addEventListener('click', () => send(abs(path()), 'Залетай ко мне на планету в новом движке dan4ik37!'));
       const go = el('button', 'hub-btn hub-btn3', '▶ Зайти и ждать друга'); go.type = 'button'; go.dataset.act = 'go';
@@ -1019,7 +1019,7 @@
     opt = mode === 'play' && SPAWNS[opt] ? opt : '';
     sub = ROOMS[opt] ? String(sub || '') : '';
     const noRoom = !!sub && !sub.startsWith('v-') && !roomsOn(opt); if (noRoom) sub = '';   // ссылка в комнату, а комнаты этой игры выключены
-    if (st.active && st.mode === mode && st.opt === opt && (st.sub || '') === sub && (st.join || '') === (mode === 'play' ? joinCode() : '')) return;   // W11: другой код — другой мир
+    if (st.active && st.mode === mode && st.opt === opt && (st.sub || '') === sub && (st.join || '') === (mode === 'play' || mode === 'creative' ? joinCode() : '')) return;   // W11: другой код — другой мир
     if (st.active) await close('switch');
     // 25.12: второй запуск движка в той же странице встаёт на минуты (scripts/reenter-e2e.cjs), на чистой странице идёт как первый. Поэтому игра
     // с комнатами после другой игры открывается с перезагрузкой: адрес тот же, комната, план и группа лежат в sessionStorage
@@ -1029,7 +1029,7 @@
       if (st.active) return;   // пока спрашивали, открыли другую
       if (!id || [...st.ran].some(b => b !== id || STALLS.has(b))) { location.reload(); return; }
     }
-    const jc = mode === 'play' ? joinCode() : '';   // W11: общий мир по коду
+    const jc = mode === 'play' || mode === 'creative' ? joinCode() : '';   // W11: общий мир по коду
     // fix-first 22.12: на общую планету свой мир не берём (иначе у хозяина и друга планеты разные) и в свой слот её не пишем (slot())
     const shared = jc && !Object.hasOwn(ROOMS, opt) && !Object.hasOwn(SOLO, opt) && sharedOn() ? jc : '';
     const noWorld = !!jc && !shared && !Object.hasOwn(ROOMS, opt) && !Object.hasOwn(SOLO, opt);   // 24.12: старая ссылка на общую планету, а она выключена (ROOMS_ON.world): раньше молча открывался свой мир
