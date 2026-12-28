@@ -140,6 +140,8 @@ body.hub-on :is(#bottomTabbar,footer){display:none!important}
 /* открыто окно самой игры (магазин, карта, сумка, пауза…): угол принадлежит его крестику, кнопки сайта ждут. Движок сам ставит
    d37h-menuopen на свою сцену, поэтому новое окно в этот список вносить не надо */
 .hub-play:has(.d37h-menuopen) :is(.hub-pausebtn,.jn-gbtn,.hub-stat-float){visibility:hidden}
+/* на телефоне игра рисует в этом углу свою кнопку меню — она открывает ту же паузу, второй не нужно */
+.hub-play:has(.d37h-owncorner) .hub-pausebtn{visibility:hidden}
 .hub-stat-float{position:absolute;z-index:7;top:calc(8px + env(safe-area-inset-top));right:calc(48px + env(safe-area-inset-right));flex:none;text-align:center;
   pointer-events:none;background:rgba(5,7,11,.45);width:34px;height:34px;line-height:34px;padding:0;border-radius:50%;font-size:15px;overflow:hidden}
 /* ep9-left: сохранение — значок у ⏸, текст — в меню паузы; снимки F2 — галерея */
