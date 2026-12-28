@@ -20,7 +20,9 @@
   const ed = () => api?.ed, core = () => api.core;
 
   // ═══ Виды «сверху / спереди / сбоку» ═══
-  const D = 320;   // камера далеко, угол узкий — почти чертёж
+  // Камера стоит по размеру того, что в кадре, угол узкий (19°): почти чертёж, но на живой земле между ней и деталью нет
+  // ни холма, ни леса (раньше всегда 320 ед., это 270 метров луга). Дальше 320 не уходит: там растёт угол.
+  const FAR = 320, distOf = H => Math.max(9, Math.min(FAR, H * 6));
   const fwd = (yaw, pitch) => [-Math.sin(yaw) * Math.cos(pitch), -Math.sin(pitch), -Math.cos(yaw) * Math.cos(pitch)];
   function viewCenter(){
     const e = ed(), T = e.R.T, L = core().selTop().filter(o => o.cls !== 'Script');
@@ -29,14 +31,24 @@
     const o = ray.ray.origin, d = ray.ray.direction, h = e.ph.raycast(o.x, o.y, o.z, d.x, d.y, d.z, 300); if (h) return [h.x, h.y, h.z];
     const c = e.cam, f = fwd(c.yaw, c.pitch); return [c.x + f[0] * 20, c.y + f[1] * 20, c.z + f[2] * 20];
   }
+  // половина высоты кадра, в который выбранное входит целиком (как F); ничего не выбрано — null
+  function selH(){
+    const e = ed(), T = e.R.T, b = new T.Box3(); for (const o of core().selTop()) if (o.cls !== 'Script') b.union(e.SC.box(o));
+    if (b.isEmpty()) return null;
+    const s = b.getSize(new T.Vector3()); return Math.max(3, Math.min(400, Math.max(s.x, s.y, s.z) * .9));
+  }
+  // камера страницы — на своё место вида (взгляд заново: над склоном движок мог её приподнять и наклонить)
+  function stand(){
+    const c = ed().cam, C = V.center, D = distOf(V.H), yaw = V.kind === 'side' ? Math.PI / 2 : 0, pitch = V.kind === 'top' ? Math.PI / 2 - 1e-4 : 0, f = fwd(yaw, pitch);
+    Object.assign(c, { x: C[0] - f[0] * D, y: C[1] - f[1] * D, z: C[2] - f[2] * D, yaw, pitch });
+  }
   function setView(kind, o = {}){
     const e = ed(); if (!e) return;
     if (!kind || kind === 'persp') { exitView(); return; }
     const c = e.cam, C = o.center || (V ? V.center : viewCenter());
-    if (!V) V = { saved: { ...c }, H: Math.max(4, Math.min(120, Math.hypot(c.x - C[0], c.y - C[1], c.z - C[2]) * Math.tan(25 * DEG))) };
+    if (!V) V = { saved: { ...c }, H: (!o.H && !o.center && selH()) || Math.max(4, Math.min(120, Math.hypot(c.x - C[0], c.y - C[1], c.z - C[2]) * Math.tan(25 * DEG))) };
     V.kind = kind; V.center = C.slice(); if (o.H) V.H = o.H;
-    const yaw = kind === 'side' ? Math.PI / 2 : 0, pitch = kind === 'top' ? Math.PI / 2 - 1e-4 : 0, f = fwd(yaw, pitch);
-    Object.assign(c, { x: C[0] - f[0] * D, y: C[1] - f[1] * D, z: C[2] - f[2] * D, yaw, pitch });
+    stand();
     tag(); E.s3ui?.refreshHints();
   }
   function exitView(){
@@ -49,20 +61,21 @@
   }
   function panView(dx, dy){
     const e = ed(); if (!V || !e) return;
+    stand();   // сдвиг — по прямому взгляду вида
     const c = e.cam, f = fwd(c.yaw, c.pitch), r = [Math.cos(c.yaw), 0, -Math.sin(c.yaw)], u = [r[1] * f[2] - r[2] * f[1], r[2] * f[0] - r[0] * f[2], r[0] * f[1] - r[1] * f[0]];
     const k = 2 * V.H / (e.q('.s3-view').clientHeight || 600);
     for (let i = 0; i < 3; i++) { const m = -r[i] * dx * k + u[i] * dy * k; V.center[i] += m; }
-    c.x = V.center[0] - f[0] * D; c.y = V.center[1] - f[1] * D; c.z = V.center[2] - f[2] * D;
+    stand();
   }
-  const zoomView = k => { if (V) V.H = Math.max(1.5, Math.min(400, V.H * k)); };
-  S3X.ortho = { get on(){ return !!V; }, pan: panView, zoom: zoomView, set: (k, o) => setView(k, o) };
+  const zoomView = k => { if (V && ed()) { V.H = Math.max(1.5, Math.min(400, V.H * k)); stand(); } };
+  S3X.ortho = { get on(){ return !!V; }, get dist(){ return V ? distOf(V.H) : 0; }, pan: panView, zoom: zoomView, set: (k, o) => setView(k, o) };
   // туман и дальняя плоскость — дальше на время вида (камера в 320 ед. от мира), потом как были. render.js сам меняет туман и
   // camera.far (свет, «Дальность» в ⚙️) — тогда берём его новые значения за основу
   let fogObj = null, fogBase = null, fogSet = null, far0 = 0, farSet = 0;
   function fogFor(){
     const R = ed()?.R, fog = R?.scene.fog, cam = R?.camera; if (!cam) return;
     if (cam.far !== farSet) far0 = cam.far;
-    const fw = Math.max(far0, D + 400); if (cam.far !== fw) { cam.far = fw; cam.updateProjectionMatrix(); } farSet = fw;
+    const D = distOf(V.H), fw = Math.max(far0, D + 400); if (cam.far !== fw) { cam.far = fw; cam.updateProjectionMatrix(); } farSet = fw;
     if (!fog) return;
     if (fog !== fogObj || !fogSet || fog.near !== fogSet.near || fog.far !== fogSet.far) { fogObj = fog; fogBase = { near: fog.near, far: fog.far }; }
     fog.near = fogBase.near + D; fog.far = fogBase.far + D; fogSet = { near: fog.near, far: fog.far };
@@ -309,7 +322,7 @@
     editFrame(){
       const e = ed(); if (!e) return;
       if (V) {
-        const cam = e.R.camera, fov = 2 * Math.atan(V.H / D) / DEG;
+        const cam = e.R.camera, fov = 2 * Math.atan(V.H / distOf(V.H)) / DEG;
         if (Math.abs(cam.fov - fov) > 1e-4) { cam.fov = fov; cam.updateProjectionMatrix(); }
         fogFor(); e.R.follow(V.center[0], V.center[2], 0);
       }

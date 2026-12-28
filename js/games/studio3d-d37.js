@@ -273,6 +273,9 @@
     const nums = [p.x, p.y, p.z, ...at].map(n).join(' '), sig = nums + ' ' + (S.ev ? c.fov.toFixed(3) : '');
     if (sig === S.camSig) return;
     S.camSig = sig;
+    // вид-чертёж: как далеко то, что он показывает (склон ближе этого движок обходит сверху); старая сборка слова не знает и молчит
+    const far = (+E.s3x?.ortho?.dist || 0).toFixed(3);
+    if (S.ev && S.camFar !== far) { S.camFar = far; admin('game studio camfar ' + far); }
     if (S.ev && S.cam7 && !/^отказ/.test(admin('game studio cam ' + nums + ' ' + c.fov.toFixed(3)))) return;
     S.cam7 = false;
     H.studio.cam([p.x, p.y, p.z], at);
@@ -298,7 +301,7 @@
     try {
       await engine(); await S.ready;
       if (!S.ev || !api) return;
-      S.loadedSig = ''; S.camSig = '';
+      S.loadedSig = ''; S.camSig = ''; S.camFar = '0.000';
       await pushWorld(true);
       // что умеет эта сборка движка: новая на пустую правку отвечает «patched»; старая молча не понимает новых команд
       // (admin отвечает «ок» на любую) — тогда камера шестью числами, весь мир целиком и стрелки three.js, как раньше
@@ -326,7 +329,8 @@
     } catch (e) { S.ev = null; if (api?.ed) api.ed.overlay = null; layout(); }
   }
   // ── studio-eng S3: камера редактора в движке ──
-  const engCam = () => ENGINE_CAM && !!S.camOk && S.ev === 'on' && !S.play && !!H;
+  // (в видах «сверху / спереди / сбоку» колесо, F и закладки — у самого вида, studio3d-tools)
+  const engCam = () => ENGINE_CAM && !E.s3x?.ortho?.on && !!S.camOk && S.ev === 'on' && !S.play && !!H;
   // поза камеры страницы -> движок (с неё считает каждое действие камеры)
   function camSet(){ const c = api?.ed?.cam; if (!c || !H) return; const n = v => (+v).toFixed(4); admin(`game studio camin set ${n(c.x)} ${n(c.y)} ${n(c.z)} ${n(c.yaw)} ${n(c.pitch)}`); }
   // выбранное: у движка свой выбор, если стрелки его (S2); иначе — рамка страницы числами
