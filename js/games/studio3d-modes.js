@@ -100,6 +100,7 @@
       + `<p class="s3x-desc">${esc(VW().MODES.find(m => m[0] === cam.mode)?.[3] || '')}</p>`
       + (['third', 'first', 'shoulder'].includes(cam.mode) ? `<label class="s3-chk"><input type="checkbox" data-c="free"${cam.free ? ' checked' : ''}> Игрок может переключать вид (V)</label>` : '')
       + (['top', 'iso', 'side'].includes(cam.mode) ? `<div class="s3x-par"><label>Расстояние камеры: <b>${esc(cam.dist)}</b><input type="range" min="8" max="70" step="1" value="${esc(cam.dist)}" data-c="dist"></label>${cam.mode === 'top' ? `<label>Наклон: <b>${esc(cam.angle)}°</b><input type="range" min="35" max="89" step="1" value="${esc(cam.angle)}" data-c="angle"></label>` : ''}</div>` : '')
+      + `<div class="s3x-sec">🚶 Походка игрока</div><label class="s3-chk"><input type="checkbox" data-mv="planet"${S.settings?.move?.mode === 'planet' ? ' checked' : ''}> Как на планете: общий шаг, бег и прыжок игры</label><p class="s3x-desc">Без галочки игрок ходит по числам старого сайта: шаг 4 м/с, бег 7, прыжок 1,2 м. Так оставлены миры, сделанные раньше, чтобы их прыжки проходились.</p>`
       + `<div class="s3x-row"><button type="button" class="s3-play" data-go="play">▶ Проверить</button><button type="button" data-go="test" title="Вторая вкладка или друг — по ссылке">👥 Вдвоём</button><button type="button" data-go="help">❓ Как сделать свой режим</button></div>`;
     const sh = E.s3ui?.sheet('mode', { title: '🎮 Режим игры и ракурс', html, cls: 's3x-wide' }); if (!sh) return;
     sh.addEventListener('click', ev => {
@@ -118,6 +119,9 @@
         s.game = { ...(s.game || { mode }), [k]: v }; api.markDirty();
         const lb = el.closest('label')?.querySelector('b'); if (lb) lb.textContent = v === 0 && P.zero ? P.zero : v + (P.unit ? ' ' + P.unit : '');
         if (commit && k === 'teams') openPanel();
+      } else if (el.dataset.mv) {
+        // 28.12: походка мира — общая с планетой (новые миры) или числа старого сайта (миры, сделанные раньше)
+        if (commit) { if (el.checked) s.move = { mode: 'planet' }; else delete s.move; api.markDirty(); }
       } else if (el.dataset.c) {
         const k = el.dataset.c, v = el.type === 'checkbox' ? el.checked : +el.value;
         setCam({ ...VW().cfg(s.camera || 'third'), ...(s.camera || {}), [k]: v });

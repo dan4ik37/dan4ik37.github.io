@@ -128,7 +128,13 @@ Players.PlayerAdded.Connect(player => {
   const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 
   // ── Шаблоны новых миров ──
+  // 28.12: новый мир ходит общей походкой планеты (settings.move.mode = 'planet'). Обби и заготовки режимов собраны под числа
+  // старого сайта (прыжок 1,2 м), им походка не меняется; автор переключает её в «🎮 Режим игры и ракурс».
   function template(SC, TR, kind){
+    template0(SC, TR, kind);
+    if (kind !== 'obby' && !window.D37E?.studioTemplates?.[kind]) SC.settings = { ...(SC.settings || {}), move: { mode: 'planet' } };
+  }
+  function template0(SC, TR, kind){
     SC.clear();
     SC.settings = {};   // режим игры и ракурс — у каждого мира свои
     if (TR) flatTerrain(TR, kind === 'winter' ? 3 : 0);
