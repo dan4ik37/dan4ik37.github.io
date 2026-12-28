@@ -2,7 +2,8 @@
 //  ДВИЖОК ДЕНЧИКА — счётчик производительности (F3) и замер (D37E.bench): FPS, время кадра, ЦП, вызовы отрисовки,
 //  треугольники, память видеокарты, разрешение, лампы, тени + свои счётчики систем
 // ═══════════════════════════════════════
-// D37E.perf.toggle() или F3 — табличка поверх 3D. Выключена — не стоит ничего: R.render зовёт perf.frame только при perf.on.
+// D37E.perf.toggle() или F3 — табличка поверх старого 3D (R.render). Где рисует новый движок, F3 открывает его собственное окно
+// замера, а эта табличка молчит: кадров от него она не получает и раньше навсегда вставала на «ждём кадр 3D…». Выключена — не стоит ничего: R.render зовёт perf.frame только при perf.on.
 // D37E.perf.stat('Название', () => значение) → функция «убрать» (склейка, сеть, физика — каждый добавляет своё).
 // Замер (в консоли браузера): await D37E.bench.studio(2000) — в открытой «Студии 3D» добавляет 2000 деталей, предметов
 // и ламп, меряет «как раньше» (склейка выключена) и «со склейкой»: вызовы отрисовки (сцена + тени + постобработка),
@@ -13,7 +14,7 @@
   const P = E.perf = E.perf || { on: false };
   P.stats = P.stats || new Map();
   P.stat = (name, fn) => { P.stats.set(name, fn); return () => { if (P.stats.get(name) === fn) P.stats.delete(name); }; };
-  let el = null, last = 0, shUpd0 = 0, shT0 = 0;
+  let el = null, gone = 0, last = 0, shUpd0 = 0, shT0 = 0;
   const f1 = v => (Math.round(v * 10) / 10).toLocaleString('ru-RU'), k = v => v >= 1e6 ? f1(v / 1e6) + ' млн' : v >= 1e4 ? Math.round(v / 1e3) + ' тыс.' : String(v);
   function box(){
     if (el) return el;
@@ -21,13 +22,13 @@
     el.className = 'd37-perf';
     el.style.cssText = 'position:fixed;left:8px;top:64px;z-index:2147483000;pointer-events:none;font:12px/1.35 ui-monospace,Consolas,monospace;'   // ниже верхних панелей студии и мира
       + 'color:#e5f6ff;background:rgba(8,10,20,.78);padding:6px 9px;border-radius:8px;white-space:pre;box-shadow:0 2px 10px rgba(0,0,0,.4)';
-    el.textContent = 'F3 · ждём кадр 3D…';
     document.body.appendChild(el);
     return el;
   }
+  const hide = () => { clearTimeout(gone); el?.remove(); el = null; };
   P.toggle = v => {
     P.on = v ?? !P.on;
-    if (P.on) { box(); last = 0; } else { el?.remove(); el = null; }
+    if (P.on) last = 0; else hide();   // табличка встаёт со вторым замером кадра (P.frame), без кадров её нет
     return P.on;
   };
   // Зовёт R.render после кадра (только когда табличка включена); текст — 4 раза в секунду
@@ -54,12 +55,14 @@
     if (post) lines.push(`Апскейлер: ${post.scaled ? ({ fsr: 'FSR 1', nis: 'NIS', off: 'растяжение' }[post.upscaler] || post.upscaler) : post.upscaler === 'nis' && post.sharp > 0 ? 'NIS (резкость)' : 'не нужен (100%)'} · резкость ${Math.round((post.sharp ?? 0) * 100)}%${R.fg?.on ? ' · генерация кадров ×2' : ''}`);
     for (const [name, fn] of P.stats) { let v; try { v = fn(); } catch (e) { v = '—'; } lines.push(`${name}: ${typeof v === 'number' ? f1(v) : v}`); }
     box().textContent = lines.join('\n');
+    clearTimeout(gone); gone = setTimeout(() => { hide(); last = 0; }, 3000);   // 3D закрыли — старые цифры не висят
     S.frames = S.sumDt = S.maxDt = S.sumCpu = S.maxCpu = S.sumR = S.realN = 0;
     last = t;
   };
   window.addEventListener('keydown', e => {
     if (e.code !== 'F3' || e.repeat) return;
     e.preventDefault();   // иначе браузер открывает поиск по странице
+    if ([...document.querySelectorAll('canvas.d37h-canvas')].some(c => c.getClientRects().length)) return;   // здесь рисует новый движок (engine-host.js)
     P.toggle();
   }, true);
 
