@@ -8,6 +8,7 @@
 .s3 .s3x-hints button{flex:none;padding:2px 7px;font-size:11px;background:transparent;border-color:transparent;color:#9aa3b5}
 .s3x-hints kbd,.s3x-kt kbd{display:inline-block;min-width:1.4em;padding:0 5px;border-radius:5px;background:#3a3d48;border:1px solid #4a4e5c;border-bottom-width:2px;color:#fff;font:700 11px/1.5 Montserrat,system-ui,sans-serif;text-align:center;white-space:nowrap}
 .s3-playing .s3x-hints{opacity:.85;pointer-events:auto}
+.s3d-stage .s3x-hints{z-index:40}
 .s3-msg{bottom:52px}
 .s3x-keysbtn span{margin-left:2px}
 /* «Ещё»: кнопки расширений — списком с названиями (были десятью значками подряд и уезжали под «Играть») */

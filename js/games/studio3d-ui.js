@@ -56,16 +56,19 @@
     let off = false; try { off = localStorage.getItem('d37_s3_hints') === '0'; } catch (e) {}
     const kind = UI.kind();
     // 28.12: во время игры с клавиатуры тоже видно, какие есть кнопки (на телефоне они нарисованы на экране сами)
-    if (off || (ed.playing && kind !== 'kb')) { if (el) el.hidden = true; return; }
-    let text = ed.playing ? `${K('WASD', 'идти')} · ${K('Пробел', 'прыжок')} · ${K('E', 'действие')} · ${K('V', 'вид')} · ${K('Esc', 'стоп')}` : null;
+    // (игра на нашем движке идёт в своём окне рядом, .s3d-stage: у неё ed.playing нет, а окно редактора закрыто им)
+    const playing = !!ed.playing || ed.box.classList.contains('s3-playing');
+    const stage = playing ? ed.box.querySelector('.s3d-stage:not([hidden])') : null;
+    if (off || (playing && kind !== 'kb')) { if (el) el.hidden = true; return; }
+    let text = playing ? `${K('WASD', 'идти')} · ${K('Пробел', 'прыжок')} · ${K('E', 'действие')} · ${K('V', 'вид')} · ${K('Esc', 'стоп')}` : null;
     if (!text) for (const p of providers) { try { text = p.fn(kind, ed); } catch (e) { text = null; } if (text) break; }
     if (!text) text = baseHint(kind, ed);
     if (!el) {
       el = document.createElement('div'); el.className = 's3x-hints';
       el.innerHTML = '<span></span><button type="button" title="Спрятать подсказки (вернуть — ••• → Подсказки)" aria-label="Спрятать подсказки">✕</button>';
       el.querySelector('button').onclick = () => { try { localStorage.setItem('d37_s3_hints', '0'); } catch (e) {} el.hidden = true; };
-      view.appendChild(el);
     }
+    if (el.parentElement !== (stage || view)) (stage || view).appendChild(el);
     el.hidden = false;
     if (text !== lastHint) { lastHint = text; el.querySelector('span').innerHTML = text; }
     el.dataset.kind = kind;
@@ -135,7 +138,7 @@
     },
     unmount(){ ro?.disconnect(); ro = null; removeEventListener('resize', layout); offKind?.(); offKind = null; api = null; UI.api = null; lastHint = ''; },
     select(){ UI.refreshHints(); },
-    play(){ UI.closeSheet(true); UI.refreshHints(); },
+    play(){ UI.closeSheet(true); UI.refreshHints(); for (const ms of [600, 2000, 6000]) setTimeout(drawHints, ms); },   // окно игры нашего движка открывается не сразу
     stop(){ UI.refreshHints(); },
     act(a){
       if (a === 's3x:keys') { openKeys(); return true; }
