@@ -29,6 +29,7 @@
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const AI_LINKS = [['DeepSeek', 'https://chat.deepseek.com/'], ['GigaChat', 'https://giga.chat/'], ['Алиса', 'https://alice.yandex.ru/'], ['ChatGPT', 'https://chatgpt.com/']];
   // палитра как в Roblox (BrickColor)
+  const MAT_PLAIN = '#a3a2a5', MAT_OWN = { wood: '#a8754a', planks: '#b98a55', brick: '#a5422c', grass: '#4b974b', sand: '#d9c58a', rock: '#8a8a86', cobble: '#7f7f7c', dirt: '#6b4a2f', snow: '#f2f3f3', ice: '#bfe3f2', asphalt: '#3a3a3d', marble: '#e8e6e1' };
   const COLORS = ['#f2f3f3', '#a3a2a5', '#635f62', '#1b2a35', '#c4281c', '#ff0000', '#da8541', '#f5cd30', '#ffff00', '#a4bd47', '#4b974b', '#00ff00', '#287f47',
     '#0d69ac', '#00ffff', '#6e99ca', '#b4d2e4', '#6b327c', '#aa00aa', '#ff66cc', '#e8bac8', '#7c5c46', '#cc8e69', '#ffc9c9', '#d7c59a', '#111111'];
   const LOOK_KEYS = 'd37_s3_index';
@@ -1168,7 +1169,7 @@ Players.PlayerAdded.Connect(player => {
     else if (a.startsWith('btool:')) { ed.brush.tool = a.slice(6); renderProps(); }
     else if (a.startsWith('bch:')) { ed.brush.tool = 'paint'; ed.brush.ch = +a.slice(4); renderProps(); }
     else if (a.startsWith('color:')) { const L = selList().filter(o => o.color !== undefined); if (L.length) { pushHist(); for (const o of L) ed.SC.set(o, 'color', a.slice(6)); renderProps(); } }
-    else if (a.startsWith('mat:')) { const L = selList().filter(o => o.mat !== undefined); if (L.length) { pushHist(); for (const o of L) ed.SC.set(o, 'mat', a.slice(4)); renderProps(); } }
+    else if (a.startsWith('mat:')) { const L = selList().filter(o => o.mat !== undefined); if (L.length) { pushHist(); for (const o of L) { const m = a.slice(4), c = String(o.color || '').toLowerCase(); /* 28.12: пока цвет детали не меняли руками (он заводской серый или свой у прежнего материала), материал приходит со своим цветом: дерево коричневое, а не серое. Готовые миры не меняются: правило работает только по кнопке материала */ if (o.color !== undefined && (c === MAT_PLAIN || c === MAT_OWN[o.mat])) ed.SC.set(o, 'color', MAT_OWN[m] || MAT_PLAIN); ed.SC.set(o, 'mat', m); } renderProps(); } }
   }
   function setPanel(p){
     const ed = ED; ed.panel = p;
