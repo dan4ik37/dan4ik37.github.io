@@ -119,7 +119,7 @@ function site(o = {}){
   const load = f => { const p = path.join(SITE, f); if (!fs.existsSync(p)) return false; let s = fs.readFileSync(p, 'utf8'); if (o.list && f.endsWith('engine-games.js')) s = o.list; if (f.endsWith('hub.js')) { const n = s.replace('await import(', 'await __import('); if (n === s) throw new Error('hub.js: нет «await import(»');
     // общий мир на сайте может быть выключен (ROOMS_ON.world в config.js, 24.12): его правила проверяем включённым (ctx.ROOMS_ON выше), а выключенный — своим разделом
     s = n; } vm.runInContext(s, ctx, { filename: f }); return true; };
-  for (const f of ['js/core/engine-games.js', 'js/features/hub-saves.js', 'js/features/hub.js', 'js/features/mode-records.js', 'js/features/join.js', ...(o.more || [])]) load(f);
+  for (const f of ['js/core/engine-games.js', 'js/core/hub-toast.js', 'js/features/hub-saves.js', 'js/features/hub.js', 'js/features/mode-records.js', 'js/features/join.js', ...(o.more || [])]) load(f);
   const H = ctx.D37Hub;
   const S = { ctx, H, clock, ls, idb, host, world, starts, toasts, reports, rpc, shares, confirms, events, go, doc, page: doc._page,
     st: H._st, keys: () => [...idb.data.keys()], all: () => [...idb.data.values()].filter(v => v && v.bytes && v.bytes.length).map(v => textOf(v.bytes)),

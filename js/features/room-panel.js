@@ -10,7 +10,7 @@
   const el = (t, c, x) => { const n = doc.createElement(t); if (c) n.className = c; if (x != null) n.textContent = x; return n; };
   const btn = (c, x, f) => { const b = el('button', c, x); b.type = 'button'; b.addEventListener('click', f); return b; };
   const host = () => J() && J().state.gameBox;
-  const say = t => { const b = host(); if (!b) return; const x = el('div', 'hub-gtoast', t); b.appendChild(x); setTimeout(() => x.remove(), 3600); };
+  const say = t => root.D37Toast(host(), t, 3600);
   const sure = o => root.D37Sure(Object.assign({ host: host() }, o));
 
   // слово комнате: 'yes' | 'no' | 'kick 3' | 'giveup' | 'map 2' | 'again' | 'pause' | 'go'

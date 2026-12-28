@@ -775,8 +775,9 @@
     ui.stat.classList.add('on'); clearTimeout(ui.statT);
     ui.statT = setTimeout(() => ui && ui.stat && ui.stat.classList.remove('on'), float ? 2000 : 3500);
   }
-  function toast(t, ms){ if (!ui) return; const x = el('div', 'hub-gtoast', t); ui.box.appendChild(x); setTimeout(() => x.remove(), ms || 3200); }
+  const toast = (t, ms, about) => { if (ui) root.D37Toast(ui.box, t, ms, about); };   // очередь: js/core/hub-toast.js
   const EVENTS = { net_join: '🤝 Ты в общем мире — все, кто зашёл по этой ссылке, рядом', landed: '🛬 Приземлился! Теперь можно гулять и плавать', wade: '🌊 Вброд по воде', swim: '🏊 Плывёшь — пробел вверх', dive: '🤿 Нырнул!', orbit: '🚀 Снова на орбите' };
+  const ABOUT = { wade: 'water', swim: 'water', dive: 'water', landed: 'flight', orbit: 'flight' };   // о том же самом верно только последнее
   const PHASES = { wasm: 'Загружаем движок', gpu: 'Готовим видеокарту', world: 'Строим мир' };
   // что движок делает прямо сейчас, пока строится мир (p.step от страницы движка; старая сборка его не шлёт)
   const STEPS = { feet: 'Строим землю под ногами', ring: 'Строим землю вокруг', shaders: 'Готовим картинку' };
@@ -1198,7 +1199,7 @@
     else if (m.t === 'save_ready') saveWorld(String(m.why || ''));
     else if (m.t === 'exit') leave(st.mode);   // пауза игры (Esc) → «НА САЙТ»
     else if (m.t === 'shot') keepShot(m);      // F2 — снимок в галерею
-    else if (m.t === 'event') { st.events.push(String(m.code)); if (m.code === 'migrated_home') st.pin = 'moved'; if (EVENTS[m.code]) toast(EVENTS[m.code]); }
+    else if (m.t === 'event') { st.events.push(String(m.code)); if (m.code === 'migrated_home') st.pin = 'moved'; if (EVENTS[m.code]) toast(EVENTS[m.code], 0, ABOUT[m.code]); }
     else if (m.t === 'resumed') { st.resumed = m.summary || null; st.refusals = 0; if (m.summary && SAVES(st.mode, st.opt)) toast(st.mode === 'play' ? (st.opt === 'orbit' ? '🚀 Твой мир внизу — зажми O, чтобы приземлиться' : st.opt === 'home' ? '🏕 Ты дома, в лагере' : '▶ Твой мир: всё, что построил, на месте') : '▶ Продолжаем с того места, где ты был'); }
     else if (m.t === 'error' && m.code === 'join') { st.errors.push('join: ' + String(m.msg || '')); report('join', m.msg); if (ROOMS[st.opt] && J()) J().joinError(); else if (st.shared) ownWorld(); else toast('Не получилось войти в общий мир — играешь в своём'); }
     else if (m.t === 'config') { if (st.game && m.report) st.game.config = String(m.report.line || '').slice(0, 160); if (m.report && m.report.warnings && !m.live) report('config', String(m.report.line || '')); }

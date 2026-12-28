@@ -335,7 +335,7 @@
   }
   function gameToast(t){
     const box = st.gameBox; if (!box) return;
-    const x = el('div', 'hub-gtoast', t); box.appendChild(x); setTimeout(() => x.remove(), 3600);
+    root.D37Toast(box, t, 3600);
   }
   // полоса «заходим в комнату» у друга. cause — уже не вышло: причина словами и «Ещё раз» там, где повтор может помочь; через 20 с уходит сама
   const WAIT = ['🔗 Заходим к другу… Пока ты с ботами', '🔗 Ждём ответа друга: у него, наверное, ещё собирается мир. Пока ты с ботами'];
