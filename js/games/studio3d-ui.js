@@ -54,10 +54,11 @@
     const view = ed.q('.s3-view'); if (!view) return;
     let el = ed.q('.s3x-hints');
     let off = false; try { off = localStorage.getItem('d37_s3_hints') === '0'; } catch (e) {}
-    if (off || ed.playing) { if (el) el.hidden = true; return; }
     const kind = UI.kind();
-    let text = null;
-    for (const p of providers) { try { text = p.fn(kind, ed); } catch (e) { text = null; } if (text) break; }
+    // 28.12: во время игры с клавиатуры тоже видно, какие есть кнопки (на телефоне они нарисованы на экране сами)
+    if (off || (ed.playing && kind !== 'kb')) { if (el) el.hidden = true; return; }
+    let text = ed.playing ? `${K('WASD', 'идти')} · ${K('Пробел', 'прыжок')} · ${K('E', 'действие')} · ${K('V', 'вид')} · ${K('Esc', 'стоп')}` : null;
+    if (!text) for (const p of providers) { try { text = p.fn(kind, ed); } catch (e) { text = null; } if (text) break; }
     if (!text) text = baseHint(kind, ed);
     if (!el) {
       el = document.createElement('div'); el.className = 's3x-hints';
