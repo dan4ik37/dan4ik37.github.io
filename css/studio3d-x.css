@@ -21,6 +21,10 @@
 .s3-extdd .s3-ext .s3d-ui{display:contents}
 /* полоса прокрутки — тихая, в цвет окна */
 .s3,.s3 *{scrollbar-width:thin;scrollbar-color:#4a4e5c transparent}
+/* 28.12: the top bar never shows a scroll bar (the rule above gave it one), and in a window of 1280 the words of its buttons go, so that
+   "Играть" does not lie over its neighbours. "Играть" keeps its word. */
+.s3 .s3-top{scrollbar-width:none}
+@media (max-width:1340px){.s3 .s3-top button:not(.s3-play) span{display:none}}
 
 /* ── Лист (окно) расширений: на компьютере — окно справа, на телефоне — снизу / сбоку ── */
 .s3x-sheet{position:absolute;z-index:8;right:12px;top:56px;width:min(380px,calc(100% - 24px));max-height:calc(100% - 70px);display:flex;flex-direction:column;border-radius:14px;background:#23252d;border:1px solid #3a3d48;box-shadow:0 16px 44px rgba(0,0,0,.5);opacity:0;transform:translateY(8px);transition:opacity .16s,transform .16s}
