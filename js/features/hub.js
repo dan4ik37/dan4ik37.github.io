@@ -912,7 +912,7 @@
     if (ui.v !== v) { ui.v = v; ui.moved = performance.now(); }
     ui.barI.style.width = v.toFixed(1) + '%';
     ui.pct.textContent = Math.round(v) + '%' + (p.phase === 'wasm' && p.total > 0 ? ' · ' + (p.done / 1048576).toFixed(1) + ' из ' + (p.total / 1048576).toFixed(1) + ' МБ' : p.step && p.left > 0 ? ' · осталось ' + p.left : '');
-    ui.ph.textContent = p.phase === 'world' && (OWN[st.opt] || SOLO[st.opt]) ? 'Готовим арену' : (p.phase === 'world' && STEPS[p.step]) || PHASES[p.phase] || '…';
+    ui.ph.textContent = p.phase === 'world' && (OWN[st.opt] || SOLO[st.opt]) ? 'Готовим арену' : (p.phase === 'world' && STEPS[p.step]) || PHASES[p.phase === 'gpu' && k >= 1 ? 'world' : p.phase] || '…';
   }
   // Экран загрузки уходит, когда картинка собрана, а не когда готова только земля под ногами: по «loaded» движок лишь начинает
   // раскрашивать землю (13 покровов по одному) и ставить дальние куски — раньше игрок видел голую равнину, которая достраивалась на глазах.
@@ -1087,10 +1087,15 @@
       const look = lookNow(), g = gfxNow().id;
       st.look = look;
       hush(ui);
-      // связь пропала посреди скачивания движка: полоса молча стояла бы вечно — говорим один раз
-      const box = ui, stall = setInterval(() => {
-        if (gen !== st.gen || ui !== box || st.h || box.load.hidden || box.v >= 45) { clearInterval(stall); return; }
-        if (box.moved && performance.now() - box.moved > 30000) { clearInterval(stall); toast('⏳ Загрузка стоит уже полминуты: проверь интернет или обнови страницу', 9000); }
+      // полоса стоит полминуты: движок ещё качается — связь; уже скачан — компьютер занят или слаб (28.12: рядом с четырьмя сборками
+      // «Готовим видеокарту 55%» молча стояло больше 300 с). О каждом говорим один раз
+      const box = ui, told = {}, stall = setInterval(() => {
+        if (gen !== st.gen || ui !== box || box.load.hidden) { clearInterval(stall); return; }
+        const what = box.v < 45 ? 'net' : 'pc';
+        if (!box.moved || told[what] || performance.now() - box.moved < 30000) return;
+        told[what] = true;
+        if (what === 'net') toast('⏳ Загрузка стоит уже полминуты: проверь интернет или обнови страницу', 9000);
+        else toast('⏳ Компьютер сейчас занят, поэтому игра готовится дольше обычного. Она откроется сама; быстрее будет, если закрыть лишние программы', 12000);
       }, 5000);
       const h = await host.start({
         root: ui.stage, scene: entryScene || MODES[mode] || 'valley', rawSize: +(info && info.wasm_raw) || 0, gl: st.gl || g === 'gl',
