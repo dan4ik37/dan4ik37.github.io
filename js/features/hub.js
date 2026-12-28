@@ -855,7 +855,7 @@
     const room = st.sub && !st.sub.startsWith('v-');
     // cellexit: выход из клетки ведёт на новую планету — экран загрузки про неё и про существо (не про племя: рубить и крафт — потом)
     const trip = mode === 'play' && st.tripNew;
-    const lt = el('div', 'hub-lt', mode === 'wardrobe' ? 'Открываем гардероб' : SOLO[st.opt] ? SOLO[st.opt].lt : cre ? 'Летим в творческий мир' : OWN[st.opt] ? (room ? 'Идём в комнату' : 'Открываем «' + OWN[st.opt].title + '»') : trip ? 'Твой род на новой планете' + (st.tripKind ? ' — ' + st.tripKind : '') : st.opt === 'new' ? 'Рождается новый мир' : st.opt === 'orbit' ? 'Летим к твоему миру' : 'Идём в твой мир');
+    const lt = el('div', 'hub-lt', mode === 'wardrobe' ? 'Открываем гардероб' : SOLO[st.opt] ? SOLO[st.opt].lt : cre ? 'Открываем творческий мир' : OWN[st.opt] ? (room ? 'Идём в комнату' : 'Открываем «' + OWN[st.opt].title + '»') : trip ? 'Твой род на новой планете' + (st.tripKind ? ' — ' + st.tripKind : '') : st.opt === 'new' ? 'Рождается новый мир' : st.opt === 'orbit' ? 'Летим к твоему миру' : 'Идём в твой мир');
     const ph = el('div', 'hub-ph', 'Загружаем движок');
     const barO = el('div', 'hub-pb'), barI = el('i', '');
     barO.appendChild(barI);
