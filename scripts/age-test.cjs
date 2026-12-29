@@ -523,13 +523,13 @@ const YEAR = 2026, NOW = Date.UTC(2026, 9, 15, 9, 0, 0);
     ok(/Не хочу указывать/.test(reg.innerHTML), 'регистрация: можно не указывать');
     const sel = reg.querySelector('select'); sel.value = '2012'; sel.dispatch('change'); await flush();
     ok(c2.D37Age.year() === 2012 && c2.D37Age._test.S().s === 'g', 'регистрация: год запомнен как гостевой (после входа уйдёт в аккаунт)');
-    // окошко первого захода: SPA, через 7 с, «Потом» — на 3 дня, «Не хочу» — больше не спрашиваем
+    // окошко первого захода: SPA, через 2,5 с, до других окон, «Потом» — на 3 дня, «Не хочу» — больше не спрашиваем
     const c3b = makeCtx(); c3b.document.body.innerHTML = '<div id="globalAuthModal"></div>';
-    c3b.__run('js/core/age.js'); c3b.__advance(3000);
+    c3b.__run('js/core/age.js'); c3b.__advance(2000);
     ok(!c3b.document.querySelector('.age-sheet'), 'первые секунды — без окошка');
     c3b.__advance(5000);
     const sh = c3b.document.querySelector('.age-sheet');
-    ok(!!sh && !sh.classList.contains('edit') && /Сколько тебе лет/.test(sh.innerHTML) && /никто|только ты/i.test(sh.innerHTML), 'через 7 с — спокойное окошко «Сколько тебе лет?» (не стена) и что год видишь только ты');
+    ok(!!sh && !sh.classList.contains('edit') && /Сколько тебе лет/.test(sh.innerHTML) && /никто|только ты/i.test(sh.innerHTML), 'через 2,5 с — спокойное окошко «Сколько тебе лет?» (не стена) и что год видишь только ты');
     sh.querySelector('[data-age-act="later"]').click();
     ok(!c3b.document.querySelector('.age-sheet') && +c3b.localStorage.getItem('d37_age_ask') > NOW + 2 * 864e5, '«Потом» — закрыто, спросим через 3 дня');
     const c4 = makeCtx(); c4.document.body.innerHTML = '<div id="globalAuthModal"></div>'; c4.__run('js/core/age.js'); c4.__advance(8000);

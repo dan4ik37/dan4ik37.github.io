@@ -381,7 +381,7 @@
     doc.body.appendChild(sheet);
     const sel = sheet.querySelector('.age-sel'), hint = sheet.querySelector('.age-hint');
     sel.addEventListener('change', () => { const y = +sel.value; hint.textContent = y ? `Тебе примерно ${yearNow() - y - 1}–${yearNow() - y} лет` : ''; hint.classList.remove('err'); });
-    if (!edit) ssSet(SEEN, 1);
+    if (!edit) { ssSet(SEEN, 1); lsSet(SNOOZE, now() + 3 * DAY); }   // спросили один раз: без ответа — не раньше чем через три дня, а не в каждой вкладке
     if (edit) sel.focus?.({ preventScroll: true });
   }
   function close(){ if (sheet) { sheet.remove(); sheet = null; } }
@@ -404,7 +404,7 @@
     if (known() || S.no || ssGet(SEEN) || +lsGet(SNOOZE) > now() || sheet) return;
     if (authed() && srv === null) { askT = setTimeout(maybeAsk, 4000); return; }   // ждём год аккаунта с сервера
     const busy = doc.body.classList.contains('game-on') || doc.documentElement.classList.contains('gs-full') || doc.documentElement.classList.contains('gs-set-open')
-      || doc.querySelector('#globalAuthModal.open, #modal.open, #privacyModal.open, .s3, .wld-edit')
+      || doc.querySelector('#globalAuthModal.open, #modal.open, #privacyModal.open, .s3, .wld-edit, .hub-sheet-bg')
       || /^\/hub\/(play|creative|planet|wardrobe)/.test((doc.defaultView && doc.defaultView.location && doc.defaultView.location.pathname) || '');   // EP8: не поверх игры движка
     if (busy) { if (++askTries < 6) askT = setTimeout(maybeAsk, 20e3); return; }
     ask();
@@ -586,6 +586,8 @@ html.d37-h18 [data-age="18"]{display:none!important}
 .age-sheet:not(.edit) .age-sel,.age-sheet:not(.edit) .age-ok{height:38px}
 .age-foot{display:flex;align-items:center;gap:.6rem;margin-top:.35rem}.age-foot .age-hint{flex:1;min-height:0;margin:0;font-size:.66rem;line-height:1.3}
 .age-no{flex:none;min-height:32px;padding:0 .2rem;border:0;background:none;color:#c9c9dc;font:700 .7rem Montserrat,system-ui,sans-serif;text-decoration:underline;cursor:pointer}
+/* окно меню игр открыли, пока вопрос виден: вопрос ждёт под ним (29.12: на телефоне закрывал «Снимки» и «Сохранение») */
+body:has(.hub-sheet-bg) .age-sheet:not(.edit){display:none}
 @media(max-width:768px){.age-sheet:not(.edit){left:12px;right:12px;width:auto;bottom:calc(66px + env(safe-area-inset-bottom))}}
 .age-reg{margin:.2rem 0 .7rem}.age-reg label{display:flex;align-items:center;gap:.6rem;font-size:.78rem;font-weight:700}.age-reg label span{flex:none}
 .age-reg .age-sel{height:40px}.age-reg small{display:block;margin-top:.3rem;font-size:.68rem;color:var(--muted,#8d8daa)}
@@ -620,7 +622,7 @@ html.d37-h18 [data-age="18"]{display:none!important}
     doc.addEventListener('click', onClick);
     const boot = () => {
       css(); marks(); scanPage(); regField();
-      setTimeout(maybeAsk, 7000);
+      setTimeout(maybeAsk, 2500);   // до того, как человек откроет другие окна
     };
     if (doc.readyState === 'loading') doc.addEventListener('DOMContentLoaded', boot); else setTimeout(boot, 0);
     root.addEventListener?.('d37:auth', () => setTimeout(onAuth, 0));

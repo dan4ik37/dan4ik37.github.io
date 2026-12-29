@@ -620,12 +620,13 @@
     sheet('Как играть', box => {
       const rows = [
         ['🌲 Долина', 'подойди к дереву и держи ДЕЙСТВИЕ (ЛКМ или E) — дерево упадёт и станет брёвнами; камни, траву, ягоды и ветки тоже можно собрать. Руками медленно — сделай топор, кирку и лопату'],
-        ['🔨 Ремесло', 'T или кнопка РЕМЕСЛО — доски, палки, инструменты, верстак, костёр, факел; стены, дверь, крыша, пол и мост — рядом с верстаком'],
-        ['🏠 Стройка', 'возьми деталь в руку (1-8 или СУМКА) и поставь (ПКМ или ДЕЙСТВИЕ); R — повернуть; стены цепляются к стенам, крыша — на стены. Зажми ДЕЙСТВИЕ на детали — забрать обратно'],
+        ['🔨 Ремесло', 'T или «Мастерить» в круговом окне — видно, что можно сделать сейчас и чего не хватает; стены, дверь, крыша, пол и мост — рядом с верстаком'],
+        ['🏠 Стройка', 'возьми деталь в руку (1-8 или «Вещи») и поставь (ПКМ или ДЕЙСТВИЕ); R — повернуть; стены цепляются к стенам, крыша — на стены. Зажми ДЕЙСТВИЕ на детали — забрать обратно'],
+        ['🎯 Круговое окно', 'Tab, LB на геймпаде, а на телефоне полоска внизу, потом «Действия»: вещи, мастерить, люди, знания, карта, позы и то, что рядом'],
         ['📱 Телефон', 'левая половина экрана — идти (до упора — бегом), правая — смотреть; ⤒ — прыжок, 👕 — гардероб; в творческом режиме 🌍 — с орбиты на землю и обратно'],
         ['🖥 Компьютер', 'нажми на картинку — мышь смотрит; W A S D — идти, Shift — бегом, Пробел — прыжок (в воде — вверх), C — присесть'],
         ['🧭 Путь', 'новый мир начинается клеткой в приливной луже: расти, стань существом, проснись человеком у монолита. Племя из 5 жителей, 3 хижины, склад и поле — и можно основать посёлок'],
-        ['🗺 Карта и дневник', 'M — карта (места, племена, ты), J — дневник пути (цель, озарения); на телефоне — в меню СУМКА, сверху. Компас вверху показывает ближайшие стоянки и руины'],
+        ['🗺 Карта, знания и люди', 'M — карта (места, племена, ты), J — знания (что заметил, попробовал и умеешь), P — люди и поселения; на телефоне — в круговом окне. Компас вверху показывает ближайшие стоянки и руины'],
         ['🪐 Творческий режим', 'отдельный мир без голода и опасностей, начинается на орбите: зажми O (или 🌍) — полетишь вниз и приземлишься; ещё раз — обратно в космос'],
         ['🌊 Вода', 'в воду можно зайти вброд, глубже — плыть; ныряй и смотри на дно'],
         ['👕 Гардероб', 'B или 👕 — девочка, мальчик или манекен, цвет волос, верха, низа, обуви и кожи; образ сохраняется сам'],
@@ -641,7 +642,6 @@
     try { if (next.id === 'gl') localStorage.setItem('d37_hub_gfx', 'gl'); else localStorage.removeItem('d37_hub_gfx'); } catch (e) {}
     if (next.id !== 'gl') { window.D37Settings?.engineGfx?.set(next.id); window.D37Settings?.set('gfxPreset', next.id); }
     const s = tile && tile.querySelector('.hub-ts'); if (s) s.textContent = next.label + ' · ' + next.sub;
-    toastMenu('Графика: ' + next.label + ' (нажми ещё — следующий вариант)');
   }
   async function saveSheet(){
     const rec = await idbGet(WORLD).catch(() => null);
@@ -870,7 +870,7 @@
     // 28.12: у режима движка без своих слов подсказки нет — слова планеты («рубить и брать») ему не годятся
     const ownTip = st.opt === 'umode' ? (touchDev() ? 'Джойстик — движение.' : 'WASD или мышь — движение.') : st.opt === 'board' ? 'Нажми на клетку, чтобы поставить свой знак.' : '';
     const tip = el('div', 'hub-tip', arenaTip || soloTip || tripTip || ownTip || (OWN[st.opt] || SOLO[st.opt] ? '' : mode === 'wardrobe' ? 'Только персонаж — без мира, поэтому быстро. Образ сохранится сам.' : mode === 'play'
-      ? (touchDev() ? 'Слева — идти, справа — смотреть. Кнопка ДЕЙСТВИЕ — рубить и брать, СУМКА и РЕМЕСЛО — вещи и крафт.' : 'Нажми на картинку. ЛКМ или E — рубить и брать, Tab — сумка и дела, T — ремесло, 1-8 — в руку, ПКМ — поставить.')
+      ? (touchDev() ? 'Слева — идти, справа — смотреть. Кнопка справа — рубить и брать, полоска внизу — вещи, крафт, карта и всё остальное.' : 'Нажми на картинку. ЛКМ или E — рубить и брать, Tab — круговое окно, I — вещи, T — мастерить, 1-8 — в руку, ПКМ — поставить.')
       : touchDev() ? 'Слева на экране — идти, справа — смотреть, 🌍 — с орбиты на землю.' : 'Нажми на картинку, чтобы смотреть мышью. W A S D — идти, O — с орбиты на землю, B — гардероб.'));
     const cancel = el('button', 'hub-cancel', 'Отмена'); cancel.type = 'button';
     cancel.addEventListener('click', () => back.click());
@@ -964,6 +964,33 @@
     };
     look();
   }
+  // 29.12: видеокарта сбросила картинку (сон, драйвер, память) — это не конец игры. Мир лежит в сохранении: страница открывает его сама ещё
+  // раз, после второго сброса подряд — простым режимом (WebGL2); только после третьего остаётся экран движка с кнопкой. Счёт — на вкладку.
+  // Откат — LOST_TRIES = 0
+  const LOST = 'd37_hub_lost', LOST_TRIES = 2, LOST_MS = 10 * 60e3, LOST_GL_MS = 60 * 60e3;
+  function lostNow(){ try { const l = JSON.parse(sessionStorage.getItem(LOST) || 'null'); return l && +l.n > 0 && +l.at > 0 ? l : null; } catch (e) { return null; } }
+  // запуск после сброса: true — простым режимом; один раз говорим, что было
+  function afterLost(){
+    const l = lostNow(); if (!l) return false;
+    const gl = l.n >= 2 && Date.now() - l.at < LOST_GL_MS;
+    if (!l.said) {
+      st.note = st.note || (gl ? 'Видеокарта снова сбросила картинку — игра открыта в простом режиме' : 'Видеокарта сбросила картинку — игра открыта снова');
+      try { sessionStorage.setItem(LOST, JSON.stringify({ ...l, said: 1 })); } catch (e) {}
+    }
+    return gl;
+  }
+  function lostAgain(){
+    const l = lostNow(), n = l && Date.now() - l.at < (l.n >= 2 ? LOST_GL_MS : LOST_MS) ? l.n + 1 : 1;
+    if (n > LOST_TRIES) return false;
+    try { sessionStorage.setItem(LOST, JSON.stringify({ n, at: Date.now() })); if (!lostNow()) return false; } catch (e) { return false; }   // не запомнили — сами не перезагружаем (был бы круг)
+    const gen = st.gen;
+    if (ui) { ui.stage.querySelector('.d37h-crash')?.remove(); ui.stage.appendChild(el('div', 'hub-lost', 'Видеокарта сбросила картинку. Открываю игру снова…')).setAttribute('role', 'status'); }
+    // спрятанная вкладка не рисует: ждём, пока на неё посмотрят; секунда — дописать начатое сохранение
+    const go = () => { if (gen !== st.gen || !st.active) return; if (document.hidden) { document.addEventListener('visibilitychange', go, { once: true }); return; } reloadGame(); };
+    setTimeout(go, 1200);
+    return true;
+  }
+  function reloadGame(){ try { if (/^\/hub\/play\/(new|tribe)\b/.test(location.pathname)) history.replaceState(history.state, '', '/hub/play'); location.reload(); } catch (e) {} }
   function showError(code, msg){
     if (!ui) return;
     ui.load.hidden = true;
@@ -1100,6 +1127,7 @@
         if (what === 'net') toast('⏳ Загрузка стоит уже полминуты: проверь интернет или обнови страницу', 9000);
         else toast('⏳ Компьютер сейчас занят, поэтому игра готовится дольше обычного. Она откроется сама; быстрее будет, если закрыть лишние программы', 12000);
       }, 5000);
+      const lostGl = afterLost(); if (lostGl) st.gl = true;
       const h = await host.start({
         root: ui.stage, scene: entryScene || MODES[mode] || 'valley', rawSize: +(info && info.wasm_raw) || 0, gl: st.gl || g === 'gl',
         // ORACLE шаг 1: тяжёлые файлы — сначала с нашего сервера (HUB_ASSETS, js/core/config.js), запасной — эта папка
@@ -1115,7 +1143,7 @@
         config: { build: String(info.id || ''), poll: 300000, layers: [{ name: 'engine', url: CFG_DIR + 'engine.json' }].concat(game.text ? [{ name: 'game:' + game.id, text: game.text }] : [], game.site ? [{ name: 'site', text: game.site }] : []) },
         // «Перезагрузить» после вылета — страница целиком: упавший wasm страницы не переиспользуем; игра продолжится с последнего
         // целого сохранения
-        build: String(info.id || ''), onReload: () => { try { if (/^\/hub\/play\/(new|tribe)\b/.test(location.pathname)) history.replaceState(history.state, '', '/hub/play'); location.reload(); } catch (e) {} },   // после вылета — в свой сохранённый мир, а не «Начать новый мир?»
+        build: String(info.id || ''), onReload: reloadGame,   // после вылета — в свой сохранённый мир, а не «Начать новый мир?»
       });
       if (gen !== st.gen || !st.active || !ui) { h.dispose(); return; }
       st.h = h; st.t0 = performance.now();
@@ -1224,6 +1252,7 @@
       st.errors.push(st.crash);
       report('crash:' + String(m.code).replace(/[^a-z_-]/gi, '').slice(0, 20), String(c.panic || m.msg || '').slice(0, 220) + ' | b=' + String(c.build || '').slice(0, 16) + ' cfg=' + String(c.config || '').slice(0, 8) + ' rules=' + String(c.rules || '').slice(0, 8) + ' w=' + String(c.world || '').slice(0, 8) + ' ' + String(c.backend || '').slice(0, 12) + ' g=' + (st.game ? st.game.id + '/' + st.game.channel : ''));
       report('crashlog', (Array.isArray(c.log) ? c.log : []).slice(-20).map(String).join(' ⏎ ').slice(-380));
+      if (m.code === 'context-lost') lostAgain();   // причина уже в отчёте
     }
     else if (m.t === 'error') {
       st.errors.push(String(m.code) + ': ' + String(m.msg || ''));
