@@ -195,6 +195,8 @@
   async function iceFor(relay){
     if (root.__d37P2PIce) return root.__d37P2PIce(relay);   // тест: свои настройки (без внешних STUN / TURN)
     await needCalls();
+    // пароль посредника ещё в пути (страница занята загрузкой игры): ждём его живым временем и спрашиваем снова, а не говорим «посредника нет»
+    for (let i = 0; relay && !relayOk() && i < 60; i++) { if (i % 20 === 0) try { root.D37RT && root.D37RT.prefetchTurn && root.D37RT.prefetchTurn(true); root.D37RT.ice(); } catch (e) {} await new Promise(ok => setTimeout(ok, 250)); }
     try { if (C() && C().iceFor) return await C().iceFor(relay); } catch (e) { report('ice', e && e.message); }
     return { iceServers: [], iceTransportPolicy: relay ? 'relay' : 'all', relay, ok: !relay };
   }
@@ -215,7 +217,7 @@
   function lobbyOpen(){
     if (lob.ch) return lob.ch;
     const ch = channel('p2plobby', tag); if (!ch) return null;
-    lob.ch = ch;
+    lob.ch = ch; try { root.D37RT && root.D37RT.prefetchTurn && root.D37RT.prefetchTurn(); } catch (e) {}   // пароль посредника — пока страница ещё свободна
     ch.on('presence', { event: 'sync' }, lobSync);
     ch.subscribe(s => { if (s === 'SUBSCRIBED') { lob.ok = true; if (lob.mine || lob.wait) lobTrack(true); lobSync(); } });
     return ch;

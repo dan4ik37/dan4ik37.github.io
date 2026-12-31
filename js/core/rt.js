@@ -558,22 +558,24 @@
     turn.busy = true;
     let done = false;
     const ac = typeof AbortController === 'function' ? new AbortController() : null;
-    const fin = ok => { if (done) return; done = true; turn.busy = false; if (!ok) turn.badUntil = now() + 5 * 60e3; };
-    const tm = setTimeout(() => { try { ac?.abort(); } catch (e) {} fin(false); }, 8000);
+    // 31.12: срок считаем живым временем страницы (она грузит игру и стоит секундами — ответ пришёл, а часы его уже отменили, и посредника у
+    // человека не было пять минут: чужие расходились по своим дворам). Не успели — спросим снова через 15 с, а не через пять минут
+    const fin = (ok, late) => { if (done) return; done = true; turn.busy = false; if (!ok) turn.badUntil = now() + (late ? 15e3 : 5 * 60e3); };
+    let left = 40; const tm = setInterval(() => { if (--left > 0) return; clearInterval(tm); try { ac?.abort(); } catch (e) {} fin(false, true); }, 250);
     // 03.12: сначала свой адрес /api/turn (сервер сайта спрашивает посредника сам — CORS посредника не пускал www.dan4ik37.com),
     // не вышло — прямо посредник, как раньше. Откат: TURN_SAME = false.
     const get = u => root.fetch(u, { cache: 'no-store', signal: ac?.signal }).then(r => r.ok ? r.json() : null);
     const direct = () => get(baseUrl() + '/turn');
     const same = TURN_SAME && /^https:$/.test(root.location?.protocol || '') && !/github\.io$/i.test(root.location?.hostname || '');
     (same ? get('/api/turn').then(j => (Array.isArray(j?.iceServers) && j.iceServers.length ? j : direct()), direct) : direct()).then(j => {
-      clearTimeout(tm);
+      clearInterval(tm);
       const list = Array.isArray(j?.iceServers) ? j.iceServers.filter(s => s && (typeof s.urls === 'string' || Array.isArray(s.urls))).slice(0, 4) : null;
       if (!list || !list.length || !(j.ttl > 0)) { fin(false); return; }
       turn.list = list; turn.exp = now() + j.ttl * 1000;
       // calls.js берёт window.D37_TURN сам; заданный кем-то другим (свой TURN вручную) не трогаем
       if (root.D37_TURN === undefined || root.D37_TURN === turn.mine) { root.D37_TURN = list; turn.mine = list; }
       fin(true);
-    }, () => { clearTimeout(tm); fin(false); });
+    }, () => { clearInterval(tm); fin(false, true); });
   }
   function ice(){
     if (!enabled()) return [];

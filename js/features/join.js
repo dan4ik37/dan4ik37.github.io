@@ -282,19 +282,20 @@
     if (!nextOk(t.game) || st.target !== t || st.h !== h) return false;
     const seen = P2P().state() && P2P().state().here, later = (f, ms, in_) => { const gen = st.gen; setTimeout(() => { if (st.gen === gen && st.h === h && st.target === t && (in_ || !st.online)) f(); }, ms || 0); };
     const all = st.over && st.over.common;
-    // у посредника нет мест на всём сайте (или его нет): соседняя комната не поможет — открываем свою, она в общем списке и ждёт людей
-    if (all && (cause === 'relay' || cause === 'crowd' && st.over.crowd)) {
+    // у посредника нет мест и в третьей комнате подряд (или его нет вовсе): открываем свою, она в общем списке и ждёт людей. Раньше — нельзя:
+    // не ответил один хозяин, а каждый гость открывал свой двор, и чужие расходились
+    if (all && (cause === 'relay' || cause === 'crowd') && st.over.n >= 2) {
       const to = { game: t.game, code: P2P().newCode() }, o = st.over; o.first = false;
       later(() => { P2P().leave(); moveTo(to); hostHere(h, to, { vis: 'open', max: o.max, ages: o.ages, name: o.name }, (f, ms, in_) => { const gen = st.gen; setTimeout(() => { if (st.gen === gen && st.h === h && st.target === to && (in_ || !st.online)) f(); }, ms || 0); }, true); });
       return true;
     }
     // связь не успела (страница хозяина сама ещё грузится) — это не отказ: зовём ту же комнату ещё дважды, иначе двое, вошедшие разом, расходятся
-    if (all && (cause === 'timeout' || cause === 'ice') && (st.over.link = (st.over.link || 0) + 1) <= 2) {
+    if (all && (cause === 'timeout' || cause === 'ice' || cause === 'relay') && (st.over.link = (st.over.link || 0) + 1) <= 2) {
       waitBanner(words(t.game).go);
       later(() => { P2P().leave(); p2pEnter(h, t); }, 1000 + Math.random() * 2000);
       return true;
     }
-    if (cause === 'full' || cause === 'crowd' || all && GO_ON[cause]) {
+    if (cause === 'full' || cause === 'crowd' || all && (GO_ON[cause] || cause === 'relay')) {
       if (!all && seen && seen.vis !== 'code' && seen.vis !== 'open') return false;   // «друзья»: чужих вместе не собираем
       const o = st.over = Object.assign({ n: 0, max: seen && seen.max || GAMES[t.game].max, ages: seen && seen.ages || 'all', name: seen && seen.name || '', vis: seen && seen.vis === 'open' ? 'open' : 'code' }, st.over);
       o.n++; o.tried = 0; o.link = 0; o.first = false; o.crowd = cause === 'crowd';
