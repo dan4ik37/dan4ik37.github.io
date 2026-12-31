@@ -770,7 +770,7 @@ Players.PlayerAdded.Connect(player => {
     canvas.addEventListener('pointerup', up); canvas.addEventListener('pointercancel', up);
     // studio-eng S3: двойной щелчок — камера к точке под мышью (камера движка; без неё — ничего, как было)
     canvas.addEventListener('dblclick', e => { if (ed.playing) return; if (extAny('dblclick', e)) e.preventDefault(); });
-    canvas.addEventListener('wheel', e => { if (ed.playing) return; e.preventDefault(); if ([...ptrs.values()].some(p => p.mode === 'look' && p.type === 'mouse')) { setFlySpeed((ed.flySpeed || FLY.def) * (e.deltaY > 0 ? .8 : 1.25)); return; } if (extAny('wheel', e)) return; if (ed.panel === 'terrain' && e.shiftKey) { ed.brush.r = Math.max(2, Math.min(30, ed.brush.r * (e.deltaY > 0 ? .9 : 1.1))); renderProps(); return; } flyMove(0, 0, e.deltaY > 0 ? -2.5 : 2.5); }, { passive: false });
+    canvas.addEventListener('wheel', e => { if (ed.playing) return; e.preventDefault(); const held = [...ptrs.values()].filter(p => p.mode === 'look' && p.type === 'mouse'); if (held.length) { for (const p of held) p.moved = true;   /* крутили скорость — не щелчок: меню по отпусканию не нужно */ setFlySpeed((ed.flySpeed || FLY.def) * (e.deltaY > 0 ? .8 : 1.25)); return; } if (extAny('wheel', e)) return; if (ed.panel === 'terrain' && e.shiftKey) { ed.brush.r = Math.max(2, Math.min(30, ed.brush.r * (e.deltaY > 0 ? .9 : 1.1))); renderProps(); return; } flyMove(0, 0, e.deltaY > 0 ? -2.5 : 2.5); }, { passive: false });
     // тащим деталь по поверхностям (как в Roblox)
     function dragPart(ray, p){
       const o = ed.sel; if (!o?.pos) return;

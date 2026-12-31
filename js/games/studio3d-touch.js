@@ -119,11 +119,11 @@
   function on(ev){
     const e = ed(), C = core(); if (!e?.SC) return;
     if (ev.type === 'dragstart') {
+      if (flying()) { drag = { kind: 'look' }; return; }   // в полёте второй палец только осматривается: выбранную землю он не утащит
       const ray = C.rayAt(ev.sx, ev.sy);
       if (e.G.target && e.G.mode && e.G.handleAt(ray) && C.gizmoDown(ray)) { drag = { kind: 'gizmo' }; return; }
       const hit = C.pick(ray, false);
       if (hit && hit.obj === e.sel && e.selSet.size <= 1 && e.tool === 'move' && e.sel.cls !== 'Model' && e.sel.pos) { drag = { kind: 'part', st: {} }; return; }
-      if (flying()) { drag = { kind: 'look' }; return; }
       drag = { kind: 'orbit', P: pivotPoint() }; ENG()?.begin();
     } else if (ev.type === 'drag') {
       if (!drag) return;
