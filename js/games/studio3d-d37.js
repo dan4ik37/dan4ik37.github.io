@@ -245,7 +245,10 @@
   // свет, настройки мира и ландшафт (меняются редко) — весь файл; объекты — пачкой {set, del}
   const envSig = () => { const ed = api?.ed; try { return JSON.stringify(ed?.R?.lighting || {}) + JSON.stringify(ed?.SC?.settings || {}) + (ed?.TR?.dirty ? 'T' : '') + (ed?.TR?.enabled ? 'E' : '') + (ed?.TR?.rev ?? '') + JSON.stringify(ed?.TR?.water || {}); } catch (e) { return ''; } };
   const b64 = s => { const u = new TextEncoder().encode(s); let o = ''; for (let i = 0; i < u.length; i += 0x8000) o += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000)); return btoa(o); };
-  const admin = c => { try { return String(H?.state?.app && !H.state.dead ? H.state.app.admin(c) : 'отказ: нет движка'); } catch (e) { return 'отказ: ' + e; } };
+  // «Лагает, когда двигаешь» (31.12): палец и колесо ведут камеру в движке, движок отвечает позой — и страница слала ему эту же позу
+  // назад, уже позади следующего движения пальца: картинка каждый раз откатывалась на шаг. Что пришло от движка, ему не возвращается.
+  const CAM_WORD = /^game studio camin (?!set|mark)/;
+  const admin = c => { if (CAM_WORD.test(c)) S.camLed = true; try { return String(H?.state?.app && !H.state.dead ? H.state.app.admin(c) : 'отказ: нет движка'); } catch (e) { return 'отказ: ' + e; } };
   function markSet(o){ if (!o?.id) return; S.dirty.set(o.id, 'set'); for (const d of api?.ed?.SC?.descendants?.(o) || []) S.dirty.set(d.id, 'set'); }
   function pushDelta(){
     const ed = api?.ed; if (!H || !ed?.SC) return;
@@ -272,7 +275,10 @@
     const n = v => (Number.isFinite(+v) ? Math.max(-4999, Math.min(4999, +v)) : 0).toFixed(3);
     const nums = [p.x, p.y, p.z, ...at].map(n).join(' '), sig = nums + ' ' + (S.ev ? c.fov.toFixed(3) : '');
     if (sig === S.camSig) return;
+    const own = S.camLed && S.camSig && S.camGot && S.camFov === c.fov && !E.s3x?.ortho?.on && ['x', 'y', 'z', 'yaw', 'pitch'].every(k => ed.cam[k] === S.camGot[k]);
     S.camSig = sig;
+    if (own) return;
+    S.camLed = false; S.camFov = c.fov;
     // вид-чертёж: как далеко то, что он показывает (склон ближе этого движок обходит сверху); старая сборка слова не знает и молчит
     const far = (+E.s3x?.ortho?.dist || 0).toFixed(3);
     if (S.ev && S.camFar !== far) { S.camFar = far; admin('game studio camfar ' + far); }
@@ -346,7 +352,8 @@
     if (d.why === 'pan' && Array.isArray(d.pivot) && S.panP) for (let i = 0; i < 3; i++) S.panP[i] = +d.pivot[i];   // точка вращения едет с пальцами
     if (d.why === 'set' || d.why === 'mark') return;
     const c = api?.ed?.cam; if (!c || S.play) return;
-    for (const k of ['x', 'y', 'z', 'yaw', 'pitch']) if (Number.isFinite(+d[k])) c[k] = +d[k];   // кадр страницы шлёт её же движку (pushCam)
+    for (const k of ['x', 'y', 'z', 'yaw', 'pitch']) if (Number.isFinite(+d[k])) c[k] = +d[k];
+    S.camGot = { x: c.x, y: c.y, z: c.z, yaw: c.yaw, pitch: c.pitch };
   }
   // ── studio-eng S4: история и кисти — в движке ──
   const engHist = () => ENGINE_HIST && !!S.histOk && S.ev === 'on' && !S.play && !!H;
@@ -897,7 +904,7 @@
   });
   // для проверок (scripts/studio-d37-e2e.cjs): состояние без внутренностей
   // для проверки в node (scripts/studio-d37-host-test.cjs): игра без движка — api, окно и движок подставные
-  const _test = { boot(a, stageEl, h){ api = a; S.stage = stageEl; H = h; const pl = S.play = mkPl('Игрок'); return pl; }, startMode, cmd, studioEv, frame, end(){ try { S.play?.mod?.stop(); } catch (e) {} S.play = null; H = null; api = null; S.stage = null; } };
+  const _test = { camera(a, h){ api = a; H = h; S.ev = 'on'; S.camOk = S.camTouch = true; S.play = null; return { push: pushCam, got: camEv, touch: touchCam }; }, boot(a, stageEl, h){ api = a; S.stage = stageEl; H = h; const pl = S.play = mkPl('Игрок'); return pl; }, startMode, cmd, studioEv, frame, end(){ try { S.play?.mod?.stop(); } catch (e) {} S.play = null; H = null; api = null; S.stage = null; } };
   // S3 (DESIGN b.2): пальцы на телефоне — камерой движка (те же правила, что studio3d-touch.js); P — точка вращения
   const touchCam = {
     on: () => engCam() && !!S.camTouch,
