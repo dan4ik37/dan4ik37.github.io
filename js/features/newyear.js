@@ -65,7 +65,12 @@
     if (Show().owner && !Show().sending && !amHost() && words !== 'photo' && !Show().show(true)) { say('Нет связи с сайтом, попробуй ещё раз'); return false; }
     if (words === 'photo' && !amHost()) { say('Общее фото собирает тот, кто открыл двор'); return false; }
     lastAt = now;
-    if (Show().sending && words !== 'photo') { Show().send(words); if (!amHost()) return true; }   // в чужой комнате салют запустит вкладка её хозяина
+    if (Show().sending && words !== 'photo') {
+      const sent = Show().send(words), guest = !amHost(), my = s;
+      if (guest) say('Отправляю салют во все дворы…');
+      sent.then(n => n ? guest && Show().answered(n).then(k => { if (s === my) say(k ? 'Запущено, дворов: ' + k : 'Дворы молчат. Открой свой двор: там салют пускаешь прямо ты'); }) : s === my && say('Салют не ушёл: нет связи с сайтом, попробуй ещё раз'));
+      if (guest) return true;
+    }   // в чужой комнате салют запустит вкладка её хозяина
     const r = run(words);
     if (/^отказ/.test(r)) { say('Не получилось, попробуй ещё раз'); return false; }
     return true;

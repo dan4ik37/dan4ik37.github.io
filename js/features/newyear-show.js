@@ -54,13 +54,16 @@
   // ═══ Отправить ═══
   let sending = false, last = 0;
   const outs = bucket(4);
+  // канал ещё соединяется — слово ждёт его до восьми секунд, а не пропадает молча
+  async function ready(){ for (let i = 0; i < 32 && !up && sending; i++) await new Promise(r => setTimeout(r, 250)); return up; }
   async function send(c){
-    if (!sending || !up || !mine) return false;
+    if (!sending || !mine) return false;
+    if (!up && !(c !== 'here' && c !== 'bye' && await ready())) return false;
     if (c !== 'here' && c !== 'bye' && (!WORDS.test(c) || !outs())) return false;
     const t = Math.round(NY.utc()), m = { t, n: last = Math.max(last + 1, t), c };
     m.s = b64(await crypto.subtle.sign(SIG, mine.priv, text(m)));
-    try { await ch.send({ type: 'broadcast', event: 'c', payload: m }); } catch (e) { return false; }
-    return true;
+    try { if (await ch.send({ type: 'broadcast', event: 'c', payload: m }) === 'timed out') return false; } catch (e) { return false; }
+    return c === 'here' || c === 'bye' ? true : m.n;
   }
   function show(on){
     if (on && !(mine && mine.pub === KEY && join())) return false;
@@ -70,9 +73,13 @@
   }
 
   // ═══ Услышать ═══
+  // «запустил»: вкладка хозяина двора отвечает номером письма. Подписи у ответа нет, он только для надписи у того, кто запускал
+  const heard = new Map();
+  const answered = n => new Promise(r => { let i = 0; const t = setInterval(() => { if (heard.has(n) || ++i > 20) { clearInterval(t); r(heard.get(n) || 0); } }, 200); });
   let pub = null, seen = 0, live = 0, bare = false;
   const looks = bucket(20), words = bucket(4);   // чужой мусор не должен занять процессор проверкой подписей
   async function hear(m){
+    if (sending && m && Number.isSafeInteger(m.ok)) { if (heard.size > 200) heard.clear(); heard.set(m.ok, (heard.get(m.ok) || 0) + 1); return; }
     if (sending || !m || typeof m !== 'object' || typeof m.c !== 'string' || typeof m.s !== 'string' || m.s.length !== 86 || !Number.isSafeInteger(m.t) || !Number.isSafeInteger(m.n)) return;
     if (m.c !== 'here' && m.c !== 'bye' && !WORDS.test(m.c)) return;
     if (Math.abs(NY.utc() - m.t) > FRESH || m.n <= seen || !looks()) return;
@@ -80,7 +87,7 @@
     if (!await crypto.subtle.verify(SIG, pub, raw(m.s), text(m)) || m.n <= seen) return;
     seen = m.n; live = m.c === 'bye' ? 0 : performance.now();
     tick();
-    if (WORDS.test(m.c) && NY.host() && words()) NY.run(m.c);
+    if (WORDS.test(m.c) && NY.host() && words() && !/^отказ/.test(NY.run(m.c) || 'отказ')) { try { ch.send({ type: 'broadcast', event: 'c', payload: { ok: m.n } }).catch(() => {}); } catch (e) {} }
   }
   const isLive = () => !!live && performance.now() - live < SILENT;
   // раз в секунду: слушаем, пока двор открыт; пульт в комнате прячем, только пока показ идёт
@@ -119,5 +126,5 @@
     });
     load().then(paint);
   }
-  root.D37NewYearShow = { get owner(){ return !!KEY && !!mine && mine.pub === KEY && admin(); }, ui, send, show, make, load, get sending(){ return sending; }, get live(){ return isLive(); }, get up(){ return up; } };
+  root.D37NewYearShow = { get owner(){ return !!KEY && !!mine && mine.pub === KEY && admin(); }, ui, send, show, answered, make, load, get sending(){ return sending; }, get live(){ return isLive(); }, get up(){ return up; } };
 })();
