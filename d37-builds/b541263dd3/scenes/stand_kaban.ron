@@ -1,0 +1,26 @@
+// real-car: «Кабан» as he is built, standing on a meadow: `d37 serve scenes/stand_kaban.ron` or `d37 shot stand_kaban -o k.png`.
+// (`game vehicles view <degrees round the nose> <metres>` walks round him, `game vehicles drive 1 0.5` after `game vehicles remote` moves him.)
+(
+    version: 0,
+    name: "stand_kaban",
+    seed: 37,
+    terrain: (radius: 1),
+    sun: (azimuth_deg: 30, elevation_deg: 40),
+    cameras: {},
+    planet: (
+        profile: "home",
+        at: (29.0, 80.36),
+        altitude: 0,
+        yaw_deg: 0,
+        pitch_deg: -10,
+        time: 1930,
+    ),
+    game: (spawn: Home, hints: false, radius: 24, forest: 0),
+    start: [
+        "time 11:30",
+        "game fauna wild off",
+        "game vehicles spawn veh_boar rel 6.5 -1.0 -140",
+        "wait 20",
+        "game vehicles view 38 5.6",
+    ],
+)

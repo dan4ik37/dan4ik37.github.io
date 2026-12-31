@@ -1,0 +1,23 @@
+// live-fire: the same camp fire in a storm wind: the flame leans, the smoke lies down the wind, embers fly off with it.
+(
+    version: 0,
+    name: "stand_fire_wind",
+    seed: 37,
+    terrain: (radius: 1),
+    sun: (azimuth_deg: 0, elevation_deg: 45),
+    cameras: {},
+    planet: (
+        profile: "home",
+        at: (29.0, 80.36),
+        altitude: 0,
+        yaw_deg: 0,
+        pitch_deg: -4,
+        time: 1930,
+    ),
+    game: (spawn: Home, hints: false, radius: 48, forest: 0.4),
+    start: [
+        "game build place campfire ~0 ~0 ~4",
+        "game weather set storm 12",
+        "time 15:00",
+    ],
+)

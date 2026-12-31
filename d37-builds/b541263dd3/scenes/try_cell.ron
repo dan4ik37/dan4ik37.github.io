@@ -1,0 +1,13 @@
+// d37 try cell (docs/PARTS.md): the cell stage alone: a small colony in the pond, a grazer, food. Say more with `--cmd "game cell divide"`, `game cell dna 200`.
+(
+    version: 0,
+    name: "try_cell",
+    seed: 37,
+    terrain: (radius: 1),
+    sun: (azimuth_deg: 0, elevation_deg: 45),
+    cameras: {},
+    planet: (profile: "home", at: (29.070, 80.116), altitude: 0, yaw_deg: 258, pitch_deg: -21, time: 1890),
+    game: (spawn: Home, hints: false, radius: 20, forest: 0),
+    start: ["time 12:00", "game cell start", "game cell grow 40", "game cell spawn kin 1", "game cell spawn grazer 2"],
+    mode: Some("try_cell"),
+)

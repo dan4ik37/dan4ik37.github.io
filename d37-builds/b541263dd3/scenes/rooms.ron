@@ -1,0 +1,22 @@
+// 28.12 «Другое Закулисье»: endless storeys out of one seed (system rooms, crates/d37-lattice) as a scene: assets/modes/rooms.scene.json.
+// The planet named here is not made: a closed world stands on an empty stage (scene/bare.rs INSIDE_PROFILE).
+(
+    version: 0,
+    name: "rooms",
+    seed: 37,
+    terrain: (radius: 1),
+    sun: (azimuth_deg: 0, elevation_deg: 45),
+    cameras: {},
+    planet: (
+        profile: "home",
+        at: (29.0, 80.36),
+        altitude: 0,
+        yaw_deg: 250,
+        pitch_deg: -4,
+        time: 1800,
+        views: {},
+    ),
+    game: (spawn: Home, hints: false),
+    start: [],
+    mode: Some("rooms"),
+)

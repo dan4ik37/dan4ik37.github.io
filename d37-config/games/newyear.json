@@ -5,7 +5,7 @@
   "scene": "newyear",
   "engine": {
     "channel": "stable",
-    "build": "1562dfc5f4"
+    "build": "b541263dd3"
   },
   "values": {}
 }

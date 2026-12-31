@@ -1,0 +1,32 @@
+// R-LATE-1203-05 «обрушение»: two open pits with stone walls (they hold), each with a pocket dug sideways under its far
+// wall at the floor — an overhang. The left pocket's ground behaves as soil (holds a 0.4 m roof: it falls into the pit),
+// the right one's as clay (holds 1.2 m: the short overhang stands). Strip: d37 shot stand_ground_overhang --ticks 4
+// --frames 3 --every 20
+(
+    version: 0,
+    name: "stand_ground_overhang",
+    seed: 37,
+    terrain: (radius: 1),
+    sun: (azimuth_deg: 0, elevation_deg: 45),
+    cameras: {},
+    planet: (
+        profile: "home",
+        at: (29.0, 80.36),
+        altitude: 0,
+        yaw_deg: 90,
+        pitch_deg: -30,
+        time: 1930,
+    ),
+    game: (spawn: Home, hints: false, radius: 24, forest: 0),
+    start: [
+        "time 11:30",
+        "game progress skip tribe",
+        "game give shovel_wood 1",
+        "game dig pit_as ~4 ~-0.5 ~-1.7 0.8 stone",
+        "game dig pit_as ~4.95 ~-1.0 ~-1.7 0.4 soil",
+        "game dig pit_as ~4 ~-0.5 ~1.7 0.8 stone",
+        "game dig pit_as ~4.95 ~-1.0 ~1.7 0.4 clay",
+        "game step -1.2 0.0",
+        "game dig cam 0.4 2.4 1.4 0.8",
+    ],
+)

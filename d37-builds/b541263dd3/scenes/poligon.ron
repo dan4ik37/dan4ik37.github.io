@@ -1,0 +1,20 @@
+// The proving ground (docs/POLIGON.md): the ONE place where every chat checks destruction. The meadow of scenes/valley.ron (seed 37, the same
+// start, so houses are known to stand here), without a forest: what breaks is seen from every side. What stands on it is laid by the
+// scenarios `scenarios/poligon_*.ron` out of the shared kits and things; nothing here is of its own.
+(
+    version: 0,
+    name: "poligon",
+    seed: 37,
+    terrain: (radius: 1),
+    sun: (azimuth_deg: 0, elevation_deg: 45),
+    cameras: {},
+    planet: (
+        profile: "home",
+        at: (29.0, 80.36),
+        altitude: 0,
+        yaw_deg: 0,
+        pitch_deg: 0,
+        time: 1890,
+    ),
+    game: (spawn: Home, hints: false, radius: 72, forest: 0),
+)

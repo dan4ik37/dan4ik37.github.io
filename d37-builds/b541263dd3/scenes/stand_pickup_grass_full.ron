@@ -1,0 +1,31 @@
+// fix-pickup (owner 02.12), the owner's case: full pockets (walking over did not take it), the shovel close beside the feet,
+// outside the look cone, grass in front. The prompt must still read «[ЛКМ] ВЗЯТЬ: ДЕРЕВЯННАЯ ЛОПАТА».
+(
+    version: 0,
+    name: "stand_pickup_grass_full",
+    seed: 37,
+    terrain: (radius: 1),
+    sun: (azimuth_deg: 0, elevation_deg: 45),
+    cameras: {},
+    planet: (
+        profile: "home",
+        at: (29.0, 80.36),
+        altitude: 0,
+        yaw_deg: 90,
+        pitch_deg: -20,
+        time: 1930,
+    ),
+    game: (spawn: Home, hints: false, radius: 24),
+    start: [
+        "time 11:30",
+        "game give shovel_wood 1",
+        "game inv drop p0 1",
+        "game give log 999",
+        "game give fiber 999",
+        "game give stone 999",
+        "game give stick 999",
+        "game give plank 999",
+        "game give flint 999",
+        "game step 2.4 -1.0",
+    ],
+)

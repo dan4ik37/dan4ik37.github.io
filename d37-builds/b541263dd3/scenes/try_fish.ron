@@ -1,0 +1,22 @@
+// d37 try fish (docs/PARTS.md): the beach of the home valley at noon, a raft on the water ahead and a rod in the pockets.
+// Only the fish system and what it needs run (`mode: try_fish`, game/parts.rs `try_mode`): cast with `game fish cast`,
+// reel in with `game fish reel`, step on the raft with the action button and paddle with the move keys.
+(
+    version: 0,
+    name: "try_fish",
+    seed: 37,
+    terrain: (radius: 1),
+    sun: (azimuth_deg: 0, elevation_deg: 45),
+    cameras: {},
+    planet: (
+        profile: "home",
+        at: (29.070, 80.116),
+        altitude: 0,
+        yaw_deg: 258,
+        pitch_deg: -14,
+        time: 1930,
+    ),
+    game: (spawn: Home, hints: false, radius: 20, forest: 0),
+    start: ["time 12:00", "game give fish_rod 1", "game fish spawn raft"],
+    mode: Some("try_fish"),
+)

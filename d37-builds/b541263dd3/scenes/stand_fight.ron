@@ -1,0 +1,24 @@
+// A bear encounter using the normal combat and damage systems.
+(
+    version: 0,
+    name: "stand_fight",
+    seed: 37,
+    terrain: (radius: 1),
+    sun: (azimuth_deg: 0, elevation_deg: 45),
+    cameras: {},
+    planet: (
+        profile: "home",
+        at: (29.0, 80.36),
+        altitude: 0,
+        yaw_deg: 0,
+        pitch_deg: -8,
+        time: 1930,
+    ),
+    game: (spawn: Home, hints: false, radius: 24, forest: 0),
+    start: [
+        "time 11:30",
+        "game fauna wild off",
+        "game fauna clear",
+        "game fauna spawn bear 1 6",
+    ],
+)

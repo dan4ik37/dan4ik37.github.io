@@ -1,0 +1,20 @@
+// Lane W (R-LATE-1204-05): a swamp's own water — the owner's swamp spot (creative.ron `owner_swamp`): pools on dark
+// mud are brown-green and hide their bed (d37-app silt.rs SWAMP_MURK; planet.wgsl `water_murk`).
+(
+    version: 0,
+    name: "stand_water_swamp",
+    seed: 37,
+    terrain: (radius: 1),
+    sun: (azimuth_deg: 0, elevation_deg: 45),
+    cameras: {},
+    planet: (
+        profile: "home",
+        at: (38.5531, 68.3791),
+        altitude: 0,
+        yaw_deg: 0,
+        pitch_deg: -14,
+        time: 1930,
+    ),
+    game: (spawn: Home, hints: false, radius: 20, forest: 0.5),
+    start: ["game combat body human", "game weather set clear 12", "time 12:00"],
+)

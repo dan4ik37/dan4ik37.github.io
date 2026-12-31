@@ -1,0 +1,31 @@
+// R-LATE-1203-05: five equal pits whose walls behave as sand (runs to 33 deg), snow (38), soil (40), clay and rock
+// (hold), seen side-on as they settle over time. Strip: d37 shot stand_ground_walls --ticks 3 --frames 3 --every 24
+(
+    version: 0,
+    name: "stand_ground_walls",
+    seed: 37,
+    terrain: (radius: 1),
+    sun: (azimuth_deg: 0, elevation_deg: 45),
+    cameras: {},
+    planet: (
+        profile: "home",
+        at: (29.0, 80.36),
+        altitude: 0,
+        yaw_deg: 90,
+        pitch_deg: -40,
+        time: 1930,
+    ),
+    game: (spawn: Home, hints: false, radius: 24, forest: 0),
+    start: [
+        "time 11:30",
+        "game progress skip tribe",
+        "game give shovel_wood 1",
+        "game dig pit_as ~5 ~-0.15 ~-4.8 0.75 sand",
+        "game dig pit_as ~5 ~-0.15 ~-2.4 0.75 snow",
+        "game dig pit_as ~5 ~-0.15 ~0 0.75 soil",
+        "game dig pit_as ~5 ~-0.15 ~2.4 0.75 clay",
+        "game dig pit_as ~5 ~-0.15 ~4.8 0.75 stone",
+        "game step -1.5 1.4",
+        "game dig cam 0.8 6.2 1.6 0.3",
+    ],
+)

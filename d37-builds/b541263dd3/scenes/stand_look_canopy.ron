@@ -1,0 +1,19 @@
+// Look lane 03.12: under the crowns towards the sun (leaf back-light, dappled light, dark crowns with bright gaps).
+(
+    version: 0,
+    name: "stand_look_canopy",
+    seed: 37,
+    terrain: (radius: 1),
+    sun: (azimuth_deg: 0, elevation_deg: 45),
+    cameras: {},
+    planet: (
+        profile: "home",
+        at: (29.0, 80.36),
+        altitude: 0,
+        yaw_deg: 292,
+        pitch_deg: 12,
+        time: 1930,
+    ),
+    game: (spawn: Home, hints: false, radius: 48, forest: 1.0),
+    start: ["game weather set clear 12", "time 16:20"],
+)

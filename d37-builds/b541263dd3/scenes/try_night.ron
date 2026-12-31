@@ -1,0 +1,21 @@
+// d37 try night (docs/PARTS.md): the clearing of the home valley at 23:00 under a full moon; two vampires near, two werewolves behind them.
+// Only the night system and what it needs run (`mode: try_night`, game/parts.rs `try_mode`).
+(
+    version: 0,
+    name: "try_night",
+    seed: 37,
+    terrain: (radius: 1),
+    sun: (azimuth_deg: 0, elevation_deg: 45),
+    cameras: {},
+    planet: (
+        profile: "home",
+        at: (29.0, 80.36),
+        altitude: 0,
+        yaw_deg: 0,
+        pitch_deg: -4,
+        time: 1930,
+    ),
+    game: (spawn: Home, hints: false, radius: 48, forest: 0),
+    start: ["time 23:00", "game night wild off", "game night moon full", "game night spawn vamp_thrall 2 8", "game night spawn were_hunter 2 13"],
+    mode: Some("try_night"),
+)

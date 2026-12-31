@@ -1,0 +1,37 @@
+// kolesoboy S1a «First drive» (R-LATE-1217-05, spec/modes/kolesoboy.md §8): ONE valley at a pinned seed (the car
+// stand's place on the home planet, seed 37; no site finder yet). `game arena play` lays the 180 m field through the
+// player's spot along the flattest axis it finds (the pick and its scores go to the event journal), puts the arena
+// car at the blue garage and seats the player: W/S gas and reverse, A/D steer, Space handbrake. Push the ball «Ядро»
+// into the red goal. Drive it yourself: `d37 stand scenes/kolesoboy_s1a.ron`.
+(
+    version: 0,
+    name: "kolesoboy_s1a",
+    seed: 37,
+    terrain: (radius: 1),
+    sun: (azimuth_deg: 30, elevation_deg: 40),
+    cameras: {},
+    planet: (
+        profile: "home",
+        at: (29.0, 80.36),
+        altitude: 0,
+        yaw_deg: 0,
+        pitch_deg: -10,
+        time: 1930,
+        views: {
+            // the field from above (the centre is the player's spot; the heading is picked at play) and from behind
+            // the blue garage — the coordinator's look before the owner drives
+            "arena_top": (lat: 29.0, lon: 80.36, altitude: 230, yaw_deg: 0, pitch_deg: -89, time: 1930, fov_y_deg: 70),
+            "arena_low": (lat: 29.0, lon: 80.36, altitude: 40, yaw_deg: 0, pitch_deg: -25, time: 1930, fov_y_deg: 70),
+        },
+    ),
+    game: (spawn: Home, hints: false, radius: 120, forest: 0.35, difficulty: Peaceful),
+    start: [
+        "time 11:30",
+        "wait 10",
+        "game arena car veh_boar",
+        "game arena play",
+    ],
+    // the mode scene assets/modes/kolesoboy.scene.json: only the planet, the vehicles and the arena; the arena's
+    // own HUD strip (no survival bars, tribe, compass, hotbar, hints or messages)
+    mode: Some("kolesoboy"),
+)

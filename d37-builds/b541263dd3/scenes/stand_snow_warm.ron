@@ -1,0 +1,27 @@
+// speed lane (03.12): the SAME forced snowfall on a WARM place — the home valley (29 N) in mid summer. Physical
+// weather: the air is above freezing, so what falls melts / turns to rain and no cover settles. Pair: stand_snow_cold.
+(
+    version: 0,
+    name: "stand_snow_warm",
+    seed: 37,
+    terrain: (radius: 1),
+    sun: (azimuth_deg: 0, elevation_deg: 45),
+    cameras: {},
+    planet: (
+        profile: "home",
+        at: (29.0, 80.36),
+        altitude: 0,
+        yaw_deg: 0,
+        pitch_deg: -10,
+        time: 1930,
+        time_scale: 60,
+    ),
+    game: (spawn: Home, hints: false, radius: 32, forest: 0.4),
+    start: [
+        "time 11:30",
+        "game progress skip tribe",
+        "game weather season summer",
+        "game weather set snow 6",
+        "game build kit hut ~0 ~9",
+    ],
+)

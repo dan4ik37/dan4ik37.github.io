@@ -1,0 +1,38 @@
+{
+  "format": 1,
+  "kind": "scene",
+  "id": "newyear",
+  "title": "Новый год с Dan4ik37",
+  "note": "31.12.2026: a yard under a night sky (system newyear, crates/d37-firework): a tree, a stage, garlands; the fireworks are fired by whoever opened the room. A closed world: no planet, no sun; nothing breaks.",
+  "world": {
+    "src": "inside",
+    "kind": "night"
+  },
+  "systems": [
+    "progress",
+    "newyear"
+  ],
+  "controls": [
+    "move",
+    "look",
+    "jump",
+    "act",
+    "use",
+    "pointer",
+    "pose"
+  ],
+  "hud": [
+    "prompt",
+    "notes",
+    "toasts",
+    "pause"
+  ],
+  "parkour": false,
+  "gather": false,
+  "nature": false,
+  "use_acts": false,
+  "start": [
+    "game newyear play"
+  ],
+  "view": "third"
+}
