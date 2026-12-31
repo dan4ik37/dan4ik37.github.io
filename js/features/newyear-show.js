@@ -95,6 +95,7 @@
     const off = isLive() && !sending; if (off !== bare && NY.run('strip ' + (off ? 'off' : 'on'))) bare = off;
   }
   setInterval(tick, 1000);
+  if (KEY) load();   // есть ли в этом браузере ключ показа: от этого зависит кнопка 🎆
 
   // ═══ Кнопки администратора сайта в пульте ═══
   const admin = () => { try { return currentRole === 'admin'; } catch (e) { return false; } };
@@ -118,5 +119,5 @@
     });
     load().then(paint);
   }
-  root.D37NewYearShow = { ui, send, show, make, load, get sending(){ return sending; }, get live(){ return isLive(); }, get up(){ return up; } };
+  root.D37NewYearShow = { get owner(){ return !!KEY && !!mine && mine.pub === KEY && admin(); }, ui, send, show, make, load, get sending(){ return sending; }, get live(){ return isLive(); }, get up(){ return up; } };
 })();

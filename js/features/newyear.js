@@ -57,10 +57,13 @@
   const amHost = () => { const j = J() && J().state; return !!(s && s.host && !(j && j.target && !j.online)); };
   // показ хозяина сайта во всех комнатах сразу (newyear-show.js): пока он идёт, пульт только у него, в какой бы комнате он ни был
   const Show = () => root.D37NewYearShow || {};
-  const mayFire = () => !!Show().sending || (amHost() && !Show().live);
+  // хозяин сайта (его ключ в этом браузере) запускает из любого двора: с первым салютом показ во всех дворах включается сам
+  const mayFire = () => !!Show().sending || !!Show().owner || (amHost() && !Show().live);
   let lastAt = 0;
   function shoot(words){
     const now = performance.now(); if (now - lastAt < GAP) return false;
+    if (Show().owner && !Show().sending && !amHost() && words !== 'photo' && !Show().show(true)) { say('Нет связи с сайтом, попробуй ещё раз'); return false; }
+    if (words === 'photo' && !amHost()) { say('Общее фото собирает тот, кто открыл двор'); return false; }
     lastAt = now;
     if (Show().sending && words !== 'photo') { Show().send(words); if (!amHost()) return true; }   // в чужой комнате салют запустит вкладка её хозяина
     const r = run(words);
@@ -238,9 +241,29 @@
   }
   // чья полночь: сначала у хозяина сайта, через два часа в Москве
   const NIGHTS = [[1798743600000, 'До Нового года у Dan4ik37'], [1798750800000, 'До Нового года в Москве']];
+  // ═══ Каждый час ═══ (31.12, владелец: «каждый час, пока новый год у всех идёт»). Новый год обходит землю за сутки, и в начале каждого часа
+  // он где-то наступает: двор салютует сам, по часам, без хозяина сайта и его компьютера. Запускает вкладка хозяина двора, раз в час. Две
+  // полночи движка (NIGHTS) не трогаем: там его отсчёт и финал. Пришедший в первую минуту часа в новый двор тоже видит салют
+  const DAY1 = 1798761600000, HOUR = 3600000;   // 1 января 2027, 00:00 UTC
+  const LANDS = ['в Лондоне и Лиссабоне', 'на Азорских островах', 'в Нууке', 'в Бразилии и Аргентине', 'в Венесуэле и Боливии', 'в Нью-Йорке и Торонто', 'в Чикаго и Мехико', 'в Денвере и Финиксе', 'в Лос-Анджелесе и Ванкувере', 'на Аляске', 'на Гавайях', 'на Самоа', 'на последнем острове Земли'];
+  const EAST = { 1: 'в Берлине, Париже и Варшаве', 2: 'в Калининграде, Киеве и Кишинёве', 4: 'в Самаре, Баку и Тбилиси', 6: 'в Омске и Бишкеке', 7: 'в Новосибирске и Красноярске', 8: 'в Иркутске и Пекине', 9: 'в Якутске и Токио', 10: 'во Владивостоке', 11: 'в Магадане', 12: 'на Камчатке' };
+  const land = at => { const h = Math.round((at - DAY1) / HOUR); return h >= 0 ? LANDS[h] || '' : EAST[-h] || ''; };
+  let rung = 0, told = 0;
+  function hourly(now){
+    if (!clock.known) return;
+    const at = Math.floor(now / HOUR) * HOUR, soon = at + HOUR;
+    if (soon - now < 60000 && told !== soon && land(soon)) { told = soon; say('Через минуту салют: Новый год придёт ' + land(soon)); }
+    if (now - at > 60000 || rung === at || !land(at)) return;
+    const j = J() && J().state; if (j && j.target && !j.online) return;   // ещё входим в чужой двор
+    rung = at; say('Салют от Dan4ik37! Новый год пришёл ' + land(at));
+    if (!amHost()) return;
+    const my = s, go = (words, ms) => my.timers.push(setTimeout(() => { if (s === my && amHost()) run(words); }, ms));
+    go('volley', 1500); go('fire year', 9000); go('finale', 14000);
+  }
   function when(){
     const my = s; if (!my || !my.ready) return;
-    const now = utc(), next = NIGHTS.find(n => n[0] > now);
+    const now = utc(); hourly(now);
+    const hour = (Math.floor(now / HOUR) + 1) * HOUR, next = NIGHTS.find(n => n[0] > now) || (land(hour) ? [hour, 'Салют: Новый год придёт ' + land(hour)] : null);
     if (!next || next[0] - now > 86400000 || next[0] - now < 10500) { if (my.when) my.when.hidden = true; return; }
     if (!my.when) { my.when = el('div', 'nyd-when'); my.when.append(el('span'), el('b')); my.ctx.box.append(my.when); }
     const t = Math.floor((next[0] - now) / 1000), two = v => String(v).padStart(2, '0'), [w, b] = my.when.children;
