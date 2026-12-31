@@ -253,3 +253,15 @@
 .s3 .s3-top select option{background:#23252d}
 .s3 .s3-top .s3-ext button{border-color:transparent}
 .s3:not(.s3-compact) .s3-top button{min-height:32px}
+/* Джойстик полёта (studio3d-touch.js): только когда управляют пальцем и мир не играется */
+.s3x-fly{display:none}
+.s3-in-touch:not(.s3-playing) .s3x-fly:not([hidden]){display:block}
+.s3x-stick{position:absolute;left:12px;bottom:56px;z-index:4;width:108px;height:108px;border-radius:50%;background:rgba(23,24,32,.42);border:2px solid rgba(255,255,255,.28);touch-action:none;user-select:none;-webkit-user-select:none}
+.s3x-knob{position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;background:rgba(255,255,255,.62);box-shadow:0 3px 10px rgba(0,0,0,.35);pointer-events:none}
+.s3x-fly.on .s3x-stick{border-color:#60a5fa}
+.s3x-fly.fast .s3x-stick{border-color:#fbbf24}
+.s3x-ud{position:absolute;right:12px;bottom:56px;z-index:4;display:flex;flex-direction:column;gap:8px}
+.s3 .s3x-ud button{width:48px;height:48px;padding:0;border-radius:50%;font-size:17px;background:rgba(23,24,32,.6);border:1px solid rgba(255,255,255,.28);touch-action:none;user-select:none;-webkit-user-select:none}
+.s3 .s3x-ud button:active{background:#2563eb}
+html.gs-lefty .s3x-stick{left:auto;right:12px}
+html.gs-lefty .s3x-ud{right:auto;left:12px}

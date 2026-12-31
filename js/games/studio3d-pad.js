@@ -112,7 +112,7 @@
       return;
     }
     // лететь и смотреть (чувствительность и инверсия — из ⚙️)
-    const O = window.D37Opt || {}, sens = O.sens || 1, inv = O.invertY ? -1 : 1, sp = (out.fast ? 60 : 20) * dt;
+    const O = window.D37Opt || {}, sens = O.sens || 1, inv = O.invertY ? -1 : 1, sp = core().flySpeed() * (out.fast ? 3 : 1) * dt;
     if (S3X.ortho?.on) {   // вид «сверху/сбоку»: стики двигают, курки — ближе/дальше
       const px = (out.fast ? 1500 : 600) * dt;
       if (out.fly.x || out.fly.z || out.look.x || out.look.y) S3X.ortho.pan(-(out.fly.x + out.look.x) * px, (out.fly.z - out.look.y) * px);

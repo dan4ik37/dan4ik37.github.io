@@ -9,6 +9,8 @@
 // крутить вид вокруг выбранного (или того, что в центре); по выбранной детали (✥) — тащить её по поверхностям; по стрелке —
 // стрелка (крупные ручки: G.k); два пальца — сдвиг, щипок — ближе/дальше, поворот двумя — повернуть вид; держать —
 // меню у пальца (копия, удалить, группа, замок…; по пустому месту — «➕ Добавить сюда», «📋 Вставить»).
+// Джойстик в углу вида — лететь туда, куда смотришь (до края — быстрее), ▲ ▼ — выше и ниже; пока летишь, второй палец
+// осматривается на месте. Спрятать — ••• → «Джойстик»; для левшей (⚙ Настройки) — в другом углу.
 (() => {
   const E = window.D37E = window.D37E || {};
   const S3X = E.s3x = E.s3x || { surface: true, nextAt: null };
@@ -17,7 +19,7 @@
   const COLORS = ['#f2f3f3', '#a3a2a5', '#635f62', '#1b2a35', '#c4281c', '#ff0000', '#da8541', '#f5cd30', '#ffff00', '#a4bd47', '#4b974b', '#00ff00', '#287f47',
     '#0d69ac', '#00ffff', '#6e99ca', '#b4d2e4', '#6b327c', '#aa00aa', '#ff66cc', '#e8bac8', '#7c5c46', '#cc8e69', '#ffc9c9', '#d7c59a', '#111111'];
   const TOOLS = [['move', '✥', 'Двигать'], ['scale', '⤢', 'Размер'], ['rotate', '⟳', 'Вращать']];
-  let api = null, G = null, longT = 0, drag = null, two = null, multi = false, lastTool = '', lastSel = undefined, mo = null, moOut = null, offHint = null, offKind = null;
+  let api = null, G = null, longT = 0, drag = null, two = null, multi = false, lastTool = '', lastSel = undefined, mo = null, moOut = null, offHint = null, offKind = null, mid = null;
 
   const core = () => api.core;
   const ed = () => api?.ed;
@@ -37,7 +39,8 @@
   }
   // повернуть камеру вокруг точки: a — вокруг вертикали, b — вверх/вниз; точка остаётся на том же месте экрана
   // studio-eng S3: камера движка ведёт пальцы, если она есть (те же правила; studio3d-d37.js touchCam)
-  const ENG = () => { const t = E.studioD37?.touchCam; return t && t.on() ? t : null; };
+  // (пока летим джойстиком, камеру ведёт страница: поза движка отстаёт на кадр и съедала бы полёт)
+  const ENG = () => { const t = E.studioD37?.touchCam; return t && t.on() && !flying() ? t : null; };
   function orbit(P, a, b){
     const eng = ENG(); if (eng && eng.orbit(P, a, b)) return;
     const c = ed().cam;
@@ -66,6 +69,51 @@
     c.x = P[0] + v[0] / d * nd; c.y = P[1] + v[1] / d * nd; c.z = P[2] + v[2] / d * nd;
   }
 
+  // ═══ Джойстик: лететь камерой ═══
+  const ST = { el: null, id: -1, x: 0, y: 0, up: -1, dn: -1 };
+  const flying = () => ST.id !== -1 || ST.up !== -1 || ST.dn !== -1;
+  // отклонение (в радиусах круга) → тяга: у середины — тихо, для точной подгонки; за край — быстрее, до 3 раз
+  function thrust(x, y){
+    const m = Math.hypot(x, y); if (m < .1) return { f: 0, s: 0 };
+    const k = (m <= 1 ? Math.pow((m - .1) / .9, 1.6) : Math.min(3, 1 + (m - 1) * 4)) / m;
+    return { f: -y * k, s: x * k };
+  }
+  function stickApply(){
+    const e = ed(); if (!e) return;
+    const u = (ST.up !== -1 ? .6 : 0) - (ST.dn !== -1 ? .6 : 0);
+    e.stick = flying() ? { ...thrust(ST.x, ST.y), u } : null;
+    if (!ST.el) return;
+    const m = Math.hypot(ST.x, ST.y), q = m > 1 ? 1 / m : 1, r = 36;
+    ST.el.querySelector('.s3x-knob').style.transform = `translate(${(ST.x * q * r).toFixed(1)}px,${(ST.y * q * r).toFixed(1)}px)`;
+    ST.el.classList.toggle('on', ST.id !== -1); ST.el.classList.toggle('fast', m > 1.15);
+  }
+  function stickOff(){ const was = flying(); ST.id = ST.up = ST.dn = -1; ST.x = ST.y = 0; stickApply(); if (was && (drag || two)) ENG()?.begin(); }
+  const stickHidden = () => { try { return localStorage.getItem('d37_s3_stick') === '0'; } catch (er) { return false; } };
+  function buildStick(view){
+    const el = ST.el = document.createElement('div'); el.className = 's3x-fly'; el.hidden = stickHidden();
+    el.innerHTML = '<div class="s3x-stick" role="img" aria-label="Джойстик: лететь"><div class="s3x-knob"></div></div><div class="s3x-ud"><button type="button" data-u="up" aria-label="Выше">▲</button><button type="button" data-u="dn" aria-label="Ниже">▼</button></div>';
+    view.appendChild(el);
+    const move = ev => { const b = el.querySelector('.s3x-stick').getBoundingClientRect(), R = b.width / 2 || 1; ST.x = (ev.clientX - b.left - R) / R; ST.y = (ev.clientY - b.top - b.height / 2) / R; stickApply(); };
+    // первый палец на виде уже крутил камеру в движке — дальше он осматривается на месте
+    const start = () => { if (!flying()) { closeCtx(); if (drag?.kind === 'orbit') drag.kind = 'look'; } };
+    el.addEventListener('pointerdown', ev => {
+      const s = ev.target.closest('.s3x-stick'), k = ev.target.closest('[data-u]')?.dataset.u; if (!s && !k) return;
+      ev.preventDefault(); ev.stopPropagation(); if (ed()?.playing) return;
+      if (s ? ST.id !== -1 : ST[k] !== -1) return;
+      start(); try { ev.target.setPointerCapture(ev.pointerId); } catch (er) {}
+      if (s) { ST.id = ev.pointerId; move(ev); } else { ST[k] = ev.pointerId; stickApply(); }
+    });
+    el.addEventListener('pointermove', ev => { if (ev.pointerId === ST.id) move(ev); });
+    const end = ev => {
+      if (ev.pointerId === ST.id) { ST.id = -1; ST.x = ST.y = 0; } else if (ev.pointerId === ST.up) ST.up = -1; else if (ev.pointerId === ST.dn) ST.dn = -1; else return;
+      if (flying()) stickApply(); else { stickApply(); if (drag || two) ENG()?.begin(); }
+    };
+    for (const n of ['pointerup', 'pointercancel', 'lostpointercapture']) el.addEventListener(n, end);
+    el.addEventListener('contextmenu', ev => ev.preventDefault());
+    addEventListener('blur', stickOff);
+  }
+  function look(dx, dy){ const c = ed().cam; c.yaw -= dx * .0065; c.pitch = Math.max(-1.45, Math.min(1.45, c.pitch + dy * .0055)); }
+
   // ═══ События жестов ═══
   function run(evs){ for (const ev of evs) { try { on(ev); } catch (e) { console.error('студия, пальцы', e); } } }
   function on(ev){
@@ -75,12 +123,14 @@
       if (e.G.target && e.G.mode && e.G.handleAt(ray) && C.gizmoDown(ray)) { drag = { kind: 'gizmo' }; return; }
       const hit = C.pick(ray, false);
       if (hit && hit.obj === e.sel && e.selSet.size <= 1 && e.tool === 'move' && e.sel.cls !== 'Model' && e.sel.pos) { drag = { kind: 'part', st: {} }; return; }
+      if (flying()) { drag = { kind: 'look' }; return; }
       drag = { kind: 'orbit', P: pivotPoint() }; ENG()?.begin();
     } else if (ev.type === 'drag') {
       if (!drag) return;
       if (drag.kind === 'gizmo') C.gizmoDrag(C.rayAt(ev.x, ev.y));
       else if (drag.kind === 'part') C.dragPart(C.rayAt(ev.x, ev.y), drag.st);
       else if (S3X.ortho?.on) S3X.ortho.pan(ev.dx, ev.dy);   // вид «сверху/сбоку» — палец двигает, а не крутит
+      else if (drag.kind === 'look') look(ev.dx, ev.dy);
       else orbit(drag.P, -ev.dx * .0065, ev.dy * .0055);
     } else if (ev.type === 'dragend') {
       if (drag?.kind === 'gizmo') C.gizmoUp(); else if (drag?.kind === 'part') C.dragEnd(drag.st);
@@ -159,6 +209,7 @@
     const ch = document.createElement('div'); ch.className = 's3x-chip'; ch.hidden = true; view.appendChild(ch);
     ch.addEventListener('click', ev => { const k = ev.target.closest('[data-c]')?.dataset.c; if (!k) return; if (k === 'name') showProps(); else if (k === 'ctx') { const r = ev.target.closest('button').getBoundingClientRect(); openCtx(r.left + r.width / 2, r.bottom + 160, true); } else ctxAct(k); });
     const sb = document.createElement('button'); sb.type = 'button'; sb.className = 's3x-snapbtn'; sb.dataset.a = 's3x:snap'; sb.title = 'Сетка, угол и «на поверхность»'; view.appendChild(sb);
+    buildStick(view);
     // ✕ у листов Проводника и Вывода (у Свойств — дописываем в кадре: заголовок перерисовывается)
     const xb = (a, t) => { const b = document.createElement('button'); b.type = 'button'; b.className = 's3x-x'; b.dataset.a = a; b.title = t; b.setAttribute('aria-label', t); b.textContent = '✕'; return b; };
     e.q('.s3-left .s3-ph')?.appendChild(xb('s3x:closeL', 'Закрыть'));
@@ -238,6 +289,7 @@
       + `<button type="button" class="s3x-tile" data-m2="mp:test"><i>👥</i>Тест вдвоём</button><button type="button" class="s3x-tile go" data-m2="publish"><i>📤</i>Выложить</button>`
       + `<button type="button" class="s3x-tile" data-m2="s3x:settings"><i>⚙️</i>Настройки</button><button type="button" class="s3x-tile" data-m2="s3x:full"><i>⛶</i>Весь экран</button>`
       + `<button type="button" class="s3x-tile" data-m2="s3x:keys"><i>❓</i>Управление</button><button type="button" class="s3x-tile" data-m2="s3x:hints"><i>💡</i>Подсказки</button>`
+      + `<button type="button" class="s3x-tile" data-m2="s3x:stick"><i>🕹</i>Джойстик${stickHidden() ? '' : ' ✓'}</button>`
       + '</div>';
     const sh = UI().sheet('more', { title: '••• Ещё', html }); if (!sh) return;
     sh.addEventListener('click', ev => {
@@ -252,6 +304,7 @@
       else if (a === 's3x:full') e.q('.gs-s3 [data-gs-full]')?.click();
       else if (a === 's3x:keys') UI().keys();
       else if (a === 's3x:hints') { try { localStorage.removeItem('d37_s3_hints'); } catch (er) {} UI().refreshHints(); api.msg('💡 Подсказки снова видны', true); }
+      else if (a === 's3x:stick') { const h = !stickHidden(); try { localStorage.setItem('d37_s3_stick', h ? '0' : '1'); } catch (er) {} stickOff(); if (ST.el) ST.el.hidden = h; api.msg(h ? '🕹 Джойстик спрятан' : '🕹 Джойстик снова на экране', true); }
       else C.act(a, b);
     });
   }
@@ -293,14 +346,19 @@
       moOut.observe(e.q('.s3-out'), { childList: true });
       offHint = E.s3ui?.hint(hintFn, 5);
     },
-    unmount(){ clearTimeout(longT); mo?.disconnect(); moOut?.disconnect(); offHint?.(); offKind?.(); G = null; drag = two = null; multi = false; api = null; },
+    unmount(){ clearTimeout(longT); mo?.disconnect(); moOut?.disconnect(); offHint?.(); offKind?.(); removeEventListener('blur', stickOff); stickOff(); ST.el = null; mid = null; G = null; drag = two = null; multi = false; api = null; },
     select(o){
       chip(); closeCtx();
       const e = ed(); if (!e) return;
       if (o?.cls === 'Script' && e.box.classList.contains('s3-compact')) { e.box.classList.remove('s3-showL', 's3-showR'); e.box.classList.add('s3-showB'); }
     },
-    play(){ closeCtx(); const e = ed(); e?.box.classList.remove('s3-showL', 's3-showR', 's3-showB'); G?.reset(); drag = two = null; },
+    play(){ stickOff(); mid = null; closeCtx(); const e = ed(); e?.box.classList.remove('s3-showL', 's3-showR', 's3-showB'); G?.reset(); drag = two = null; },
     pointer(type, ev){
+      // средняя кнопка мыши — сдвинуть вид (точка под ней едет за мышью); в видах «сверху / сбоку» это делает studio3d-tools.js
+      if (ev.pointerType === 'mouse' && ed()?.SC && !ed().playing && !S3X.ortho?.on) {
+        if (type === 'down' && ev.button === 1) { ev.preventDefault(); mid = { id: ev.pointerId, x: ev.clientX, y: ev.clientY, P: pivotPoint() }; ENG()?.begin(); try { ev.target.setPointerCapture(ev.pointerId); } catch (er) {} return true; }
+        if (mid && ev.pointerId === mid.id && type !== 'down') { if (type === 'move') { pan(mid.P, ev.clientX - mid.x, ev.clientY - mid.y); mid.x = ev.clientX; mid.y = ev.clientY; } else mid = null; return true; }
+      }
       if (ev.pointerType !== 'touch' || !G || !ed()?.SC || ed().playing) return false;
       const t = performance.now();
       if (type === 'down') {
@@ -359,5 +417,5 @@
     // studio-eng (удобный редактор): на ПК правый клик без поворота камеры — то же меню у мыши, что долгое нажатие на телефоне
     ctxMenu(x, y, onObj){ if (!ed()?.SC || ed().playing) return false; openCtx(x, y, onObj); return true; },
   });
-  E.s3touch = { _test: { orbit, fwd, on: ev => on(ev), pivot: () => pivotPoint() } };   // on — распознанный жест (для проверок)
+  E.s3touch = { _test: { orbit, fwd, on: ev => on(ev), pivot: () => pivotPoint(), thrust } };   // on — распознанный жест (для проверок)
 })();

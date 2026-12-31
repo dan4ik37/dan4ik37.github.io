@@ -770,7 +770,7 @@ Players.PlayerAdded.Connect(player => {
     canvas.addEventListener('pointerup', up); canvas.addEventListener('pointercancel', up);
     // studio-eng S3: двойной щелчок — камера к точке под мышью (камера движка; без неё — ничего, как было)
     canvas.addEventListener('dblclick', e => { if (ed.playing) return; if (extAny('dblclick', e)) e.preventDefault(); });
-    canvas.addEventListener('wheel', e => { if (ed.playing) return; e.preventDefault(); if (extAny('wheel', e)) return; if (ed.panel === 'terrain' && e.shiftKey) { ed.brush.r = Math.max(2, Math.min(30, ed.brush.r * (e.deltaY > 0 ? .9 : 1.1))); renderProps(); return; } flyMove(0, 0, e.deltaY > 0 ? -2.5 : 2.5); }, { passive: false });
+    canvas.addEventListener('wheel', e => { if (ed.playing) return; e.preventDefault(); if ([...ptrs.values()].some(p => p.mode === 'look' && p.type === 'mouse')) { setFlySpeed((ed.flySpeed || FLY.def) * (e.deltaY > 0 ? .8 : 1.25)); return; } if (extAny('wheel', e)) return; if (ed.panel === 'terrain' && e.shiftKey) { ed.brush.r = Math.max(2, Math.min(30, ed.brush.r * (e.deltaY > 0 ? .9 : 1.1))); renderProps(); return; } flyMove(0, 0, e.deltaY > 0 ? -2.5 : 2.5); }, { passive: false });
     // тащим деталь по поверхностям (как в Roblox)
     function dragPart(ray, p){
       const o = ed.sel; if (!o?.pos) return;
@@ -841,11 +841,18 @@ Players.PlayerAdded.Connect(player => {
     const cam = ed.cam, fx = -Math.sin(cam.yaw) * Math.cos(cam.pitch), fy = -Math.sin(cam.pitch), fz = -Math.cos(cam.yaw) * Math.cos(cam.pitch);
     cam.x = c.x - fx * r * 1.4; cam.y = c.y - fy * r * 1.4; cam.z = c.z - fz * r * 1.4;
   }
+  // Полёт — раз в кадр, а не раз в шаг логики: на экране в 120 и 144 Гц камера идёт ровно, без пропусков. Клавиши и джойстик
+  // телефона (ed.stick, studio3d-touch.js: 0…1, запас скорости уже в числах) складываются; скорость одна — ed.flySpeed.
+  const FLY = { min: 2, max: 200, def: 20, fast: 3 };
+  function flyFrame(dt){
+    const ed = ED, k = ed.keys, sp = (ed.flySpeed || FLY.def) * dt, q = (k.has('ShiftLeft') || k.has('ShiftRight')) ? FLY.fast : 1, j = ed.stick;
+    const f = (k.has('KeyW') || k.has('ArrowUp') ? 1 : 0) - (k.has('KeyS') || k.has('ArrowDown') ? 1 : 0), s = (k.has('KeyD') || k.has('ArrowRight') ? 1 : 0) - (k.has('KeyA') || k.has('ArrowLeft') ? 1 : 0), u = (k.has('KeyE') ? 1 : 0) - (k.has('KeyQ') ? 1 : 0);
+    const F = f * q + (j?.f || 0), X = s * q + (j?.s || 0), U = u * q + (j?.u || 0);
+    if ((F || X || U) && !extAny('editFly', F, X, U, sp)) flyMove(X * sp, U * sp, F * sp);   // вид «сверху/сбоку» — сдвиг, а не полёт (studio3d-tools.js)
+  }
+  function setFlySpeed(v){ ED.flySpeed = Math.max(FLY.min, Math.min(FLY.max, v)); msg(`Скорость полёта: ${ED.flySpeed < 10 ? ED.flySpeed.toFixed(1).replace('.', ',') : Math.round(ED.flySpeed)}`, true); }
   function editStep(dt){
     const ed = ED; if (!ed || ed.playing) return;
-    const k = ed.keys, sp = (k.has('ShiftLeft') || k.has('ShiftRight') ? 60 : 20) * dt;
-    const f = (k.has('KeyW') || k.has('ArrowUp') ? 1 : 0) - (k.has('KeyS') || k.has('ArrowDown') ? 1 : 0), s = (k.has('KeyD') || k.has('ArrowRight') ? 1 : 0) - (k.has('KeyA') || k.has('ArrowLeft') ? 1 : 0), u = (k.has('KeyE') ? 1 : 0) - (k.has('KeyQ') ? 1 : 0);
-    if ((f || s || u) && !extAny('editFly', f, s, u, sp)) flyMove(s * sp, u * sp, f * sp);   // вид «сверху/сбоку» — сдвиг, а не полёт (studio3d-tools.js)
     ext('editStep', dt);   // геймпад (studio3d-pad.js) и др.
     // кисть ландшафта
     if (ed.brushOn && ed.brushPt) {
@@ -857,6 +864,7 @@ Players.PlayerAdded.Connect(player => {
   }
   function editFrame(dt){
     const ed = ED; if (!ed || ed.playing) return;
+    flyFrame(dt);
     const c = ed.cam, cam = ed.R.camera;
     cam.position.set(c.x, c.y, c.z);
     cam.rotation.set(-c.pitch, c.yaw, 0, 'YXZ');
@@ -2483,6 +2491,7 @@ Players.PlayerAdded.Connect(player => {
       dragPart: (ray, st) => ED.dragPart(ray, st),
       dragEnd(st){ if (st?.started) { ext('dragEnd'); renderProps(); updateGizmo(); } },
       fly: (dx, dy, dz) => flyMove(dx, dy, dz),
+      flySpeed: () => ED.flySpeed || FLY.def,
       focus: () => { if (!extAny('focus')) focusSel(); },   // studio-eng S3: двойной тап и «Показать» — камерой движка, если она есть
       tool: t => { if (t) setTool(t); return ED.tool; },
       undo: redo => undo(!!redo),
