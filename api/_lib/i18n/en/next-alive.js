@@ -4,6 +4,7 @@ spa: {
 'Игрок на планете D37 смотрит на снежные горы за лесом': 'A player on planet D37 looks at snowy mountains beyond the forest',
 'Синяя машина «Кабан» рядом с огромным мячом, вдали красные ворота': 'The blue Kaban car next to a huge ball, red goals in the distance',
 'Лесопилка: штабель брёвен, жёлтый кран и рука игрока с ножом': 'The sawmill: a stack of logs, a yellow crane and the player’s hand with a knife',
+'Новогодний вид': 'New Year look',
 'Включить движение': 'Turn on motion',
 'Кадры игры': 'Game shots',
 'Раскрашиваем землю': 'Painting the ground',
@@ -70,6 +71,7 @@ spa: {
 'Предложить': 'Suggest',
 },
 patterns: [
+['С Новым {x} годом!', 'Happy New Year {x}!'],
 ['Кадр {n}', 'Shot {n}'],
 ['Сейчас играют: {n}', 'Playing now: {n}'],
 ['Ждут игроков: {n} сервер', 'Waiting for players: {n} server'],

@@ -4,6 +4,7 @@ spa: {
 'Игрок на планете D37 смотрит на снежные горы за лесом': 'D37 planetindəki oyunçu meşənin arxasındakı qarlı dağlara baxır',
 'Синяя машина «Кабан» рядом с огромным мячом, вдали красные ворота': 'Nəhəng topun yanında mavi «Kaban» maşını, uzaqda qırmızı qapı',
 'Лесопилка: штабель брёвен, жёлтый кран и рука игрока с ножом': 'Taxta zavodu: tir qalağı, sarı kran və oyunçunun bıçaqlı əli',
+'Новогодний вид': 'Yeni il bəzəyi',
 'Включить движение': 'Hərəkəti yandır',
 'Кадры игры': 'Oyun kadrları',
 'Раскрашиваем землю': 'Yeri rəngləyirik',
@@ -70,6 +71,7 @@ spa: {
 'Предложить': 'Təklif et',
 },
 patterns: [
+['С Новым {x} годом!', 'Yeni {x}-ci iliniz mübarək!'],
 ['Кадр {n}', '{n}-ci kadr'],
 ['Сейчас играют: {n}', 'İndi oynayır: {n}'],
 ['Ждут игроков: {n} сервер', 'Oyunçu gözləyir: {n} server'],

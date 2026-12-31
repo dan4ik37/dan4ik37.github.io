@@ -126,9 +126,15 @@ setInterval(look, TTL);
 // ── ответ на мышь и палец, «Включить движение» ──
 import('./alive.js').catch(() => {});
 
-// ── Новый год: 15 декабря – 14 января по часам игрока (?ny=1 / ?ny=0 — показать или спрятать в любой день) ──
-const nyAsk = new URLSearchParams(location.search).get('ny'), nyDay = (d => d.getMonth() * 100 + d.getDate())(new Date());
-if (nyAsk ? nyAsk === '1' : (nyDay >= 1115 || nyDay <= 14) && W.D37Settings?.get?.('holidays') !== false) {
-  H.classList.add('ny');
-  import('./holiday.js').then(m => m.start()).catch(() => H.classList.remove('ny'));
-}
+// ── Новый год: 15 декабря – 14 января по часам игрока (?ng=1 / ?ng=0, раньше ?ny= — показать или спрятать в любой день) ──
+// С 25 декабря по 10 января — ещё шапочка, еловые лапы, поздравление и выключатель в подвале (ny-party.js); выбор человека — d37_ny.
+const nyUrl = new URLSearchParams(location.search), nyAsk = nyUrl.get('ng') ?? nyUrl.get('ny'), nyDay = (d => d.getMonth() * 100 + d.getDate())(new Date());
+let nyOwn = null, nyUp = false; try { nyOwn = localStorage.getItem('d37_ny'); } catch (e) { /* хранилище закрыто */ }
+const nyShow = v => {
+  H.classList.toggle('ny', v);
+  if (v && !nyUp) { nyUp = true; import('./holiday.js').then(m => m.start()).catch(() => H.classList.remove('ny')); }
+  D.dispatchEvent(new Event('d37:motion'));
+};
+const nyNow = nyAsk ? nyAsk === '1' : (nyDay >= 1115 || nyDay <= 14) && (nyOwn ? nyOwn === '1' : W.D37Settings?.get?.('holidays') !== false);
+if (nyNow) nyShow(true);
+if (nyAsk || nyDay >= 1125 || nyDay <= 10) import('./ny-party.js').then(m => m.start(nyNow, nyShow)).catch(() => {});

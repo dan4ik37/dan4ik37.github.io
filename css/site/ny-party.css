@@ -1,0 +1,27 @@
+/* css/site/ny-party.css — праздничные детали новогоднего вида: шапочка, еловые лапы, поздравление, выключатель. Рисует js/site/ny-party.js. */
+html{--np-red:#d8343a;--np-deep:#a81f2a;--np-gold:#f2c14e;--np-blue:#6db4f0;--np-fur:#f4f8fd}
+html:not(.ny) :is(.ny-lights,.ny-fall,.ny-pile,.ny-dust,.ny-on,.np-hat,.np-firs,.np-hello){display:none}   /* выключили в подвале — всё убирается сразу */
+:is(.np-hat,.np-firs,.np-hello){pointer-events:none}
+.np-red{fill:var(--np-red)}.np-deep{fill:var(--np-deep)}.np-gold{fill:var(--np-gold)}.np-blue{fill:var(--np-blue)}.np-fur{fill:var(--np-fur)}
+
+.n-top .n-logo{position:relative}
+.np-hat{position:absolute;right:-13px;top:-13px;width:24px;height:19px;rotate:16deg}
+:root[data-theme="light"] .np-fur{stroke:var(--n-edge);stroke-width:.8}
+
+.np-firs{position:absolute;z-index:0;left:0;right:0;top:var(--n-top-h);height:0}
+.np-fir{position:absolute;left:0;top:0;width:clamp(96px,14vw,230px);height:auto}
+.np-fir+.np-fir{left:auto;right:0;scale:-1 1}
+.np-fir path{fill:none;stroke-linecap:round}
+.np-n1{stroke:var(--ny-t4);stroke-width:2.2}.np-n2{stroke:var(--ny-t2);stroke-width:1.8}.np-n3{stroke:var(--ny-snow);stroke-width:2.4;opacity:.85}
+.np-stem{stroke:var(--ny-t4);stroke-width:3.5}.np-thread{stroke:var(--np-gold);stroke-width:1}
+.np-fir .np-cap{fill:var(--np-gold)}.np-shine{fill:var(--np-fur);opacity:.75}
+
+.np-hello{position:relative;height:0;margin:0}
+.np-hello span{position:absolute;left:0;bottom:8px;white-space:nowrap;font:700 var(--n-20)/1.2 var(--n-font);color:var(--n-gold)}
+
+.np-sw{margin-left:auto}
+.np-sw+.n-theme{margin-left:0}
+.np-sw i{position:relative;flex:none;width:34px;height:20px;border-radius:var(--n-pill);background:var(--n-edge);transition:background-color var(--n-t2) var(--n-ease)}
+.np-sw i::after{content:'';position:absolute;left:3px;top:3px;width:14px;height:14px;border-radius:50%;background:var(--n-bg);transition:translate var(--n-t2) var(--n-ease)}
+.np-sw[aria-checked="true"] i{background:var(--n-ok)}
+.np-sw[aria-checked="true"] i::after{translate:14px 0}

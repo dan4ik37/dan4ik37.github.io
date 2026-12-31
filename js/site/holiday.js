@@ -6,6 +6,7 @@ import { tr } from './kit.js';
 
 const W = window, D = document, H = D.documentElement;
 const calm = () => D.body.classList.contains('low') || (!D.body.classList.contains('high') && W.matchMedia('(prefers-reduced-motion: reduce)').matches);
+const still = () => calm() || !H.classList.contains('ny') || !!W.D37Streamer?.on?.();   // выключатель в подвале и режим стримера — снег не падает
 const colour = () => getComputedStyle(H).getPropertyValue('--ny-snow').trim() || 'white';
 const dpr = () => Math.min(2, W.devicePixelRatio || 1);
 
@@ -34,11 +35,11 @@ function fall(hero) {
     }
     g.globalAlpha = 1;
   };
-  const go = v => { v = v && !D.hidden && !calm(); if (v === on) return; on = v; if (on) { last = performance.now(); requestAnimationFrame(step); } else g.clearRect(0, 0, w, h); };
+  const go = v => { v = v && !D.hidden && !still(); if (v === on) return; on = v; if (on) { last = performance.now(); requestAnimationFrame(step); } else g.clearRect(0, 0, w, h); };
   let seen = false;
   new ResizeObserver(size).observe(hero);
   new IntersectionObserver(l => { seen = l[0].isIntersecting; go(seen); }).observe(hero);
-  D.addEventListener('visibilitychange', () => go(seen)); D.addEventListener('d37:motion', () => go(seen));
+  D.addEventListener('visibilitychange', () => go(seen)); D.addEventListener('d37:motion', () => go(seen)); W.addEventListener('d37:streamer', () => go(seen));
   hero.addEventListener('pointermove', e => { if (px !== null) wind = Math.max(-60, Math.min(60, wind + (e.clientX - px) * .35)); px = e.clientX; }, { passive: true });   // мышь гонит снег
 }
 
