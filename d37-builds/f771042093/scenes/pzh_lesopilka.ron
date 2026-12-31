@@ -1,0 +1,32 @@
+// «Пж Зарегай 2», the big map «Лесопилка» (spec/modes/pzh_zaregay2.md §14; data assets/game/pzh/lesopilka.ron, made by
+// tools/pzh/lesopilka.py): a taiga sawmill of 160 × 104 m on three terraces, two Зарегала 70 m apart. The same place on
+// the planet as scenes/pzh_s1a.ron; the forest of the valley stands round the fence (`forest`, `clear`).
+// Play: `d37 stand scenes/pzh_lesopilka.ron`; `game pzh play lesopilka [nobot | bots n]`, `game pzh view top`.
+(
+    version: 0,
+    name: "pzh_lesopilka",
+    seed: 37,
+    terrain: (radius: 1),
+    sun: (azimuth_deg: 30, elevation_deg: 40),
+    cameras: {},
+    planet: (
+        profile: "home",
+        at: (29.0, 80.36),
+        altitude: 0,
+        yaw_deg: 90,
+        pitch_deg: -6,
+        time: 1930,
+        views: {},
+    ),
+    game: (spawn: Home, hints: false, radius: 60, forest: 0.8, difficulty: Peaceful, clear: Some((104, 78))),
+    start: [
+        "time 10:40",
+        "game fauna wild off",
+        "game fauna clear",
+        "game combat body human",
+        "game weapons ballistic on",
+        "wait 10",
+        "game pzh play lesopilka",
+    ],
+    mode: Some("pzh"),
+)

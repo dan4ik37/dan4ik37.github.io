@@ -29,7 +29,10 @@
   // ═══ Режимы движка: свои названия, кадры и коды комнат (страницы — modepage.js ENGINE) ═══
   // shot — кадр игры на карточке, pic — он же крупно на странице режима, clip — три секунды игры без звука: идут, пока мышь на карточке;
   // more — другие кадры для страницы режима. Кадры — настоящие (img/hub/face, more, clip), g — цвет, пока картинка грузится; ic — значок.
+  // seats — сколько мест стоит в новой комнате сразу; alone — слова кнопки «один» там, где ботов нет (js/features/entry.js)
+  const NEWYEAR = (Array.isArray(root.D37_ENGINE_GAMES) ? root.D37_ENGINE_GAMES : []).some(g => g.id === 'newyear');   // 31.12: выключатель ENGINE_NEWYEAR
   const ENGINE = {
+    ...(NEWYEAR ? { 'e-newyear': { tile: 'newyear', title: 'Новый год с dan4ik37', icon: '🎄', ic: 'spark', shot: 'img/hub/face/newyear-s.webp', pic: 'img/hub/face/newyear.webp', tag: 'Ёлка, сцена и салют · вместе', desc: 'Снежный двор под ночным небом: наряженная ёлка, сцена, гирлянды и люди вокруг. Катайся на ватрушке, играй в снежки и тир, води хоровод, пускай свои ракеты. Заходи по ссылке и встречай Новый год вместе со всеми. Большой салют запускает хозяин комнаты.', join: 'newyear', seats: 12, alone: 'Погулять одному', g: 'radial-gradient(circle at 50% 78%,#fde68a 0 5%,#166534 24%,transparent 46%),linear-gradient(180deg,#050a1e,#1e3a8a 70%,#dbeafe)' } } : {}),
     'e-play': { tile: 'play', title: 'Твой мир', icon: '🌍', ic: 'planet', tag: 'Планета D37: от клетки до космоса', shot: 'img/hub/face/planet-s.webp', pic: 'img/hub/face/planet.webp', more: ['img/hub/more/planet-1.webp', 'img/hub/more/planet-2.webp', 'img/hub/more/planet-3.webp'], g: 'linear-gradient(135deg,#14532d,#22c55e)' },
     'e-creative': { tile: 'creative', title: 'Творческий режим', icon: '🪐', ic: 'blocks', tag: 'Строй без материалов, летай', shot: 'img/hub/face/creative-26-s.webp', pic: 'img/hub/face/creative-26.webp', g: 'linear-gradient(135deg,#0b1030,#1e3a8a 60%,#60a5fa)' },
     'e-klet': { tile: 'klet', title: 'Клеточки', icon: '🟢', ic: 'gamepad', tag: 'Ешь и расти · с людьми и ботами', desc: 'Ешь, расти, делись — на движке D37: в комнате с людьми и друзьями (комната живёт, пока её хозяин в игре), а пока людей мало — с ботами.', shot: 'img/hub/face/klet-26-s.webp', pic: 'img/hub/face/klet-26.webp', join: 'klet2', g: 'linear-gradient(135deg,#065f46,#10b981)' },
@@ -119,7 +122,7 @@
     b.addEventListener('click', ev => {
       if (ev.ctrlKey || ev.metaKey || ev.shiftKey) return;
       if (b._room) { ev.preventDefault(); D37HubFind.enter(b._room); }
-      else if (it.join && root.D37Join && D37Join.ON() && D37Join.avail()) { ev.preventDefault(); D37Join.quickPlay(it.join, null, { srv: true }); }
+      else if (it.join && !it.alone && root.D37Join && D37Join.ON() && D37Join.avail()) { ev.preventDefault(); D37Join.quickPlay(it.join, null, { srv: true }); }
     });
     const m = el('a', 'hv-more', 'Об игре'); m.href = it.href; m.setAttribute('aria-label', 'Об игре «' + it.title + '»');
     acts.append(b, m);

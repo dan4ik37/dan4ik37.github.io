@@ -71,7 +71,7 @@ a.nh-status:hover{text-decoration:underline;text-underline-offset:.2em}
   .nh-feat{margin-inline:-24px;padding:4px 24px 28px;background:var(--n-h4)}
 }
 @media (max-width:640px){.nh-text,.nh-feat{margin-inline:-16px;padding-inline:16px}}
-@media (max-width:480px){.nh-hero .n-btn{flex:1 1 0;padding-inline:10px}.nh-info{padding:12px 16px 14px}}
+@media (max-width:480px){.nh-hero .n-btn{flex:1 1 0;padding-inline:10px}.nh-hero .n-btn.nh-ny{flex-basis:100%}.nh-info{padding:12px 16px 14px}}
 
 /* ── 2. «С возвращением» ── */
 .nh-back{background:var(--n-l1)}

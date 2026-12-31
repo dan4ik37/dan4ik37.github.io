@@ -1,0 +1,14 @@
+{
+  "format": 1,
+  "kind": "scene",
+  "id": "rooms",
+  "title": "Другое Закулисье",
+  "note": "28.12 (spec/BACKROOMS_PORT.md): endless storeys out of one seed (crates/d37-lattice, system rooms). The person, his hands, doors, lamps and what breaks are the engine's; no planet, no sun.",
+  "world": { "src": "inside", "kind": "lattice" },
+  "systems": ["progress", "vitals", "build", "collapse", "abilities", "combat", "weapons", "guns", "rooms"],
+  "controls": ["move", "look", "jump", "act", "use", "pointer", "guard", "hotbar", "inventory", "drop", "pose"],
+  "hud": ["prompt", "notes", "toasts", "fight", "inventory", "pause", "tray"],
+  "start": ["game rooms open"],
+  "person": "figure",
+  "view": "first"
+}

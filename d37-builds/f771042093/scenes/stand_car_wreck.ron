@@ -1,0 +1,38 @@
+// lane V (car, R-LATE-1204-02). The stand camera stays with the person (a stand does not ride the seat), so the car
+// is driven by the latched input with nobody in it (`game vehicles remote`) and watched from beside the road.
+// Nose first through a wooden wall (it falls), then backwards into a second one; then seen from outside (`--ticks 680`).
+(
+    version: 0,
+    name: "stand_car_wreck",
+    seed: 37,
+    terrain: (radius: 1),
+    sun: (azimuth_deg: 30, elevation_deg: 40),
+    cameras: {},
+    planet: (
+        profile: "home",
+        at: (29.0, 80.36),
+        altitude: 0,
+        yaw_deg: 0,
+        pitch_deg: -10,
+        time: 1930,
+    ),
+    game: (spawn: Home, hints: false, radius: 24, forest: 0),
+    start: [
+        "time 11:30",
+        "game fauna wild off",
+        "game vehicles spawn veh_car rel 6 -13 -90",
+        "game place wall_wood 6 4 90",
+        "game vehicles remote",
+        "wait 20",
+        "game vehicles drive 1 0",
+        "wait 200",
+        "game vehicles drive 0 0",
+        "wait 60",
+        "game place wall_wood 6 -8 90",
+        "game vehicles drive -1 0",
+        "wait 240",
+        "game vehicles drive 0 0",
+        "wait 60",
+        "game vehicles view 35 2.4",
+    ],
+)

@@ -1,0 +1,17 @@
+// speed lane (03.12): a MODE scene WITHOUT the planet — a small flat ground (d37-terrain, radius 2), a pedestal and
+// four walking bots round the start, a day sky. The base for a mode lane whose field is not the planet. Note: the game
+// layer (`game` block, systems, `start` commands) needs a planet scene today (sim.rs); a mode off the planet lifts that.
+(
+    version: 0,
+    name: "stand_mode_flat",
+    seed: 1337,
+    terrain: (gen: 2, radius: 2, sea_level: 0.3),
+    sun: (azimuth_deg: 150, elevation_deg: 42),
+    cameras: {
+        "main": (pos: (0, 6, -14), look_at: (0, 0.5, 4)),
+    },
+    player: (at: (0, 0), yaw_deg: 0),
+    bots: 4,
+    sky: (clouds: 0.3),
+    pedestal: (at: (0, 6), top: 0.6, radius: 2.5, height: 0.6),
+)

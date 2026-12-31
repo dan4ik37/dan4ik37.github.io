@@ -45,8 +45,9 @@
   }
   async function uid(m){ const p = root.D37JoinP2P; return m.tag && p && p.whoIs ? p.whoIs(m.tag) : ''; }
   async function hide(m){
+    if (root.D37GameChat) root.D37GameChat.mute(m.tag || 'p' + m.id);   // слова и облачка — сразу, до конца игры
     const u = await uid(m);
-    if (!u) { say('Он играет без входа на сайт: скрыть его навсегда не выйдет'); return false; }
+    if (!u) { say('Его слова скрыты до конца игры. Он играет без входа на сайт: скрыть его навсегда не выйдет'); return false; }
     try { if (root.D37Phone && root.D37Phone.need) await root.D37Phone.need('mv'); } catch (e) {}
     const f = root.MsgView && root.MsgView.block; if (!f) { say('Не загрузилось — попробуй ещё раз'); return false; }
     const r = await f(u, true); say(r.ok ? `🚫 ${m.n} скрыт` : r.err || 'Не получилось'); return !!r.ok;

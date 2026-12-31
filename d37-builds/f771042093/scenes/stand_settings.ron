@@ -1,0 +1,18 @@
+// A quiet background for the settings overlay.
+(
+    version: 0,
+    name: "stand_settings",
+    seed: 37,
+    terrain: (radius: 1),
+    sun: (azimuth_deg: 0, elevation_deg: 45),
+    cameras: {},
+    planet: (
+        profile: "home",
+        at: (29.0, 80.36),
+        altitude: 0,
+        yaw_deg: 250,
+        pitch_deg: -8,
+        time: 1890,
+    ),
+    game: (spawn: Home, hints: false, radius: 16, forest: 0),
+)

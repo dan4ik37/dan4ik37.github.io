@@ -212,7 +212,7 @@
   }
   function setTarget(game, sub){
     st.gen++;
-    st.target = ON() ? parseTarget(game, sub) : null;
+    st.target = ON() ? parseTarget(game, sub) : null; st.over = null;
     st.online = false; st.offAt = 0; st.h = null; st.waitAt = 0;
     return st.target;
   }
@@ -237,7 +237,7 @@
   // T-175: вход без сервера игр — хозяин (создал эту комнату в этой вкладке) или к хозяину по коду
   function p2pEnter(h, t){
     const pend = ss.get('d37join_host'), rj = ss.get('d37join_rj');
-    const host = !!(pend && t.code && pend.code === t.code);
+    const host = !!(pend && t.code && pend.code === t.code), own = !host && NEXT[t.game] && rj && rj.own && rj.code === t.code && Date.now() - rj.t < 15 * 60000 ? rj : null;   // own — я держал эту комнату и перезагрузил страницу
     try { if (rj && rj.key && t.code && rj.code === t.code) h.lobby.rejoinKey(rj.key >>> 0); else h.lobby.rejoinKey(freshKey()); } catch (e) {}
     if (pend) pend.vis = visOk(t.game, pend.vis);
     const meta = host ? { name: pend.name || defName(), vis: pend.vis, max: pend.max, ages: pend.ages, map: mapOk(pend.map) } : null;
@@ -250,11 +250,59 @@
       if (mine && h.lobby.wish) h.lobby.wish(wire(t.game), { team: mine.team == null ? '' : mine.team, look: mine.look });
     } catch (e) { report('wish', e && e.message); }
     // друг читает словами, что идёт соединение; не вышло — причина остаётся на экране, с кнопкой (24.12: раньше игра молча шла с ботами)
-    const tell = x => { const d = P2P() && P2P().diag(); if (host || st.online) gameToast(x); else waitBanner(x, d && d.cause); };
-    st.waitAt = host ? 0 : Date.now(); waitBanner(host ? '' : WAIT[0]);
-    P2P().enter(h, { game: t.game, code: t.code }, { host, meta, toast: tell }).catch(e => { report('p2p', e && e.message); st.waitAt = 0; waitBanner(''); gameToast('Не получилось войти в комнату — играешь с ботами'); });
+    const tell = x => { const d = P2P() && P2P().diag(); if (!host && !st.online && d && nextRoom(h, t, d.cause, own)) return; if (host || st.online) gameToast(x); else waitBanner(x, d && d.cause); };
+    st.waitAt = host ? 0 : Date.now(); waitBanner(host ? '' : st.over ? MOVE : WAIT[0]);
+    P2P().enter(h, { game: t.game, code: t.code }, { host, meta, toast: tell, ask: st.over ? 3500 : own && own.n < 2 ? 2500 : 0 }).catch(e => { report('p2p', e && e.message); st.waitAt = 0; waitBanner(''); gameToast('Не получилось войти в комнату — играешь с ботами'); });
     clearInterval(st.poll);
     st.poll = setInterval(pollState, 500);
+  }
+  // ═══ Полная комната ведёт в соседнюю (31.12, новогодний двор) ═══
+  // Комнаты двора в списках не стоят, поэтому соседнюю находим по самому коду: у каждого кода один и тот же следующий. Все, кому не хватило
+  // места по одной ссылке, приходят в один соседний двор; никого там нет — двор открывает первый, кто пришёл. Сервер и база не нужны.
+  const NEXT = { newyear: true }, HOPS = 6, MOVE = '🎄 Здесь уже нет мест — идём в соседний двор…';
+  function nextCode(code){
+    const A = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'; let h = 2166136261, out = '';
+    for (const c of 'next ' + code) h = Math.imul(h ^ c.charCodeAt(0), 16777619);
+    for (let i = 0; i < 6; i++) { h = Math.imul(h ^ (h >>> 15), 2246822507) ^ i; h ^= h >>> 13; out += A[(h >>> 0) % A.length]; }
+    return out;
+  }
+  // true — причина разобрана здесь, человеку об ошибке не говорим
+  function nextRoom(h, t, cause, own){
+    if (!NEXT[t.game] || st.target !== t || st.h !== h) return false;
+    const seen = P2P().state() && P2P().state().here, later = (f, ms, in_) => { const gen = st.gen; setTimeout(() => { if (st.gen === gen && st.h === h && st.target === t && (in_ || !st.online)) f(); }, ms || 0); };
+    if (cause === 'full' || cause === 'crowd') {
+      if (seen && seen.vis !== 'code' && seen.vis !== 'open') return false;   // «друзья»: чужих вместе не собираем
+      const o = st.over = Object.assign({ n: 0, max: seen && seen.max || GAMES[t.game].max, ages: seen && seen.ages || 'all', name: seen && seen.name || '' }, st.over);
+      o.n++; o.tried = 0;
+      waitBanner(MOVE);
+      later(() => {
+        const to = { game: t.game, code: o.n > HOPS ? P2P().newCode() : nextCode(t.code) };
+        P2P().leave(); moveTo(to); p2pEnter(h, to);
+      });
+      return true;
+    }
+    if (cause !== 'missing') return false;
+    if (own) { hostHere(h, t, { vis: own.vis, max: own.max, ages: own.ages, name: own.name }, later); return true; }
+    const o = st.over; if (!o) return false;
+    // пусто: чуть ждём (рядом могут идти другие), спрашиваем ещё раз и только тогда открываем сами
+    if (!o.tried++) { later(() => { P2P().leave(); p2pEnter(h, t); }, Math.random() * 3000); return true; }
+    hostHere(h, t, { vis: 'code', max: o.max, ages: o.ages, name: '' }, later, true);
+    return true;
+  }
+  function hostHere(h, t, m, later, fresh){
+    later(() => {
+      ss.set('d37join_host', { code: t.code, vis: visOk(t.game, VIS[m.vis] ? m.vis : 'code'), max: Math.max(2, Math.min(GAMES[t.game].max, num(m.max, 64) || 12)), ages: m.ages === 'kids' ? 'kids' : 'all', name: m.name || defName(), map: '', opts: {}, t: Date.now() });
+      P2P().leave(); p2pEnter(h, t);
+      if (!fresh) return;
+      gameToast('🎄 Открыли соседний двор: здесь салюты запускаешь ты');
+      // тот же двор в тот же миг открыл другой: пока у меня пусто, иду к нему
+      later(() => P2P().twin((e, his) => { if (!his || st.target !== t || st.h !== h || !(st.last && st.last.host === st.last.me) || (st.cur && st.cur.n > 1)) return; st.online = false; P2P().leave(); p2pEnter(h, t); }), 1500, true);
+    });
+  }
+  // адрес страницы — той комнаты, где человек теперь
+  function moveTo(to){
+    st.target = to;
+    try { history.replaceState(history.state, '', location.pathname.replace(/[^/]*$/, to.code) + location.search); if (root.D37Hub) root.D37Hub._st.sub = to.code; } catch (e) {}
   }
   // свой ключ возврата у каждой вкладки (у движка он из зерна мира — у всех страниц одинаковый: вернувшийся занимал чужое место)
   function freshKey(){ const b = new Uint32Array(1); try { crypto.getRandomValues(b); } catch (e) { b[0] = Math.random() * 4294967295; } return (b[0] | 1) >>> 0; }
@@ -267,7 +315,7 @@
       st.online = true; st.offAt = 0; dropBanner(false);
       if (st.waitAt) { st.waitAt = 0; waitBanner(''); gameToast('✅ Ты в комнате — играем вместе'); }
       const code = String(s.code || '').toUpperCase();
-      if (t && (s.key >>> 0)) ss.set('d37join_rj', { g: t.game, id: t.id || st.idByCode.get(code) || '', code: CODE_RE.test(code) ? code : (t.code || ''), key: s.key >>> 0, t: Date.now() });
+      if (t && (s.key >>> 0)) ss.set('d37join_rj', { g: t.game, id: t.id || st.idByCode.get(code) || '', code: CODE_RE.test(code) ? code : (t.code || ''), key: s.key >>> 0, t: Date.now(), ...(NEXT[t.game] && s.host === s.me ? { own: true, n: st.cur ? st.cur.n : 1, max: st.cur && st.cur.max, vis: st.cur && st.cur.vis, ages: st.meta && st.meta.ages, name: st.meta && st.meta.name } : {}) });
       hostApply(s);
       st.last = s;
       paintGame();
@@ -275,7 +323,7 @@
     } else if (st.online) {
       if (!st.offAt) st.offAt = Date.now();
       else if (Date.now() - st.offAt > 4000) dropBanner(true);
-    } else if (st.waitAt && Date.now() - st.waitAt > 8000) { st.waitAt = Infinity; waitBanner(WAIT[1]); }
+    } else if (st.waitAt && Date.now() - st.waitAt > 8000 && !st.over) { st.waitAt = Infinity; waitBanner(WAIT[1]); }
   }
   // создатель комнаты: название, кто может войти, сколько людей — когда сервер сделал его хозяином
   function hostApply(s){
@@ -313,6 +361,7 @@
   function onMode(d){
     if (!d || typeof d !== 'object') return;
     if (d.kind === 'presence') onPresence(d);
+    else if (d.kind === 'talk') { if (root.D37GameChat) root.D37GameChat.on(d); }   // чат в игре
     // fix-first 22.12: итоги раундов, рекорды и достижения режимов движка (раньше терялись здесь) — js/features/mode-records.js
     else if (d.kind === 'putout') { if (P2P() && P2P().putOut) P2P().putOut(d.tag); }   // комната убрала этого из матча: закрыть линию и не пускать до следующего
     else if (d.kind === 'meta' && root.D37ModeRecords) root.D37ModeRecords.onMeta(d, gameToast);
@@ -333,9 +382,11 @@
     const b = box.querySelector('.jn-gbtn'); if (b) b.hidden = !(st.online && st.cur && st.cur.session);
     const sh = box.querySelector('.jn-room'); if (sh && sh.fill) sh.fill();
   }
+  // 31.12: на новогоднем дворе ботов нет — эти слова из сообщений о комнате убираем
+  const plain = t => st.target && st.target.game === 'newyear' ? String(t).replace(/(…|\.) Пока ты с ботами$/, '$1').replace(/(?: — (?:пока )?|\. Пока )играешь с ботами/, '') : t;
   function gameToast(t){
     const box = st.gameBox; if (!box) return;
-    root.D37Toast(box, t, 3600);
+    root.D37Toast(box, plain(t), 3600);
   }
   // полоса «заходим в комнату» у друга. cause — уже не вышло: причина словами и «Ещё раз» там, где повтор может помочь; через 20 с уходит сама
   const WAIT = ['🔗 Заходим к другу… Пока ты с ботами', '🔗 Ждём ответа друга: у него, наверное, ещё собирается мир. Пока ты с ботами'];
@@ -346,7 +397,7 @@
     let d = box.querySelector('.jn-wait');
     if (!text) { if (d) d.remove(); return; }
     if (!d) { d = el('div', 'jn-drop jn-wait'); d.setAttribute('role', 'status'); d.append(el('span', '')); box.appendChild(d); }
-    d.firstChild.textContent = text;
+    d.firstChild.textContent = plain(text);
     const b = d.querySelector('button'); if (b) b.remove();
     if (!cause) return;
     st.waitAt = 0;

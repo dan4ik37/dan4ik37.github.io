@@ -45,6 +45,7 @@
   };
   // игры движка, в которые играют вместе: список пишет движок (js/core/engine-games.js). У новой — своя страница сразу; «играть с людьми» — по нему же
   const LIST = Array.isArray(window.D37_ENGINE_GAMES) ? window.D37_ENGINE_GAMES : [], joinOf = id => (LIST.find(g => g.page === id) || {}).id || '';
+  if (joinOf('e-newyear')) ENGINE['e-newyear'] = { tile: 'newyear', rules: '' };   // 31.12: рекордов нет
   for (const g of LIST) if (g.menu && !ENGINE[g.page]) ENGINE[g.page] = { tile: g.id, rec: g.id, rules: '' };
   M.href = id => '/hub/mode/' + encodeURIComponent(id);
   const ageMax = () => { let g = 'unknown'; try { g = window.D37Age ? window.D37Age.group() : 'unknown'; } catch (e) {} return g === 'teen16' || g === 'adult' ? 16 : 12; };

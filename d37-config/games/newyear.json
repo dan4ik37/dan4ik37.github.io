@@ -1,0 +1,11 @@
+{
+  "format": 1,
+  "id": "newyear",
+  "title": "Новый год с dan4ik37",
+  "scene": "newyear",
+  "engine": {
+    "channel": "stable",
+    "build": "f771042093"
+  },
+  "values": {}
+}

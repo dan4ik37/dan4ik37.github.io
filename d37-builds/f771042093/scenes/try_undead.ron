@@ -1,0 +1,22 @@
+// d37 try undead (docs/PARTS.md): the clearing of the home valley at 23:00; three zombies, two skeletons and a ghost
+// stand ahead and face the player. `game undead hold off` lets them walk.
+// Only the undead system and what it needs run (`mode: try_undead`, game/parts.rs `try_mode`).
+(
+    version: 0,
+    name: "try_undead",
+    seed: 37,
+    terrain: (radius: 1),
+    sun: (azimuth_deg: 0, elevation_deg: 45),
+    cameras: {},
+    planet: (
+        profile: "home",
+        at: (29.0, 80.36),
+        altitude: 0,
+        yaw_deg: 0,
+        pitch_deg: -4,
+        time: 1930,
+    ),
+    game: (spawn: Home, hints: false, radius: 48, forest: 0),
+    start: ["time 23:00", "game undead wild off", "game undead hold on", "game undead spawn zombie 3 8", "game undead spawn skeleton_warrior 2 11", "game undead spawn ghost 1 14"],
+    mode: Some("try_undead"),
+)

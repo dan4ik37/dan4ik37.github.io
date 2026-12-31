@@ -38,6 +38,7 @@
   // игры движка, в которые играют вместе: список пишет движок (js/core/engine-games.js) — плитка, адрес, название и сцена новой игры берутся отсюда
   const LIST = Array.isArray(root.D37_ENGINE_GAMES) ? root.D37_ENGINE_GAMES : [], OWN = Object.fromEntries(LIST.map(g => [g.id, g]));
   const TILES = [
+    ...(OWN.newyear ? [{ id: 'newyear', page: 'e-newyear', icon: '🎄', title: 'Новый год с dan4ik37', sub: 'Снежный двор, ёлка, сцена и салют — встречаем вместе, в одной комнате', href: '/hub/play/newyear', cls: 'hub-t-mini' }] : []),   // 31.12: первой в меню; выключатель ENGINE_NEWYEAR (js/core/config.js), сборка — d37-config/games/newyear.json
     { id: 'play', big: 1, icon: '🌍', title: 'Играть', sub: 'Твой мир на планете — от клетки до космоса: руби, строй, зови людей в племя. Всё сохраняется', href: '/hub/play', cls: 'hub-t-play' },
     { id: 'wardrobe', icon: '👕', title: 'Гардероб', sub: 'Девочка, мальчик или манекен, цвета каждой части', href: '/hub/wardrobe', cls: 'hub-t-ward' },
     { id: 'creative', icon: '🪐', title: 'Творческий режим', sub: 'Отдельный мир: строй что угодно без материалов, летай над планетой, меняй время и погоду, зови зверей. Без голода и опасностей — своё сохранение', href: '/hub/creative', cls: 'hub-t-planet' },
@@ -337,14 +338,47 @@
     // hold — ничего не записывать (движок не открыл сохранение); refused — он сказал об этом при старте; refusals — сколько раз подряд
     shared: '', first: true, pin: '', hold: false, refused: false, refusals: 0, saveP: null, cloudBusy: false, note: '', badSaid: false };
 
+  // 31.12.2026: одежда новее общей сборки. Разбор образа в движке строгий: одно незнакомое слово (folk.cloth:fur) — и отвергнут весь образ,
+  // с цветами и причёской. Поэтому в общий образ (d37look, едет в аккаунт) идут только слова, которые знают все игры, а новые лежат отдельно
+  // (d37look_new, этот браузер) и надеваются там, где движок новее (NEW_LOOK).
+  const OLD_WORDS = { 'folk.cloth': /^(tunic|shirt|vest|coat|trail|pouches|pack)$/, 'folk.cut': /^(short|long|wavy)$/, 'folk.hat': /^(none|cap|hood)$/, 'girl.wear': /^$/, 'boy.wear': /^$/ };
+  const NEW_LOOK = () => st.opt === 'newyear', NEW_KEY = 'd37look_new', NEW_DEF = { 'folk.cloth': 'fur', 'folk.hat': 'santa' };
+  const lookWords = text => new Map(String(text || '').split(',').map(e => e.trim()).filter(e => e.includes(':')).map(e => [e.slice(0, e.indexOf(':')), e.slice(e.indexOf(':') + 1)]));
+  const lookText = m => [...m].map(e => e.join(':')).join(',');
+  const oldWord = (k, v) => !Object.hasOwn(OLD_WORDS, k) || OLD_WORDS[k].test(v);
+  const newWords = () => { try { const t = localStorage.getItem(NEW_KEY) || ''; return lookWords(/^[a-z0-9.:,]{0,600}$/.test(t) ? t : ''); } catch (e) { return new Map(); } };
+  // что пришло из новой игры → [общий образ, новые слова]; место, занятое новой вещью, в общем образе остаётся каким было
+  function splitLook(text, was){
+    const all = lookWords(text), had = lookWords(was), old = new Map(), fresh = new Map();
+    for (const [k, v] of all) {
+      if (oldWord(k, v)) { old.set(k, v); continue; }
+      const h = had.get(k), own = h !== undefined && oldWord(k, h);
+      if (own) old.set(k, h);
+      if (own || NEW_DEF[k] !== v) fresh.set(k, v);   // шубу и колпак надел сам двор: это не выбор человека
+    }
+    return [lookText(old), lookText(fresh)];
+  }
+  // Страница гардероба стоит на самой старой сборке: взрослого человека (folk.*) она не знает, отвергала весь образ и стирала его.
+  // Ей даём только её слова, остальные при записи остаются как были. Перейдёт гардероб на новую сборку — эту строку убрать.
+  const notMine = k => st.mode === 'wardrobe' && /^folk\.|\.(ends|wear)$/.test(k);
   function lookNow(){
     const s = S(); if (!s) return { body: 'girl', text: '' };
-    return { body: s.get('d37body') || 'girl', text: s.get('d37look') || '' };
+    const m = new Map([...lookWords(s.get('d37look'))].filter(e => oldWord(e[0], e[1]) && !notMine(e[0])));
+    if (NEW_LOOK()) {
+      for (const [k, v] of newWords()) if (!oldWord(k, v)) m.set(k, v);
+      if (!m.has('folk.cloth') && !m.has('folk.hat')) for (const [k, v] of Object.entries(NEW_DEF)) m.set(k, v);   // во двор не выходят в жилете: шуба и колпак, пока человек не выбрал сам
+    }
+    return { body: s.get('d37body') || 'girl', text: lookText(m) };
   }
   // записать образ в настройки (две записи подряд: пока пишем, свой же слушатель настроек не шлёт полуготовый образ обратно в движок)
   function keepLook(body, text){
     const s = S(); if (!s) return false;
-    const was = lookNow();
+    const was = { body: s.get('d37body') || 'girl', text: s.get('d37look') || '' };
+    if (NEW_LOOK()) {
+      let fresh; [text, fresh] = splitLook(text, was.text);
+      try { if (fresh) localStorage.setItem(NEW_KEY, fresh); else localStorage.removeItem(NEW_KEY); } catch (e) { /* хранилище выключено */ }
+    }
+    else if (st.mode === 'wardrobe') text = lookText([...lookWords(text)].filter(e => !notMine(e[0])).concat([...lookWords(was.text)].filter(e => notMine(e[0]) && oldWord(e[0], e[1]))));
     if (was.body === body && was.text === text) return false;
     st.applying = true;
     try { s.set('d37body', body); s.set('d37look', text); } finally { st.applying = false; }
@@ -868,7 +902,8 @@
     const soloTip = touchDev() ? '' : st.opt === 'pzh' ? 'Нажми на картинку. В начале раунда B — магазин. W A S D — идти, Shift — бежать, ЛКМ — бить или стрелять, ПКМ — целиться, R — перезарядить, 1-8 — в руку.'
       : st.opt === 'kolesoboy' ? 'Нажми на картинку. W и S — газ и назад, A и D — руль, пробел — ручник. Забей мяч в красные ворота.' : '';
     // 28.12: у режима движка без своих слов подсказки нет — слова планеты («рубить и брать») ему не годятся
-    const ownTip = st.opt === 'umode' ? (touchDev() ? 'Джойстик — движение.' : 'WASD или мышь — движение.') : st.opt === 'board' ? 'Нажми на клетку, чтобы поставить свой знак.' : '';
+    const ownTip = st.opt === 'umode' ? (touchDev() ? 'Джойстик — движение.' : 'WASD или мышь — движение.') : st.opt === 'board' ? 'Нажми на клетку, чтобы поставить свой знак.'
+      : st.opt === 'newyear' ? (touchDev() ? 'Слева — идти, справа — смотреть. Подходи к ёлке и сцене.' : 'Нажми на картинку. W A S D — идти, мышь — смотреть. Подходи к ёлке и сцене.') : '';
     const tip = el('div', 'hub-tip', arenaTip || soloTip || tripTip || ownTip || (OWN[st.opt] || SOLO[st.opt] ? '' : mode === 'wardrobe' ? 'Только персонаж — без мира, поэтому быстро. Образ сохранится сам.' : mode === 'play'
       ? (touchDev() ? 'Слева — идти, справа — смотреть. Кнопка ДЕЙСТВИЕ — рубить и брать, СУМКА и РЕМЕСЛО — вещи и крафт.' : 'Нажми на картинку. ЛКМ или E — рубить и брать, Tab — сумка и дела, T — ремесло, 1-8 — в руку, ПКМ — поставить.')
       : touchDev() ? 'Слева на экране — идти, справа — смотреть, 🌍 — с орбиты на землю.' : 'Нажми на картинку, чтобы смотреть мышью. W A S D — идти, O — с орбиты на землю, B — гардероб.'));
@@ -912,12 +947,12 @@
     if (ui.v !== v) { ui.v = v; ui.moved = performance.now(); }
     ui.barI.style.width = v.toFixed(1) + '%';
     ui.pct.textContent = Math.round(v) + '%' + (p.phase === 'wasm' && p.total > 0 ? ' · ' + (p.done / 1048576).toFixed(1) + ' из ' + (p.total / 1048576).toFixed(1) + ' МБ' : p.step && p.left > 0 ? ' · осталось ' + p.left : '');
-    ui.ph.textContent = p.phase === 'world' && (OWN[st.opt] || SOLO[st.opt]) ? 'Готовим арену' : (p.phase === 'world' && STEPS[p.step]) || PHASES[p.phase === 'gpu' && k >= 1 ? 'world' : p.phase] || '…';
+    ui.ph.textContent = p.phase === 'world' && (OWN[st.opt] || SOLO[st.opt]) ? (st.opt === 'newyear' ? 'Наряжаем ёлку' : 'Готовим арену') : (p.phase === 'world' && STEPS[p.step]) || PHASES[p.phase === 'gpu' && k >= 1 ? 'world' : p.phase] || '…';
   }
   // Экран загрузки уходит, когда картинка собрана, а не когда готова только земля под ногами: по «loaded» движок лишь начинает
   // раскрашивать землю (13 покровов по одному) и ставить дальние куски — раньше игрок видел голую равнину, которая достраивалась на глазах.
   // Готово = фоновые потоки движка больше не красят землю и очередь кусков пуста QUIET мс подряд; не дождались — открываем всё равно.
-  const QUIET = 700, GROUND_MAX = { pzh: 1500, kolesoboy: 1500 };   // в раунде с часами долго не держим
+  const QUIET = 700, GROUND_MAX = { pzh: 1500, kolesoboy: 1500, newyear: 1500 };   // в раунде с часами долго не держим
   const GROUND_WAIT = () => (st.mode === 'play' || st.mode === 'creative' || st.mode === 'planet') && st.opt !== 'klet' && !(OWN[st.opt] && !GROUND_MAX[st.opt]);   // у игр движка со своей ареной земли планеты нет
   // 25.12 (владелец: «даже при загрузке есть неуместный звук»): пока на экране наша загрузка, мир молчит. Движок снимает свою тишину, когда
   // готов он сам, а наш экран держится дольше — поэтому тишину ведёт тот, кто закрывает картинку. Старая сборка без audio_veil — как раньше.
@@ -1057,6 +1092,8 @@
     try { if (root.D37Age && document.querySelector('.age-sheet')) D37Age.close(); } catch (e) {}
     ui = buildUi(mode);
     if (ROOMS[opt] && J()) J().mountGame(ui.box);
+    if (ROOMS[opt] && root.D37GameChat) D37GameChat.mount({ box: ui.box, h: () => st.h, opt });   // 31.12: чат в игре (js/features/gamechat.js)
+    if (opt === 'newyear' && root.D37NewYear) D37NewYear.mount({ box: ui.box, h: () => st.h, weak: () => st.weak || st.gl, keep: keepShot });   // 31.12: кнопки двора, время, фото (js/features/newyear.js)
     ym('d37_open');
     if (!await canRun3d()) { showError('nogpu'); st.starting = false; return; }
     let game = await resolveGame(gameId(mode, opt));   // T-166: пакет игры и её движок (канал / закреплённая сборка)
@@ -1197,6 +1234,7 @@
   }
   function onMsg(m){
     if (!m || typeof m.t !== 'string') return;
+    if (st.opt === 'newyear' && root.D37NewYear) D37NewYear.on(m);
     if (m.t === 'loaded' && st.join && !NET_URL) p2pWorld();
     if (m.t === 'mode') { if (m.data) { if (J()) J().onMode(m.data); else if (m.data.kind === 'meta' && root.D37ModeRecords) root.D37ModeRecords.onMeta(m.data, toast); } return; }   // T-174: где игрок (presence) — друзьям и в список; meta — рекорды и достижения режимов
     if (m.t === 'loaded' && st.h && J()) J().loaded(st.h);
@@ -1250,6 +1288,8 @@
     const h = st.h;
     if (h && SAVES(st.mode, st.opt)) { try { h.pause(); await saveWorld('exit'); } catch (e) {} }
     // последний образ — сразу, не ждать 1,5 с
+    if (root.D37GameChat) D37GameChat.close();
+    if (st.opt === 'newyear' && root.D37NewYear) D37NewYear.close();
     if (st.lookT) { clearTimeout(st.lookT); st.lookT = 0; const [b, t] = st.lastLook.split('|'); if (b) keepLook(b, t || ''); }
     if (ROOMS[st.opt] && J()) J().closed();
     else if (st.join && root.D37JoinP2P) { try { root.D37JoinP2P.leave(); } catch (e) {} }   // lane N4: из общего мира без сервера   // вышел сам — из комнаты (обрыв и перезагрузка — место держится, см. join.js)
@@ -1379,6 +1419,7 @@
     const navOn = () => {
       document.querySelectorAll('[data-hub-nav]').forEach(a => { a.hidden = !ON(); });
       document.querySelectorAll('[data-hub-alt]').forEach(a => { a.hidden = ON(); });
+      const ny = document.getElementById('nhNewYear'); if (ny) ny.hidden = !(ON() && (root.D37_ENGINE_GAMES || []).some(g => g.id === 'newyear'));   // главная: кнопка новогоднего двора
     };
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', navOn); else navOn();
   }

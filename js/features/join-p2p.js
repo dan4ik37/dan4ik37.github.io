@@ -532,7 +532,7 @@
     if (d && d.t === 'house' && d.to === '*' && String(d.from || '') === r.hostTag) { hearHouse(r, d.d); return; }
     if (!d || typeof d !== 'object' || d.to !== tag || !TAG_RE.test(String(d.from || '')) || d.from === tag) return;
     const from = String(d.from);
-    if (d.t === 'here') { const e = entry(d.d); if (e && !r.host && !r.here && e.code === r.code && e.game === r.game && e.host === from) { r.here = e; for (const w of [...lob.waiters]) w(); } return; }
+    if (d.t === 'here') { const e = entry(d.d); if (e && r.host && r.onTwin && e.code === r.code && e.game === r.game && e.host === from) { r.onTwin(e); return; } if (e && !r.host && !r.here && e.code === r.code && e.game === r.game && e.host === from) { r.here = e; for (const w of [...lob.waiters]) w(); } return; }
     if (d.t === 'knock') { sigSend(r, from, 'info', null, { info: pubInfo() }); return; }
     if (d.t === 'info') {
       const asks = r.whois.get(from); if (asks) asks(uidOf(d.info));
@@ -666,7 +666,7 @@
     };
     if (r.host) return hostNow();
     // открытая — в списке, остальные отвечают сами; кто раньше (хозяин со старой страницей отвечать не умеет, но его комната в списке)
-    const ms = o.world ? 5000 : 8000, ways = [askHost(r, ms)].concat(openOk(t.game) ? find(t.code, ms) : []);
+    const ms = o.world ? 5000 : o.ask || 8000, ways = [askHost(r, ms)].concat(openOk(t.game) ? find(t.code, ms) : []);
     const e = await new Promise(res => { let n = ways.length; for (const w of ways) w.then(v => { if (v || !--n) res(v || null); }); });
     if (room !== r) return false;
     // общий мир по ссылке, а хозяина ещё нет: этот игрок и есть хозяин (тот, кто позвал, открывает ссылку первым)
@@ -709,6 +709,14 @@
     r.meta = Object.assign({}, r.meta || {}, m || {});
     if (r.host) { lob.mine = myEntry(r); lobTrack(visNow(r) !== was); tellHouse(r); }   // кто может войти — в списке сразу
   }
+  // 31.12: я только что открыл комнату, а с тем же кодом её мог открыть и другой (двое пришли к полной комнате разом). Спрашиваем ещё полминуты;
+  // нашёлся — fn(его запись, чья метка раньше: true — его)
+  function twin(fn){
+    const r = room; if (!r || !r.host) return;
+    r.onTwin = e => fn(e, e.host < tag);
+    let n = 0; const ask = () => { if (room !== r || !r.host || n++ > 5) { r.onTwin = null; return; } sigSend(r, '*', 'who', null); patience(5000, ask); };
+    ask();
+  }
   function leave(){
     const r = room; if (!r) return;
     room = null;
@@ -718,8 +726,8 @@
   }
   function state(){
     const r = room;
-    return r ? { code: r.code, host: r.host, failed: r.failed, links: r.links.size, conns: [...r.conns.values()].map(c => ({ tag: c.tag, open: !!c.link, relay: !!c.relay, two: !!(c.q && c.quick && c.quick.readyState === 'open'), saved: c.lines ? c.lines.saved : 0 })), diag: r.diag } : null;
+    return r ? { code: r.code, host: r.host, here: r.here || null, failed: r.failed, links: r.links.size, conns: [...r.conns.values()].map(c => ({ tag: c.tag, open: !!c.link, relay: !!c.relay, two: !!(c.q && c.quick && c.quick.readyState === 'open'), saved: c.lines ? c.lines.saved : 0 })), diag: r.diag } : null;
   }
 
-  root.D37JoinP2P = { putOut, newMatch, whoIs, wait, judge, pubInfo, vis: () => room ? room.host ? visNow(room) : room.house || '' : '', on: ON, tag, openOk, p2pPolicy, meInfo, list, find, gameOf, quick, enter, presence, meta, leave, state, newCode, relayOk, RELAY_NOTE, CAUSE_TEXT, causeOf, diag: () => last, diagLine: () => diagLine(last), get lobby(){ return lob; } };
+  root.D37JoinP2P = { putOut, newMatch, whoIs, wait, judge, pubInfo, vis: () => room ? room.host ? visNow(room) : room.house || '' : '', on: ON, tag, openOk, p2pPolicy, meInfo, list, find, gameOf, quick, enter, presence, meta, leave, state, twin, newCode, relayOk, RELAY_NOTE, CAUSE_TEXT, causeOf, diag: () => last, diagLine: () => diagLine(last), get lobby(){ return lob; } };
 })();

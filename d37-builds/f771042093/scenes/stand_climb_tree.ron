@@ -1,0 +1,27 @@
+// speed lane (03.12): a CLIMBING creature at a tree — the climb ability granted and the body turned to the nearest
+// trunk (the prompt at the tree); the climbing lane grows this into a creature that climbs by itself.
+(
+    version: 0,
+    name: "stand_climb_tree",
+    seed: 37,
+    terrain: (radius: 1),
+    sun: (azimuth_deg: 0, elevation_deg: 45),
+    cameras: {},
+    planet: (
+        profile: "home",
+        at: (29.0, 80.36),
+        altitude: 0,
+        yaw_deg: 0,
+        pitch_deg: -5,
+        time: 1930,
+    ),
+    game: (spawn: Home, hints: false, radius: 48, forest: 0.6),
+    start: [
+        "time 11:00",
+        "game progress skip tribe",
+        "game forests by tree_broad 1.5",
+        "wait 2",
+        "game abilities grant climb 3",
+        "game abilities face_tree",
+    ],
+)

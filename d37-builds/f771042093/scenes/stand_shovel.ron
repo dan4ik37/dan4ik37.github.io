@@ -1,0 +1,26 @@
+// A shovel and the cut made by its normal swing.
+(
+    version: 0,
+    name: "stand_shovel",
+    seed: 37,
+    terrain: (radius: 1),
+    sun: (azimuth_deg: 0, elevation_deg: 45),
+    cameras: {},
+    planet: (
+        profile: "home",
+        at: (29.0, 80.36),
+        altitude: 0,
+        yaw_deg: 90,
+        pitch_deg: -38,
+        time: 1930,
+    ),
+    game: (spawn: Home, hints: false, radius: 24, forest: 0),
+    start: [
+        "time 11:30",
+        "game progress skip tribe",
+        "game give shovel_wood 1",
+        "game dig ahead 16 shovel",
+        // lane tools: step back so the camera sees the pit (shovel-sized strokes) and its spoil pile beside it
+        "game step -4.5 1.6",
+    ],
+)

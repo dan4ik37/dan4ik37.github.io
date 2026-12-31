@@ -38,7 +38,7 @@
     'e-play': 'long', 'e-creative': 'long', world: 'long', kubomir: 'long', podzem: 'long', raid: 'long' };
   const timeOf = it => (it.ugc ? (it.ugc === 'tpl' ? '5' : '') : TIME[it.id] || (catsOf(it).includes('make') ? '' : tags(it.id).includes('mini') ? '5' : '30'));
   const SORT = [['live', 'Где люди'], ['top', 'Популярные'], ['new', 'Новые'], ['abc', 'По названию']]   /* «Новые» — свежие игры игроков, дальше остальные */;
-  const WORLDS = new Set(['e-play', 'e-creative', 'world', 'kubomir', 'planet', 'terra', 'podzem', 'raid']), BOARD = new Set(['e-board']);
+  const WORLDS = new Set(['e-newyear', 'e-play', 'e-creative', 'world', 'kubomir', 'planet', 'terra', 'podzem', 'raid']), BOARD = new Set(['e-board']);
   const MAKE = new Set(['studio', 'studio3d', 'unity', 'wardrobe']);
   const KIND = { tpl: 'Аркада', html: 'Своя игра', place: '3D-мир', arena: 'Арена', unity: 'Unity' };
   function catsOf(it){
@@ -194,6 +194,8 @@
   const shuffle = l => l.slice().sort((a, b) => rnd(a.id) - rnd(b.id));
   // на равных: чужая — наша — чужая…, пока чужие есть
   function mix(l){ const a = shuffle(l.filter(x => x.ugc)), b = shuffle(l.filter(x => !x.ugc)), out = []; while (a.length || b.length) { if (a.length) out.push(a.shift()); if (b.length) out.push(b.shift()); } return out; }
+  // 31.12: новогодний двор стоит первым — и наверху, и на полке «Поиграть вместе» (выключатель ENGINE_NEWYEAR, js/core/config.js)
+  const FIRST = 'e-newyear', first = l => l.filter(it => it.id === FIRST).concat(l.filter(it => it.id !== FIRST));
   function shelves(host, ui){
     const box = el('div'); host.appendChild(box);
     const draw = () => {
@@ -211,7 +213,7 @@
       };
       if (top.length >= 3) shelf('popular', 'Популярные', top, { s: 'top' });
       shelf('people', 'Новые от игроков', ugc.slice().sort((a, b) => b.at - a.at), { c: 'players', s: 'new' });
-      shelf('together', 'Поиграть вместе', mix(pool.filter(it => maxOf(it) > 1)), { w: 'two' });
+      shelf('together', 'Поиграть вместе', first(mix(pool.filter(it => maxOf(it) > 1))), { w: 'two' });
       author(box, ui);
       shelf('five', 'Минут на пять', mix(pool.filter(it => timeOf(it) === '5')), { t: '5' });
       shelf('worlds', 'Миры и песочницы', mix(pool.filter(it => has(it, 'worlds'))), { c: 'worlds' });
@@ -241,6 +243,7 @@
       show(l[i], 'Попробуй это', list); if (!stay) box.scrollIntoView({ block: 'center' });
     }
     const fresh = () => { if (last || !ugc.length) return; const l = shuffle(ugc).sort((a, b) => (a.plays > 20) - (b.plays > 20)); show(l[0], 'Новое от игроков', l); };   // сначала те, кого запускали меньше 20 раз
+    const top = ui.item(FIRST); if (top) show(top, 'Встречаем вместе');
     return { next, fresh };
   }
 

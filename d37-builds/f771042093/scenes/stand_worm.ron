@@ -1,0 +1,26 @@
+// lane evo 03.12: the worm variety as a real body — a peristaltic crawl over the meadow, then it tips its head down
+// and burrows into the ground through the dig lane's API with its own radius (frames: --frames 4 --every 60).
+(
+    version: 0,
+    name: "stand_worm",
+    seed: 37,
+    terrain: (radius: 1),
+    sun: (azimuth_deg: 0, elevation_deg: 45),
+    cameras: {},
+    planet: (
+        profile: "home",
+        at: (29.0, 80.36),
+        altitude: 0,
+        yaw_deg: 90,
+        pitch_deg: -30,
+        time: 1930,
+    ),
+    game: (spawn: Home, hints: false, radius: 24, forest: 0),
+    start: [
+        "time 11:30",
+        "game progress skip tribe",
+        "game worm on",
+        "game worm drive 150 1 0 25",
+        "game worm later 150 game worm drive 600 1 -1 0",
+    ],
+)

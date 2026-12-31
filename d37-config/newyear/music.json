@@ -1,0 +1,208 @@
+{
+ "about": "Музыка новогоднего двора. Новая вещь — файл рядом и строка в pieces, пересобирать игру не нужно. Поля — в js/features/mode-music.js",
+ "bpm": 132,
+ "fade": 2.5,
+ "loud": 0.6,
+ "quiet": 0.4,
+ "moods": {
+  "ny_carol": {
+   "about": "двор без танца",
+   "kind": "own",
+   "pieces": [
+    {
+     "file": "bal_a.m4a",
+     "title": "Бал с Новым годом",
+     "len": 220.7
+    },
+    {
+     "file": "sparkle_a.m4a",
+     "title": "New Year's Eve Sparkle",
+     "len": 135.7
+    },
+    {
+     "file": "volshebstvo_a.m4a",
+     "title": "Чуточку волшебства",
+     "len": 169.2
+    },
+    {
+     "file": "march_b.m4a",
+     "title": "Brisk New Year's March",
+     "len": 101.9
+    },
+    {
+     "file": "gleaming_a.m4a",
+     "title": "Gleaming New Year",
+     "len": 107.3
+    },
+    {
+     "file": "countdown_a.m4a",
+     "title": "New Year's Eve Countdown",
+     "len": 159.1
+    },
+    {
+     "file": "bal_b.m4a",
+     "title": "Бал с Новым годом 2",
+     "len": 244.1
+    },
+    {
+     "file": "sparkle_b.m4a",
+     "title": "New Year's Eve Sparkle 2",
+     "len": 111.0
+    },
+    {
+     "file": "volshebstvo_b.m4a",
+     "title": "Чуточку волшебства 2",
+     "len": 211.4
+    },
+    {
+     "file": "march_a.m4a",
+     "title": "Brisk New Year's March 2",
+     "len": 53.9
+    },
+    {
+     "file": "gleaming_b.m4a",
+     "title": "Gleaming New Year 2",
+     "len": 110.5
+    },
+    {
+     "file": "countdown_b.m4a",
+     "title": "New Year's Eve Countdown 2",
+     "len": 118.9
+    },
+    {
+     "file": "kuranty_b.m4a",
+     "title": "Громче курантов 2",
+     "len": 207.3
+    }
+   ]
+  },
+  "ny_round": {
+   "about": "хоровод, за руки, присядка, просто танец",
+   "kind": "beat",
+   "pieces": [
+    {
+     "file": "krug_a.m4a",
+     "title": "Круг шире",
+     "len": 223.6364,
+     "bpm": 132,
+     "first": 0.053
+    },
+    {
+     "file": "snowy_a.m4a",
+     "title": "Снежная пляска",
+     "len": 141.8182,
+     "bpm": 132,
+     "first": 0.346
+    },
+    {
+     "file": "horovod_b.m4a",
+     "title": "Снежный хоровод",
+     "len": 147.2727,
+     "bpm": 132,
+     "first": 0.22
+    },
+    {
+     "file": "moscow_a.m4a",
+     "title": "New Year's Eve in Moscow",
+     "len": 141.8182,
+     "bpm": 132,
+     "first": 0.45
+    },
+    {
+     "file": "horovod_a.m4a",
+     "title": "Снежный хоровод 2",
+     "len": 125.4545,
+     "bpm": 132,
+     "first": 0.54
+    },
+    {
+     "file": "celebration_a.m4a",
+     "title": "New Year's Eve Celebration",
+     "len": 114.5455,
+     "bpm": 132,
+     "first": 0.463
+    },
+    {
+     "file": "snowy_b.m4a",
+     "title": "Снежная пляска 2",
+     "len": 130.9091,
+     "bpm": 132,
+     "first": 0.285
+    },
+    {
+     "file": "moscow_b.m4a",
+     "title": "New Year's Eve in Moscow 2",
+     "len": 158.1818,
+     "bpm": 132,
+     "first": 0.448
+    }
+   ]
+  },
+  "ny_waltz": {
+   "about": "вальс",
+   "kind": "beat",
+   "pieces": [
+    {
+     "file": "waltz_wish.m4a",
+     "title": "We Wish You a Merry Christmas",
+     "len": 120,
+     "bpm": 132,
+     "first": 0.026
+    }
+   ]
+  },
+  "ny_midnight": {
+   "about": "полночь: бой часов, потом своя мелодия",
+   "kind": "once",
+   "pieces": [
+    {
+     "file": "midnight_bell.m4a",
+     "title": "Twelve strokes",
+     "len": 45
+    },
+    {
+     "file": "fireworks_a.m4a",
+     "title": "Midnight Fireworks",
+     "len": 82.5
+    },
+    {
+     "file": "kuranty_a.m4a",
+     "title": "Громче курантов",
+     "len": 214.3
+    }
+   ]
+  },
+  "ny_hockey": {
+   "about": "играет в хоккей",
+   "kind": "own",
+   "pieces": [
+    {
+     "file": "slapshot_a.m4a",
+     "title": "Slapshot Showdown",
+     "len": 139.1
+    },
+    {
+     "file": "slapshot_b.m4a",
+     "title": "Slapshot Showdown 2",
+     "len": 119.5
+    }
+   ]
+  },
+  "ny_race": {
+   "about": "едет с горы",
+   "kind": "own",
+   "pieces": [
+    {
+     "file": "sprint_a.m4a",
+     "title": "New Year's Sprint",
+     "len": 143.7
+    },
+    {
+     "file": "sprint_b.m4a",
+     "title": "New Year's Sprint 2",
+     "len": 121.9
+    }
+   ]
+  }
+ }
+}

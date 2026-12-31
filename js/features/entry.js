@@ -50,7 +50,7 @@
     const vis = join ? J().visChoices(join).map(([v, label, hint]) => ({ v, label: label.replace(/^[^\p{L}]+/u, ''), hint: hint.replace(/^[^\p{L}]+/u, '') })) : [];
     return { page, game: g ? g.id : '', join, title, tag: tag || '', desc: (g && !t.desc ? g.about : t.desc || t.tag) || '', pics: [t.pic || t.shot, ...(t.more || [])].filter(p => p && !p.startsWith('img/games/')) /* там открытки с надписями для соцсетей, а не кадры */, g: t.g || '',
       solo: it.play + (g ? '/v-solo' : ''), base: it.play, max: join ? J().GAMES[join].max : 1, vis, open: vis.some(x => x.v === 'open'), rec: g ? g.id : '',
-      picks: (g && g.picks || []).filter(p => p[2]), teams: g && g.teams || [], looks: g && g.looks || [], opts: g && g.opts || [] };   // описание самого режима (games.json сборки); карта без сцены странице не по силам
+      picks: (g && g.picks || []).filter(p => p[2]), teams: g && g.teams || [], alone: t.alone || '', seats: t.seats || 8, looks: g && g.looks || [], opts: g && g.opts || [] };   // описание самого режима (games.json сборки); карта без сцены странице не по силам
   }
   const byGame = game => { const g = LIST.find(x => x.id === game); return g ? passport(g.page) : null; };
   // свои миры (главный и творческий): страница та же, вместо комнат — миры. Общая планета (ROOMS_ON.world) выключена: включат — её вход
@@ -178,7 +178,7 @@
     const meta = el('div', 'ent-meta', live, el('span', '', m.join ? 'до ' + m.max + ' ' + plural(m.max, 'игрока', 'игроков', 'игроков') + ' в комнате' : 'для одного игрока, против ботов'));
     const acts = el('div', 'ent-acts'), left = el('section', 'ent-l', el('h1', '', m.title, m.tag ? el('i', 'ent-tag', m.tag) : null), meta, el('p', 'ent-desc', m.desc), acts);
     s.append(left);
-    const solo = link('', 'robot', 'Один, с ботами', m.solo);
+    const solo = link('', m.alone ? 'user' : 'robot', m.alone || 'Один, с ботами', m.solo);
     let paintRooms = null;
     if (!m.join) { solo.className = 'ent-btn ent-pri ent-big'; solo.replaceChildren(ic('play'), el('span', '', 'Играть', el('small', '', 'Один, с ботами'))); acts.append(solo); }
     else {
@@ -207,7 +207,7 @@
         const free = (l || []).filter(r => !r.full), n = Math.max((l || []).reduce((a, r) => a + r.players, 0), playing(m));
         live.hidden = !n; live.replaceChildren(ic('users'), n + ' ' + plural(n, 'играет', 'играют', 'играют') + ' сейчас');
         mp.disabled = !l; own.classList.toggle('off', !l); own.toggleAttribute('inert', !l);
-        if (!l) { sub(mp, 'Нет связи с комнатами'); list.replaceChildren(empty('Список комнат не загрузился. Одному с ботами играть можно и без связи.', 'Повторить', () => paintRooms())); return; }
+        if (!l) { sub(mp, 'Нет связи с комнатами'); list.replaceChildren(empty(m.alone ? 'Список комнат не загрузился. Зайти одному можно и без связи.' : 'Список комнат не загрузился. Одному с ботами играть можно и без связи.', 'Повторить', () => paintRooms())); return; }
         if (m.open) sub(mp, free.length ? free.length + ' ' + plural(free.length, 'комната', 'комнаты', 'комнат') + ', места есть' : 'Сейчас никого, открой первую комнату');
         if (!l.length) { list.replaceChildren(empty(m.open ? 'Открытых комнат сейчас нет.' : 'Сюда заходят по приглашению. Друзья пока не играют.', 'Открыть свою', () => go(newHref))); return; }
         list.replaceChildren(...l.slice(0, 12).map(r => roomRow(m, r)));
@@ -303,7 +303,7 @@
   }
 
   // ═══ 2. Своя комната ═══
-  const plan = (m, o) => Object.assign({ game: m.join, name: '', vis: m.vis[0].v, max: Math.min(8, m.max), ages: 'all', map: m.picks.length > 1 ? String(m.picks[0][0]) : '', opts: {} }, o);
+  const plan = (m, o) => Object.assign({ game: m.join, name: '', vis: m.vis[0].v, max: Math.min(m.seats, m.max), ages: 'all', map: m.picks.length > 1 ? String(m.picks[0][0]) : '', opts: {} }, o);
   const savePlan = (m, o) => J().partySet({ plan: plan(m, o) });   // план ведущего хранит и рассылает группа (join.js)
   // ряд «одно из»: [[значение, надпись]]; off(значение) — занято
   function oneOf(label, list, cur, on){
@@ -353,7 +353,7 @@
       fld('Кто может войти', visPick(m, o.vis, v => { o.vis = v; paint(); })),
       el('div', 'ent-two', fld('Мест', stepper('Мест', o.max, 2, m.max, 1, v => { o.max = v; })), el('label', 'ent-sw', kids, el('i'), el('span', '', 'Только до 18 лет'))),
       ...setup(m, o, () => {}),
-      el('p', 'ent-dim', 'Пока людей мало, с вами играют боты.'),
+      m.alone ? null : el('p', 'ent-dim', 'Пока людей мало, с вами играют боты.'),
       el('div', 'ent-stick', go1, go2)));
     paint();
   }

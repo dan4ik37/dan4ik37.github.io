@@ -1,0 +1,26 @@
+// lane evo 03.12: the mount onto a trunk is a blended move (approach -> grab -> pull up, ~0.5 s), not a snap
+// (frames: --frames 4 --every 8 from the grab at tick 30).
+(
+    version: 0,
+    name: "stand_climb",
+    seed: 37,
+    terrain: (radius: 1),
+    sun: (azimuth_deg: 0, elevation_deg: 45),
+    cameras: {},
+    planet: (
+        profile: "home",
+        at: (29.0, 81.0),
+        altitude: 0,
+        yaw_deg: 30,
+        pitch_deg: 4,
+        time: 1930,
+    ),
+    game: (spawn: Home, hints: false, radius: 24, forest: 0),
+    start: [
+        "time 11:30",
+        "game progress skip tribe",
+        "game plant tree_broad 5",
+        "game worm later 10 game abilities face_tree",
+        "game worm later 30 game abilities climb",
+    ],
+)

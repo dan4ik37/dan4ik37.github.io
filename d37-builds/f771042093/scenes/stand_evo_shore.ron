@@ -1,0 +1,29 @@
+// lane evo2 04.12: the creature era in the home shallows, grown up, drawn on the body plans (`game creature plans on`) (the evo_varieties scenario sets each tree node
+// on it with `game evotree node <id>`; as a stand it shows the worm-line creature standing).
+(
+    version: 0,
+    name: "stand_evo_shore",
+    seed: 37,
+    terrain: (radius: 1),
+    sun: (azimuth_deg: 0, elevation_deg: 45),
+    cameras: {},
+    planet: (
+        profile: "home",
+        at: (29.0, 80.36),
+        altitude: 0,
+        yaw_deg: 90,
+        pitch_deg: -20,
+        time: 1930,
+    ),
+    game: (spawn: Home, hints: false, radius: 24, forest: 0.2),
+    start: [
+        "time 11:00",
+        "game progress new",
+        "game cell exit pick worm force",
+        "wait 420",
+        "game creature age 200",
+        "zoom 0.45",
+        "game creature plans on",
+        "game creature look on",
+    ],
+)

@@ -899,3 +899,105 @@ button.n-chip{font-family:var(--n-font)}
   .hv-spot :is(.hv-play,.hv-more){padding:0 12px;font-size:13.5px}.hv-spot .hv-play{flex:1 1 110px}
 }
 @media (max-width:640px){.hv-mine-r{flex-direction:column;align-items:flex-start;gap:3px}.hv-mine-r span,.hv-mine-r small{max-width:100%}}
+/* 31.12: кнопки игры поверх картинки (js/features/game-bar.js) — общие для всех режимов. ПК: узкий столбик значков, слово — под мышью.
+   Палец: одна кнопка в верхнем углу, за ней плитки; внизу слева — джойстик, внизу справа — кнопки движка, туда ничего не ставим */
+.gb,.gb-fab,.gb-sheet{--gl:calc(8px + env(safe-area-inset-left));--gr:calc(8px + env(safe-area-inset-right));--gt:calc(8px + env(safe-area-inset-top))}
+.gb{position:absolute;z-index:7;left:var(--gl);top:calc(48px + var(--gt));display:flex;flex-direction:column;gap:5px}
+.gb-b{position:relative;box-sizing:border-box;width:38px;height:38px;padding:0;border-radius:50%;border:1px solid rgba(255,255,255,.22);background:rgba(10,14,22,.5);color:#fff;font:700 13px/1.15 'Montserrat',system-ui,sans-serif;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.gb-b:hover,.gb-b:focus-visible,.gb-b[aria-expanded="true"]{background:rgba(24,32,48,.92)}
+.gb-b:active,.gb-k:active,.gb-fab:active{transform:scale(.95)}
+.gb-i{font-size:18px;line-height:1}
+.gb-t{position:absolute;left:calc(100% + 8px);top:50%;transform:translateY(-50%);padding:8px 11px;border-radius:10px;background:rgba(10,14,22,.92);white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .12s}
+.gb-b:hover .gb-t,.gb-b:focus-visible .gb-t{opacity:1}
+.gb-b kbd{position:absolute;right:-4px;bottom:-3px;font:700 10px/1 ui-monospace,Consolas,monospace;padding:2px 4px;border-radius:5px;background:#2b3547}
+.gb-fab{display:none;position:absolute;z-index:9;left:var(--gl);top:var(--gt);width:52px;height:52px;padding:0;border-radius:50%;border:2px solid rgba(255,255,255,.45);background:rgba(10,14,22,.62);color:#fff;font-size:26px;line-height:1;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.gb-sheet{position:absolute;z-index:8;left:var(--gl);top:calc(48px + var(--gt));box-sizing:border-box;width:min(400px,calc(100% - 16px));max-height:calc(100% - 64px);overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;
+  display:grid;gap:10px;padding:10px 12px 12px;border-radius:18px;border:1px solid rgba(255,255,255,.18);background:rgba(10,14,22,.9);color:#fff;font-family:'Montserrat',system-ui,sans-serif}
+.gb-head{display:flex;align-items:center;justify-content:space-between;font-size:15px}
+.gb-x{width:48px;height:48px;margin:-8px -8px -8px 0;border:0;border-radius:50%;background:transparent;color:#fff;font-size:16px;cursor:pointer;touch-action:manipulation}
+.gb-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.gb-more{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.gb-k{min-height:48px;padding:4px 6px;border-radius:12px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.08);color:#fff;font:700 13px/1.15 'Montserrat',system-ui,sans-serif;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;overflow-wrap:anywhere}
+.gb-k:hover{background:rgba(255,255,255,.16)}
+.gb-big{background:#b91c1c;border-color:#b91c1c}.gb-big:hover{background:#cf2626}
+.gb[hidden],.gb-sheet[hidden],.gb-b[hidden],.gb-fab[hidden]{display:none!important}
+.hub-play:has(.d37h-menuopen) :is(.gb,.gb-sheet,.gb-fab),.hub-play.gb-open .gb{visibility:hidden}
+@media (pointer:coarse){
+  .gb-fab{display:block}
+  .gb{display:none;z-index:8;top:calc(58px + var(--gt));box-sizing:border-box;width:min(318px,calc(100% - 16px));padding:8px;gap:6px;grid-template-columns:repeat(3,minmax(0,1fr));border-radius:18px;border:1px solid rgba(255,255,255,.18);background:rgba(10,14,22,.86)}
+  .gb.is-open{display:grid}
+  .gb-b{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;width:auto;height:76px;padding:4px;border-radius:14px;background:rgba(255,255,255,.08);font-size:12px}
+  .gb-i{font-size:26px}.gb-b kbd{display:none}
+  .gb-t{position:static;transform:none;padding:0;background:none;white-space:normal;overflow-wrap:anywhere;opacity:1}
+  /* раскрытый набор — над большими пальцами: выше видно небо, ниже свободны джойстик и кнопки игры */
+  .gb-sheet{left:var(--gl);right:var(--gr);width:auto;top:auto;bottom:calc(206px + env(safe-area-inset-bottom));max-height:min(46%,calc(100% - 280px));gap:6px;padding:8px;background:rgba(10,14,22,.8)}
+  .gb-sheet .gb-head{padding:4px 6px}.gb-x{display:none}
+  .gb-k{font-size:11px;padding:4px 1px}
+}
+/* телефон боком: набор между джойстиком и кнопками игры, у нижнего края */
+@media (pointer:coarse) and (orientation:landscape){
+  .gb-sheet{left:calc(156px + env(safe-area-inset-left));right:calc(140px + env(safe-area-inset-right));bottom:calc(8px + env(safe-area-inset-bottom));max-height:calc(100% - 128px)}
+  .gb-sheet :is(.gb-grid,.gb-more){grid-template-columns:repeat(auto-fit,minmax(80px,1fr))}
+}
+@media (pointer:coarse) and (orientation:portrait){.gb-sheet .gb-more{grid-template-columns:repeat(4,minmax(0,1fr))}}
+
+/* 31.12: новогодний двор (js/features/newyear.js): что есть только у него */
+.nyd-fab{border-color:#ffd36b;background:#a3161b}
+.nyd-hues{display:flex;flex-wrap:wrap;gap:4px}
+.nyd-hue{box-sizing:border-box;flex:none;width:34px;height:34px;padding:0;border-radius:50%;border:5px solid rgb(10,14,22);background:var(--c);cursor:pointer;touch-action:manipulation}
+.nyd-hue:first-child{width:auto;padding:0 12px;border:0;border-radius:17px;background:rgba(255,255,255,.12);color:#fff;font:700 13px/1 'Montserrat',system-ui,sans-serif}
+.nyd-hue[aria-checked="true"]{outline:2px solid #fff;outline-offset:-1px}
+@media (pointer:coarse){
+  /* цвета одной строкой вбок, без заголовка: рядов меньше, неба больше; убирает кнопка в углу */
+  .nyd-fire>.gb-head{display:none}
+  .nyd-hues{flex-wrap:nowrap;gap:0;overflow-x:auto;scrollbar-width:none;touch-action:pan-x}
+  .nyd-hue{width:48px;height:48px;border:9px solid transparent;background-clip:padding-box;touch-action:pan-x}
+  .nyd-hue:first-child{height:48px;padding:0 14px;border-radius:14px}
+  .nyd-hue[aria-checked="true"]{outline-offset:-5px}
+}
+@media (pointer:coarse) and (orientation:portrait){.nyd-fire .gb-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.nyd-show{display:grid;gap:6px;padding-top:10px;border-top:1px solid rgba(255,255,255,.16)}.nyd-show small{font-size:12px;line-height:1.4;opacity:.85;overflow-wrap:anywhere;user-select:text}.nyd-show .gb-k[aria-pressed="true"]{background:#15803d}
+.nyd-count{position:absolute;z-index:8;left:50%;top:22%;transform:translateX(-50%);color:#fff;font:900 34px/1 'Montserrat',system-ui,sans-serif;text-shadow:0 2px 14px rgba(0,0,0,.8);white-space:nowrap;pointer-events:none}
+.nyd-count.is-n{font-size:96px}
+.nyd-big{top:26%;font-size:clamp(30px,6vw,72px);color:#ffe9b0;animation:nyd-hit .5s cubic-bezier(.2,1.6,.4,1)}.nyd-big:not(.is-n){top:62%}.nyd-big.is-n{font-size:clamp(110px,24vmin,240px)}
+@keyframes nyd-hit{from{transform:translateX(-50%) scale(1.7);opacity:0}}
+@media (prefers-reduced-motion:reduce){.nyd-big{animation:none}}
+.nyd-when{position:absolute;z-index:4;left:50%;top:max(10px,env(safe-area-inset-top));transform:translateX(-50%);display:flex;gap:8px;align-items:baseline;padding:6px 12px;border-radius:999px;background:rgba(10,14,24,.55);color:#e8eefc;font:600 13px/1.2 'Montserrat',system-ui,sans-serif;white-space:nowrap;pointer-events:none}
+.nyd-when[hidden]{display:none}.nyd-when b{color:#ffd98a;font-variant-numeric:tabular-nums}
+.nyd-ask{position:absolute;z-index:9;left:50%;bottom:22%;transform:translateX(-50%);display:flex;gap:8px}
+.nyd-card{position:absolute;z-index:11;left:50%;top:50%;transform:translate(-50%,-50%);box-sizing:border-box;width:min(460px,calc(100% - 24px));padding:10px;border-radius:18px;background:#0d121b;border:1px solid rgba(255,255,255,.18)}
+.nyd-card img{display:block;width:100%;max-height:52vh;object-fit:contain;border-radius:10px}
+.nyd-row{display:flex;gap:8px;margin-top:10px}.nyd-row .gb-k{flex:1}
+.hub-play.nyd-shot :is(.nyd-when,.nyd-ask,.nyd-big,.gc,.gc-air,.gc-feed,.gc-fab,.gb,.gb-sheet,.gb-fab,.d37h-stick,.hub-pausebtn,.jn-gbtn,.hub-stat-float,.hub-gtoast){visibility:hidden}
+/* ═══ Чат в игре (js/features/gamechat.js, 31.12) ═══ облачка и список пропускают нажатия к игре; кнопка и окно — под палец (48px) */
+.gc-air{position:absolute;inset:0;z-index:5;overflow:hidden;pointer-events:none}
+.gc-b{position:absolute;left:0;top:0;box-sizing:border-box;width:max-content;max-width:min(240px,60vw);padding:7px 11px;border-radius:14px;background:rgba(255,255,255,.94);color:#111827;font:600 14px/1.25 'Montserrat',system-ui,sans-serif;overflow-wrap:anywhere;transform-origin:50% 100%;box-shadow:0 2px 8px rgba(0,0,0,.35)}
+.gc-b::after{content:"";position:absolute;left:50%;top:100%;margin-left:-6px;border:6px solid transparent;border-top-color:rgba(255,255,255,.94);border-bottom:0}
+.gc-b.is-em{background:none;box-shadow:none;padding:0;font-size:38px;line-height:1}.gc-b.is-em::after{display:none}
+.gc-fab{position:absolute;z-index:9;right:calc(8px + env(safe-area-inset-right));top:calc(max(98px,14vmin) + env(safe-area-inset-top));width:48px;height:48px;padding:0;border-radius:50%;border:1px solid rgba(255,255,255,.3);background:rgba(10,14,22,.62);color:#fff;font-size:22px;line-height:1;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.gc-fab.is-new::after{content:"";position:absolute;right:3px;top:3px;width:11px;height:11px;border-radius:50%;background:#ef4444;border:2px solid #0a0e16}
+.gc-feed{position:absolute;z-index:6;left:calc(60px + env(safe-area-inset-left));bottom:calc(120px + env(safe-area-inset-bottom));width:min(340px,46%);display:grid;gap:3px;pointer-events:none}
+.gc-l{width:fit-content;max-width:100%;box-sizing:border-box;padding:4px 9px;border-radius:10px;background:rgba(10,14,22,.58);color:#fff;font:500 14px/1.3 'Montserrat',system-ui,sans-serif;overflow-wrap:anywhere}
+.gc-n{margin-right:7px;color:#ffd36b;font-weight:700}.gc-l.is-me .gc-n{color:#8fd3ff}
+button.gc-n{padding:0;border:0;background:none;font:inherit;font-weight:700;cursor:pointer;text-decoration:underline dotted;text-underline-offset:3px}
+.gc{position:absolute;z-index:10;right:calc(8px + env(safe-area-inset-right));top:calc(max(152px,14vmin + 54px) + env(safe-area-inset-top));box-sizing:border-box;width:min(380px,calc(100% - 16px));max-height:calc(100% - max(168px,14vmin + 70px));display:flex;flex-direction:column;gap:8px;padding:10px;border-radius:18px;border:1px solid rgba(255,255,255,.18);background:rgba(10,14,22,.9);color:#fff;font:500 14px/1.35 'Montserrat',system-ui,sans-serif}
+.gc-h{display:flex;align-items:center;justify-content:space-between}.gc-x{width:44px;height:36px;border:0;background:none;color:#fff;font-size:16px;cursor:pointer}
+.gc-log{flex:1 1 auto;min-height:44px;max-height:210px;overflow:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:4px;scrollbar-width:thin}.gc-log .gc-l{background:rgba(255,255,255,.08)}
+.gc-none,.gc-why{opacity:.8;font-size:12px}
+.gc-who{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:8px;border-radius:12px;background:rgba(255,255,255,.08)}
+.gc-em,.gc-ph{display:flex;gap:6px;overflow-x:auto;overscroll-behavior:contain;scrollbar-width:none;padding-bottom:2px}.gc-ph{margin-top:6px}.gc-em::-webkit-scrollbar,.gc-ph::-webkit-scrollbar{display:none}
+.gc-e{flex:none;width:44px;height:44px;border:0;border-radius:12px;background:rgba(255,255,255,.08);font-size:22px;cursor:pointer}
+.gc-k{flex:none;min-height:44px;padding:4px 12px;border-radius:12px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.08);color:#fff;font:700 13px/1.15 'Montserrat',system-ui,sans-serif;cursor:pointer;white-space:nowrap}
+.gc-k:hover,.gc-e:hover{background:rgba(255,255,255,.18)}
+.gc-f{display:flex;gap:6px}.gc-i{flex:1;min-width:0;height:48px;box-sizing:border-box;padding:0 12px;border-radius:12px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.1);color:#fff;font:500 16px/1 'Montserrat',system-ui,sans-serif}
+.gc-m,.gc-go{flex:none;width:48px;height:48px;border:0;border-radius:12px;background:rgba(255,255,255,.34);color:#fff;font-size:20px;cursor:pointer;touch-action:manipulation}.gc-go{background:#2563eb}
+.gc-m[aria-pressed="true"]{background:#dc2626;animation:gc-m 1.1s ease-in-out infinite}@keyframes gc-m{50%{box-shadow:0 0 0 6px rgba(220,38,38,.35)}}
+@media (prefers-reduced-motion:reduce){.gc-m[aria-pressed="true"]{animation:none}}
+.gc[hidden],.gc-feed[hidden],.gc-fab[hidden],.gc-who[hidden],.gc-f[hidden],.gc-m[hidden],.gc-why[hidden]{display:none!important}
+.hub-play:has(.d37h-menuopen) :is(.gc,.gc-air,.gc-feed,.gc-fab){visibility:hidden}
+@media (pointer:coarse){
+  .gc-feed{left:var(--gl,8px);bottom:auto;top:calc(68px + env(safe-area-inset-top));width:min(300px,62%)}
+  .gb-open .gc-feed,.hub-play:has(.gb.is-open) .gc-feed{visibility:hidden}
+}
+/* телефон боком: окно ниже, фразы и смайлы в одну строку, лента слов узкая */
+@media (max-height:480px){.gc{top:calc(6px + env(safe-area-inset-top));right:calc(106px + env(safe-area-inset-right));max-height:calc(100% - 12px)}.gc-log{max-height:96px}}

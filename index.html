@@ -27,7 +27,7 @@
 <link rel="alternate" hreflang="hy" href="https://www.dan4ik37.com/hy">
 <link rel="alternate" hreflang="ka" href="https://www.dan4ik37.com/ka">
 <link rel="alternate" hreflang="x-default" href="https://www.dan4ik37.com/">
-<script>window.D37_SPA=1;window.D37_I18N_VER='8';</script>
+<script>window.D37_SPA=1;window.D37_I18N_VER='10';</script>
 <script src="/js/core/i18n.js"></script>
 <!-- canonical, og:url, заголовок, описание и noindex — у каждого раздела свои: ставит js/ui/router.js (D37Route.meta) -->
 <!-- Главный адрес — www.dan4ik37.com (старый dan4ik37.vercel.app тоже открывается). Копия на GitHub Pages (тот же репозиторий)
@@ -1012,6 +1012,7 @@ body.low .donation-alert-icon{animation:none}
         <a class="n-btn is-main is-big nh-go" href="/play" data-hub-alt hidden><svg class="n-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7.500 8h9a4.500 4.500 0 0 1 4.400 5.400l-.6 2.900a2.300 2.300 0 0 1-4.100.8L14.800 15H9.200l-1.400 2.100a2.300 2.300 0 0 1-4.100-.8l-.6-2.900A4.500 4.500 0 0 1 7.500 8z"/><path d="M8 10.300v2.700M6.650 11.650h2.700M15 11.700h.01M17.300 11.700h.01"/></svg><span>Играть</span></a>
         <a class="n-btn is-big" href="#content" id="nhWatch"><svg class="n-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 5.500v13l10.500-6.500z"/></svg><span>Смотреть</span></a>
         <a class="n-btn is-main is-big" id="heroLiveBtn" href="https://www.youtube.com/channel/UCztYAfPrieiG6kI93yE-Hdg/streams" target="_blank" rel="noopener" hidden><svg class="n-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 5.500v13l10.500-6.500z"/></svg><span id="heroLiveBtnText">Смотреть эфир</span></a>
+        <a class="n-btn is-big nh-ny" id="nhNewYear" href="/hub/mode/e-newyear" hidden><svg class="n-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3 7.500 9h2L6 14h2.500L5 19h14l-3.500-5H18l-3.500-5h2zM12 19v3"/></svg><span>Новый год во дворе</span></a><!-- 31.12: виден, пока включён ENGINE_NEWYEAR и у игры есть сборка (hub.js navOn) -->
       </div>
     </div>
     <aside class="nh-feat" aria-label="Эфир и новое видео на канале">
@@ -2385,6 +2386,11 @@ body.low .donation-alert-icon{animation:none}
 <script src="js/core/sure.js"></script>
 <script src="js/core/hub-toast.js"></script>
 <script src="js/features/room-panel.js"></script>
+<script src="js/features/game-bar.js"></script><!-- кнопки режима поверх картинки движка, общие: ПК — столбик, палец — одна кнопка -->
+<script src="js/features/gamechat.js"></script><!-- чат в игре: облачка, список, готовые фразы, голос в текст; зовут hub.js, join.js -->
+<script src="js/features/mode-music.js"></script><!-- музыка режима по настроениям, общая: плавная смена, тише под салют -->
+<script src="js/features/newyear.js"></script><!-- новогодний двор: кнопки, пульт хозяина, время и фото; зовёт hub.js -->
+<script src="js/features/newyear-show.js"></script><!-- салюты хозяина сайта во всех дворах сразу, по подписи; после newyear.js -->
 <script src="js/core/streamer.js"></script><!-- режим стримера: другой ник чужим -->
 <script src="js/features/entry-planet.js"></script>
 <script src="js/features/entry.js"></script><!-- общее меню перед игрой; после hub2, modepage и join -->

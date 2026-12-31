@@ -1,0 +1,13 @@
+// d37 try evotree (docs/PARTS.md): the evolution tree: the creature that lives it, with an open tree after a while at sea.
+(
+    version: 0,
+    name: "try_evotree",
+    seed: 37,
+    terrain: (radius: 1),
+    sun: (azimuth_deg: 0, elevation_deg: 45),
+    cameras: {},
+    planet: (profile: "home", at: (29.070, 80.116), altitude: 0, yaw_deg: 258, pitch_deg: -14, time: 1890),
+    game: (spawn: Home, hints: false, radius: 20, forest: 0),
+    start: ["time 12:00", "game progress stage 1", "game creature start swimmer", "game evotree exp sea 90", "game evotree screen"],
+    mode: Some("try_evotree"),
+)

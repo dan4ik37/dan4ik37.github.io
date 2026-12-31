@@ -1,0 +1,21 @@
+// Lane W (R-LATE-1204-05): stirred silt — the same clear shallows as stand_water_shore with a cloud raised in front of
+// the body (`game silt amount radius dx dz`: what wading, digging or a creature does): the bed and the legs vanish in
+// it; shoot with `--ticks 12 --frames 2 --every 240` (the patch is published every 6th tick) to see it thin out.
+(
+    version: 0,
+    name: "stand_water_silt",
+    seed: 37,
+    terrain: (radius: 1),
+    sun: (azimuth_deg: 0, elevation_deg: 45),
+    cameras: {},
+    planet: (
+        profile: "home",
+        at: (29.070, 80.116),
+        altitude: 0,
+        yaw_deg: 258,
+        pitch_deg: -21,
+        time: 1930,
+    ),
+    game: (spawn: Home, hints: false, radius: 20, forest: 0),
+    start: ["game combat body human", "game weather set clear 12", "time 12:00", "game silt 0.9 3.2 -3.5 -1"],
+)

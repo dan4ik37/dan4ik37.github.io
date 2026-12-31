@@ -11,7 +11,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const HERE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 // знак игры из движка → значок на сайте; нет такого — 🎮
-const ICONS = { cell: '🟢', hole: '🕳️', worm: '🪱', grid: '❌', blocks: '🏟️', car: '🚗', ball: '⚽', gun: '🎯', run: '🏃' };
+const ICONS = { cell: '🟢', hole: '🕳️', worm: '🪱', grid: '❌', blocks: '🏟️', car: '🚗', ball: '⚽', gun: '🎯', run: '🏃', tree: '🎄' };
 // page — адрес страницы, который у игры был раньше (/hub/mode/<page>; без строки — e-<игра>); menu: false — без плитки: режим из файла открывают со
 // страницы арены, а не из меню
 const SITE = { klet2: { page: 'e-klet' }, umode: { menu: false } };
@@ -61,6 +61,8 @@ export function make(root) {
 var D37_ENGINE_GAMES = [
 ${rows.map(r => '  ' + JSON.stringify(r)).join(',\n')}
 ];
+// выключатель игры целиком (js/core/config.js): без строки здесь нет ни плитки, ни страницы, ни комнат
+if (typeof ENGINE_NEWYEAR !== 'undefined' && !ENGINE_NEWYEAR) D37_ENGINE_GAMES = D37_ENGINE_GAMES.filter(g => g.id !== 'newyear');
 `;
   return { out, rows, bad, stale };
 }
