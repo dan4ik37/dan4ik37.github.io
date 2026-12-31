@@ -1,0 +1,13 @@
+// d37 try evolve (docs/PARTS.md): body parts for points: horns, fur, and the editor. `game evolve close` shows the body alone.
+(
+    version: 0,
+    name: "try_evolve",
+    seed: 37,
+    terrain: (radius: 1),
+    sun: (azimuth_deg: 0, elevation_deg: 45),
+    cameras: {},
+    planet: (profile: "home", at: (29.0, 80.36), altitude: 0, yaw_deg: 250, pitch_deg: -8, time: 1890),
+    game: (spawn: Home, hints: false, radius: 20, forest: 0),
+    start: ["time 12:00", "game evolve points 10", "game evolve wear horns_ram", "game evolve skin fur 3"],
+    mode: Some("try_evolve"),
+)

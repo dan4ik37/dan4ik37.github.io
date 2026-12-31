@@ -1,0 +1,19 @@
+// boats-18: the home beach at noon with the whole game running, the sea ahead (scenarios/boat.ron).
+(
+    version: 0,
+    name: "boat_beach",
+    seed: 37,
+    terrain: (radius: 1),
+    sun: (azimuth_deg: 0, elevation_deg: 45),
+    cameras: {},
+    planet: (
+        profile: "home",
+        at: (29.070, 80.116),
+        altitude: 0,
+        yaw_deg: 258,
+        pitch_deg: -14,
+        time: 1930,
+    ),
+    game: (spawn: Home, hints: false, radius: 72, forest: 0.5),
+    start: ["time 12:00", "game give fish_rod 1"],
+)

@@ -1,0 +1,25 @@
+// R-LATE-1203-05: the nearest boulder dug out from under on the player's side falls into the pit and rolls (frames)
+(
+    version: 0,
+    name: "stand_ground_rock",
+    seed: 37,
+    terrain: (radius: 1),
+    sun: (azimuth_deg: 0, elevation_deg: 45),
+    cameras: {},
+    planet: (
+        profile: "home",
+        at: (29.0, 80.36),
+        altitude: 0,
+        yaw_deg: 90,
+        pitch_deg: -15,
+        time: 1930,
+    ),
+    game: (spawn: Home, hints: false, radius: 24, forest: 0),
+    start: [
+        "time 11:30",
+        "game progress skip tribe",
+        "game give shovel_wood 1",
+        "game dig undercut_rock 20",
+        "game dig cam 4.5 0.6 1.7 0.2",
+    ],
+)

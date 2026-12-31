@@ -1,0 +1,28 @@
+// «Студия 3D» with friends, for the page that comes to somebody: the scene `studio` (one mode), and the room is there from the start.
+// The world is the one of whoever keeps the room, it comes from there (`game/sys/studio/friends.rs`).
+(
+    version: 0,
+    name: "studio_friends",
+    seed: 37,
+    terrain: (radius: 1),
+    sun: (azimuth_deg: 30, elevation_deg: 50),
+    cameras: {},
+    planet: (
+        profile: "home",
+        at: (29.0, 80.36),
+        altitude: 0,
+        yaw_deg: 250,
+        pitch_deg: -8,
+        // early afternoon (the studio's default time of day is 14:00)
+        time: 1800,
+        // the clock stands still (the studio's «смена дня и ночи» is off unless the world turns it on; the system then
+        // moves the hour itself, as the site does: game/sys/studio)
+        time_scale: 0.0,
+        views: {},
+    ),
+    game: (spawn: Home, hints: false, radius: 72, forest: 0.0),
+    start: ["game studio friends"],
+    // lane S 04.12: this scene IS the mode scene assets/modes/studio.scene.json — only its region, the person and the
+    // studio world's own systems (before: the whole planet game — tribe, evolution, the creative palette, an evolved body)
+    mode: Some("studio"),
+)

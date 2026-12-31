@@ -1,0 +1,29 @@
+// speed lane (03.12): a WORM digging — the cell era ends on the worm line (evolution tree node `worm`, crawler body),
+// the creature stands on the shore, then the ground in front is dug like a burrow mouth (the one dig field). The
+// worm lane makes the creature dig by itself; this scene is its fixed place and camera.
+(
+    version: 0,
+    name: "stand_worm_dig",
+    seed: 37,
+    terrain: (radius: 1),
+    sun: (azimuth_deg: 0, elevation_deg: 45),
+    cameras: {},
+    planet: (
+        profile: "home",
+        at: (29.0, 80.36),
+        altitude: 0,
+        yaw_deg: 90,
+        pitch_deg: -30,
+        time: 1930,
+    ),
+    game: (spawn: Home, hints: false, radius: 24, forest: 0.2),
+    start: [
+        "time 11:00",
+        "game progress new",
+        "game cell dna 400",
+        "game cell buy cilia",
+        "game cell exit pick worm force",
+        "wait 420",
+        "game dig tunnel 4 0.6 -30",
+    ],
+)

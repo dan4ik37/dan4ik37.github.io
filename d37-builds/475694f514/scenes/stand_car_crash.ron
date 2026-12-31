@@ -1,0 +1,30 @@
+// lane V (car, R-LATE-1204-02). The stand camera stays with the person (a stand does not ride the seat), so the car
+// is driven by the latched input with nobody in it (`game vehicles remote`) and watched from beside the road.
+// Full gas from the left across the view into a wooden wall on the right (the crash strip:
+// `--ticks 150 --frames 6 --every 20`).
+(
+    version: 0,
+    name: "stand_car_crash",
+    seed: 37,
+    terrain: (radius: 1),
+    sun: (azimuth_deg: 30, elevation_deg: 40),
+    cameras: {},
+    planet: (
+        profile: "home",
+        at: (29.0, 80.36),
+        altitude: 0,
+        yaw_deg: 0,
+        pitch_deg: -10,
+        time: 1930,
+    ),
+    game: (spawn: Home, hints: false, radius: 24, forest: 0),
+    start: [
+        "time 11:30",
+        "game fauna wild off",
+        "game vehicles spawn veh_car rel 6 -13 -90",
+        "game place wall_wood 6 4 90",
+        "game vehicles remote",
+        "wait 20",
+        "game vehicles drive 1 0",
+    ],
+)

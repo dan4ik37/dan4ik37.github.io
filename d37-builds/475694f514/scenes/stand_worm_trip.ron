@@ -1,0 +1,31 @@
+// lane evo2 04.12: the worm's whole trip seen close (camera zoomed in to the body): it crawls over the meadow,
+// tips its head down and dives in, digs on under ground, turns up and comes back out of its own hole, crawls on.
+// Frames: --frames 8 --every 150 --ticks 60 (crawl, dive, half in, gone under, the mouth, coming out, out, crawl).
+(
+    version: 0,
+    name: "stand_worm_trip",
+    seed: 37,
+    terrain: (radius: 1),
+    sun: (azimuth_deg: 0, elevation_deg: 45),
+    cameras: {},
+    planet: (
+        profile: "home",
+        at: (29.0, 80.36),
+        altitude: 0,
+        yaw_deg: 90,
+        pitch_deg: -24,
+        time: 1930,
+    ),
+    game: (spawn: Home, hints: false, radius: 24, forest: 0),
+    start: [
+        "time 11:30",
+        "game progress skip tribe",
+        "zoom 0.3",
+        "game worm on",
+        "game worm drive 180 1 0 20",
+        "game worm later 180 game worm drive 300 1 -1 0",
+        "game worm later 480 game worm drive 60 1 0 0",
+        "game worm later 540 game worm drive 600 1 1 0",
+        "game worm later 1140 game worm drive 600 1 0 15",
+    ],
+)

@@ -1,0 +1,31 @@
+// lane V (car, R-LATE-1204-02). The stand camera stays with the person (a stand does not ride the seat), so the car
+// is driven by the latched input with nobody in it (`game vehicles remote`) and watched from beside the road.
+// The physical lake of stand_swim_lake: the car comes from the north shore 30 m ahead into the water toward the
+// person wading there; it wades, throws water, floats a little, fills and stops. `--ticks 60 --frames 4 --every 60`.
+(
+    version: 0,
+    name: "stand_car_lake",
+    seed: 31337,
+    terrain: (radius: 1),
+    sun: (azimuth_deg: 30, elevation_deg: 40),
+    cameras: {},
+    planet: (
+        profile: "world_random_v3@31337",
+        at: (-12.958907, -144.279879),
+        altitude: 0,
+        yaw_deg: 0,
+        pitch_deg: -8,
+        time: 173,
+        date_ms: 1800014400000,
+    ),
+    game: (spawn: Home, hints: false, radius: 20, forest: 0),
+    start: [
+        "time 11:30",
+        "game weather set clear 12",
+        "game fauna wild off",
+        "game vehicles spawn veh_car rel 30 4 180",
+        "game vehicles remote",
+        "wait 20",
+        "game vehicles drive 1 0",
+    ],
+)
