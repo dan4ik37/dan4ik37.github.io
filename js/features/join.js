@@ -213,7 +213,7 @@
   function setTarget(game, sub){
     st.gen++;
     st.target = ON() ? parseTarget(game, sub) : null; st.over = null;
-    if (st.target && st.target.code && st.target.code === commonCode(game)) st.over = { n: 0, tried: 1, first: true, max: GAMES[game].max, ages: 'all', name: 'Общий двор', vis: 'open' };
+    if (st.target && st.target.code && st.target.code === commonCode(game)) st.over = { n: 0, tried: 1, first: true, common: true, max: SEATS[game] || GAMES[game].max, ages: 'all', name: words(game).common, vis: 'open' };
     st.online = false; st.offAt = 0; st.h = null; st.waitAt = 0;
     return st.target;
   }
@@ -238,7 +238,7 @@
   // T-175: вход без сервера игр — хозяин (создал эту комнату в этой вкладке) или к хозяину по коду
   function p2pEnter(h, t){
     const pend = ss.get('d37join_host'), rj = ss.get('d37join_rj');
-    const host = !!(pend && t.code && pend.code === t.code), own = !host && NEXT[t.game] && rj && rj.own && rj.code === t.code && Date.now() - rj.t < 15 * 60000 ? rj : null;   // own — я держал эту комнату и перезагрузил страницу
+    const host = !!(pend && t.code && pend.code === t.code), own = !host && nextOk(t.game) && rj && rj.own && rj.code === t.code && Date.now() - rj.t < 15 * 60000 ? rj : null;   // own — я держал эту комнату и перезагрузил страницу
     try { if (rj && rj.key && t.code && rj.code === t.code) h.lobby.rejoinKey(rj.key >>> 0); else h.lobby.rejoinKey(freshKey()); } catch (e) {}
     if (pend) pend.vis = visOk(t.game, pend.vis);
     const meta = host ? { name: pend.name || defName(), vis: pend.vis, max: pend.max, ages: pend.ages, map: mapOk(pend.map) } : null;
@@ -252,18 +252,25 @@
     } catch (e) { report('wish', e && e.message); }
     // друг читает словами, что идёт соединение; не вышло — причина остаётся на экране, с кнопкой (24.12: раньше игра молча шла с ботами)
     const tell = x => { const d = P2P() && P2P().diag(); if (!host && !st.online && d && nextRoom(h, t, d.cause, own)) return; if (host || st.online) gameToast(x); else waitBanner(x, d && d.cause); };
-    st.waitAt = host ? 0 : Date.now(); waitBanner(host ? '' : st.over && !st.over.first ? MOVE : WAIT[0]);
-    P2P().enter(h, { game: t.game, code: t.code }, { host, meta, toast: tell, ask: st.over ? (st.over.first ? 6000 : 3500) : own && own.n < 2 ? 2500 : 0 }).catch(e => { report('p2p', e && e.message); st.waitAt = 0; waitBanner(''); gameToast('Не получилось войти в комнату — играешь с ботами'); });
+    st.waitAt = host ? 0 : Date.now(); waitBanner(host ? '' : st.over && !st.over.first ? words(t.game).move : st.over ? words(t.game).go : WAIT[0]);
+    P2P().enter(h, { game: t.game, code: t.code }, { host, meta, toast: tell, ask: st.over ? (st.over.first ? 6000 : 3500) : own && own.n < 2 ? 2500 : 0, hop: !!(st.over && st.over.common) }).catch(e => { report('p2p', e && e.message); st.waitAt = 0; waitBanner(''); gameToast('Не получилось войти в комнату — играешь с ботами'); });
     clearInterval(st.poll);
     st.poll = setInterval(pollState, 500);
   }
-  // ═══ Полная комната ведёт в соседнюю (31.12, новогодний двор) ═══
-  // Комнаты двора в списках не стоят, поэтому соседнюю находим по самому коду: у каждого кода один и тот же следующий. Все, кому не хватило
+  // ═══ Полная комната ведёт в соседнюю (31.12, новогодний двор; потом все открытые игры) ═══
+  // Комнаты по ссылке в списках не стоят, поэтому соседнюю находим по самому коду: у каждого кода один и тот же следующий. Все, кому не хватило
   // места по одной ссылке, приходят в один соседний двор; никого там нет — двор открывает первый, кто пришёл. Сервер и база не нужны.
-  const NEXT = { newyear: true }, HOPS = 6, MOVE = '🎄 Здесь уже нет мест — идём в соседний двор…';
-  // Общий двор: у него один код на всех, поэтому двое, пришедшие разом к пустому списку, не расходятся по двум дворам. Никого нет — его
-  // открывает первый, кто пришёл, и он сразу стоит в общем списке
-  const COMMON = { newyear: 'DVXR27' }, commonCode = g => NEXT[g] && openOk(g) && COMMON[g] || '';
+  const HOPS = 6, SEATS = { board: 2 };   // SEATS: в комнату пускают и зрителей, а играют меньше — в общую зовём только играть
+  const WORDS = { newyear: { common: 'Общий двор', go: '🎄 Идём в общий двор…', move: '🎄 Здесь уже нет мест — идём в соседний двор…', first: '🎄 Ты во дворе первый: остальные придут сюда же', next: '🎄 Открыли соседний двор: здесь салюты запускаешь ты' } };
+  const TALK = { common: 'Общая комната', go: '👥 Идём к людям… Пока ты с ботами', move: '👥 Здесь не вышло — идём в соседнюю комнату…', first: '👥 Ты здесь первый: остальные придут сюда же', next: '👥 Открыли соседнюю комнату: люди придут сюда' }, words = g => WORDS[g] || TALK;
+  // Общая комната есть у каждой игры, открытой для всех (ROOMS_OPEN), новую сюда не дописывают: код выводится из имени игры. Он один на всех,
+  // поэтому двое, пришедшие разом к пустому списку, не расходятся по двум комнатам. Никого нет — её открывает первый, кто пришёл, и она
+  // сразу стоит в общем списке. Не бывает её у «Арены игрока» (у каждой своя сборка блоков) и у мира (своя дверь)
+  const COMMON = { newyear: 'DVXR27' }, NO_COMMON = { umode: 1, world: 1, flat: 1 };
+  const commonCode = g => gameOk(g) && openOk(g) && !NO_COMMON[g] ? COMMON[g] || nextCode('common ' + g) : '', nextOk = g => g === 'newyear' || !!commonCode(g);
+  // общая комната принадлежит не гостю, а всем: что бы с ней ни случилось (хозяин со старой страницей, уснул, закрыл дверь), дверь для
+  // остальных не запирается — идём дальше
+  const GO_ON = { version: 1, host_old: 1, timeout: 1, ice: 1, shut: 1, friends: 1, blocked: 1, out: 1 };
   function nextCode(code){
     const A = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'; let h = 2166136261, out = '';
     for (const c of 'next ' + code) h = Math.imul(h ^ c.charCodeAt(0), 16777619);
@@ -272,13 +279,26 @@
   }
   // true — причина разобрана здесь, человеку об ошибке не говорим
   function nextRoom(h, t, cause, own){
-    if (!NEXT[t.game] || st.target !== t || st.h !== h) return false;
+    if (!nextOk(t.game) || st.target !== t || st.h !== h) return false;
     const seen = P2P().state() && P2P().state().here, later = (f, ms, in_) => { const gen = st.gen; setTimeout(() => { if (st.gen === gen && st.h === h && st.target === t && (in_ || !st.online)) f(); }, ms || 0); };
-    if (cause === 'full' || cause === 'crowd') {
-      if (seen && seen.vis !== 'code' && seen.vis !== 'open') return false;   // «друзья»: чужих вместе не собираем
+    const all = st.over && st.over.common;
+    // у посредника нет мест на всём сайте (или его нет): соседняя комната не поможет — открываем свою, она в общем списке и ждёт людей
+    if (all && (cause === 'relay' || cause === 'crowd' && st.over.crowd)) {
+      const to = { game: t.game, code: P2P().newCode() }, o = st.over; o.first = false;
+      later(() => { P2P().leave(); moveTo(to); hostHere(h, to, { vis: 'open', max: o.max, ages: o.ages, name: o.name }, (f, ms, in_) => { const gen = st.gen; setTimeout(() => { if (st.gen === gen && st.h === h && st.target === to && (in_ || !st.online)) f(); }, ms || 0); }, true); });
+      return true;
+    }
+    // связь не успела (страница хозяина сама ещё грузится) — это не отказ: зовём ту же комнату ещё дважды, иначе двое, вошедшие разом, расходятся
+    if (all && (cause === 'timeout' || cause === 'ice') && (st.over.link = (st.over.link || 0) + 1) <= 2) {
+      waitBanner(words(t.game).go);
+      later(() => { P2P().leave(); p2pEnter(h, t); }, 1000 + Math.random() * 2000);
+      return true;
+    }
+    if (cause === 'full' || cause === 'crowd' || all && GO_ON[cause]) {
+      if (!all && seen && seen.vis !== 'code' && seen.vis !== 'open') return false;   // «друзья»: чужих вместе не собираем
       const o = st.over = Object.assign({ n: 0, max: seen && seen.max || GAMES[t.game].max, ages: seen && seen.ages || 'all', name: seen && seen.name || '', vis: seen && seen.vis === 'open' ? 'open' : 'code' }, st.over);
-      o.n++; o.tried = 0; o.first = false;
-      waitBanner(MOVE);
+      o.n++; o.tried = 0; o.link = 0; o.first = false; o.crowd = cause === 'crowd';
+      waitBanner(words(t.game).move);
       later(() => {
         const to = { game: t.game, code: o.n > HOPS ? P2P().newCode() : nextCode(t.code) };
         P2P().leave(); moveTo(to); p2pEnter(h, to);
@@ -290,7 +310,7 @@
     const o = st.over; if (!o) return false;
     // пусто: чуть ждём (рядом могут идти другие), спрашиваем ещё раз и только тогда открываем сами
     if (!o.tried++) { later(() => { P2P().leave(); p2pEnter(h, t); }, Math.random() * 3000); return true; }
-    hostHere(h, t, { vis: o.vis, max: o.max, ages: o.ages, name: o.vis === 'open' ? 'Общий двор' : '' }, later, true, o.first);
+    hostHere(h, t, { vis: o.vis, max: o.max, ages: o.ages, name: o.vis === 'open' ? words(t.game).common : '' }, later, true, o.first);
     return true;
   }
   function hostHere(h, t, m, later, fresh, first){
@@ -298,7 +318,7 @@
       ss.set('d37join_host', { code: t.code, vis: visOk(t.game, VIS[m.vis] ? m.vis : 'code'), max: Math.max(2, Math.min(GAMES[t.game].max, num(m.max, 64) || 12)), ages: m.ages === 'kids' ? 'kids' : 'all', name: m.name || defName(), map: '', opts: {}, t: Date.now() });
       P2P().leave(); p2pEnter(h, t);
       if (!fresh) return;
-      gameToast(first ? '🎄 Ты во дворе первый: остальные придут сюда же' : '🎄 Открыли соседний двор: здесь салюты запускаешь ты');
+      gameToast(first ? words(t.game).first : words(t.game).next);
       // тот же двор в тот же миг открыл другой: пока у меня пусто, иду к нему
       later(() => P2P().twin((e, his) => { if (!his || st.target !== t || st.h !== h || !(st.last && st.last.host === st.last.me) || (st.cur && st.cur.n > 1)) return; st.online = false; P2P().leave(); p2pEnter(h, t); }), 1500, true);
     });
@@ -319,7 +339,7 @@
       st.online = true; st.offAt = 0; dropBanner(false);
       if (st.waitAt) { st.waitAt = 0; waitBanner(''); gameToast('✅ Ты в комнате — играем вместе'); }
       const code = String(s.code || '').toUpperCase();
-      if (t && (s.key >>> 0)) ss.set('d37join_rj', { g: t.game, id: t.id || st.idByCode.get(code) || '', code: CODE_RE.test(code) ? code : (t.code || ''), key: s.key >>> 0, t: Date.now(), ...(NEXT[t.game] && s.host === s.me ? { own: true, n: st.cur ? st.cur.n : 1, max: st.cur && st.cur.max, vis: st.cur && st.cur.vis, ages: st.meta && st.meta.ages, name: st.meta && st.meta.name } : {}) });
+      if (t && (s.key >>> 0)) ss.set('d37join_rj', { g: t.game, id: t.id || st.idByCode.get(code) || '', code: CODE_RE.test(code) ? code : (t.code || ''), key: s.key >>> 0, t: Date.now(), ...(nextOk(t.game) && s.host === s.me ? { own: true, n: st.cur ? st.cur.n : 1, max: st.cur && st.cur.max, vis: st.cur && st.cur.vis, ages: st.meta && st.meta.ages, name: st.meta && st.meta.name } : {}) });
       hostApply(s);
       st.last = s;
       paintGame();

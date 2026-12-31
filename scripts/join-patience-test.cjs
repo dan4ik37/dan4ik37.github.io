@@ -29,13 +29,13 @@ function world(shut) {   // shut: комнаты «Колесобоя» толь
     const p = { name, mail: [], timers: new Map(), n: 1, until: 0, log: [], toasts: [], joined: 0 };
     const add = (f, ms, every) => { const id = p.n++; p.timers.set(id, { at: W.now + (+ms || 0), f, every: every ? Math.max(1, +ms || 0) : 0 }); return id; };
     class RTC {
-      constructor(cfg) { this.ways = (cfg && cfg.iceServers || []).flatMap(x => x.urls); if (W.crowd && W.crowd(p)) { this.crowded = true; W.post(p, () => this.onicecandidateerror && this.onicecandidateerror({ errorCode: 486 })); } this.connectionState = 'new'; this.other = null; W.rtc.made++; p.pcs = (p.pcs || []).concat(this); }
+      constructor(cfg) { this.ways = (cfg && cfg.iceServers || []).flatMap(x => x.urls); if (W.crowd && W.crowd(p)) { this.crowded = true; W.post(p, () => this.onicecandidateerror && this.onicecandidateerror({ errorCode: 486 })); } this.connectionState = 'new'; this.other = null; this.nth = (p.pcs || []).filter(x => x.at === W.now).length; this.at = W.now; if (!this.nth) W.rtc.made++; p.pcs = (p.pcs || []).concat(this); }   // nth — соединения, начатые разом (дороги одного звонка): звонок считается один
       createDataChannel(label, o) { const d = new Wire(W, p, label, o); if (o && o.negotiated) { if (o.ordered !== false || o.id !== 100) throw new Error('quick: ' + JSON.stringify(o)); if (p.quick === 'refused') throw new Error('OperationError: no such channel'); this.quick = d; } else this.dc = d; return d; }
       async createOffer() { return { type: 'offer', sdp: 'o' + (RTC.id = (RTC.id || 0) + 1) + name }; }
-      async createAnswer() { return { type: 'answer', sdp: 'a' + this.remoteDescription.sdp }; }
-      async setLocalDescription(d) { this.localDescription = d; W.sdp = W.sdp || {}; W.sdp[d.sdp] = this; }
+      async createAnswer() { return { type: 'answer', sdp: 'a' + this.remoteDescription.sdp + '#' + (RTC.id = (RTC.id || 0) + 1) }; }
+      async setLocalDescription(d) { this.localDescription = d; W.sdp = W.sdp || {}; W.sdp[d.sdp] = this; if (!this.crowded && !(W.noUdp && !this.ways.some(u => /tcp/.test(u)))) W.post(p, () => this.connectionState !== 'closed' && this.onicecandidate && this.onicecandidate({ candidate: { candidate: 'candidate:1 1 udp 1 1.1.1.1 1 typ relay' } }), this.nth === 2 ? 40 : 200); }   // быстрая дорога — третья
       async setRemoteDescription(d) {
-        if (d.type === 'answer' && d.sdp !== 'a' + this.localDescription.sdp) throw new Error('answer of another offer');
+        if (d.type === 'answer' && d.sdp.split('#')[0] !== 'a' + this.localDescription.sdp) throw new Error('answer of another offer');
         this.remoteDescription = d;
         if (d.type !== 'answer') { this.p = p; return; }
         if (W.rtc.fail > 0) { W.rtc.fail--; return; }   // путь не сложился: ни «connected», ни «failed»
@@ -89,7 +89,7 @@ const both = (host, friend) => host.see().links === 1 && friend.see().links === 
   for (const who of ['друга', 'хозяина']) for (const from of ['knock', 'info', 'offer', 'answer']) { const W = world(), A = W.page('A'), B = W.page('B'); A.enter(true); await W.run(500); let stood = false;
     W.lose = d => { if (d.t === from && !stood) { stood = true; (who === 'друга' ? B : A).stand(14000); } return false; };
     B.enter(false); await W.run(24000); ok(both(A, B), 'страница ' + who + ' простояла 14 с на «' + from + '»: друг в комнате', [A.see(), B.see()]); }
-  { const W = world(), A = W.page('A'), B = W.page('B'); A.enter(true); await W.run(500); W.lose = d => { if (d.t === 'offer' && !W.once) { W.once = 1; A.stand(11950); } return false; }; B.enter(false); await W.run(20000);
+  { const W = world(), A = W.page('A'), B = W.page('B'); A.enter(true); await W.run(500); W.lose = d => { if (d.t === 'offer' && !W.once) { W.once = 1; A.stand(11850); } return false; }; B.enter(false); await W.run(20000);
     ok(both(A, B) && W.rtc.made === 2, 'ответ хозяина пришёл на последней секунде: тот же звонок доведён до конца, без второго', [A.see(), B.see(), W.rtc.made]); }
   { const W = world(), A = W.page('A'), B = W.page('B'); W.rtc.fail = 1; A.enter(true); await W.run(500); B.enter(false); await W.run(30000);
     ok(both(A, B) && B.joined === 1, 'первое соединение не сложилось: страница пробует ещё раз сама', [A.see(), B.see(), W.rtc.made]); }
@@ -98,9 +98,10 @@ const both = (host, friend) => host.see().links === 1 && friend.see().links === 
   { const W = world(), A = W.page('A'), B = W.page('B'); W.rtc.fail = 99; A.enter(true); await W.run(500); B.enter(false); await W.run(90000);
     const t = B.toasts.join(' | '); ok(B.see().cause === 'ice' && W.rtc.made <= 6 && /Сеть не пропустила/.test(t), 'пути нет совсем: не больше трёх попыток, потом честная причина', [B.see(), W.rtc.made, t]); }
   // ── места на посреднике (27.12) ──
-  const TURN = [{ urls: ['stun:t:1'] }, { urls: ['turn:t:1?transport=udp', 'turn:t:1?transport=tcp'], username: 'u', credential: 'c' }], ways = p => p.pcs.map(x => x.ways.filter(u => /^turn/.test(u)).length).join();
+  const TURN = [{ urls: ['stun:t:1'] }, { urls: ['turn:t:1?transport=udp', 'turn:t:1?transport=tcp'], username: 'u', credential: 'c' }], ways = p => p.pcs.filter(x => !x.nth).map(x => x.ways.filter(u => /^turn/.test(u)).length).join();
   { const W = world(), A = W.page('A'), B = W.page('B'); W.turn = TURN; A.enter(true); await W.run(500); B.enter(false); await W.run(3000);
-    ok(both(A, B) && ways(A) === '1' && ways(B) === '1', 'через посредника: каждый конец просит одно место, а не два', [ways(A), ways(B), B.see()]); }
+    ok(both(A, B) && ways(A) === '1' && ways(B) === '1', 'через посредника: каждый конец просит одно место, а не два', [ways(A), ways(B), B.see()]);
+    const live = p => p.pcs.filter(x => x.connectionState !== 'closed').map(x => x.nth).join(); ok(live(A) === '2' && live(B) === '2', 'из начатых разом дорог осталась самая быстрая, остальные отдали места', [live(A), live(B)]); }
   { const W = world(), A = W.page('A'), B = W.page('B'); W.turn = TURN; W.noUdp = true; A.enter(true); await W.run(500); B.enter(false); await W.run(30000);
     ok(both(A, B) && ways(A) === '1,2' && ways(B) === '1,2', 'udp не проходит: второй звонок просит и tcp, у обоих', [ways(A), ways(B), B.see()]); }
   for (const who of ['друга', 'хозяина']) { const W = world(), A = W.page('A'), B = W.page('B'), X = who === 'друга' ? B : A; W.turn = TURN; W.crowd = p => p === X && W.now < 60000; A.enter(true); await W.run(500); B.enter(false); await W.run(100000);
@@ -132,30 +133,30 @@ const both = (host, friend) => host.see().links === 1 && friend.see().links === 
   { const x = await talk({ way: 90, loss: 0.25, again: 433 }, { big: true, row: 3 }); ok(x.whole, 'потери 25 %, длинные кадры между короткими, по три сразу: всё по порядку и по одному разу', [x.whole, x.worst, x.A.got.length, x.B.got.length]); }
   { const x = await talk(far, { at: (k, W, A, B) => { if (k === 100) B.stand(10000); if (k === 300) A.stand(10000); }, stood: 9000 }); ok(x.whole, 'страницы стояли по 10 с: ничего не потеряно и не повторено', [x.whole, x.A.got.length, x.B.got.length]); }
   { const junk = [[], [1], [1, 0, 0, 0, 0, 5], [1, 255, 255, 255, 255, 1, 1, 0, 9], [1, 0, 0, 0, 0, 200, 255, 255, 1], [2, 0, 0, 0, 0, 1, 1, 0, 7]];
-    const x = await talk(far, { at: (k, W, A, B) => { if (k % 5 === 0) A.pcs[0].quick.onmessage({ data: new Uint8Array(junk[k / 5 % junk.length]).buffer }); } }); ok(x.whole, 'битые и чужие пакеты второй линии — мимо, матч цел', [x.whole, x.A.got.length]); }
-  { const x = await talk({ way: 20, loss: 0, again: 0 }), kb = x.A.pcs[0].quick.bytes / 60 / 1024; console.log('    вторая линия стоит ' + kb.toFixed(1) + ' КБ/с на друга, ' + Math.round(x.quick[0] / 60) + ' пакетов/с'); ok(x.whole && x.worst <= 40 && kb < 12, 'без потерь: ничего не медленнее, расход мал', [x.worst, kb]); }
+    const x = await talk(far, { at: (k, W, A, B) => { if (k % 5 === 0) A.pcs.find(x => x.quick).quick.onmessage({ data: new Uint8Array(junk[k / 5 % junk.length]).buffer }); } }); ok(x.whole, 'битые и чужие пакеты второй линии — мимо, матч цел', [x.whole, x.A.got.length]); }
+  { const x = await talk({ way: 20, loss: 0, again: 0 }), kb = x.A.pcs.find(x => x.quick).quick.bytes / 60 / 1024; console.log('    вторая линия стоит ' + kb.toFixed(1) + ' КБ/с на друга, ' + Math.round(x.quick[0] / 60) + ' пакетов/с'); ok(x.whole && x.worst <= 40 && kb < 12, 'без потерь: ничего не медленнее, расход мал', [x.worst, kb]); }
   // ── второй линии нет или она умерла на ходу (старый Safari, строгий посредник): матч идёт по одной первой, только медленнее ──
   const alone = (x, was) => x.whole && x.worst > 400 && both(x.A, x.B) && x.W.rtc.made === 2 && !x.A.log.length && !x.B.log.length && x.room.every(c => c.open) && (was ? x.room.every(c => !c.two) : true);
   const tell = x => [x.whole, x.worst, x.W.rtc.made, x.room, x.A.see(), x.B.see(), x.A.log.concat(x.B.log).slice(0, 3)];
   for (const [how, name] of [['refused', 'браузер отказал во второй линии'], ['shut', 'вторая линия так и не открылась']]) for (const [no, who] of [['A', 'у хозяина'], ['B', 'у друга'], ['AB', 'у обоих']]) {
     const x = await talk(far, { how, no }); ok(alone(x) && x.room.some(c => !c.two), name + ' ' + who + ': всё пришло по порядку по первой, соединение то же', tell(x)); }
-  { const x = await talk(far, { at: (k, W, A, B) => { if (k === 0) for (const p of [A, B]) p.pcs[0].quick.other = null; } }); ok(alone(x), 'вторая линия открыта, но не доносит ничего: матч идёт по первой', tell(x)); }
-  for (const [at, big] of [[1, false], [300, false], [300, true]]) { const x = await talk(far, { big, row: big ? 3 : 1, at: (k, W, A) => { if (k === at) A.pcs[0].quick.broken(); } });
+  { const x = await talk(far, { at: (k, W, A, B) => { if (k === 0) for (const p of [A, B]) p.pcs.find(x => x.quick).quick.other = null; } }); ok(alone(x), 'вторая линия открыта, но не доносит ничего: матч идёт по первой', tell(x)); }
+  for (const [at, big] of [[1, false], [300, false], [300, true]]) { const x = await talk(far, { big, row: big ? 3 : 1, at: (k, W, A) => { if (k === at) A.pcs.find(x => x.quick).quick.broken(); } });
     ok(alone(x, true) && x.quick.every(n => n > 0 && n < (big ? 1400 : 700)), 'вторая линия закрылась на кадре ' + at + (big ? ', длинные кадры и по три сразу' : '') + ': ничего не потеряно и не повторено, звонить заново не стали', [x.quick, ...tell(x)]); }
-  { const x = await talk(far, { at: (k, W, A) => { if (k === 300) A.pcs[0].quick.close(); } }); ok(alone(x) && x.room.some(c => !c.two), 'вторая линия закрылась только у хозяина: друг этого не заметил, матч цел', tell(x)); }
-  { const x = await talk(far, { at: (k, W, A) => { if (k === 300) A.pcs[0].quick.send = () => { throw new Error('OperationError: send queue is full'); }; } }); ok(x.whole && both(x.A, x.B) && !x.A.log.length, 'вторая линия не принимает пакеты: ошибка наружу не выходит, матч цел', tell(x)); }
-  { const x = await talk(far, { at: (k, W, A, B) => { if (k === 300) { A.pcs[0].quick.broken(); B.stand(10000); } }, stood: 9000 }); ok(x.whole && both(x.A, x.B), 'вторая линия закрылась, и страница друга встала на 10 с: ничего не потеряно', tell(x)); }
+  { const x = await talk(far, { at: (k, W, A) => { if (k === 300) A.pcs.find(x => x.quick).quick.close(); } }); ok(alone(x) && x.room.some(c => !c.two), 'вторая линия закрылась только у хозяина: друг этого не заметил, матч цел', tell(x)); }
+  { const x = await talk(far, { at: (k, W, A) => { if (k === 300) A.pcs.find(x => x.quick).quick.send = () => { throw new Error('OperationError: send queue is full'); }; } }); ok(x.whole && both(x.A, x.B) && !x.A.log.length, 'вторая линия не принимает пакеты: ошибка наружу не выходит, матч цел', tell(x)); }
+  { const x = await talk(far, { at: (k, W, A, B) => { if (k === 300) { A.pcs.find(x => x.quick).quick.broken(); B.stand(10000); } }, stood: 9000 }); ok(x.whole && both(x.A, x.B), 'вторая линия закрылась, и страница друга встала на 10 с: ничего не потеряно', tell(x)); }
   // ── кадры, которые можно терять (движок помечает их сам, NET_ENGINE §5): только второй линией, без очереди ──
   async function loose(o = {}) { const W = world(), A = W.page('A'), B = W.page('B'); for (const [p, k] of [[A, 'A'], [B, 'B']]) { if (!o.oldBuild || o.oldBuild !== k) p.knows(); if (o.oldPage === k) p.g.JOIN_QUICK = false; }
-    A.enter(true); await W.run(500); B.enter(false); if (o.deaf) W.net = { way: 0, loss: 1, again: 0 }; await W.run(o.deaf ? 200 : 3000); W.net = null; if (o.deaf) await W.run(2000); return { W, A, B }; }
+    A.enter(true); await W.run(500); B.enter(false); if (o.deaf) W.net = { way: 0, loss: 1, again: 0 }; await W.run(o.deaf ? 400 : 3000); W.net = null; if (o.deaf) await W.run(2000); return { W, A, B }; }
   const bytes = (n, k) => new Uint8Array(n).fill(k);
   { const { W, A, B } = await loose(); ok(A.up.length === 1 && B.up.length === 1 && A.up[0][0] === A.link && B.up[0][0] === B.link, 'движок умеет терять у обоих: о линии сказано по разу и после соединения', [A.up, B.up, A.link, B.link]);
     A.got.length = B.got.length = 0; for (const p of [A, B]) { p.send(bytes(100, 7), true); p.send(bytes(101, 8), false); } await W.run(300);
     ok([A, B].every(p => p.got.map(g => g[1].length + ':' + g[1][0]).sort().join() === '100:7,101:8'), 'и тот, что можно терять, и верный дошли по одному разу и целыми', [A.got, B.got].map(l => l.map(g => g[1].length)));
-    W.net = { way: 50, loss: 0, again: 0 }; B.got.length = 0; const held = B.pcs[0].dc.other; held.held = W.now + 900; A.send(bytes(700, 1), false); A.send(bytes(30, 2), true); await W.run(200); const early = B.got.map(g => g[1][0]).join(); await W.run(1500);
+    W.net = { way: 50, loss: 0, again: 0 }; B.got.length = 0; const held = B.pcs.find(x => x.quick).dc.other; held.held = W.now + 900; A.send(bytes(700, 1), false); A.send(bytes(30, 2), true); await W.run(200); const early = B.got.map(g => g[1][0]).join(); await W.run(1500);
     ok(early === '2' && B.got.map(g => g[1][0]).join() === '2,1', 'верный кадр застрял на 0,9 с: тот, что можно терять, его не ждёт', [early, B.got.map(g => g[1][0])]);
-    W.net = null; B.got.length = 0; A.pcs[0].quick.bufferedAmount = 1e6; A.send(bytes(9, 3), true); A.send(bytes(8, 4), false); await W.run(300); ok(B.got.map(g => g[1].length).join() === '8', 'линия забита: старый кадр не шлётся, верный дошёл', B.got.map(g => g[1].length)); A.pcs[0].quick.bufferedAmount = 0;
-    B.got.length = 0; A.pcs[0].quick.broken(); A.send(bytes(9, 5), true); A.send(bytes(8, 6), false); await W.run(300); ok(B.got.map(g => g[1].length).join() === '9,8' && both(A, B), 'вторая линия закрылась: и эти кадры идут по первой', B.got.map(g => g[1].length)); }
+    W.net = null; B.got.length = 0; A.pcs.find(x => x.quick).quick.bufferedAmount = 1e6; A.send(bytes(9, 3), true); A.send(bytes(8, 4), false); await W.run(300); ok(B.got.map(g => g[1].length).join() === '8', 'линия забита: старый кадр не шлётся, верный дошёл', B.got.map(g => g[1].length)); A.pcs.find(x => x.quick).quick.bufferedAmount = 0;
+    B.got.length = 0; A.pcs.find(x => x.quick).quick.broken(); A.send(bytes(9, 5), true); A.send(bytes(8, 6), false); await W.run(300); ok(B.got.map(g => g[1].length).join() === '9,8' && both(A, B), 'вторая линия закрылась: и эти кадры идут по первой', B.got.map(g => g[1].length)); }
   { const { W, A, B } = await loose({ deaf: true }), was = [A.up.length, B.up.length]; for (const p of [A, B]) p.send(bytes(20, 1), false); await W.run(300); ok(was.join() === '0,0' && A.up.length === 1 && B.up.length === 1, '«слышно?» потерялось у обоих: его заменил первый же пакет', [was, A.up, B.up]); }
   for (const [o, name] of [[{ oldBuild: 'A' }, 'у хозяина сборка, которая терять не умеет'], [{ oldBuild: 'B' }, 'у друга сборка, которая терять не умеет'], [{ oldPage: 'A' }, 'у хозяина старая страница'], [{ oldPage: 'B' }, 'у друга старая страница']]) {
     const { W, A, B } = await loose(o); A.got.length = B.got.length = 0; for (const p of [A, B]) { p.send(bytes(50, 1), true); p.send(bytes(51, 2), false); } await W.run(300);

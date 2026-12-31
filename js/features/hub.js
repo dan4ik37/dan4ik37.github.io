@@ -1100,7 +1100,7 @@
     // 24.12 (контроль): закреплённой сборки нет на сервере (note) — раньше молча открывался /d37/, игра недельной давности: старый герой, и
     // старый мир писался поверх нового сохранения (формат записи у них один). Спрашиваем ещё раз, нет и тогда — говорим и не запускаем
     if (game.note) { await new Promise(res => setTimeout(res, HUB_ASK.pause[1])); game = await resolveGame(gameId(mode, opt)); }
-    st.ranId = String(game.build && game.build.id || '');
+    st.ranId = String(game.build && game.build.id || ''); st.ranAt = String(game.base || ''); st.ranPreview = game.channel === 'preview';
     if (game.note) { if (gen === st.gen) { showError('gone'); st.starting = false; } return; }
     // карта комнаты со своей сценой (picks — описание режима из сборки): какая карта у кода, знает join.js
     const picks = isolated && !variantId && sub && (((typeof D37_ENGINE_GAMES === 'undefined' ? [] : D37_ENGINE_GAMES).find(g => g.id === opt) || {}).picks || []).filter(p => p[2]) || [];

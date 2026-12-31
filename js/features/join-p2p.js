@@ -359,7 +359,7 @@
     const cause = why === 'relay' ? 'relay' : c.knock ? 'timeout' : c.relay && !relayOk() ? 'relay' : c.crowd ? 'crowd' : 'ice';
     // хозяин ответил, а соединение не сложилось (стояла его страница, потерялось письмо): звоним ещё, движок всё это время ждёт
     // у посредника нет мест: они освобождаются, поэтому звоним дольше и реже
-    if ((cause === 'ice' || cause === 'crowd') && why !== 'nope' && r.dials < (cause === 'crowd' ? DIALS_CROWD : DIALS)) {
+    if ((cause === 'ice' || cause === 'crowd') && why !== 'nope' && r.dials < (cause === 'crowd' ? r.hop ? 1 : DIALS_CROWD : DIALS)) {   // r.hop: есть куда идти дальше — у занятой двери не стоим
       if (r.dials === 1) say(r, '🔁 Соединение не сложилось — пробую ещё раз…');
       if (cause === 'ice') r.wide = true;
       patience(cause === 'crowd' ? 8000 : 700, () => { if (room === r && !r.links.size) connect(r, c.tag, false).catch(e => report('connect', e && e.message)); });
@@ -482,25 +482,54 @@
     const l = (Array.isArray(list) ? list : []).map(x => { const u = [].concat(x && x.urls || []), k = u.filter(y => !/^turns?:.*transport=tcp/i.test(String(y)) && !/^turns:/i.test(String(y))); return Object.assign({}, x, { urls: k }); }).filter(x => x.urls.length);
     return hasTurn(l) ? l : list;
   }
-  async function makePc(r, c){
+  // Дорога до посредника (31.12, замер): она зависит от номера порта, с которого страница вышла, и бывает вдвое длиннее соседней — 95 мс и
+  // 200 мс с одного компьютера, а между двумя чужими их две. Порт выбирает браузер, внутри одного соединения он один, поэтому начинаем
+  // несколько соединений разом: первое, у кого есть место на посреднике, и есть быстрое. Остальные тут же отдают свои места.
+  // prep(pc) — свой конец (предложение или ответ) для каждого; письма с адресами копятся, пока его описание не ушло (c.flush)
+  const ROADS = 4, ROADS_MS = 3000;
+  async function makePc(r, c, prep){
     const cfg = Object.assign({}, await iceFor(c.relay));
     if (c.relay && !c.wide) cfg.iceServers = oneWay(cfg.iceServers);
     if (r.diag) { r.diag.policy = c.relay ? 'relay' : 'direct'; r.diag.turn = turnSrc(cfg.iceServers); r.diag.turnOk = !!cfg.ok; }
     if (c.relay && !cfg.ok) { closeConn(r, c, 'relay'); return null; }
+    const n = c.relay && !c.wide ? ROADS : 1, tries = [];
+    let won = null, first = null; const race = new Promise(res => { first = res; });
+    for (let i = 0; i < n; i++) { const t = road(r, c, cfg, no => { if (n > 1 && (!no || tries.length === n && tries.every(x => x.crowd))) first(no ? null : t); }); tries.push(t); }
+    const ready = tries.map(t => Promise.resolve(prep(t.pc)).then(x => { t.made = x; }, e => { t.bad = e; }));
+    if (n > 1) {
+      let stop = null; const late = new Promise(res => { stop = patience(ROADS_MS, res); });
+      won = await Promise.race([race, late]) || null; stop();
+    }
+    if (!won) won = tries[0];
+    c.pc = won.pc; await ready[tries.indexOf(won)];
+    for (const t of tries) if (t !== won) { t.off = true; try { t.pc.close(); } catch (e) {} }
+    if (won.bad) throw won.bad;
+    if (c.dead) { try { won.pc.close(); } catch (e) {} return null; }
+    if (won.crowd) won.full();
+    c.flush = won.flush;
+    return won.pc;
+  }
+  // одна дорога: соединение, его письма и отказы. found — у него есть место на посреднике
+  function road(r, c, cfg, found){
     const pc = new RTCPeerConnection({ iceServers: cfg.iceServers || [], iceTransportPolicy: c.relay ? 'relay' : 'all' });
-    c.pc = pc;
+    const t = { pc, off: false, crowd: false, wait: [], made: null, bad: null };
+    const post = x => { if (t.wait) t.wait.push(x); else sigSend(r, c.tag, 'ice', x); };
+    t.flush = () => { const l = t.wait || []; t.wait = null; l.forEach(post); };
+    t.full = () => { c.crowd = true; if (r.diag) r.diag.crowd = (r.diag.crowd || 0) + 1; if (r.host && !c.link) sigSend(r, c.tag, 'crowd', null, { n: c.no }); };
     pc.onicecandidate = ev => {
+      if (t.off) return;
       if (!ev.candidate) return;
       const ty = / typ (host|srflx|prflx|relay)/.exec(ev.candidate.candidate || '');
       if (ty && r.diag) r.diag.cands[ty[1]]++;
       if (c.relay && !/ typ relay/.test(ev.candidate.candidate || '')) return;   // как в звонках: свой адрес не отдаём никогда
-      sigSend(r, c.tag, 'ice', ev.candidate.toJSON ? ev.candidate.toJSON() : ev.candidate);
+      post(ev.candidate.toJSON ? ev.candidate.toJSON() : ev.candidate);
+      found();
     };
-    // посредник отказал в месте (486): это не «сеть не пропустила»
-    pc.onicecandidateerror = ev => { if (ev && ev.errorCode === 486) { c.crowd = true; if (r.diag) r.diag.crowd = (r.diag.crowd || 0) + 1; if (r.host && !c.link) sigSend(r, c.tag, 'crowd', null, { n: c.no }); } };
+    // посредник отказал в месте (486 — кончились на этом пропуске, 508 — на всём посреднике): это не «сеть не пропустила»
+    pc.onicecandidateerror = ev => { if (t.off || !ev || ev.errorCode !== 486 && ev.errorCode !== 508) return; t.crowd = true; if (c.pc === pc) t.full(); else found(true); };
     // оборвалось (вкладку закрыли, пропала сеть): ждём 5 с — вернулось ли, иначе соединение закрыто (движок узнаёт peerLeft)
-    pc.onconnectionstatechange = () => { const cs = pc.connectionState; if (c.dropT) c.dropT(); if (cs === 'failed' || cs === 'closed') closeConn(r, c, cs); else if (cs === 'disconnected') c.dropT = patience(5000, () => { if (pc.connectionState === 'disconnected') closeConn(r, c, 'lost'); }); };
-    return pc;
+    pc.onconnectionstatechange = () => { const cs = pc.connectionState; if (t.off || c.pc !== pc) return; if (c.dropT) c.dropT(); if (cs === 'failed' || cs === 'closed') closeConn(r, c, cs); else if (cs === 'disconnected') c.dropT = patience(5000, () => { if (pc.connectionState === 'disconnected') closeConn(r, c, 'lost'); }); };
+    return t;
   }
   // к хозяину (вход; или к новому хозяину после переезда — migr)
   async function connect(r, to, migr){
@@ -520,12 +549,13 @@
     c.timer = patience(CONNECT_MS, () => closeConn(r, c, 'timeout'));   // на само соединение — свой полный срок
     c.relay = (await policyFor(info)) === 'relay';
     if (c.dead) return;
-    const pc = await makePc(r, c); if (!pc || c.dead) return;
-    wire(r, c, pc.createDataChannel('room', { ordered: true }));
+    const lines = new Map();
+    const pc = await makePc(r, c, async pc => { lines.set(pc, pc.createDataChannel('room', { ordered: true })); const o = await pc.createOffer(); await pc.setLocalDescription(o); }); if (!pc || c.dead) return;
+    wire(r, c, lines.get(pc));
     secondLine(r, c, pc);
-    const o = await pc.createOffer();
-    await pc.setLocalDescription(o);
+    const o = pc.localDescription;
     sigSend(r, c.tag, 'offer', { type: o.type, sdp: o.sdp }, { info: pubInfo(), n: c.n, q: qMine(r), wide: c.wide || undefined });
+    c.flush();
   }
   async function onSig(r, d){
     if (d && d.t === 'who' && d.to === '*' && r.host && lob.mine && lob.mine.code === r.code && TAG_RE.test(String(d.from || '')) && d.from !== tag) { sigSend(r, String(d.from), 'here', wireEntry(lob.mine)); return; }
@@ -556,15 +586,14 @@
       if (r.asking.get(from) === early) r.asking.delete(from);
       r.conns.set(from, c);
       c.timer = patience(HOST_MS, () => closeConn(r, c, 'timeout'));
-      const pc = await makePc(r, c);
+      const pc = await makePc(r, c, async pc => { await pc.setRemoteDescription({ type: 'offer', sdp: d.d.sdp }); await pc.setLocalDescription(await pc.createAnswer()); });
       if (!pc || c.dead) { sigSend(r, from, 'nope', c.relay ? 'relay' : 'busy'); return; }
       pc.ondatachannel = ev => { if (ev.channel && ev.channel.label === 'room') wire(r, c, ev.channel); };
       if (c.q) secondLine(r, c, pc);
-      await pc.setRemoteDescription({ type: 'offer', sdp: d.d.sdp });
       for (const x of c.cands.splice(0)) { if (c.relay && x.candidate && !/ typ relay/.test(x.candidate)) continue; try { await pc.addIceCandidate(x); } catch (e) {} }
-      const ans = await pc.createAnswer();
-      await pc.setLocalDescription(ans);
+      const ans = pc.localDescription;
       sigSend(r, from, 'answer', { type: ans.type, sdp: ans.sdp }, { info: pubInfo(), n: d.n, q: c.q ? qMine(r) : undefined });
+      c.flush();
     } else if (d.t === 'answer' && d.d && d.d.type === 'answer' && typeof d.d.sdp === 'string' && d.d.sdp.length < 20000) {
       const c = r.conns.get(from); if (!c || !c.pc || c.dead) return;
       if (d.n !== undefined && d.n !== c.n) return;   // ответ на прошлый звонок (старая страница хозяина номера не шлёт)
@@ -633,8 +662,12 @@
     if (!gameOk(t.game) || !CODE_RE.test(t.code)) return false;
     leave();
     let build = '', base = '', chan = 'stable';
-    try { const g = root.D37Hub && root.D37Hub.resolveGame ? await root.D37Hub.resolveGame(t.game) : null; build = String(g && g.build && g.build.id || ''); base = String(g && g.base || ''); chan = g && g.channel === 'preview' ? 'preview' : 'stable'; if (o.build) build = String(o.build); /* flat: своя маленькая программа */ } catch (e) {}
-    const r = { h, game: t.game, code: t.code, host: !!o.host, conns: new Map(), links: new Map(), asking: new Map(), known: new Set(), out: new Map(), whois: new Map(), house: '', hostTag: o.host ? tag : '', next: 1, build: BUILD_RE.test(build) ? build : '', base, chan, meta: o.meta || null, toast: o.toast, onFail: o.onFail, sigOk: false, sigQ: [], failed: '' };
+    // 31.12: сборка — та, что уже запущена (hub.js), а не спрошенная заново: на занятом компьютере второй ответ не успевал, страница называла себя
+    // старой сборкой, и человек оставался во дворе один
+    const ran = root.D37Hub && root.D37Hub._st || {};
+    if (BUILD_RE.test(String(ran.ranId || '')) && !o.build) { build = ran.ranId; base = ran.ranAt || ''; chan = ran.ranPreview ? 'preview' : 'stable'; }
+    else try { const g = root.D37Hub && root.D37Hub.resolveGame ? await root.D37Hub.resolveGame(t.game) : null; build = String(g && g.build && g.build.id || ''); base = String(g && g.base || ''); chan = g && g.channel === 'preview' ? 'preview' : 'stable'; if (o.build) build = String(o.build); /* flat: своя маленькая программа */ } catch (e) {}
+    const r = { h, game: t.game, code: t.code, host: !!o.host, conns: new Map(), links: new Map(), asking: new Map(), known: new Set(), out: new Map(), whois: new Map(), house: '', hostTag: o.host ? tag : '', next: 1, build: BUILD_RE.test(build) ? build : '', base, chan, meta: o.meta || null, toast: o.toast, hop: !!o.hop, onFail: o.onFail, sigOk: false, sigQ: [], failed: '' };
     r.diag = newDiag(r);
     last = r.diag;
     room = r;

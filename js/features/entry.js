@@ -209,7 +209,7 @@
         live.hidden = !n; live.replaceChildren(ic('users'), n + ' ' + plural(n, 'играет', 'играют', 'играют') + ' сейчас');
         mp.disabled = !l; own.classList.toggle('off', !l); own.toggleAttribute('inert', !l);
         if (!l) { sub(mp, 'Нет связи с комнатами'); list.replaceChildren(empty(m.alone ? 'Список комнат не загрузился. Зайти одному можно и без связи.' : 'Список комнат не загрузился. Одному с ботами играть можно и без связи.', 'Повторить', () => paintRooms())); return; }
-        if (m.open) sub(mp, free.length ? free.length + ' ' + plural(free.length, 'комната', 'комнаты', 'комнат') + ', места есть' : J().commonCode(m.join) ? 'Общий двор: заходи, остальные придут сюда же' : 'Сейчас никого, открой первую комнату');
+        if (m.open) sub(mp, free.length ? free.length + ' ' + plural(free.length, 'комната', 'комнаты', 'комнат') + ', места есть' : J().commonCode(m.join) ? 'Заходи первым, остальные придут сюда же' : 'Сейчас никого, открой первую комнату');
         if (!l.length) { list.replaceChildren(empty(m.open ? 'Открытых комнат сейчас нет.' : 'Сюда заходят по приглашению. Друзья пока не играют.', 'Открыть свою', () => go(newHref))); return; }
         list.replaceChildren(...l.slice(0, 12).map(r => roomRow(m, r)));
       };
