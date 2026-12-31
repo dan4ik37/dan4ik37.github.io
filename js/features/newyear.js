@@ -77,14 +77,20 @@
     u.wand = one('✨', 'Бенгальский огонь', '', () => run('wand'));
     u.photo = one('📷', 'Фото с ёлкой', 'P', () => solo());
     u.dance = one('💃', 'Танцы', '', () => dances());
-    u.tune = one(muted() ? '🔇' : '🎵', 'Музыка', '', () => mute(), true);
-    u.tune.setAttribute('aria-pressed', String(!muted()));
+    u.tune = one(muted() ? '🔇' : '🎵', 'Громкость музыки', '', () => sheet(u.sound));
     // танцевать может каждый: кто позвал первым, к тому встают остальные
     const dp = u.dances = el('div'); dp.setAttribute('role', 'group'); dp.setAttribute('aria-label', 'Танцы');
     const dh = el('div', 'gb-head'), dx = btn('gb-x', '✕', () => dances(false)), dg = el('div', 'gb-grid'); dx.setAttribute('aria-label', 'Свернуть');
     dh.append(el('b', '', 'Танцы'), dx);
-    for (const [id, name] of DANCES) { const b = btn('gb-k', name, () => { if (/^отказ/.test(run('dance ' + id))) say('Не получилось, попробуй ещё раз'); dances(false); }); b.dataset.k = id; dg.append(b); }
+    for (const [id, name] of DANCES) { const b = btn('gb-k', name, () => { s.danced = performance.now(); if (/^отказ/.test(run('dance ' + id))) say('Не получилось, попробуй ещё раз'); dances(false); }); b.dataset.k = id; dg.append(b); }
     dp.append(dh, dg);
+    // громкость музыки: ползунок и выключатель
+    const sp = u.sound = el('div'); sp.setAttribute('role', 'group'); sp.setAttribute('aria-label', 'Музыка');
+    const sh = el('div', 'gb-head'), sx = btn('gb-x', '✕', () => sheet(sp, false)), r = el('input', 'nyd-vol'); sx.setAttribute('aria-label', 'Свернуть');
+    r.type = 'range'; r.min = 0; r.max = 100; r.step = 5; r.value = muted() ? 0 : root.D37ModeMusic.volume(); r.setAttribute('aria-label', 'Громкость музыки');
+    r.addEventListener('input', () => { const v = +r.value; if (v) root.D37ModeMusic.setVolume(v); if (muted() === !!v) mute(); else s.music.check(); });
+    u.off = btn('gb-k gb-big', '', () => { mute(); r.value = muted() ? 0 : root.D37ModeMusic.volume(); });
+    sh.append(el('b', '', 'Громкость музыки'), sx); sp.append(sh, r, u.off);
     // свой небольшой фейерверк есть у каждого: поставить в снег и поджечь или пустить из руки
     const mp = u.mine = el('div'); mp.setAttribute('role', 'group'); mp.setAttribute('aria-label', 'Мой фейерверк');
     const mh = el('div', 'gb-head'), mx = btn('gb-x', '✕', () => sheet(mp, false)), mg = el('div', 'gb-grid'); mx.setAttribute('aria-label', 'Свернуть');
@@ -116,7 +122,7 @@
     big('photo', 'Общее фото', () => { if (shoot('photo')) toggle(false); });
     p.append(head, hues, grid, more);
     if (Show().ui) Show().ui(p);
-    g.sheet(p, u.show); g.sheet(dp, u.dance); g.sheet(mp, u.own);
+    g.sheet(p, u.show); g.sheet(dp, u.dance); g.sheet(mp, u.own); g.sheet(sp, u.tune); face();
   }
   // набор кнопок над картинкой: открыть, закрыть
   function sheet(e, on){
@@ -151,9 +157,10 @@
   // говорит движок: {ev:'tune', name, at, t, from, round} при смене и каждые 5 секунд; {ev:'boom'} — рядом грохнул салют
   const MUTE = 'd37_newyear_mute';
   const muted = () => { try { return localStorage.getItem(MUTE) === '1'; } catch (e) { return false; } };
+  const face = () => { const off = muted(), u = s.ui; u.tune.querySelector('.gb-i').textContent = off ? '🔇' : '🎵'; u.off.textContent = off ? '🔇 Музыка выключена' : '🔊 Выключить музыку'; };
   function mute(){
     try { localStorage.setItem(MUTE, muted() ? '0' : '1'); } catch (e) {}
-    const off = muted(); s.ui.tune.querySelector('.gb-i').textContent = off ? '🔇' : '🎵'; s.ui.tune.setAttribute('aria-pressed', String(!off));
+    face();
     s.music.check();
   }
 
@@ -245,10 +252,10 @@
   // ═══ Наружу ═══
   function mount(ctx){
     close();
-    s = { ctx, ui: null, host: false, hue: -1, ready: false, timers: [], shooting: false };
+    s = { ctx, ui: null, host: false, hue: -1, ready: false, timers: [], shooting: false }; const my0 = s;
     build(); s.ui.g.show(false);
     root.addEventListener('keydown', key, true);   // раньше движка: он забирает клавиши себе
-    s.music = root.D37ModeMusic.make({ list: '/d37-config/newyear/music.json', off: muted });
+    s.music = root.D37ModeMusic.make({ list: '/d37-config/newyear/music.json', off: muted, mine: () => performance.now() - (my0.danced || -1e9) < 6000 });
     s.timers.push(setInterval(paint, 500), setInterval(when, 1000));
   }
   function start(){
@@ -264,7 +271,7 @@
     if (!s || !m) return;
     if (m.t === 'loaded') start();
     const d = m.t === 'mode' && m.data; if (!d || d.kind !== 'newyear') return;
-    if (d.ev === 'host') { s.host = d.on === true; paint(); } else if (d.ev === 'photo') together(); else if (d.ev === 'tune') s.music.set(d.name, d); else if (d.ev === 'boom') s.music.quiet(); else if (d.ev === 'left') left(+d.n); else if (d.ev === 'came') came();
+    if (d.ev === 'host') { s.host = d.on === true; paint(); } else if (d.ev === 'photo') together(); else if (d.ev === 'tune') s.music.set(d.name, d); else if (d.ev === 'ear') s.music.heard(d.l, d.r, d.hz); else if (d.ev === 'boom') s.music.quiet(); else if (d.ev === 'left') left(+d.n); else if (d.ev === 'came') came();
   }
   function close(){
     if (!s) return;

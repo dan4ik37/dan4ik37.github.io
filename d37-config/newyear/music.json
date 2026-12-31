@@ -2,6 +2,7 @@
  "about": "Музыка новогоднего двора. Новая вещь — файл рядом и строка в pieces, пересобирать игру не нужно. Поля — в js/features/mode-music.js",
  "bpm": 132,
  "fade": 2.5,
+ "enter": 8,
  "loud": 0.6,
  "quiet": 0.4,
  "moods": {
@@ -174,6 +175,7 @@
   },
   "ny_hockey": {
    "about": "играет в хоккей",
+   "now": true,
    "kind": "own",
    "pieces": [
     {
@@ -190,6 +192,7 @@
   },
   "ny_race": {
    "about": "едет с горы",
+   "now": true,
    "kind": "own",
    "pieces": [
     {

@@ -54,6 +54,11 @@ let bad = 0; const ok = (c, m, x) => { if (!c) bad++; console.log((c ? '  ✓ ' 
     ok(c.includes('game newyear sparks 5200'), 'ПК: искры все', [c.find(x => /sparks/.test(x)), await a.ev("({weak:D37Hub._st.weak,gl:D37Hub._st.gl,perf:autoDetectPerf(),still:matchMedia('(prefers-reduced-motion: reduce)').matches,cores:navigator.hardwareConcurrency,mem:navigator.deviceMemory})")]);
     ok(await a.ev(seen('.gb-b[title="Салюты"]')), 'хозяин видит «Салюты»'); await a.snap('pc-bar');
     await a.ev(`(document.querySelector('.gb-b[title="Салюты"]').click(),1)`); ok(await a.ev(seen('.gb-sheet')), 'пульт открылся'); await sleep(200); await a.snap('pc-panel');
+    await a.ev(`(D37NewYear.state.ui.tune.click(),1)`); await sleep(300); ok(await a.ev(seen('.nyd-vol')), 'ползунок громкости открылся', await a.ev(`(r=>[r.width,r.height])(document.querySelector('.nyd-vol').getBoundingClientRect())`)); await a.snap('slider');
+    const put = v => a.ev(`(r=>{r.value=${v};r.dispatchEvent(new Event('input',{bubbles:true}));return [localStorage.getItem('d37_music_vol'),localStorage.getItem('d37_newyear_mute'),D37NewYear.state.ui.off.textContent]})(document.querySelector('.nyd-vol'))`);
+    const v0 = await put(0), v7 = await put(70); ok(v0[1] === '1' && v7[0] === '70' && v7[1] === '0', 'ползунок: ноль выключает, выше включает', [v0, v7]);
+    if (process.env.ONLY_SOUND) { console.log('ошибки', JSON.stringify(a.errs)); for (const p of pages) p.close(); process.exit(0); }
+    await a.ev(`(document.querySelector('.gb-b[title="Салюты"]').click(),1)`);
     await a.ev(`(document.querySelectorAll('.nyd-hue')[3].click(),document.querySelector('[data-k=heart]').click(),document.querySelector('[data-k=ring]').click(),1)`); await sleep(300); await a.ev(`(document.querySelector('[data-k=volley]').click(),1)`);
     c = await a.ev('__cmds'); ok(c.includes('game newyear fire heart 2') && !c.some(x => /fire ring/.test(x)) && c.includes('game newyear volley'), 'салют с цветом; не чаще четырёх в секунду');
     await a.ev(`(document.querySelector('[data-k=count]').click(),1)`); ok(await a.until(`!!document.querySelector('.sure')`, 3000) && !(await a.ev('__cmds')).some(x => /count/.test(x)), 'отсчёт сначала спрашивает'); await a.ev(`(dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',code:'Escape'})),1)`); await sleep(400);

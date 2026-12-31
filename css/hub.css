@@ -944,6 +944,7 @@ button.n-chip{font-family:var(--n-font)}
 /* 31.12: новогодний двор (js/features/newyear.js): что есть только у него */
 .nyd-fab{border-color:#ffd36b;background:#a3161b}
 .nyd-hues{display:flex;flex-wrap:wrap;gap:4px}
+.nyd-vol{display:block;width:100%;min-width:220px;height:44px;margin:4px 0;accent-color:#ffd27a;touch-action:none}
 .nyd-hue{box-sizing:border-box;flex:none;width:34px;height:34px;padding:0;border-radius:50%;border:5px solid rgb(10,14,22);background:var(--c);cursor:pointer;touch-action:manipulation}
 .nyd-hue:first-child{width:auto;padding:0 12px;border:0;border-radius:17px;background:rgba(255,255,255,.12);color:#fff;font:700 13px/1 'Montserrat',system-ui,sans-serif}
 .nyd-hue[aria-checked="true"]{outline:2px solid #fff;outline-offset:-1px}

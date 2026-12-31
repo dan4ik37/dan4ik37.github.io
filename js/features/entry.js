@@ -187,7 +187,8 @@
         mp.disabled = true; const q = await J().quick(m.join).catch(() => null); mp.disabled = false;
         if (my !== run || !s.isConnected) return;
         if (!q) { toast('Нет связи с комнатами. Попробуй ещё раз'); paintRooms(); return; }
-        if (q.party) go(partyHref(q.party, m.join)); else if (q.code && q.fresh) go(newHref + '/first'); else go('/hub/play/' + m.join + '/' + (q.code || 's-' + q.id));
+        const all = J().commonCode(m.join);   // общий двор: без окон и вопросов; свободных нет — по общему коду
+        if (q.party) go(partyHref(q.party, m.join)); else if (q.fresh && all) go('/hub/play/' + m.join + '/' + all); else if (q.code && q.fresh) go(newHref + '/first'); else go('/hub/play/' + m.join + '/' + (q.code || 's-' + q.id));
       }, m.open ? 'Ищем комнаты…' : 'Позови друзей по ссылке');
       const own = link('', 'plus', 'Своя комната', newHref);
       const inp = el('input'); inp.type = 'text'; inp.maxLength = 6; inp.placeholder = 'Код от друга'; inp.autocomplete = 'off'; inp.spellcheck = false; inp.setAttribute('aria-label', 'Код комнаты из 6 знаков'); inp.setAttribute('autocapitalize', 'characters');
@@ -208,7 +209,7 @@
         live.hidden = !n; live.replaceChildren(ic('users'), n + ' ' + plural(n, 'играет', 'играют', 'играют') + ' сейчас');
         mp.disabled = !l; own.classList.toggle('off', !l); own.toggleAttribute('inert', !l);
         if (!l) { sub(mp, 'Нет связи с комнатами'); list.replaceChildren(empty(m.alone ? 'Список комнат не загрузился. Зайти одному можно и без связи.' : 'Список комнат не загрузился. Одному с ботами играть можно и без связи.', 'Повторить', () => paintRooms())); return; }
-        if (m.open) sub(mp, free.length ? free.length + ' ' + plural(free.length, 'комната', 'комнаты', 'комнат') + ', места есть' : 'Сейчас никого, открой первую комнату');
+        if (m.open) sub(mp, free.length ? free.length + ' ' + plural(free.length, 'комната', 'комнаты', 'комнат') + ', места есть' : J().commonCode(m.join) ? 'Общий двор: заходи, остальные придут сюда же' : 'Сейчас никого, открой первую комнату');
         if (!l.length) { list.replaceChildren(empty(m.open ? 'Открытых комнат сейчас нет.' : 'Сюда заходят по приглашению. Друзья пока не играют.', 'Открыть свою', () => go(newHref))); return; }
         list.replaceChildren(...l.slice(0, 12).map(r => roomRow(m, r)));
       };

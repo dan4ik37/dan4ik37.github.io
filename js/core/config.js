@@ -80,7 +80,7 @@ const ROOMS_ON = { world: false, kolesoboy: true, pzh: true, flat: false, worms:
 // не показывается. Код такой комнаты никуда не пишется: друг спрашивает хозяина в её собственном канале. Нет строки — false: новая игра
 // движка появляется на сайте сама (js/core/engine-games.js) и начинает с приглашений, для чужих её открывают здесь, когда будет список слов.
 // Четыре первые открыты с 20.11–04.12 и так и лежат на сайте.
-const ROOMS_OPEN = { klet2: true, hole2: true, umode: true, board: true, world: true, kolesoboy: false, pzh: false, flat: false, newyear: false };
+const ROOMS_OPEN = { klet2: true, hole2: true, umode: true, board: true, world: true, kolesoboy: false, pzh: false, flat: false, newyear: true };   // newyear — 31.12, владелец: «общие комнаты открытые»
 
 // T-177 остатки (владелец 20.11: «слишком мало функций»): модерация из карточки игрока и профиля — «🔇 Убрать из голосового»,
 // «🧹 Удалить последние сообщения», «🎭 Роль в команде» (админ), «🚩 Пожаловаться на человека», свой срок тайм-аута, жалобы на людей в
