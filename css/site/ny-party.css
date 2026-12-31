@@ -1,5 +1,4 @@
 /* css/site/ny-party.css — праздничные детали новогоднего вида: шапочка, еловые лапы, поздравление, выключатель. Рисует js/site/ny-party.js. */
-html{--np-red:#d8343a;--np-deep:#a81f2a;--np-gold:#f2c14e;--np-blue:#6db4f0;--np-fur:#f4f8fd}
 html:not(.ny) :is(.ny-lights,.ny-fall,.ny-pile,.ny-dust,.ny-on,.np-hat,.np-firs,.np-hello){display:none}   /* выключили в подвале — всё убирается сразу */
 :is(.np-hat,.np-firs,.np-hello){pointer-events:none}
 .np-red{fill:var(--np-red)}.np-deep{fill:var(--np-deep)}.np-gold{fill:var(--np-gold)}.np-blue{fill:var(--np-blue)}.np-fur{fill:var(--np-fur)}

@@ -22,6 +22,7 @@
 @media (max-width:999px){:root{--n-top-h:56px;--n-tab-h:60px}}
 
 /* ── НОВЫЙ ГОД (html.ny ставит js/site/shell-client.js; вид — css/site/newyear.css): снег, ели и свой цвет у каждого раздела ── */
+html.ny{--np-red:#d8343a;--np-deep:#a81f2a;--np-gold:#f2c14e;--np-blue:#6db4f0;--np-fur:#f4f8fd}   /* шапочка и шары — css/site/ny-party.css */
 html.ny:not([data-theme="light"]){
   --n-l1:#0e2340;--n-l2:#0f332f;--n-l3:#2c1a38;--n-l4:#101a2e;
   --ny-c1:#16304f;--ny-b1:#3c6390;--ny-c2:#174540;--ny-b2:#37776c;--ny-c3:#3a2449;--ny-b3:#74528a;
