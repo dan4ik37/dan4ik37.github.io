@@ -31,5 +31,5 @@ body.game-on .ny-lights,body[data-route]:not([data-route="home"],[data-route="ga
 .ny-pile{position:absolute;left:0;top:-18px;z-index:3;width:100%;height:26px;pointer-events:none}
 .ny-dust{position:fixed;inset:0;z-index:400;width:100%;height:100%;pointer-events:none}
 .ny .nh-play-grid{row-gap:28px}
-@media (prefers-reduced-motion:reduce){body:not(.high) :is(.ny-lights::before,.ny-lights::after){animation:none}}
-body.low :is(.ny-lights::before,.ny-lights::after){animation:none}
+@media (prefers-reduced-motion:reduce){body:not(.high) .ny-lights::before,body:not(.high) .ny-lights::after{animation:none}}
+body.low .ny-lights::before,body.low .ny-lights::after{animation:none}   /* :is() не принимает ::before — раньше огни мигали и в экономном режиме */

@@ -134,7 +134,8 @@ export function start() {
   l.addEventListener('load', () => {
     const top = D.querySelector('.n-top');
     if (top) { const g = D.createElement('div'); g.className = 'ny-lights'; g.setAttribute('aria-hidden', 'true'); top.append(g); }
-    const hero = D.getElementById('hero');
+    const scene = D.querySelector('.n-scene'), hero = D.getElementById('hero');
+    if (scene) fall(scene);   // остальные страницы: снег за заголовком; на главной и в открытой игре сцена скрыта — стоит и снег
     if (!hero) return;
     fall(hero); offer(hero);
     const lay = () => D.querySelectorAll('#heroVideo,#nhBack,.nh-play-grid>li,#content .tw-block,.cel-ban').forEach((h, i) => pile(h, i));

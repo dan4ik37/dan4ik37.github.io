@@ -41,12 +41,12 @@ function dress() {
 
 // ── выключатель: стоит в подвале и тогда, когда вид выключен, — чтобы его можно было вернуть ──
 function button(on, flip) {
-  const at = D.querySelector('.n-foot-end .n-theme'); if (!at) return;
-  const b = D.createElement('button'); b.type = 'button'; b.className = 'n-theme np-sw'; b.setAttribute('role', 'switch');
+  const at = D.querySelector('.n-foot-law'); if (!at) return;
+  const b = D.createElement('button'); b.type = 'button'; b.className = 'np-sw'; b.setAttribute('role', 'switch');
   const l = D.createElement('span'); l.textContent = tr('Новогодний вид'); put(b, html`<i aria-hidden="true"></i>`); b.append(l);
   const show = v => b.setAttribute('aria-checked', v);
   show(on); b.addEventListener('click', () => { on = !on; try { localStorage.setItem(KEY, on ? '1' : '0'); } catch (e) { /* хранилище закрыто */ } show(on); flip(on); });
-  at.before(b);
+  at.append(b);
 }
 
 export function start(on, flip) {
