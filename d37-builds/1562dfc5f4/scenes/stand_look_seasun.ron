@@ -1,0 +1,19 @@
+// Look lane 03.12: the sea towards the setting sun (the small sun disc, the glitter path, clouds lit from below; owner ref 07 = the upper limit).
+(
+    version: 0,
+    name: "stand_look_seasun",
+    seed: 37,
+    terrain: (radius: 1),
+    sun: (azimuth_deg: 0, elevation_deg: 45),
+    cameras: {},
+    planet: (
+        profile: "home",
+        at: (29.070, 80.116),
+        altitude: 0,
+        yaw_deg: 318,
+        pitch_deg: -3,
+        time: 1930,
+    ),
+    game: (spawn: Home, hints: false, radius: 20, forest: 0),
+    start: ["game weather set clear 12", "time 16:50"],
+)

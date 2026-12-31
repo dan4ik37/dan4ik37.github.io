@@ -1,0 +1,27 @@
+// lane V (car, R-LATE-1204-02). The stand camera stays with the person (a stand does not ride the seat), so the car
+// is driven by the latched input with nobody in it (`game vehicles remote`) and watched from beside the road.
+// The car parked 7 m ahead, turned: the look of the model. `d37 shot stand_car -o car.png --size 960x540 --ticks 60`.
+(
+    version: 0,
+    name: "stand_car",
+    seed: 37,
+    terrain: (radius: 1),
+    sun: (azimuth_deg: 30, elevation_deg: 40),
+    cameras: {},
+    planet: (
+        profile: "home",
+        at: (29.0, 80.36),
+        altitude: 0,
+        yaw_deg: 0,
+        pitch_deg: -10,
+        time: 1930,
+    ),
+    game: (spawn: Home, hints: false, radius: 24, forest: 0),
+    start: [
+        "time 11:30",
+        "game fauna wild off",
+        "game vehicles spawn veh_car rel 5.5 -2.4 -130",
+        "wait 5",
+        "game vehicles view 40 3.4",
+    ],
+)

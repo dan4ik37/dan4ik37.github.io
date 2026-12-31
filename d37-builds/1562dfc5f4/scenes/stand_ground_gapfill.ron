@@ -1,0 +1,28 @@
+// R-LATE-1203-05: the same block — after: the heap's loose soil ran in under its floating edge (досыпание)
+(
+    version: 0,
+    name: "stand_ground_gapfill",
+    seed: 37,
+    terrain: (radius: 1),
+    sun: (azimuth_deg: 0, elevation_deg: 45),
+    cameras: {},
+    planet: (
+        profile: "home",
+        at: (29.0, 80.36),
+        altitude: 0,
+        yaw_deg: 90,
+        pitch_deg: -30,
+        time: 1930,
+    ),
+    game: (spawn: Home, hints: false, radius: 24, forest: 0),
+    start: [
+        "time 11:30",
+        "game progress skip tribe",
+        "game give shovel_wood 1",
+        "game dig ahead 16 shovel",
+        "game dig settle",
+        "game dig place_over block_dirt 1.6",
+        "game step -3.5 1.4",
+        "game dig cam -2.4 0.4 0.8 0.1",
+    ],
+)

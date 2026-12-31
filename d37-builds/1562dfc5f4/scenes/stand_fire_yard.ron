@@ -1,0 +1,42 @@
+// live-fire: the whole look of fire at one place: a camp fire to the left, a wall of boards that burns along itself to the right, a room with a
+// ceiling and a doorway with a fire in it, wind across. The blast, the dust and the muzzle by the console while it runs (`d37 serve`):
+// `game guns show blast 1.5 6 1 9`, `game guns show dust 60 4 1 8`, `game guns show muzzle 1 1 1.4 2`. Part numbers go by the order below.
+(
+    version: 0,
+    name: "stand_fire_yard",
+    seed: 37,
+    terrain: (radius: 1),
+    sun: (azimuth_deg: 0, elevation_deg: 45),
+    cameras: {},
+    planet: (
+        profile: "home",
+        at: (29.0, 80.36),
+        altitude: 0,
+        yaw_deg: 0,
+        pitch_deg: -6,
+        time: 1930,
+    ),
+    game: (spawn: Home, hints: false, radius: 48, forest: 0.4),
+    start: [
+        "game weather set clear 12",
+        "time 17:30",
+        "game build place build_wall ~5 ~0 ~6 0",
+        "game build place build_wall ~7 ~0 ~6 0",
+        "game build place build_wall ~-1 ~0 ~11 0",
+        "game build place build_wall_door ~-1 ~0 ~7 0",
+        "game build place build_wall ~1 ~0 ~11 0",
+        "game build place build_wall ~1 ~0 ~7 0",
+        "game build place build_wall ~-2 ~0 ~8 16384",
+        "game build place build_wall ~2 ~0 ~8 16384",
+        "game build place build_wall ~-2 ~0 ~10 16384",
+        "game build place build_wall ~2 ~0 ~10 16384",
+        "game build place build_roof_flat ~-1 ~2.25 ~8 0",
+        "game build place build_roof_flat ~-1 ~2.25 ~10 0",
+        "game build place build_roof_flat ~1 ~2.25 ~8 0",
+        "game build place build_roof_flat ~1 ~2.25 ~10 0",
+        "game build place campfire ~-4 ~0 ~5",
+        "game build place campfire ~0 ~0 ~9",
+        "wait 20",
+        "game build ignite 1",
+    ],
+)

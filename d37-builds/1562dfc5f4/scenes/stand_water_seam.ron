@@ -1,0 +1,20 @@
+// Lane W: a place on the border of two texture planes of the body frame (45 N, 0 E): the waves fade to a calm strip
+// across it (waves.rs SEAM) — no crack, no jump. From 30 m up; if this spot is land the picture proves nothing.
+(
+    version: 0,
+    name: "stand_water_seam",
+    seed: 37,
+    terrain: (radius: 1),
+    sun: (azimuth_deg: 0, elevation_deg: 45),
+    cameras: {},
+    planet: (
+        profile: "home",
+        at: (45.0, 0.0),
+        altitude: 30,
+        yaw_deg: 258,
+        pitch_deg: -10,
+        time: 1930,
+    ),
+    game: (spawn: Home, hints: false, radius: 20, forest: 0),
+    start: ["game combat body human", "game weather set clear 12", "time 12:00", "game sea 12 30"],
+)

@@ -1,0 +1,21 @@
+// Lane W (R-LATE-1204-05): things under the surface seen from above — a dropped shovel and three stones lying on the
+// bed in front of the body (it steps BACK from the piles: walking onto them takes them again), a trunk standing in
+// the shallows, the body's legs: all drawn through the water (common.wgsl `sea_clip`).
+(
+    version: 0,
+    name: "stand_water_things",
+    seed: 37,
+    terrain: (radius: 1),
+    sun: (azimuth_deg: 0, elevation_deg: 45),
+    cameras: {},
+    planet: (
+        profile: "home",
+        at: (29.070, 80.116),
+        altitude: 0,
+        yaw_deg: 258,
+        pitch_deg: -21,
+        time: 1930,
+    ),
+    game: (spawn: Home, hints: false, radius: 20, forest: 0),
+    start: ["game combat body human", "game weather set clear 12", "time 12:00", "game give shovel_wood 1", "game inv drop p0 1", "game give stone 3", "game inv drop p0 3", "game plant tree_broad 4", "game step -1.6 0"],
+)

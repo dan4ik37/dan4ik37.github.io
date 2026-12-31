@@ -1,0 +1,28 @@
+{
+ "files": [
+  {
+   "id": "sounds",
+   "rank": 0,
+   "soon": true,
+   "pc": {
+    "file": "audio/sounds.bin",
+    "bytes": 5119675,
+    "sha": "1e947ad272bc5af854bf189f119955b412874723714153ce7c3101b84125478f"
+   }
+  },
+  {
+   "id": "fire",
+   "rank": 90,
+   "pc": {
+    "file": "fx/fire.sheets.gz",
+    "bytes": 4406389,
+    "sha": "6a3d62d607db255b944ad286990898a72ec167be8c135b992bb58f0eac990eb2"
+   },
+   "phone": {
+    "file": "fx/fire.sheets.phone.gz",
+    "bytes": 1734021,
+    "sha": "942af6a557b7e91738e9d6aa6c9130d65c351d9500afcb72b0fd4ed96cad4060"
+   }
+  }
+ ]
+}

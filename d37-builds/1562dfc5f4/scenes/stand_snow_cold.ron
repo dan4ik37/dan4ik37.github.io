@@ -1,0 +1,32 @@
+// speed lane (03.12): snow on a COLD place — `game biomes find тайга` jumps to the nearest taiga of THIS planet on gentle ground (`flat`: no cliff faces)
+// (any seed / profile, no fitted coordinates), mid winter, forced snowfall. The flakes,
+// the snow cover on the ground and roofs and the lake ice come from the one weather system (no painted snow).
+// Pair: stand_snow_warm (the same forced snow where it is warm must not settle). Shoot from `--ticks 120` (after the jump); later ticks let the cover build up.
+(
+    version: 0,
+    name: "stand_snow_cold",
+    seed: 37,
+    terrain: (radius: 1),
+    sun: (azimuth_deg: 0, elevation_deg: 45),
+    cameras: {},
+    planet: (
+        profile: "home",
+        at: (29.0, 80.36),
+        altitude: 0,
+        yaw_deg: 0,
+        pitch_deg: -10,
+        time: 1930,
+        time_scale: 60,
+        date_ms: 1800014400000,
+    ),
+    game: (spawn: Home, hints: false, radius: 32, forest: 0.4),
+    start: [
+        "time 11:30",
+        "game progress skip tribe",
+        "game biomes find тайга flat",
+        "wait 30",
+        "game weather season winter",
+        "game weather set snow 6",
+        "game build kit hut ~0 ~9",
+    ],
+)

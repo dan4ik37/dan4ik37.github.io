@@ -1,0 +1,20 @@
+// Lane FX: a hut set on fire at dusk (`--ticks 420`: the fire needs a few seconds to take): flames on the burning
+// parts, their smoke carried by the wind, the fire's light on the smoke and the ground.
+(
+    version: 0,
+    name: "stand_fx_burn",
+    seed: 37,
+    terrain: (radius: 1),
+    sun: (azimuth_deg: 0, elevation_deg: 45),
+    cameras: {},
+    planet: (
+        profile: "home",
+        at: (29.0, 80.36),
+        altitude: 0,
+        yaw_deg: 0,
+        pitch_deg: -2,
+        time: 1930,
+    ),
+    game: (spawn: Home, hints: false, radius: 48, forest: 0.4),
+    start: ["game build kit hut ~0 ~9", "game weather set clear 12", "time 16:20", "wait 20", "game build ignite 1", "game build ignite 2", "game build ignite 3", "game build ignite 5", "game build ignite 8"],
+)

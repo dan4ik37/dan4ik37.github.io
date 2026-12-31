@@ -1,0 +1,21 @@
+// Lane W (R-LATE-1204-05, owner: «вода не живая … я никогда не видел волны»): the sea in a fresh wind (11 m/s:
+// `seawind 20 200`) off the stand_water_shore beach — the surface rides the waves (planet.wgsl `sea_wave`, d37-app
+// waves.rs), whitecaps on the crests, the surf on the sand. Motion: `--frames 6 --every 20`. A calm: `game sea 0`; a storm: `game sea 20`.
+(
+    version: 0,
+    name: "stand_water_storm",
+    seed: 37,
+    terrain: (radius: 1),
+    sun: (azimuth_deg: 0, elevation_deg: 45),
+    cameras: {},
+    planet: (
+        profile: "home",
+        at: (29.070, 80.116),
+        altitude: 0,
+        yaw_deg: 258,
+        pitch_deg: -10,
+        time: 1930,
+    ),
+    game: (spawn: Home, hints: false, radius: 20, forest: 0),
+    start: ["game combat body human", "game weather set clear 12", "time 12:00", "game sea 20 200"],
+)
