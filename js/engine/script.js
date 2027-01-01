@@ -602,7 +602,7 @@
       has(t, k){ return k in t || k in game; },
     });
     const Camera = {
-      get Mode(){ return GS.cam; }, set Mode(v){ send('camera', { mode: String(v ?? '').slice(0, 20) }); },
+      get Mode(){ return GS.cam; }, set Mode(v){ v = String(v ?? '').slice(0, 20); if (/^(third|first|shoulder|top|iso|side|fixed)$/.test(v)) GS.cam = v; send('camera', { mode: v }); },   // читается сразу новым (имена — views.js MODES)
       SetMode(v, p){ send('camera', { mode: String(v ?? '').slice(0, 20), pid: pidOf(p) }); },
       Shake(s, sec){ send('camera', { shake: [Math.max(0, Math.min(5, +s || 1)), Math.max(0, Math.min(3, +sec || .4))] }); },
       toString(){ return 'Camera'; },

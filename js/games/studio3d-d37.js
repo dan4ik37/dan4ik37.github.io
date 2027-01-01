@@ -547,7 +547,11 @@
     // камера, погода, прочность и огонь — движку: он их ведёт сам (script_cmd в studio/mod.rs), режим игры их не знает
     if (d.t === 'camera' || (d.t === 'mode' && (d.cmd === 'weather' || d.cmd === 'support' || d.cmd === 'fire'))) {
       const need = 'script.' + (d.t === 'camera' ? 'camera' : d.cmd);
-      if (!lacks(need)) { pl.batch.push(d); return; }
+      if (!lacks(need)) {
+        pl.batch.push(d);
+        if (d.t === 'camera' && E.views?.IDS.includes(d.mode) && (!d.pid || d.pid === 'me')) { pl.view = d.mode; pl.SH?.event('game', { s: { cam: d.mode } }); }
+        return;
+      }
       if (!S.warned.has(need)) { S.warned.add(need); api?.print(`⚠️ На нашем движке пока нет: ${needRu(need)} — остальное работает`, 'warn'); }
       return;
     }
@@ -680,7 +684,8 @@
       teleport(pid, p, yaw){ if ((pid === 'me') && Array.isArray(p) && p.slice(0, 3).every(Number.isFinite)) { pl.sp = p.slice(0, 3); if (Number.isFinite(yaw)) pl.face = yaw; pl.respawn = true; } },
       setStat(pid, k, v){ pl.stats[String(k).slice(0, 20)] = v; pl.dirty = true; }, addStat(pid, k, d){ pl.stats[String(k).slice(0, 20)] = (+pl.stats[k] || 0) + (+d || 0); pl.dirty = true; }, stats: () => pl.stats,
       peerCmd(){}, playerCmd(){}, sendAll(){}, sendTo(){}, sendHost(){},
-      scriptEvent: (ev, data) => { try { pl.SH?.event(ev, data); } catch (e) {} },
+      // ракурс ведёт движок: страница знает только, что скрипт ему велел (Camera.Mode читается сразу новым)
+      scriptEvent: (ev, data) => { try { if (ev === 'game' && data?.s && pl.view) data.s.cam = pl.view; pl.SH?.event(ev, data); } catch (e) {} },
       sync(){}, drawStats(){ pl.dirty = true; }, sound: name => { try { if (E.synth?.NAMES?.includes(name)) pl.AU?.play(name, {}); } catch (e) {} },
       spawnPoint,
     };
@@ -742,7 +747,7 @@
     const ed = api.ed, SC = ed.SC;
     S.side = S.side || false;
     const nick = (typeof currentProfile !== 'undefined' && currentProfile?.nick) || 'Игрок';
-    const pl = S.play = mkPl(nick);
+    const pl = S.play = mkPl(nick); pl.view = E.views?.cfg(SC.settings?.camera).mode || '';
     try { pl.AU = E.audio && !STUDIO_QUIET ? E.audio() : null; } catch (e) {}
     // то же, что студия делает перед своей игрой: расширения (урок — шаг «Играть», листы и панели закрываются, подсказки),
     // сохранить правки, снять выделение и меню
