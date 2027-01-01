@@ -29,6 +29,7 @@ import adgo, { geo } from './_lib/routes/adgo.js';   // реклама за 💎
 import adsterms from './_lib/routes/adterms.js';     // реклама за 💎: правила для рекламодателей /ads-terms
 import ref from './_lib/routes/ref.js';               // 👥 приглашение друга /r/<код>
 import oauth from './_lib/routes/oauth.js';          // вход через VK ID, Яндекс ID, Telegram: /auth/<p>/start|callback, /api/oauth
+import applogin from './_lib/routes/applogin.js';     // вход в лаунчер аккаунтом сайта
 import raid from './_lib/routes/raid.js';            // набеги: POST /api/raid — сервер пересчитывает бой и засчитывает итог
 import forum from './_lib/routes/forum.js';          // форум /forum, /forum/t/<метка>, /forum/<id>-<slug>, IndexNow /api/forum-ping и идеи /ideas, /ideas/<id>
 import diag from './_lib/routes/diag.js';            // мониторинг: POST /api/diag — отчёты браузеров об ошибках сайта (ops.sql, docs/OPS.md)
@@ -39,7 +40,7 @@ import map from './_lib/routes/sitemap-page.js';     // /sitemap — карта 
 import { turnCred, extCheck, rtTurn } from './_lib/routes/ds2.js';   // T-167: пароли TURN Cloudflare /api/turn-cred (выключено без ключей) и проверка картинок сообществ /api/ext-check; /api/turn — пароли TURN нашего посредника через свой адрес (CORS)
 
 const ROUTES = { videos, topic, history, nick, ids, reklama, vip, fonts, cps, about, feed, live, vstats, ytcomments, top, quiz, wheel, random, typing, ugc,
-  shop, terms: legal, refund: legal, contacts: legal, invite, go: adgo, geo, adsterms, raid, oauth, r: ref, forum, ideas: forum, forumping: forum, photo, map, news, articles, turncred: turnCred, extcheck: extCheck, diag, rtturn: rtTurn };   // raid — набеги
+  shop, terms: legal, refund: legal, contacts: legal, invite, go: adgo, geo, adsterms, raid, oauth, applogin, r: ref, forum, ideas: forum, forumping: forum, photo, map, news, articles, turncred: turnCred, extcheck: extCheck, diag, rtturn: rtTurn };   // raid — набеги
 
 export default function handler(req, res) {
   const route = ROUTES[String(req.query.page || '')];

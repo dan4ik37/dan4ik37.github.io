@@ -511,6 +511,7 @@ function testStores(){
   let AL = null;
   try { AL = JSON.parse(src('.well-known/assetlinks.json')); } catch (e) { ok(false, 'assetlinks.json — правильный JSON', e.message); return; }
   ok(Array.isArray(AL) && AL.every(s => s.relation?.includes('delegate_permission/common.handle_all_urls') && s.target?.namespace === 'android_app' && Array.isArray(s.target.sha256_cert_fingerprints)), 'assetlinks.json: формат Digital Asset Links');
+  ok(AL.every(s => s.target.sha256_cert_fingerprints.length && s.target.sha256_cert_fingerprints.every(f => /^([0-9A-F]{2}:){31}[0-9A-F]{2}$/.test(f))), 'assetlinks.json: только настоящие отпечатки');
   const pkgs = AL.map(s => s.target.package_name);
   const REQ = ['backgroundColor', 'enableNotifications', 'host', 'iconUrl', 'name', 'navigationColor', 'packageId', 'signingKey', 'splashScreenFadeOutDuration', 'startUrl', 'themeColor', 'themeColorDark'];
   for (const [dir, app] of [['play', 'play'], ['rustore', 'rustore']]) {
@@ -518,7 +519,8 @@ function testStores(){
     try { M = JSON.parse(src(`apps/android/${dir}/twa-manifest.json`)); } catch (e) { ok(false, `twa-manifest ${dir} — правильный JSON`, e.message); continue; }
     ok(REQ.every(k => k in M), `twa-manifest ${dir}: все обязательные поля Bubblewrap`, REQ.filter(k => !(k in M)));
     ok(M.host === 'dan4ik37.vercel.app' && M.startUrl === '/?app=' + app, `twa-manifest ${dir}: сайт и startUrl /?app=${app}`);
-    ok(pkgs.includes(M.packageId), `twa-manifest ${dir}: пакет ${M.packageId} есть в assetlinks.json`);
+    // пока ключа магазина нет, пакета нет и в файле: слова вместо отпечатка ломают весь файл для Google (заготовка — docs/APPS.md)
+    ok(pkgs.includes(M.packageId) || src('docs/APPS.md').includes(`"package_name": "${M.packageId}"`), `twa-manifest ${dir}: пакет ${M.packageId} есть в assetlinks.json или в заготовке`);
     ok(M.fallbackType === 'customtabs', `twa-manifest ${dir}: запасной вариант — Custom Tabs (WebView без SDK — нельзя AdSense)`);
     ok((M.shortcuts || []).every(s => s.url.includes('?app=' + app)), `twa-manifest ${dir}: ярлыки помечены ?app=${app}`);
     ok(M.shareTarget?.params?.text === 'share_text' && M.protocolHandlers?.[0]?.protocol === 'web+denchik', `twa-manifest ${dir}: «Поделиться» и web+denchik как в manifest.json`);

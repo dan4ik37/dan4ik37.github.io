@@ -186,3 +186,13 @@ https://www.rustore.ru/help/developers/publishing-and-verifying-apps/requirement
 - Магазины: `.well-known/assetlinks.json` (отпечатки ключей), `apps/android/{play,rustore}/twa-manifest.json`. Ключи подписи и
   готовые `.apk/.aab/.msix` в репозиторий не кладём (`.gitignore`).
 - Схема `web+dan4ik37` по правилам HTML невозможна (после `web+` — только латинские буквы), поэтому `web+denchik`.
+
+## Заготовка строк магазинов для assetlinks.json
+В самом файле только настоящие отпечатки (сейчас лаунчер `com.dan4ik37.launcher`): слова вместо отпечатка делают весь файл негодным.
+Появился ключ: замени слова отпечатком и добавь запись в список в `.well-known/assetlinks.json`.
+```json
+{ "relation": ["delegate_permission/common.handle_all_urls"], "target": { "namespace": "android_app",
+  "package_name": "app.vercel.dan4ik37.twa", "sha256_cert_fingerprints": ["ЗАМЕНИТЬ-1: ключ Google Play", "ЗАМЕНИТЬ-2: свой ключ из PWABuilder"] } },
+{ "relation": ["delegate_permission/common.handle_all_urls"], "target": { "namespace": "android_app",
+  "package_name": "app.vercel.dan4ik37.rustore", "sha256_cert_fingerprints": ["ЗАМЕНИТЬ-3: ключ сборки для RuStore"] } }
+```
