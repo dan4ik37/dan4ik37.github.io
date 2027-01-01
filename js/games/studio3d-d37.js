@@ -506,6 +506,8 @@
     st.hidden = !e.length; st.innerHTML = `<b>${esc(pl.nick)}</b>` + e.map(([k, v]) => `<div><span>${esc(k)}</span><b>${esc(v)}</b></div>`).join('');
     h.querySelector('.s3-labels').innerHTML = Object.values(pl.labels).map(t => `<div>${esc(t)}</div>`).join('');
   }
+  // этой сборке движка слово мира не по силам (её отчёт: missing без того, что играет вместе со страницей)
+  const lacks = need => { const g = S.gate; return !!g && Array.isArray(g.missing) && g.missing.includes(need) && !(Array.isArray(g.hosted) && g.hosted.includes(need)); };
   // команда скрипта: то, что про картинку сайта (надписи, звук, очки), — здесь; мир — движку (он проверит сам)
   function cmd(pl, d){
     if (!d || typeof d !== 'object') return;
@@ -528,9 +530,16 @@
     }
     if (HOST_SIDE && d.t === 'want' && d.ev !== 'clicked' && d.ev !== 'prompt') return;   // heartbeat, touched — их ведёт SH
     if (HOST_SIDE && d.t === 'want' && d.ev === 'clicked' && typeof d.id === 'string') { if (d.on) pl.clicks.add(d.id); else pl.clicks.delete(d.id); }
+    // камера, погода, прочность и огонь — движку: он их ведёт сам (script_cmd в studio/mod.rs), режим игры их не знает
+    if (d.t === 'camera' || (d.t === 'mode' && (d.cmd === 'weather' || d.cmd === 'support' || d.cmd === 'fire'))) {
+      const need = 'script.' + (d.t === 'camera' ? 'camera' : d.cmd);
+      if (!lacks(need)) { pl.batch.push(d); return; }
+      if (!S.warned.has(need)) { S.warned.add(need); api?.print(`⚠️ На нашем движке пока нет: ${needRu(need)} — остальное работает`, 'warn'); }
+      return;
+    }
     if (HOST_SIDE && d.t === 'mode') { try { pl.mod?.cmd(d); } catch (e) { console.error('режим игры, команда', e); } return; }
-    if ((!HOST_SIDE && (d.t === 'prompt' || d.t === 'want' || d.t === 'mode')) || d.t === 'camera') {
-      const k = d.t === 'want' ? 'клики по деталям' : d.t === 'prompt' ? 'подсказки [E]' : d.t === 'mode' ? 'Game.* (режимы игры)' : 'Camera.*';
+    if (!HOST_SIDE && (d.t === 'prompt' || d.t === 'want' || d.t === 'mode')) {
+      const k = d.t === 'want' ? 'клики по деталям' : d.t === 'prompt' ? 'подсказки [E]' : 'Game.* (режимы игры)';
       if (!S.warned.has(k)) { S.warned.add(k); api?.print(`⚠️ На нашем движке пока нет: ${k} — остальное работает`, 'warn'); }
       return;
     }
@@ -545,6 +554,12 @@
       if (Array.isArray(d.npcs)) pl.npcs = d.npcs.filter(n => Array.isArray(n) && typeof n[0] === 'string' && n.slice(1, 4).every(Number.isFinite));
       return;
     }
+    if (d.ev === 'weather') {   // какая погода в движке — скриптам (Weather.State, Temp, Changed), как делал studio3d-weather.js
+      const s = d.s && typeof d.s === 'object' ? d.s : null; if (!s) return;
+      const changed = !!pl.sky && s.state !== pl.sky; pl.sky = s.state;
+      SH?.event('weather', { s, changed }); return;
+    }
+    if (d.ev === 'fire' || d.ev === 'support') { const { ev, kind, t, ...rest } = d; SH?.event(ev, rest); return; }   // что загорелось, погасло, сгорело, обрушилось — скриптам
     if (d.ev === 'near') { nearHint(pl, d); return; }
     if (d.ev === 'use') {
       const id = String(d.id || '');
