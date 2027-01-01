@@ -112,6 +112,7 @@
     catch (e) { r = { ok: false, fits: false, error: 'движок не загрузился: ' + String(e && e.message || e).slice(0, 120) }; }
     S.gate = r; S.gateSig = sig;
     label();
+    if (H && modeStale()) reopen();
     return r;
   }
   // lane S: мир, которому не хватает только того, что ведёт страница (режимы игры, клики, [E] — HOSTED движка), тоже наш
@@ -204,7 +205,9 @@
       const host = await import(BASE + 'engine-host.js' + (/^[0-9a-f]{6,16}$/.test(String(b.id || '')) ? '?v=' + b.id : ''));
       const touch = typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches;
       let gl = ''; try { gl = new URLSearchParams(location.search).get('gl') || ''; } catch (e) {}
-      const h = await host.start({ assetBase: (typeof HUB_ASSETS === 'string' && /^https:\/\/[a-z0-9.-]+$/i.test(HUB_ASSETS) && /^\/[a-z0-9\/_-]*\/$/i.test(BASE)) ? HUB_ASSETS + BASE : '', root: s.querySelector('.s3d-host'), scene: (S.scene = landScene()), world: 'main', rawSize: +b.wasm_raw || 0, quality: touch ? 'low' : '', gl: gl === '1',
+      try { await gate(); } catch (e) {}
+      S.mode = modeWanted();
+      const h = await host.start({ mode: S.mode, assetBase: (typeof HUB_ASSETS === 'string' && /^https:\/\/[a-z0-9.-]+$/i.test(HUB_ASSETS) && /^\/[a-z0-9\/_-]*\/$/i.test(BASE)) ? HUB_ASSETS + BASE : '', root: s.querySelector('.s3d-host'), scene: (S.scene = landScene()), world: 'main', rawSize: +b.wasm_raw || 0, quality: touch ? 'low' : '', gl: gl === '1',
         onMessage: m => onMsg(m), onProgress: () => {} });
       H = h;
       try { h.studio.hud(false); h.input(false); } catch (e) {}
@@ -230,12 +233,23 @@
       studioEv(m.data);
     }
   }
+  // какие системы движка просит мир (звери, машины… — слово mode из его проверки): с ними сцена и открывается. Понадобились новые —
+  // студия один раз перезапускает движок (мир перед этим сохраняется); второй раз ради того же набора — нет
+  const MODE_KEY = 'd37_s3_mode';
+  const modeWanted = () => { const m = String(S.gate?.mode || ''); return /^[a-z][a-z0-9_]*(\+[a-z0-9_]+){1,40}$/.test(m) ? m : ''; };
+  function reopen(){ S.scene = ''; S.resetting = true; try { api?.core?.save?.(true); } catch (e) {} location.reload(); }   // мир — в сохранение, страница откроет его с новой сценой
+  function modeStale(){
+    const want = modeWanted();
+    if (S.mode === undefined || S.play || !S.gate || want === S.mode || !want) return false;
+    try { if (sessionStorage.getItem(MODE_KEY) === want) return false; sessionStorage.setItem(MODE_KEY, want); } catch (e) { return false; }
+    return true;
+  }
   // мир и камера редактора → движок (раз в 100 мс; мир — только когда изменился)
   async function pushWorld(force){
     if (!H) return;
     const sig = sigNow();
     if (!force && sig === S.loadedSig) return;
-    if (S.scene && S.scene !== landScene()) { S.scene = ''; S.resetting = true; try { api?.core?.save?.(true); } catch (e) {} location.reload(); return; }   // другое место планеты — другая сцена движка
+    if (S.scene && S.scene !== landScene()) { reopen(); return; }   // другое место планеты — другая сцена движка
     if (S.resetting) return;
     S.loadedSig = sig;
     S.dirty.clear(); S.envSig = envSig();
