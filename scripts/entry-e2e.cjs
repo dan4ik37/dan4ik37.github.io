@@ -50,7 +50,7 @@ const RT = `localStorage.setItem('d37_age_ask', String(Date.now() + 864e6)); loc
     const ev = async e => { const r = await send('Runtime.evaluate', { expression: e, awaitPromise: true, returnByValue: true }); if (r.exceptionDetails) throw new Error(r.exceptionDetails.exception?.description || r.exceptionDetails.text); return r.result.value; };
     const until = async (e, ms = 12000) => { const t = Date.now(); while (Date.now() - t < ms) { try { if (await ev(e)) return true; } catch (x) {} await sleep(100); } return false; };
     const shot = async name => { if (!process.env.SHOTS) return; fs.mkdirSync(process.env.SHOTS, { recursive: true }); fs.writeFileSync(path.join(process.env.SHOTS, name + '.png'), Buffer.from((await send('Page.captureScreenshot', { format: 'png' })).data, 'base64')); };
-    const load = async p => { await send('Page.navigate', { url: base + p }); return until(`document.readyState === 'complete' && !!window.D37Hub && !!window.D37Join && !!window.D37Mode`, 30000); };
+    const load = async p => { await send('Page.navigate', { url: base + p }); return until(`document.readyState === 'complete' && !!window.D37Hub && !!window.D37Join && !!window.D37Mode && !!window.D37Phone && !!window.D37Entry`, 90000); };
     const go = p => ev(`(D37Route.go(${JSON.stringify(p)}), true)`), at = p => until(`location.pathname === ${JSON.stringify(p)}`, 6000), where = () => ev('location.pathname + " " + D37Hub._st.active');
     const click = s => ev(`(document.querySelector(${JSON.stringify(s)}).click(), true)`);
     // обе кнопки: «с людьми» первой и «один»
