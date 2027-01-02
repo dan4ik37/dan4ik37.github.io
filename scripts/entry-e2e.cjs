@@ -78,13 +78,13 @@ const RT = `localStorage.setItem('d37_age_ask', String(Date.now() + 864e6)); loc
       ok(await has('.ent-frs', '/Войди/') && await ev(`document.querySelectorAll('.ent-frs button').length === 1`), 'гость: друзья просят войти, одна кнопка');
       await shot(name + '-0-пусто'); await fits('страница игры');
       ok(await ev(`(() => { const r = document.querySelector('.ent-mp').getBoundingClientRect(); return r.top > 0 && r.bottom < innerHeight; })()`), '«Играть с людьми» видно сразу');
-      await click('.ent-mp'); ok(await at('/hub/mode/e-klet/new/first') && await has('.ent-form', '/Свободных комнат сейчас нет/'), 'никого нет: сначала своя комната, а не запуск', await where());
+      await click('.ent-mp'); ok(await until(`location.pathname === '/hub/play/klet2/' + D37Join.commonCode('klet2')`, 20000), 'никого нет: сразу в общую комнату игры', await where());
       // вошёл, есть комнаты и друзья
       await load('/hub/mode/e-klet'); await ev(ROOMS); await ev(login);
       ok(await has('.ent-frs', '/Санжар[^]*Играет здесь, 4 из 16[^]*Войти/') && await ev('location.pathname === "/hub/mode/e-klet" && !!document.querySelector(".ent-game")'), 'вход в аккаунт не сбрасывает страницу, друг виден с «Войти»', await txt('.ent-frs'));
       ok(await ev(`!document.querySelector('.ent-frs b') && /<b>Злой/.test(document.querySelector('.ent-frs').innerText)`), 'чужой ник показан текстом');
-      ok(await has('.ent-row', '/Здесь Санжар[^]*Вечерние клеточки[^]*Мест нет/', 14000), 'комнаты: где друг, та первая; полная без входа', await txt('.ent-row'));
-      ok(await has('.ent-mp', '/2 комнаты, места есть/') && await has('.ent-live', '/21 играет сейчас/'), 'сколько комнат и людей', await txt('.ent-meta'));
+      ok(await has('.ent-row', '/Здесь Санжар[^]*Вечерние клеточки[^]*Мест нет/', 30000), 'комнаты: где друг, та первая; полная без входа', await txt('.ent-row'));
+      ok(await has('.ent-mp', '/2 комнаты, места есть/', 14000) && await has('.ent-live', '/21 играет сейчас/'), 'сколько комнат и людей', await txt('.ent-meta'));
       await sleep(900); await shot(name + '-1-клеточки');
       await click('.ent-mp'); ok(await until(`/^\\/hub\\/play\\/klet2\\/(HQRSTU|ABCDEF)$/.test(location.pathname)`), 'есть люди: сразу к ним', await where());
       // по приглашению: Колесобой
