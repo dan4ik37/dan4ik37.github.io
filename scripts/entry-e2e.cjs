@@ -69,6 +69,7 @@ const RT = `localStorage.setItem('d37_age_ask', String(Date.now() + 864e6)); loc
     const press = (s, re) => ev(`(() => { const b = [...document.querySelectorAll(${JSON.stringify(s)})].find(x => ${re}.test(x.innerText)); if (!b) return false; b.click(); return true; })()`);
     const fits = name => ev('document.documentElement.scrollWidth <= innerWidth + 1').then(x => ok(x, name + ': страница не шире экрана'));
 
+    for (let i = 0; i < 6 && !(await load('/hub/mode/e-klet') && await until(`!!document.querySelector('.ent')`, 8000)); i++) console.log('    занятый ПК: сайт ещё открывается');   // первый заход без кэша
     for (const [name, w, h, mobile] of [['ПК', 1440, 810, false], ['телефон', 390, 844, true]]) {
       console.log('— ' + name);
       await send('Emulation.setDeviceMetricsOverride', { width: w, height: h, deviceScaleFactor: 1, mobile });
