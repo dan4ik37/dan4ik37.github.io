@@ -134,6 +134,8 @@
   .ent-foot{flex-wrap:wrap}.ent-foot>div{flex:1 0 100%}.ent-foot .ent-big{flex:1;min-width:0;min-height:60px}
   .ent-foot .ent-load:empty{display:none}
 }
+/* телефон набок: картинка на всю страницу, иначе под текст вылезает закат сайта */
+@media (max-width:999px) and (max-height:520px){.ent-game .ent-bg,.ent-own .ent-bg{height:auto;bottom:0}}
 @media (max-width:420px){.ent-btn{padding-inline:12px}.ent-tag{margin-left:10px}}
 html:not(.n-can-move) .ent-bg img{transition:none}
 

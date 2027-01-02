@@ -182,14 +182,15 @@
     let paintRooms = null;
     if (!m.join) { solo.className = 'ent-btn ent-pri ent-big'; solo.replaceChildren(ic('play'), el('span', '', 'Играть', el('small', '', 'Один, с ботами'))); acts.append(solo); }
     else {
-      const mp = btn('ent-pri ent-big ent-mp', 'users', 'Играть с людьми', async () => {
+      const people = async () => {
         if (!m.open) { go(newHref); return; }   // комнаты по приглашению: чужих нет, сразу своя
         mp.disabled = true; const q = await J().quick(m.join).catch(() => null); mp.disabled = false;
         if (my !== run || !s.isConnected) return;
         if (!q) { toast('Нет связи с комнатами. Попробуй ещё раз'); paintRooms(); return; }
         const all = J().commonCode(m.join);   // общий двор: без окон и вопросов; свободных нет — по общему коду
         if (q.party) go(partyHref(q.party, m.join)); else if (q.fresh && all) go('/hub/play/' + m.join + '/' + all); else if (q.code && q.fresh) go(newHref + '/first'); else go('/hub/play/' + m.join + '/' + (q.code || 's-' + q.id));
-      }, m.open ? 'Ищем комнаты…' : 'Позови друзей по ссылке');
+      };
+      const mp = btn('ent-pri ent-big ent-mp', 'users', 'Играть с людьми', people, m.open ? 'Ищем комнаты…' : 'Позови друзей по ссылке');
       const own = link('', 'plus', 'Своя комната', newHref);
       const inp = el('input'); inp.type = 'text'; inp.maxLength = 6; inp.placeholder = 'Код от друга'; inp.autocomplete = 'off'; inp.spellcheck = false; inp.setAttribute('aria-label', 'Код комнаты из 6 знаков'); inp.setAttribute('autocapitalize', 'characters');
       inp.addEventListener('input', () => { const v = inp.value.toUpperCase().replace(/[^A-Z0-9]/g, ''); if (v !== inp.value) inp.value = v; });
@@ -215,6 +216,8 @@
       };
       const auth = () => { if (!s.isConnected) root.removeEventListener('d37:auth', auth); else { fb.load(); paintRooms(); } };
       root.addEventListener('d37:auth', auth);
+      // «С людьми» нажали ещё в лаунчере (hub.js, ?go=people): связь с комнатами поднимается не сразу, ждём её до 8 с
+      if (root.D37Entry.hurry === m.join) { root.D37Entry.hurry = ''; (async () => { for (let i = 0; i < 16 && !J().avail(); i++) await new Promise(r => setTimeout(r, 500)); if (my === run && s.isConnected) people(); })(); }
       fb.load(); paintRooms(); every(10000, s, paintRooms); every(20000, s, fb.load);
     }
     // другие правила этой игры (d37-config/variants) — готовые сцены движка

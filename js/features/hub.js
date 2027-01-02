@@ -1091,6 +1091,7 @@
     // окошко возраста не остаётся над игрой (до ответа мир — детский; спросим позже, не поверх игры — js/core/age.js)
     try { if (root.D37Age && document.querySelector('.age-sheet')) D37Age.close(); } catch (e) {}
     ui = buildUi(mode);
+    if (mode !== 'wardrobe') turn(true);
     if (ROOMS[opt] && J()) J().mountGame(ui.box);
     if (ROOMS[opt] && root.D37GameChat) D37GameChat.mount({ box: ui.box, h: () => st.h, opt });   // 31.12: чат в игре (js/features/gamechat.js)
     if (opt === 'newyear' && root.D37NewYear) D37NewYear.mount({ box: ui.box, h: () => st.h, weak: () => st.weak || st.gl, keep: keepShot });   // 31.12: кнопки двора, время, фото (js/features/newyear.js)
@@ -1297,8 +1298,10 @@
     try { h && h.dispose(); } catch (e) {}
     st.h = null; st.active = false; st.ready = false; st.mode = ''; st.opt = ''; st.t0 = 0; st.gen++;
     st.shared = ''; st.hold = false; st.refused = false; if (why !== 'refused') st.refusals = 0;
+    turn(false);
     if (document.fullscreenElement) { try { document.exitFullscreen(); } catch (e) {} }
     if (ui) { ui.box.remove(); ui = null; }
+    if (APP && (why === 'menu' || why === 'route')) location.href = 'intent://back#Intent;scheme=d37launcher;package=com.dan4ik37.launcher;end';
     document.body.classList.remove('hub-on', 'e2-calm');
     if (!/^#\/games\/./.test(root.D37Route ? D37Route.hash() : '')) document.body.classList.remove('game-on');
   }
@@ -1373,10 +1376,30 @@
     const g = LIST.find(x => x.id === opt), page = root.D37Mode && root.D37Mode.on() && TILES.some(t => t.href === '/hub/play/' + opt);
     return page ? root.D37Mode.href(g.page) : '/hub/lobby/' + opt;
   }
+  // Наш лаунчер (владелец 02.01.2027: «при нажатии перекидывает и делает горизонтально»). «С людьми» и «Своя комната» выбраны уже в нём
+  // (?go=people | own), страница игры второй раз об этом не спрашивает. ?from=launcher — он открыл сразу игру: вышел из неё — назад к нему.
+  let wish = ''; const APP = (() => {
+    try { const q = new URLSearchParams(location.search); wish = q.get('go') || ''; if (q.get('from') === 'launcher') sessionStorage.setItem('d37_launcher', '1'); return sessionStorage.getItem('d37_launcher') === '1'; } catch (e) { return false; }
+  })();
+  // телефон: страницы стоят как держат, набок экран ложится на время игры. Выход из полного экрана сам отпускает поворот
+  async function turn(on){
+    const so = screen.orientation; if (!so || !so.lock) return;
+    if (!on) { try { so.unlock(); } catch (e) {} return; }
+    if (!touchDev() || Math.min(screen.width, screen.height) >= 600 || (root.D37Settings && D37Settings.get('autoLand') === false)) return;
+    const gen = st.gen;
+    try { await so.lock('landscape'); } catch (e) {   // в обычном браузере поворот дают только на весь экран
+      try { const d = document.documentElement; if (!document.fullscreenElement) await d.requestFullscreen({ navigationUI: 'hide' }); await so.lock('landscape'); } catch (x) {}
+    }
+    if (gen !== st.gen || !st.active) turn(false);   // пока поворачивали, из игры уже вышли
+  }
   function render(param){
     const parts = String(param || '').split('/'), p = parts[0];
     const ask = ON() && p === 'play' ? choiceOf(parts[1] || '', parts[2] || '') : '';
-    if (ask && root.D37Route) { D37Route.go(ask, { replace: true }); return; }
+    if (ask && root.D37Route) {
+      const w = wish, mode = ask.startsWith('/hub/mode/'); wish = '';
+      if (w === 'people' && mode && root.D37Entry) D37Entry.hurry = parts[1];
+      D37Route.go(w === 'own' && mode ? ask + '/new' : ask, { replace: true }); return;
+    }
     if (ON() && MODES[p]) { open(p, parts[1] || '', parts[2] || ''); return; }
     // друзья и кто играет (js/features/people.js)
     if (ON() && p === 'people' && root.D37People && D37People.ON()) { if (st.active) close('menu'); D37People.page($('hub-page')); return; }

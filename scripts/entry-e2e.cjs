@@ -32,12 +32,13 @@ const RT = `localStorage.setItem('d37_age_ask', String(Date.now() + 864e6)); loc
     if (!page) throw new Error('Chrome не запустился');
     ws = new WebSocket(page.webSocketDebuggerUrl);
     await new Promise((r, j) => { ws.onopen = r; ws.onerror = j; });
-    let id = 0, board = false, stub = null;   // stub — настройка планеты: движок, который умеет её с такими этапами
+    const left = []; let id = 0, board = false, stub = null;   // stub — настройка планеты: движок, который умеет её с такими этапами
      const cb = new Map();
     const send = (method, params = {}) => new Promise((a, b) => { const i = ++id; cb.set(i, [a, b]); ws.send(JSON.stringify({ id: i, method, params })); });
     ws.onmessage = m => {
       const d = JSON.parse(m.data);
       if (d.id && cb.has(d.id)) { const [a, b] = cb.get(d.id); cb.delete(d.id); d.error ? b(new Error(d.error.message)) : a(d.result); return; }
+      if (d.method === 'Page.frameRequestedNavigation') left.push(d.params.url);
       if (d.method !== 'Fetch.requestPaused') return;
       const { requestId, request } = d.params, js = (t) => send('Fetch.fulfillRequest', { requestId, responseCode: 200, responseHeaders: [{ name: 'content-type', value: 'text/javascript; charset=utf-8' }], body: Buffer.from(t).toString('base64') }).catch(() => {});
       if (/js\/core\/config\.js/.test(request.url)) { const t = fs.readFileSync(path.join(SITE, 'js/core/config.js'), 'utf8'); js(board ? t.replace('const ENGINE_BOARD = false', 'const ENGINE_BOARD = true') : t); }
@@ -142,6 +143,18 @@ const RT = `localStorage.setItem('d37_age_ask', String(Date.now() + 864e6)); loc
       await ev(`(sessionStorage.setItem('off', '1'), true)`); await load('/hub/mode/e-klet');
       ok(await has('.ent-row', '/не загрузился/', 15000) && await ev(`document.querySelector('.ent-mp').disabled && document.querySelectorAll('.ent-row button').length === 1`), 'нет связи: сказано, одна кнопка', await txt('.ent-row'));
       await shot(name + '-7-нет-связи'); await ev('(sessionStorage.clear(), true)');
+      if (!mobile) continue;
+      // из лаунчера: «С людьми» нажали там — страницы игры нет, экран ложится на время игры, после выхода — назад в лаунчер
+      await send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 });
+      const turns = (await send('Page.addScriptToEvaluateOnNewDocument', { source: `window.__turn = []; ScreenOrientation.prototype.lock = async k => { __turn.push(k); }; ScreenOrientation.prototype.unlock = () => { __turn.push('free'); };` })).identifier;
+      await load('/hub/play/newyear?go=own'); ok(await at('/hub/mode/e-newyear/new') && await ev('__turn.length === 0'), 'лаунчер, своя комната: сразу её страница, экран не повёрнут', await where());
+      await load('/hub/play/newyear'); ok(await at('/hub/mode/e-newyear') && await has('.ent-acts', '/Играть с людьми/') && await ev('__turn.length === 0'), 'без выбора: страница игры, экран не повёрнут', await where());
+      await send('Emulation.setDeviceMetricsOverride', { width: h, height: w, deviceScaleFactor: 1, mobile }); await sleep(600); await shot(name + '-11-набок');
+      ok(await ev(`(b => b.bottom >= document.querySelector('.ent').getBoundingClientRect().bottom - 1)(document.querySelector('.ent-bg').getBoundingClientRect())`), 'телефон набок: картинка под всем текстом');
+      await send('Emulation.setDeviceMetricsOverride', { width: w, height: h, deviceScaleFactor: 1, mobile });
+      await load('/hub/play/newyear?go=people&from=launcher'); ok(await until(`/^\\/hub\\/play\\/newyear\\/./.test(location.pathname) && __turn[0] === 'landscape'`, 15000), 'лаунчер, с людьми: сразу в общий двор, экран лёг', [await where(), await ev('__turn')]);
+      left.length = 0; await go('/hub'); ok(await until(`__turn.includes('free')`, 8000) && (await sleep(1500), left.some(u => u.startsWith('intent://back'))), 'вышел из игры: экран отпущен, дорога назад в лаунчер', left);
+      await send('Page.removeScriptToEvaluateOnNewDocument', { identifier: turns });
     }
   } finally {
     try { ws && ws.close(); } catch (e) {} try { proc.kill(); } catch (e) {} try { py.kill(); } catch (e) {}
